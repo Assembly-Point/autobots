@@ -11,7 +11,7 @@ A handoff file should include:
 - **Key decisions**: choices made and why
 - **Files touched**: paths created or modified
 - **Next steps**: concrete actions for the next agent
-- **Open questions / blockers**
+- **Open questions / blockers`
 
 Create it at the start of the task and keep it updated as work progresses, so it is always current if work is interrupted or transferred. Name it `YYYY-MM-DD-<short-task-name>.md`.
 
