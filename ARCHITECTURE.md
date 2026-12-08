@@ -122,6 +122,7 @@ Files are flat on purpose (one module per concern, no barrels). Grouped by role:
 | `accounts.ts`, `usage.ts`, `history.ts`, `spend.ts`, `stats.ts`, `providerhistory.ts` | Subscription usage, estimates, trends, spend caps and the Statistics/Providers tabs. |
 | `machine.ts`, `fleet.ts`, `lan.ts` | This computer's hardware, other AI agents running on it, and LAN discovery of other autobots. |
 | `onboarding.ts`, `onboard-cli.ts`, `installer.ts` | First-run setup (shared by the Setup tab and `autobots onboard`) and "Install now" for missing CLIs. |
+| `doctor.ts` | The port, config and disk checks of `autobots doctor`, and its report format. |
 | `notify.ts` | Desktop notifications (Windows toasts). |
 
 **Interfaces**

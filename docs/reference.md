@@ -30,7 +30,7 @@ The first time you open the dashboard it lands on the **Setup** tab (it stays in
 
 Prefer a terminal? `npm run onboard` walks the same steps with prompts (typing a key is hidden); `npm run onboard -- --check` only prints the checklist. If autobots is already running, restart it afterwards so it picks up what the terminal saved. Setup is finished once you press *Finish setup* (or *Skip for now*); you can come back any time.
 
-`npm run doctor` checks Node, git, gh, each engine, each provider key, plugin load errors, the configured roots and how many repos it found.
+`npm run doctor` checks Node, git, gh, the dashboard port, free disk space, `config.json`, the configured roots and how many projects it found, the AI CLIs and other engines, each provider and plugin load errors.
 
 ### Install the agent CLIs
 
@@ -613,10 +613,10 @@ Errors return `{ "error": { "code", "message" } }`.
 
 - **`autobots is not running on port 4790. Start it with: npm run up`**: `add`, `goal` and `tasks` talk to the running server. Start it first, or check `--port`.
 - **`usage: autobots add <repo> "<what to do>"`** (or `goal`): the CLI needs both arguments. Quote the task text.
-- **`doctor` shows `MISSING` or `ERROR`**: follow the fix on that line. Failures for Node, Git, configured roots, or repository discovery exit with code 1. Failures for GitHub CLI, individual engines, providers, and plugins are optional.
-- **`provider <id>: ... (auth)` or `(quota)`** in `doctor`: the key is invalid, revoked or out of credit. `missing <VAR>` means that variable is not set in the environment, `.env` or `data/keys.json`.
+- **`doctor` shows ✗**: follow the fix after the → on that line. Failures for Node, Git, the port (unless autobots itself is using it), free disk space (under 1 GB), `config.json`, configured roots or project discovery exit with code 1. Failures for GitHub CLI, individual engines, providers and plugins are optional.
+- **`<id>: ... (auth)` or `(quota)`** under Providers in `doctor`: the key is invalid, revoked or out of credit. Providers listed as `without a key` have no variable set in the environment, `.env` or `data/keys.json`.
 - **`plugin <file>: ...`**: a file in `data/plugins/` failed to load. Its error is shown here and in `/api/state`.
-- **`roots` or `0 repos found`**: the folders in `roots` do not exist, or contain no git clones two levels deep.
+- **`Folder not found` or `0 projects found`**: the folders in `roots` do not exist, or contain no git clones two levels deep.
 - **`nothing importable in ...` or `not valid JSON` from `import-keys.mjs`**: each entry needs a `vars` object with string values. If `data/keys.json` itself is invalid, the script stops rather than overwrite it; fix or move that file and run again.
 - **`refusing to listen on <host> without a token`**: binding to anything other than `127.0.0.1` needs `AUTOBOTS_TOKEN` (or `token` in `data/config.json`).
 - **`bad_host` (403)**: the request's Host header is not loopback (`127.0.0.1`, `localhost` or `[::1]`). Open the dashboard at `http://127.0.0.1:<port>`.

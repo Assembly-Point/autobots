@@ -8,6 +8,8 @@ import { readAntigravity } from './antigravity.ts';
 import { subscriptionsView, UsageMail } from './usagemail.ts';
 import { CodeIndex } from './codeindex.ts';
 import { loadConfig, loadEnv } from './config.ts';
+import { checkConfig, checkDisk, checkPort, formatReport, type Check } from './doctor.ts';
+import { checkBasics, engineGuide, platformOf } from './firstrun.ts';
 import { addInstallDirsToPath } from './installer.ts';
 import { localAgents } from './fleet.ts';
 import { toast } from './notify.ts';
@@ -70,7 +72,7 @@ Commands:
   mcp                    Serve the code search tools over MCP (stdio); the claude and codex engines start this themselves
   onboard [--check]      First-run setup: check node and git, get a coding engine, pick your projects, add keys,
                          queue a first task (--check only prints the checklist)
-  doctor                 Check node, git, gh, engines, providers, plugins and repo roots, then exit
+  doctor                 Check node, git, gh, the port, disk space, config, projects, AI CLIs and providers, then exit
 
 npm scripts (run from the autobots folder):
   npm start              Same as "start"
@@ -387,43 +389,65 @@ async function main() {
       return;
     }
     case 'doctor': {
+      addInstallDirsToPath(); // look where "up" looks, so both agree on what is installed
       const { cfg, registry } = await boot();
       const runner = new Runner(cfg, new Store(mkdtempSync(join(tmpdir(), 'ab-doctor-'))), new Log(), registry); // throwaway state: doctor must not queue anything
       await runner.boot();
-      const report = (status: 'OK' | 'MISSING' | 'ERROR', requirement: 'required' | 'optional', detail: string, fix = '') => {
-        if (status !== 'OK' && requirement === 'required') process.exitCode = 1;
-        const line = `${status.padEnd(7)} [${requirement}] ${detail}${status === 'OK' ? '' : ` | Fix: ${fix}`}`;
-        console.log(line.replace(/\s*[\r\n]+\s*/g, ' '));
-      };
-      report(Number(process.versions.node.split('.')[0]) >= 22 ? 'OK' : 'ERROR', 'required', `node ${process.versions.node}`, 'Install Node 22.18 or newer.');
-      report(which('git') ? 'OK' : 'MISSING', 'required', 'git on PATH', 'Install Git and put it on PATH.');
-      const gh = which('gh');
-      report(gh ? 'OK' : 'MISSING', 'optional', 'gh on PATH (CI tasks and pull requests)', 'Install GitHub CLI and put gh on PATH.');
-      if (gh) report((await run('gh', ['auth', 'status'], { timeoutMs: 15000 })).code === 0 ? 'OK' : 'ERROR', 'optional', 'gh authentication', 'Run gh auth login.');
+      const system: Check[] = checkBasics().map((c) => ({ status: c.ok ? 'ok' : 'fail', required: c.required, text: c.detail, fix: c.fix }));
+      if (which('gh')) {
+        const signedIn = (await run('gh', ['auth', 'status'], { timeoutMs: 15000 })).code === 0;
+        system.push({ status: signedIn ? 'ok' : 'fail', text: signedIn ? 'gh is signed in' : 'gh is not signed in', fix: 'run: gh auth login' });
+      }
+      system.push(await checkPort(cfg.host, cfg.port), checkDisk(cfg.home));
+
+      const clis: Check[] = [];
+      const builtIn: Check[] = [];
       for (const [name, engine] of runner.engines) {
         const reason = engine.unavailable();
-        const command = reason?.match(/^`([^`]+)` is not installed/)?.[1];
-        const status = !reason ? 'OK' : /not installed|has no key|no provider has a key/.test(reason) ? 'MISSING' : 'ERROR';
-        report(status, 'optional',
-          `engine ${name}${reason ? `: ${reason}` : ''}`,
-          command ? `Install ${command} and put it on PATH.` : 'Configure a usable provider for this engine.');
+        const guide = engineGuide(name);
+        const install = guide?.install[platformOf()];
+        const fix = !engine.command ? 'add a provider key with: npm run onboard'
+          : install ? `${install}, then ${guide!.signIn}`
+          : `install ${engine.command} and put it on PATH${guide ? ` (${guide.docs})` : ''}`;
+        (engine.command ? clis : builtIn).push({ status: reason ? 'fail' : 'ok', text: reason ? `${name}: ${reason}` : name, fix });
       }
+
       await runner.registry.probe();
+      const providers: Check[] = [];
+      const noKey: string[] = [];
       for (const p of runner.registry.list()) {
         const { status, lastError } = p.health;
-        const fix = status === 'disabled' ? `Remove ${p.id} from disabledProviders in config.json to enable it.`
-          : status === 'no-key' ? `Set ${p.missing.join(', ')} in the environment, .env or data/keys.json.`
-          : lastError?.kind === 'auth' ? 'Check or replace the provider key.'
-          : lastError?.kind === 'quota' ? 'Check the provider quota and replenish credits.'
-          : 'Check the provider endpoint and configuration.';
-        report(status === 'ok' ? 'OK' : status === 'no-key' ? 'MISSING' : 'ERROR', 'optional',
-          `provider ${p.id}: ${status}${lastError ? ` (${lastError.kind})` : ''}`, fix);
+        if (status === 'no-key') noKey.push(p.id);
+        else if (status === 'disabled') providers.push({ status: 'off', text: `${p.id}: disabled`, fix: 'remove it from disabledProviders in config.json to enable it' });
+        else providers.push({
+          status: status === 'ok' ? 'ok' : 'fail',
+          text: status === 'ok' ? p.id : `${p.id}: ${status}${lastError ? ` (${lastError.kind})` : ''}`,
+          fix: lastError?.kind === 'auth' ? 'check or replace the provider key'
+            : lastError?.kind === 'quota' ? 'check the provider quota and add credits'
+            : 'check the provider endpoint and configuration',
+        });
       }
-      for (const e of runner.registry.loadErrors) report('ERROR', 'optional', `plugin ${e.file}: ${e.message}`, 'Correct the plugin file.');
-      report(cfg.roots.every((r) => existsSync(r)) ? 'OK' : 'MISSING', 'required', `roots: ${cfg.roots.join(', ')}`, 'Set roots in config.json to existing directories.');
-      report(runner.repos.length > 0 ? 'OK' : 'MISSING', 'required', `${runner.repos.length} repos found`, 'Point roots at directories containing Git clones.');
-      report('OK', 'optional', cfg.codeIndex ? 'code index and MCP tools on' : 'code index off');
-      report('OK', 'optional', `data: ${cfg.home}`);
+      // Most people use a few of the providers, so the others share one line instead of burying the real failures.
+      if (noKey.length) providers.push({ status: 'off', text: `${noKey.length} without a key: ${noKey.join(', ')}`, fix: 'to add a key, run: npm run onboard' });
+      for (const e of runner.registry.loadErrors) providers.push({ status: 'fail', text: `plugin ${e.file}: ${e.message}`, fix: 'correct the plugin file' });
+
+      const configFix = 'set "roots" in config.json to the folders that hold your git clones, or run: npm run onboard';
+      const found = runner.repos.length;
+      const projects: Check[] = [
+        ...cfg.roots.map((r): Check => (existsSync(r) ? { status: 'ok', required: true, text: `Folder: ${r}` } : { status: 'fail', required: true, text: `Folder not found: ${r}`, fix: configFix })),
+        { status: found ? 'ok' : 'fail', required: true, text: `${found} ${found === 1 ? 'project' : 'projects'} found`, fix: configFix },
+      ];
+
+      const { text, ok } = formatReport([
+        { title: 'System', checks: system },
+        { title: 'Configuration', checks: [checkConfig(cfg.home), { status: cfg.codeIndex ? 'ok' : 'off', text: cfg.codeIndex ? 'Code index and MCP tools are on' : 'Code index is off' }] },
+        { title: 'Projects', checks: projects },
+        { title: 'AI CLIs', checks: clis },
+        { title: 'Built-in engines', checks: builtIn },
+        { title: 'Providers', checks: providers },
+      ]);
+      console.log(text);
+      if (!ok) process.exitCode = 1;
       break;
     }
     default:

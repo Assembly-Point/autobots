@@ -102,18 +102,28 @@ Then check everything:
 npm run doctor
 ```
 
-Each line says `OK`, `MISSING` or `ERROR`, and every line that is not OK says how to fix it. Only Node, Git and your project folders are required.
+Each line starts with ✓ (fine), ✗ (failed, with the fix after the →) or - (an extra you have not set up). Failures marked `(optional)` do not stop autobots.
 
 ```text
-OK      [required] node 22.18.0
-OK      [required] git on PATH
-OK      [optional] gh on PATH (CI tasks and pull requests)
-OK      [optional] engine claude
-MISSING [optional] engine codex: `codex` is not installed or not on PATH | Fix: Install codex and put it on PATH.
-OK      [optional] provider groq: ok
-OK      [required] roots: /home/you/code
-OK      [required] 12 repos found
+System
+  ✓ Node 22.18.0
+  ✓ git is installed
+  ✓ gh is installed
+  ✓ gh is signed in
+  ✓ Port 4790 is free
+  ✓ 120.4 GB free on the disk holding /home/you/code/autobots/data
+
+Projects
+  ✓ Folder: /home/you/code
+  ✓ 12 projects found
+
+AI CLIs
+  ✓ claude
+  ✗ codex: `codex` is not installed or not on PATH (optional) → npm install -g @openai/codex   (or run ./setup.sh), then run "codex login" in a terminal (a ChatGPT plan or an OpenAI API key)
+
+✓ Ready: every required check passed. 1 optional check failed.
 ```
+The full report also has sections for the configuration, the built-in engines and the providers.
 
 ## 5. Your first task
 
