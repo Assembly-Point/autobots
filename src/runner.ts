@@ -565,8 +565,13 @@ export class Runner {
 
   // ───────────── scheduling ─────────────
 
+  /** The engines autobots tries on a project, in order. */
+  enginesFor(repo: Repo): string[] {
+    return repo.engines ?? [...new Set([...this.cfg.engines.order, ...Object.keys(this.cfg.engines.custom)])];
+  }
+
   private engineOrder(task: Task, repo: Repo): string[] {
-    const base = repo.engines ?? [...new Set([...this.cfg.engines.order, ...Object.keys(this.cfg.engines.custom)])];
+    const base = this.enginesFor(repo);
     return task.engine ? [task.engine, ...base.filter((e) => e !== task.engine)] : base;
   }
 

@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-10
+- Terminal setup ends with the list of detected projects, each with its path and the AI tool that will work on it, or what to do next when none is found.
+  fr: La configuration dans le terminal se termine par la liste des projets détectés, avec le chemin et l'outil d'IA qui y travaillera, ou la marche à suivre si aucun n'est trouvé.
 - Subscriptions cards: the weekly and 5-hour usage bars now sit together under the headline, in the same format.
   fr: Cartes Abonnements : les barres d'utilisation de la semaine et des 5 heures sont maintenant côte à côte sous le titre, avec le même format.
 - Subscriptions page: account emails and chart labels no longer get cut off or overlap, the forecast headline stands out more, and the usage line is easier to follow.
