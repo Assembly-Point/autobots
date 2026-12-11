@@ -5,6 +5,7 @@ import { newTask } from '../dialogs/new-task.js';
 import { api, hosted } from '../lib/api.js';
 import { act, toast } from '../lib/dialog.js';
 import { $, h } from '../lib/dom.js';
+import { copyForAiBtn } from '../lib/error-report.js';
 import { fmtKB } from '../lib/format.js';
 import { spinner } from '../lib/progress.js';
 import { watchTasks } from '../lib/task-notify.js';
@@ -146,7 +147,7 @@ export function boot() {
     loader.stop(false);
     // 401 swaps in the login form (no #view), so only show the error when the page is still there.
     if ($('#view') && !S) $('#nav')?.replaceChildren();
-    if ($('#view') && !S) $('#view').replaceChildren(h('div', { class: 'box' }, h('div', { class: 'empty err' }, `Could not load the runner state (${e.message}). Retrying as the connection comes back… `, h('button', { class: 'btn sm', type: 'button', onclick: showConnHelp }, 'Why? How to fix'))));
+    if ($('#view') && !S) $('#view').replaceChildren(h('div', { class: 'box' }, h('div', { class: 'empty err' }, `Could not load the runner state (${e.message}). Retrying as the connection comes back… `, h('button', { class: 'btn sm', type: 'button', onclick: showConnHelp }, 'Why? How to fix'), copyForAiBtn(() => ({ message: e.message, doing: 'opening the dashboard', expected: 'the project list to load', file: 'src/routes (GET /api/state)' })))));
   };
   const listen = () => {
     refresh.disabled = !$('#view');

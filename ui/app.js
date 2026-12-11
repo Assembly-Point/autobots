@@ -6,8 +6,11 @@ import { boot } from './shell/boot.js';
 import './lib/context-menu.js';
 import './lib/brand-blink.js';
 import './lib/splash.js';
+import { installErrorCapture } from './lib/error-report.js';
+import { toast } from './lib/dialog.js';
 
 // The catalog loads first so the very first render is already translated.
+installErrorCapture(toast);
 await initI18n();
 boot();
 // Lets the dashboard install as an app (needs localhost or HTTPS; elsewhere there is no service worker and nothing changes).

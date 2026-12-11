@@ -2,6 +2,7 @@
 // Talking to the runner: api() for every request, the thin busy bar, the hosted-copy flag and the sign-in form.
 import { toast } from './dialog.js';
 import { $, h } from './dom.js';
+import { noteApiError } from './error-report.js';
 
 // ───────── api ─────────
 // Requests in flight drive the thin bar under the header. It appears only if a request takes over 150 ms.
@@ -53,8 +54,16 @@ export async function api(path, body, progress) {
       }
       try { j = JSON.parse(await new Blob(parts).text()); } catch { j = {}; }
     } else j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error?.message || `HTTP ${r.status}`);
+    if (!r.ok) {
+      const e = Object.assign(new Error(j.error?.message || `HTTP ${r.status}`), { report: { status: r.status, method: body !== undefined ? 'POST' : 'GET', url: path, body: JSON.stringify(j).slice(0, 2000), code: j.error?.code } });
+      noteApiError(e);
+      throw e;
+    }
     return j;
+  } catch (e) {
+    // A network failure (the runner is down) never reaches the !r.ok branch: note it here too.
+    if (e instanceof TypeError) noteApiError(Object.assign(e, { report: { method: body !== undefined ? 'POST' : 'GET', url: path } }));
+    throw e;
   } finally {
     inflight--;
     busyBar();

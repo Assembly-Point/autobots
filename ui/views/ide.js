@@ -5,6 +5,7 @@
 import { api } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
 import { toast } from '../lib/dialog.js';
+import { copyForAiBtn } from '../lib/error-report.js';
 import { h, ico } from '../lib/dom.js';
 import { md } from '../lib/markdown.js';
 import { codeLine, langOf } from '../lib/syntax.js';
@@ -309,7 +310,7 @@ export function ideView() {
     if (!isAuto) for (const b of alts) if (b.id !== autoPick()?.id) fix.push(h('button', { class: 'btn sm', type: 'button', onclick: () => retryWith(text, b.id) }, `Try ${pretty(b)}`));
     if (unavailable) fix.push(h('button', { class: 'btn sm', type: 'button', onclick: () => { location.hash = '#providers'; } }, 'Open Providers'));
     if (!alts.length && !autoPick()) fix.push(h('button', { class: 'btn sm', type: 'button', onclick: () => { location.hash = '#onboarding'; } }, 'Open Setup'));
-    const copy = h('button', { class: 'btn sm', type: 'button', onclick: () => navigator.clipboard?.writeText(raw).then(() => toast('Copied')) }, 'Copy error');
+    const copy = copyForAiBtn(() => ({ message: raw, doing: text ? `asking an AI backend in the IDE chat: "${text.slice(0, 200)}"` : 'chatting in the IDE', expected: 'an answer from the model', file: 'src/ask.ts' }));
     return h('div', { class: 'ide-err' },
       h('div', { class: 'ide-err-h' }, ico('error'), h('b', null, unavailable ? `${failed ? pretty(failed) : 'This backend'} can't answer right now` : 'This turn failed')),
       h('div', { class: 'ide-err-m' }, raw),

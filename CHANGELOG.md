@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+- Every error now shows on screen with a Copy for AI button that copies a ready-to-paste prompt (what happened, the error, the app version and the last actions, with secrets removed). Errors that used to appear only in the console now show a message too.
+  fr: Chaque erreur s'affiche maintenant à l'écran avec un bouton Copier pour l'IA qui copie une consigne prête à coller (ce qui s'est passé, l'erreur, la version de l'application et les dernières actions, sans secrets). Les erreurs qui n'apparaissaient que dans la console affichent maintenant un message.
+
 ## 2026-12-10
 - Settings has an About section (version, commit, build time, start time), and there are now Status and Changelog pages at `/status/` and `/changelog/`. The API is described in `docs/openapi.json` (also at `/api/openapi.json`), pages carry OpenGraph tags, and `launch.bat` starts the dashboard.
   fr: Les Réglages ont une section À propos (version, commit, heure de compilation, heure de démarrage), et les pages État et Journal des changements existent à `/status/` et `/changelog/`. L'API est décrite dans `docs/openapi.json` (aussi à `/api/openapi.json`), les pages portent des balises OpenGraph et `launch.bat` démarre le tableau de bord.
