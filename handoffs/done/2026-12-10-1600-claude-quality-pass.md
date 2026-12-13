@@ -1,3 +1,8 @@
+---
+status: done
+completed: 2026-12-10T16:00:00Z
+---
+
 # Quality pass (vvd:ensure-high-quality)
 
 ## Asked
