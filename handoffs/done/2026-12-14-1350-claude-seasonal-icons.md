@@ -1,3 +1,7 @@
+---
+status: done
+---
+
 # Seasonal tab and home-screen icons
 - **Agent:** claude (Sonnet 5.5)
 - **Asked at:** 2026-12-11 (resumed 2026-12-14 13:50)

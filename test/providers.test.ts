@@ -94,7 +94,7 @@ function plugin(p: Record<string, unknown>): string {
 }
 
 // Credentials come from env first; keep the test independent of the developer's shell.
-const ENV = ['GROQ_API_KEY', 'CLOUDFLARE_AI_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'];
+const ENV = ['GROQ_API_KEY', 'CLOUDFLARE_AI_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'GEMINI_API_KEY', 'GOOGLE_API_KEY'];
 const savedEnv = Object.fromEntries(ENV.map((k) => [k, process.env[k]]));
 
 before(async () => {

@@ -1,3 +1,7 @@
+---
+status: done
+---
+
 # AI gateway: autobots as the one AI endpoint for other tools
 
 ## Task

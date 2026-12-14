@@ -1,3 +1,7 @@
+---
+status: done
+---
+
 # Show detected projects after onboarding
 - **Agent:** claude (Opus 5.5)
 - **Asked at:** 2026-12-10 16:27

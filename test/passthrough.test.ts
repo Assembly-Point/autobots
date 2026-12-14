@@ -22,6 +22,8 @@ const listen = (server: Server) => new Promise<string>((resolve) => {
 });
 
 before(async () => {
+  // A shell with AI Horde turned on must not make these tests call it.
+  delete process.env.AUTOBOTS_AI_HORDE;
   upstream = createServer(async (req, res) => {
     if (req.url?.startsWith('/v1/stream')) {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
