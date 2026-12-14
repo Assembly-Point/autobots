@@ -112,6 +112,14 @@ test('worker: UI files are served from assets after sign-in, with a CSP on the p
   for (const icon of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) assert.equal(await (await handle(get(`/autobots/${icon}`), e)).text(), `asset /${icon}`);
 });
 
+test('worker: the holiday icons are public like the other icons, and nothing else in that folder is', async () => {
+  const e = env();
+  for (const icon of ['christmas-180.png', 'halloween-32.png']) assert.equal(await (await handle(get(`/autobots/seasonal/${icon}`), e)).text(), `asset /seasonal/${icon}`);
+  for (const other of ['/autobots/seasonal/', '/autobots/seasonal/notes.txt', '/autobots/seasonal/a/b-180.png', '/autobots/seasonal/christmas-512.png']) {
+    assert.equal((await handle(get(other, { accept: 'text/html' }), e)).status, 401, other);
+  }
+});
+
 test('worker: the bare workers.dev host redirects page reads to /autobots', async () => {
   const r = await handle(new Request('https://autobots-dashboard.x.workers.dev/api/state'), env());
   assert.equal(r.status, 308);

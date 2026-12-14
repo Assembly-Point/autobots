@@ -3,6 +3,8 @@
 ## 2026-12-14
 - Images can now be made for free: the gateway's image endpoint tries Cloudflare, then Pollinations (and AI Horde if you set `AUTOBOTS_AI_HORDE=1`) before any paid provider.
   fr: Les images peuvent maintenant être créées gratuitement : la passerelle essaie Cloudflare, puis Pollinations (et AI Horde si vous réglez `AUTOBOTS_AI_HORDE=1`) avant tout fournisseur payant.
+- The tab icon and the iPhone home-screen icon wear a hat and small accents around New Year, Valentine's Day, St. Patrick's Day, Easter, Halloween and Christmas, then go back to the plain robot. Preview one by adding `?season=halloween` to the address.
+  fr: L'icône de l'onglet et celle de l'écran d'accueil de l'iPhone portent un chapeau et de petits accents autour du jour de l'An, de la Saint-Valentin, de la Saint-Patrick, de Pâques, d'Halloween et de Noël, puis redeviennent le robot habituel. Pour en voir une, ajoutez `?season=halloween` à l'adresse.
 
 ## 2026-12-11
 - Local models no longer pile up on your computer: Ollama, LM Studio and Bionic calls now share one queue (one at a time, with a short rest between calls), wait while the CPU or memory is nearly full, and go to a free hosted provider when the queue is long. Paid providers are never used for this. Tune it with `localModels` in the config; the Requests page shows the queue.
