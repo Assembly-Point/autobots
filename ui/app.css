@@ -1630,3 +1630,4 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .ideas-view .idea-meta { font-size: var(--fs-sm); }
 .ptools .grow { white-space: nowrap; }
 .pov-why { margin: 8px 0 0; font-size: var(--fs-md); }
+.toast .copy-ai { flex: none; }

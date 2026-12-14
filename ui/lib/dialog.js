@@ -2,6 +2,7 @@
 // askDialog() (our own confirm and prompt), toast() notices, and act() for fire-and-report requests.
 import { api } from './api.js';
 import { $, h, ico } from './dom.js';
+import { copyForAiBtn } from './error-report.js';
 
 /**
  * @typedef {object} AskField
@@ -116,6 +117,7 @@ export function toast(msg, err = false, action) {
   const t = h('div', { class: `toast${err ? ' err' : ''}${action ? ' has-act' : ''}`, role: err ? 'alert' : 'status' },
     ico(err ? 'failed' : 'check', 'toast-ico', 16), h('span', { class: 'toast-msg' }, msg),
     action ? h('button', { type: 'button', class: 'btn sm toast-act', onclick: () => (t.remove(), action.run()) }, action.icon ? ico(action.icon, '', 12) : null, action.label) : null,
+    err ? copyForAiBtn(() => ({ message: msg })) : null,
     h('button', { type: 'button', class: 'toast-x', title: 'Dismiss', 'aria-label': 'Dismiss', onclick: () => t.remove() }, ico('close', '', 12)));
   $('#toasts').append(t);
   // After a while it blurs and fades out; hovering (or focusing) it brings it back and restarts the wait. Once faded it is removed.

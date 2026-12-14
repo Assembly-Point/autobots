@@ -3,6 +3,8 @@
 ## 2026-12-11
 - Local models no longer pile up on your computer: Ollama, LM Studio and Bionic calls now share one queue (one at a time, with a short rest between calls), wait while the CPU or memory is nearly full, and go to a free hosted provider when the queue is long. Paid providers are never used for this. Tune it with `localModels` in the config; the Requests page shows the queue.
   fr: Les modèles locaux n'accaparent plus votre ordinateur : les appels à Ollama, LM Studio et Bionic partagent une seule file (un à la fois, avec une courte pause), attendent quand le processeur ou la mémoire est presque plein, et passent à un fournisseur gratuit en ligne quand la file s'allonge. Les fournisseurs payants ne servent jamais à cela. Réglage : `localModels` dans la configuration ; la page Requêtes montre la file.
+- Every error now shows on screen with a Copy for AI button that copies a ready-to-paste prompt (what happened, the error, the app version and the last actions, with secrets removed). Errors that used to appear only in the console now show a message too.
+  fr: Chaque erreur s'affiche maintenant à l'écran avec un bouton Copier pour l'IA qui copie une consigne prête à coller (ce qui s'est passé, l'erreur, la version de l'application et les dernières actions, sans secrets). Les erreurs qui n'apparaissaient que dans la console affichent maintenant un message.
 
 ## 2026-12-10
 - Settings has an About section (version, commit, build time, start time), and there are now Status and Changelog pages at `/status/` and `/changelog/`. The API is described in `docs/openapi.json` (also at `/api/openapi.json`), pages carry OpenGraph tags, and `launch.bat` starts the dashboard.
