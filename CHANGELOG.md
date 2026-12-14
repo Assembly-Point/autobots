@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14
+- Images can now be made for free: the gateway's image endpoint tries Cloudflare, then Pollinations (and AI Horde if you set `AUTOBOTS_AI_HORDE=1`) before any paid provider.
+  fr: Les images peuvent maintenant être créées gratuitement : la passerelle essaie Cloudflare, puis Pollinations (et AI Horde si vous réglez `AUTOBOTS_AI_HORDE=1`) avant tout fournisseur payant.
+
 ## 2026-12-11
 - Local models no longer pile up on your computer: Ollama, LM Studio and Bionic calls now share one queue (one at a time, with a short rest between calls), wait while the CPU or memory is nearly full, and go to a free hosted provider when the queue is long. Paid providers are never used for this. Tune it with `localModels` in the config; the Requests page shows the queue.
   fr: Les modèles locaux n'accaparent plus votre ordinateur : les appels à Ollama, LM Studio et Bionic partagent une seule file (un à la fois, avec une courte pause), attendent quand le processeur ou la mémoire est presque plein, et passent à un fournisseur gratuit en ligne quand la file s'allonge. Les fournisseurs payants ne servent jamais à cela. Réglage : `localModels` dans la configuration ; la page Requêtes montre la file.

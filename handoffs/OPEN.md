@@ -19,3 +19,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-09 claude: table rules (design skill section 12): `ui/views/projects/table.js` not checked for icons, sort, search and editable columns. Check with `grep -n "sort\|search\|hide" ui/views/projects/table.js`.
 
 2026-12-11 claude: disk load is not read by the local gate (memory is the proxy). Add a Windows disk-queue reading (typeperf) to src/machine.ts and feed it to loadOf in src/providers/localgate.ts.
+2026-12-14 claude: free images: the saved Pollinations key gets HTTP 401 on image generation (replace it from https://enter.pollinations.ai/keys); AI Horde never called live; OpenRouter, NVIDIA and SiliconFlow image free tiers not verified; `gateway` config (imageChain, freeImages) is not loaded by `Config`.

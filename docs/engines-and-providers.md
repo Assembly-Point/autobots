@@ -157,6 +157,18 @@ export default {
 
 Optional fields: `keyless`, `urlVar` and `modelVar` (variables that override the URL or model), `autoModel` (ask the server which model is loaded), `fallbackModels`, `pingPath`, `extraBody`, `headers`. A plugin with a built-in's `id` replaces it. A plugin that fails to load is reported by `npm run doctor` and on the dashboard; nothing else stops.
 
+## Free image providers
+
+`POST /ai/v1/images/generations` tries these in order, then OpenAI, xAI or Gemini if one has a key. The answer is always `{ "data": [{ "b64_json": "..." }] }`, and the `x-autobots-image-provider` header says who made it.
+
+| Provider | Model | Needs | Free allowance |
+|---|---|---|---|
+| Cloudflare Workers AI | FLUX.1 schnell | `CLOUDFLARE_AI_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | daily neuron allowance |
+| Pollinations | FLUX.1 schnell | `POLLINATIONS_API_KEY` | free pollen grant |
+| AI Horde | chosen by the volunteer | `AUTOBOTS_AI_HORDE=1` (optional `AI_HORDE_API_KEY`) | free, slow without an account |
+
+AI Horde is off unless you turn it on: your prompt runs on a stranger's computer. To use a paid provider instead, name a paid model (`gpt-image-1`, ...) in the request.
+
 ## Usage limits and spend caps
 
 The **Providers** tab shows the subscription accounts behind the engines and how much of each usage window is used (for example Claude's 5-hour and 7-day windows), refreshed every 5 minutes.

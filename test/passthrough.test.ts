@@ -14,6 +14,9 @@ let proxyBase: string;
 /** Set per test: what the proxy does with the request. */
 let handle: (req: IncomingMessage, res: ServerResponse) => unknown = () => {};
 
+/** JSON answers of the fake image backends, by path. */
+let fakes: Record<string, () => unknown> = {};
+
 const listen = (server: Server) => new Promise<string>((resolve) => {
   server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${(server.address() as AddressInfo).port}`));
 });
@@ -28,6 +31,9 @@ before(async () => {
       res.end('data: [DONE]\n\n');
       return;
     }
+    const fake = fakes[req.url ?? ''];
+    if (fake) return void res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(fake()));
+    if (/^\/(cf|poll|horde)\//.test(req.url ?? '')) return void res.writeHead(500).end('down');
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
     res.writeHead(201, { 'content-type': 'application/json', 'x-upstream': 'yes' });
@@ -103,7 +109,7 @@ describe('passthrough', () => {
 });
 
 describe('image routes', () => {
-  it('sends images to the OpenAI-style provider with a key, OpenAI first', async () => {
+  it('relays to the paid image provider when no free backend is set up, skipping providers that make no images', async () => {
     const registry = fakeRegistry([
       { id: 'local', baseUrl: 'http://localhost:1234/v1', key: '' },
       { id: 'groq', baseUrl: `${upstreamBase}/groq/v1`, key: 'groq-key', priority: 40 },
@@ -119,13 +125,58 @@ describe('image routes', () => {
   });
 
   it('streams an edits request through when no body was read', async () => {
-    const registry = fakeRegistry([{ id: 'groq', baseUrl: `${upstreamBase}/v1`, key: 'groq-key' }]);
+    const registry = fakeRegistry([{ id: 'openai', baseUrl: `${upstreamBase}/v1`, key: 'openai-key' }]);
     handle = (req, res) => imageRoute(req, res, registry, 'edits');
     const res = await fetch(`${proxyBase}/ai/v1/images/edits`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"image":"x"}' });
     const seen = (await res.json()) as { url: string; body: string; headers: Record<string, string> };
     assert.equal(seen.url, '/v1/images/edits');
     assert.equal(seen.body, '{"image":"x"}');
-    assert.equal(seen.headers.authorization, 'Bearer groq-key');
+    assert.equal(seen.headers.authorization, 'Bearer openai-key');
+  });
+
+  const generate = () => fetch(`${proxyBase}/ai/v1/images/generations`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+  const free = () => fakeRegistry([
+    { id: 'pollinations', baseUrl: `${upstreamBase}/poll/v1`, key: 'po-key' },
+    { id: 'cloudflare', baseUrl: `${upstreamBase}/cf/ai/v1`, key: 'cf-key' },
+  ]);
+
+  it('makes images on Cloudflare first', async () => {
+    fakes = { '/cf/ai/run/@cf/black-forest-labs/flux-1-schnell': () => ({ result: { image: 'Q0Y=' } }) };
+    handle = (req, res) => imageRoute(req, res, free(), 'generations', '{"prompt":"a fox","n":2}');
+    const res = await generate();
+    assert.equal(res.headers.get('x-autobots-image-provider'), 'cloudflare');
+    assert.deepEqual(((await res.json()) as { data: unknown }).data, [{ b64_json: 'Q0Y=' }, { b64_json: 'Q0Y=' }]);
+  });
+
+  it('falls back to Pollinations, then answers 502 naming each failure', async () => {
+    fakes = { '/poll/v1/images/generations': () => ({ data: [{ b64_json: 'UE8=' }] }) };
+    handle = (req, res) => imageRoute(req, res, free(), 'generations', { prompt: 'a fox' });
+    const ok = await generate();
+    assert.equal(ok.headers.get('x-autobots-image-provider'), 'pollinations');
+    fakes = {};
+    const bad = await generate();
+    assert.equal(bad.status, 502);
+    assert.match(((await bad.json()) as { error: { message: string } }).error.message, /cloudflare: .*; pollinations: /);
+  });
+
+  it('queues on AI Horde when turned on, and returns its image', async () => {
+    fakes = {
+      '/horde/generate/async': () => ({ id: 'job1' }),
+      '/horde/generate/check/job1': () => ({ done: true }),
+      '/horde/generate/status/job1': () => ({ generations: [{ img: 'SEQ=' }] }),
+    };
+    handle = (req, res) => imageRoute(req, res, fakeRegistry([]), 'generations', { prompt: 'a fox' }, { horde: { url: `${upstreamBase}/horde`, pollMs: 1 } });
+    const res = await generate();
+    assert.deepEqual(((await res.json()) as { data: unknown }).data, [{ b64_json: 'SEQ=' }]);
+  });
+
+  it('goes straight to the paid provider for a paid model', async () => {
+    const registry = fakeRegistry([
+      { id: 'cloudflare', baseUrl: `${upstreamBase}/cf/ai/v1`, key: 'cf-key' },
+      { id: 'openai', baseUrl: `${upstreamBase}/v1`, key: 'openai-key' },
+    ]);
+    handle = (req, res) => imageRoute(req, res, registry, 'generations', { prompt: 'a fox', model: 'gpt-image-1' });
+    assert.equal(((await (await generate()).json()) as { url: string }).url, '/v1/images/generations');
   });
 
   it('answers 503 when no provider can make images', async () => {

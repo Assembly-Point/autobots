@@ -202,7 +202,7 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
         json(res, 200, { object: 'list', data });
       },
     },
-    // Images and the provider passthroughs of vvd-ai-proxy: the raw body goes to the provider unchanged.
+    // Images (free backends first, see src/images.ts) and the provider passthroughs of vvd-ai-proxy.
     { method: 'POST', path: '/ai/v1/images/generations', handle: ({ req, res, raw }) => imageRoute(req, res, r.registry, 'generations', raw) },
     { method: 'POST', path: '/ai/v1/images/edits', handle: ({ req, res, raw }) => imageRoute(req, res, r.registry, 'edits', raw) },
     { method: 'GET', path: /^\/anthropic\//, handle: ({ req, res, raw }) => anthropicPassthrough(req, res, r.registry, raw) },

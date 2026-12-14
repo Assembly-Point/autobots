@@ -2,6 +2,7 @@ import { once } from 'node:events';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
 import { json } from './http.ts';
+import { freeBackends, type ImageOptions, type ImageRequest } from './images.ts';
 import type { Registry } from './providers/registry.ts';
 
 // Passthrough routes ported from vvd-ai-proxy (app/main.py: _forward, _with_key, the /openai, /gemini and /anthropic
@@ -146,22 +147,54 @@ export async function geminiPassthrough(req: IncomingMessage, res: ServerRespons
   });
 }
 
+/** The request as the free backends read it; undefined when it is not a JSON request they can serve. */
+function imageRequest(body: RequestBody | undefined): ImageRequest | undefined {
+  try {
+    const o = (typeof body === 'string' || body instanceof Uint8Array ? JSON.parse(Buffer.from(body).toString()) : body) as Record<string, unknown> | undefined;
+    // A caller who names a paid model wants that model.
+    if (typeof o?.prompt !== 'string' || !o.prompt.trim() || /^(gpt-|dall-e|grok|imagen|gemini)/i.test(String(o.model ?? ''))) return undefined;
+    return { prompt: o.prompt, n: Math.min(4, Math.max(1, Math.trunc(Number(o.n)) || 1)), ...(/^\d+x\d+$/.test(String(o.size)) ? { size: String(o.size) } : {}) };
+  } catch {
+    return undefined;
+  }
+}
+
 /**
- * `/ai/v1/images/generations` or `/ai/v1/images/edits`: relayed to the first provider (OpenAI first, then priority order)
- * that has an OpenAI-style base URL and a key. Answers 503 when no provider can make images.
+ * `/ai/v1/images/generations`: the free backends first (src/images.ts), each failure falling to the next, then the
+ * first of OpenAI, xAI and Gemini that has a key. `/ai/v1/images/edits` only does the
+ * latter. Answers 503 when no provider can make images.
  */
-export async function imageRoute(req: IncomingMessage, res: ServerResponse, registry: Registry | undefined, kind: 'generations' | 'edits', body?: RequestBody): Promise<void> {
-  // `usable()` is sorted by priority; a stable sort then moves OpenAI to the front.
-  const candidates = (registry?.usable() ?? [])
-    .filter((p) => p.key && /^https?:\/\//.test(p.baseUrl))
-    .sort((a, b) => Number(b.id === 'openai') - Number(a.id === 'openai'));
-  const p = candidates[0];
-  if (!p) {
-    return json(res, 503, { error: { message: 'no provider can make images: add an OpenAI-style key (e.g. OPENAI_API_KEY)', type: 'autobots_error', code: 'no_image_provider' } });
+export async function imageRoute(req: IncomingMessage, res: ServerResponse, registry: Registry | undefined, kind: 'generations' | 'edits', body?: RequestBody, options: ImageOptions = {}): Promise<void> {
+  const usable = registry?.usable() ?? [];
+  // Only these have OpenAI-style image routes, whatever else has a key.
+  const paid = ['openai', 'xai', 'gemini'].map((id) => usable.find((p) => p.id === id && p.key && /^https?:\/\//.test(p.baseUrl))).find(Boolean);
+
+  const request = kind === 'generations' ? imageRequest(body) : undefined;
+  const failed: string[] = [];
+  if (request) {
+    const ac = new AbortController();
+    res.on('close', () => {
+      if (!res.writableFinished) ac.abort();
+    });
+    for (const backend of freeBackends(usable, options)) {
+      try {
+        const images = await backend.generate(request, ac.signal);
+        res.setHeader('x-autobots-image-provider', backend.id);
+        return json(res, 200, { created: Math.floor(Date.now() / 1000), data: images.map((b64_json) => ({ b64_json })) });
+      } catch (e) {
+        if (ac.signal.aborted) return void res.end();
+        failed.push(`${backend.id}: ${(e as Error).message}`);
+      }
+    }
+  }
+
+  if (!paid) {
+    if (failed.length) return json(res, 502, { error: { message: `no free image backend answered (${failed.join('; ')})`, type: 'autobots_error', code: 'image_failed' } });
+    return json(res, 503, { error: { message: 'no provider can make images: add a Cloudflare or Pollinations key (free), or OPENAI_API_KEY', type: 'autobots_error', code: 'no_image_provider' } });
   }
   await passthrough(req, res, {
-    upstream: `${p.baseUrl.replace(/\/+$/, '')}/images/${kind}`,
-    headers: { authorization: `Bearer ${p.key}` },
+    upstream: `${paid.baseUrl.replace(/\/+$/, '')}/images/${kind}`,
+    headers: { authorization: `Bearer ${paid.key}` },
     ...(body !== undefined ? { body } : {}),
   });
 }

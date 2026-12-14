@@ -14,7 +14,7 @@ Every request is recorded in a live journal, so you can see what is running, wha
 | `GET /api/requests/stream` | Server-sent events: `snapshot`, `start`, `note`, `done`. |
 | `GET /api/graph` | The map behind the Carte tab: callers, providers, and the traffic between them today. |
 | `POST /ai/v1/chat/completions` | Same as `/v1/chat/completions`: the path vvd-ai-proxy used. |
-| `POST /ai/v1/images/generations`, `/ai/v1/images/edits` | Image generation and edits, sent to the first provider that can do images (OpenAI first). |
+| `POST /ai/v1/images/generations`, `/ai/v1/images/edits` | Image generation and edits. Generation tries the [free image providers](engines-and-providers.md#free-image-providers) first, then OpenAI, xAI or Gemini; edits only use the latter. |
 | `/anthropic/*`, `/gemini/*` | Passthrough to the Anthropic and Gemini APIs, with the key held by autobots. |
 | `GET /api/budgets`, `POST /api/budgets/<app>` | Spend limits per app, warn only. Body `{"monthly_usd", "daily_usd"}`; null removes one. |
 | `GET /api/credits`, `POST /api/credits/<provider>` | Estimated credit left per provider. Body `{"balance_usd", "warn_usd"}` after a top-up. |
