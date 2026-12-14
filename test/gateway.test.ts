@@ -170,6 +170,7 @@ describe('OpenAI-compatible endpoint', () => {
     const res = await post('/v1/chat/completions', { model: 'auto', messages: [{ role: 'user', content: 'say hi' }] }, { 'x-vvd-app': 'revue-de-presse' });
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('x-autobots-provider'), 'good');
+    assert.equal(res.headers.get('x-autobots-cost-usd'), null, 'no known price: no cost is claimed');
     const body = (await res.json()) as { choices: { message: { content: string } }[]; usage: { prompt_tokens: number } };
     assert.equal(body.choices[0]!.message.content, 'hello from good');
     assert.equal(body.usage.prompt_tokens, 7);

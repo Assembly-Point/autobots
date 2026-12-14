@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { json, type Call, type Route } from '../http.ts';
-import { costUsd, readOverrides } from '../pricing.ts';
+import { costUsd, priceFor, readOverrides } from '../pricing.ts';
 import { ProviderError, type ChatMessage } from '../providers/types.ts';
 import { appName, dayOf, preview } from '../requests.ts';
 import { buildGraph } from '../graph.ts';
@@ -162,7 +162,7 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
         ...(previews && (text || calls) ? { reply: preview(text ?? `[tool call: ${calls}]`) } : {}),
       });
       const payload = { id: newId(), created: Math.floor(Date.now() / 1000), model: usedModel, message: out.message, ...(tokensIn !== undefined ? { tokensIn } : {}), ...(tokensOut !== undefined ? { tokensOut } : {}) };
-      const headers = { 'x-autobots-provider': out.provider, 'x-autobots-request-id': entry.id };
+      const headers = { 'x-autobots-provider': out.provider, 'x-autobots-request-id': entry.id, ...(priceFor(out.provider, usedModel, overrides) ? { 'x-autobots-cost-usd': String(cost) } : {}) };
       if (!stream) return json(res, 200, completionBody(payload), headers);
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no', ...headers });
       for (const chunk of streamChunks({ ...payload, includeUsage })) res.write(`data: ${JSON.stringify(chunk)}\n\n`);
