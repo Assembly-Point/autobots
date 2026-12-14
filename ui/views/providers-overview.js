@@ -388,7 +388,7 @@ function improvement() {
   const testBtn = (p) => (S.hosted ? null : jobButton({ key: `probe:${p.id}`, label: 'Test now', cls: 'btn sm', expectMs: probeExpectMs(p.health), run: () => testProvider(p) }));
   const keyBtn = (p) => (p.signup && !S.hosted ? h('a', { class: 'btn sm', href: p.signup, target: '_blank', rel: 'noopener noreferrer' }, ico('key'), ' Get a key') : null);
   for (const p of S.providers) {
-    const hl = p.health, r = hist.get(p.id), icon = PROVIDER_ICONS[p.id] || '🔌';
+    const hl = p.health, r = hist.get(p.id), icon = PROVIDER_ICONS[p.id] || 'plug';
     const row = { kind: 'provider', id: p.id, icon, name: p.name };
     const kind = hl.lastError?.kind;
     if (hl.status === 'no-key' && !S.hosted) g.setup.push({ ...row, why: `Paste ${p.missing.join(', ')} below. It is saved to data/keys.json and tested right away.${p.limits ? ` Free tier: ${p.limits}.` : ''}`, form: providerKeyForm(p), acts: [keyBtn(p)] });
@@ -407,14 +407,14 @@ function improvement() {
   }
   for (const e of S.engines) {
     if (e.ready) continue;
-    const row = { kind: 'engine', id: e.name, icon: '⚙️', name: cap(e.name) };
+    const row = { kind: 'engine', id: e.name, icon: 'settings', name: cap(e.name) };
     if (e.holdUntil) g.wait.push({ ...row, until: e.holdUntil, why: `${(e.reason || 'paused').replace(/^paused: /, '')} · back ${fmtWhen(e.holdUntil, 'in')}`, acts: [] });
     else g.setup.push({ ...row, why: e.reason || 'Not available on this computer.', acts: [] });
   }
   const pausedEngines = new Set(g.wait.filter((x) => x.kind === 'engine').map((x) => x.id));
   for (const a of S.accounts || []) {
     if (pausedEngines.has(a.provider)) continue; // the engine's own line already says it is paused and when it is back
-    const row = { kind: null, icon: ACCOUNT_ICONS[a.provider] || '🔑', name: a.label };
+    const row = { kind: null, icon: ACCOUNT_ICONS[a.provider] || 'key', name: a.label };
     if (a.status === 'auth-required') { g.setup.push({ ...row, why: `Not signed in. Run node src/cli.ts signin ${a.provider}.`, acts: [] }); continue; }
     if (a.status !== 'ok') { g.fix.push({ ...row, why: a.error || 'Usage could not be read.', acts: [] }); continue; }
     const w = (a.windows || []).filter((x) => x.usedPercent != null && !(x.resetsAt && x.resetsAt <= t)).sort((x, y) => y.usedPercent - x.usedPercent)[0];
@@ -432,7 +432,7 @@ export function improvementSection() {
     h('div', { class: 'imp-how' }, how),
     items.length
       ? h('div', { class: 'imp-list' }, items.map((i) => h('div', { class: 'imp-row' },
-        h('span', { 'aria-hidden': 'true' }, i.icon),
+        ico(i.icon),
         h('div', { class: 'who' }, i.kind ? h('a', { href: '#providers', onclick: (e) => { e.preventDefault(); jumpTo(i.kind, i.id); } }, i.name) : h('b', null, i.name), h('span', { class: 'why' }, i.why), i.form || null),
         h('div', { class: 'acts' }, i.acts.filter(Boolean)))))
       : h('div', { class: 'imp-empty' }, empty));

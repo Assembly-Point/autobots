@@ -117,7 +117,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: var(--fs-md)/1.
 a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
 code, pre, .mono { font-family: var(--mono); font-size: var(--fs-xs); }
 button, input, textarea, select { font: inherit; color: inherit; }
-.ico { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ico { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .muted { color: var(--muted); } .sm { font-size: var(--fs-xs); }
 
 /* header */

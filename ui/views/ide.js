@@ -76,12 +76,12 @@ export function ideView() {
     try {
       const { entries } = await api(`/api/files/tree?repo=${q(st.repo)}&path=${q(path)}`);
       into.replaceChildren(...entries.map((e) => {
-        const row = h('button', { type: 'button', class: `ide-row${e.path === st.file ? ' on' : ''}`, style: `padding-left:${8 + depth * 12}px`, title: e.path }, e.dir ? (st.open.has(e.path) ? '▾ ' : '▸ ') : '· ', e.name);
+        const row = h('button', { type: 'button', class: `ide-row${e.path === st.file ? ' on' : ''}`, style: `padding-left:${8 + depth * 12}px`, title: e.path }, e.dir ? ico(st.open.has(e.path) ? 'chevDown' : 'chev', '', 14) : '· ', e.name);
         if (!e.dir) { row.onclick = () => openFile(e.path); return row; }
         const kids = h('div');
         row.onclick = async () => {
           if (st.open.has(e.path)) { st.open.delete(e.path); kids.replaceChildren(); } else { st.open.add(e.path); await loadDir(e.path, kids, depth + 1); }
-          row.firstChild.textContent = st.open.has(e.path) ? '▾ ' : '▸ ';
+          row.firstChild.replaceWith(ico(st.open.has(e.path) ? 'chevDown' : 'chev', '', 14));
         };
         if (st.open.has(e.path)) loadDir(e.path, kids, depth + 1);
         return h('div', null, row, kids);

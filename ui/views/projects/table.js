@@ -11,7 +11,7 @@ import { S, SWITCHES, switchOn } from '../../state.js';
 import { projectCards } from '../project.js';
 import { bulkOp, jobBanner, jobBtnLabel, pollJob, progBody } from './bulk.js';
 import { factCell, factsBar } from './facts.js';
-import { ARROW, GRIP, dragging, moveTo, saveOrder, startDrag, svg } from './order.js';
+import { dragging, moveTo, saveOrder, startDrag } from './order.js';
 import { switchCells } from './switches.js';
 import { menuButton } from '../../lib/popmenu.js';
 
@@ -200,7 +200,7 @@ export function paintStatus() {
   if (!statusBox || !statusBox.isConnected || dragging) return;
   buildStatus();
 }
-const orderBtn = (kind, label, onclick, disabled) => h('button', { type: 'button', class: 'btn sm icon', title: label, 'aria-label': label, disabled, onclick }, svg(ARROW[kind]));
+const orderBtn = (kind, label, onclick, disabled) => h('button', { type: 'button', class: 'btn sm icon', title: label, 'aria-label': label, disabled, onclick }, ico(kind === 'top' ? 'arrowTop' : kind === 'up' ? 'arrowUp' : 'arrowDown', '', 14));
 /** @type {[string, string[][]][]} */
 const COL_GROUPS = [
   ['Repository', REPO_COLS.map(([k, l]) => [k, l])],
@@ -339,7 +339,7 @@ function buildStatus() {
         if (to === undefined || e.metaKey || e.ctrlKey) return;
         e.preventDefault();
         moveTo(x.name, to);
-      } }, svg(GRIP, 16));
+      } }, ico('grip'));
     const tr = h('tr', { class: 'p-row' + (PS.sel.has(x.name) ? ' sel' : '') + (x.github?.archived ? ' archived' : '') + (x.repo.view?.status?.tone === 'bad' ? ' failing' : '') + (switchOn(x.repo, 'run') ? '' : ' paused'), 'data-name': x.name,
       onclick: (e) => {
         if (e.target.closest('a,button,input')) return;

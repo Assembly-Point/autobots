@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-14
+- Icons across the dashboard now come from the shared VVD set, and the emoji used for providers, engines and accounts are drawn icons too.
+  fr: Les icônes du tableau de bord proviennent maintenant de la collection VVD, et les émojis des fournisseurs, des moteurs et des comptes sont aussi des icônes dessinées.
 - Images can now be made for free: the gateway's image endpoint tries Cloudflare, then Pollinations (and AI Horde if you set `AUTOBOTS_AI_HORDE=1`) before any paid provider.
   fr: Les images peuvent maintenant être créées gratuitement : la passerelle essaie Cloudflare, puis Pollinations (et AI Horde si vous réglez `AUTOBOTS_AI_HORDE=1`) avant tout fournisseur payant.
 - The tab icon and the iPhone home-screen icon wear a hat and small accents around New Year, Valentine's Day, St. Patrick's Day, Easter, Halloween and Christmas, then go back to the plain robot. Preview one by adding `?season=halloween` to the address.

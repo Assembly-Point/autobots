@@ -280,7 +280,7 @@ export function progBody(r) {
     h('span', { class: `bar pg-bar${pct == null ? (over ? ' over' : ' ind') : ''}`, title: over ? 'Taking longer than usual, still working' : pct == null ? 'git gives no numbers for this step' : `${pct}% of this step` }, h('i', { style: over ? overDelay() : pct == null ? '' : `width:${pct}%` })),
     h('span', { class: 'pg-time' }, `${fmtDur(now - (r.startedAt ?? now))} elapsed · ${leftText(r.etaMs)}`));
   // The steps it already went through (sync and update have several), so a long one shows where it is.
-  return r.trail?.length ? h('span', null, line, h('span', { class: 'pg-trail muted sm' }, r.trail.map((t) => h('span', null, '✓ ', t)))) : line;
+  return r.trail?.length ? h('span', null, line, h('span', { class: 'pg-trail muted sm' }, r.trail.map((t) => h('span', null, ico('check', '', 14), ' ', t)))) : line;
 }
 /** The strip above the table: how many projects are done, how long it has run and how long is left. */
 export function jobBanner(job) {

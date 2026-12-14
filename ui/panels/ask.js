@@ -118,7 +118,7 @@ function answerCard(t) {
   const pick = t.pick || (t.merged ? 'merged' : t.answers[0]?.provider);
   const tabs = [];
   if (t.merged || t.status === 'merging') tabs.push(h('button', { type: 'button', class: 'at', 'aria-pressed': pick === 'merged' ? 'true' : 'false', disabled: !t.merged || null, title: t.merged ? `All answers merged into one by ${t.merged.provider}` : 'Merging the answers…', onclick: () => ((t.pick = 'merged'), drawAsk(true)) }, t.merged ? [ico('done', '', 14), ' Merged'] : [spinner(10), ' Merging']));
-  for (const a of t.answers) tabs.push(h('button', { type: 'button', class: 'at', 'aria-pressed': pick === a.provider ? 'true' : 'false', title: `${a.name} · ${a.model}`, onclick: () => ((t.pick = a.provider), drawAsk(true)) }, PROVIDER_ICONS[a.provider] ? `${PROVIDER_ICONS[a.provider]} ` : '', a.name, h('span', { class: 'muted' }, ` ${fmtMs(a.ms)}`)));
+  for (const a of t.answers) tabs.push(h('button', { type: 'button', class: 'at', 'aria-pressed': pick === a.provider ? 'true' : 'false', title: `${a.name} · ${a.model}`, onclick: () => ((t.pick = a.provider), drawAsk(true)) }, PROVIDER_ICONS[a.provider] ? [ico(PROVIDER_ICONS[a.provider], '', 14), ' '] : '', a.name, h('span', { class: 'muted' }, ` ${fmtMs(a.ms)}`)));
   for (const f of t.fails) tabs.push(h('span', { class: 'at bad', title: f.message }, ico('close', '', 14), ' ', S?.providers?.find((p) => p.id === f.provider)?.name || f.provider));
   const pending = asking ? (t.providers || []).filter((p) => !t.answers.some((a) => a.provider === p.id) && !t.fails.some((f) => f.provider === p.id)) : [];
   for (const p of pending) tabs.push(h('span', { class: 'at wait', title: `${p.name} · ${p.model}` }, spinner(10), ' ', p.name));

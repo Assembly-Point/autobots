@@ -111,3 +111,7 @@ Its tests live with the others (`test/worker.test.ts`).
 ## Releases
 
 See [Releasing](releasing.md).
+
+## Icons
+
+Icons come from [vvd-icons](https://github.com/AldeRoberge/vvd-icons). Draw or change one there, list it in `scripts/sync-icons.mjs`, then run `node scripts/sync-icons.mjs` (expects the repo next to this one, or set `VVD_ICONS`). Do not edit `ui/lib/icons.js` by hand.

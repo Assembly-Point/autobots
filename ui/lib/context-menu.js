@@ -2,10 +2,11 @@
 // The global right-click menu. Self-contained: importing it installs it.
 import { newTask } from '../dialogs/new-task.js';
 import { act, toast } from './dialog.js';
-import { $, ICONS, h, ico } from './dom.js';
+import { $, h, ico } from './dom.js';
+import { ICONS } from './icons.js';
 import { askToggle } from '../panels/ask.js';
 import { openTask } from '../panels/drawer.js';
-import { TAB_ICONS, navTabs, view } from '../shell/nav.js';
+import { navTabs, view } from '../shell/nav.js';
 import { S, task } from '../state.js';
 import { testProvider } from '../views/providers.js';
 import { THEMES, applyTheme, currentTheme } from '../views/settings.js';
@@ -14,38 +15,10 @@ import { THEMES, applyTheme, currentTheme } from '../views/settings.js';
 // Items: { label, icon, run, hint, danger, checked, current, sub: [items] } or { sep: true }.
 // Submenus open on hover, click, Enter, Space or →, and close on ← or Escape. Every item is reachable by keyboard.
 (() => {
-  const MENU_ICONS = {
-    copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/>',
-    external: '<path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/>',
-    link: '<path d="M6.8 9.2a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.9.9M9.2 6.8a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.9-.9"/>',
-    open: '<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M9.5 2.5v11M11.3 6h1.4M11.3 8.5h1.4"/>',
-    approve: '<circle cx="8" cy="8" r="6"/><path d="M5.2 8.3l2 2 3.7-4"/>',
-    retry: '<path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M12.5 1.8v2.7H9.8"/>',
-    cancel: '<circle cx="8" cy="8" r="6"/><path d="M5.7 5.7l4.6 4.6M10.3 5.7l-4.6 4.6"/>',
-    pr: '<circle cx="4" cy="3.5" r="1.6"/><circle cx="4" cy="12.5" r="1.6"/><circle cx="12" cy="12.5" r="1.6"/><path d="M4 5.1v5.8M12 10.9V6.5a2 2 0 0 0-2-2H7.5M9 3l-1.5 1.5L9 6"/>',
-    hash: '<path d="M6 2 4.5 14M11.5 2 10 14M2.5 5.5h11M2 10.5h11"/>',
-    text: '<path d="M2.5 4h11M2.5 8h11M2.5 12h7"/>',
-    key: '<circle cx="5" cy="11" r="3"/><path d="M7.2 8.8 13.5 2.5M11 5l2 2M12.5 3.5l1.5 1.5"/>',
-    test: '<path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/>',
-    tag: '<path d="M2 2.5h5.5l6.5 6.5-5 5-6.5-6.5z"/><circle cx="5" cy="5.5" r="1" fill="currentColor"/>',
-    plus: '<path d="M8 3v10M3 8h10"/>',
-    pause: '<path d="M5.5 3.5v9M10.5 3.5v9"/>',
-    play: '<path d="M4.5 2.8v10.4L13 8z"/>',
-    goto: '<circle cx="8" cy="8" r="6"/><path d="m10.6 5.4-1.5 3.7-3.7 1.5 1.5-3.7z"/>',
-    theme: '<circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/>',
-    contrast: '<circle cx="8" cy="8" r="2.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/>',
-    swatch: '<rect x="2.5" y="2.5" width="11" height="11" rx="3" fill="currentColor"/>',
-    reload: '<path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9l1.6 1.6M13.5 2.5v3.2h-3.2M13.5 8a5.5 5.5 0 0 1-9.4 3.9l-1.6-1.6M2.5 13.5v-3.2h3.2"/>',
-    check: '<path d="M3 8.5l3.2 3L13 4.5"/>',
-    more: '<path d="M6 3.5 10.5 8 6 12.5"/>',
-    ...TAB_ICONS,
-  };
   const svg = (k, cls) => {
     const s = document.createElement('span');
     s.className = cls;
     s.setAttribute('aria-hidden', 'true');
-    // Static, trusted strings only.
-    for (const [n, d] of Object.entries(MENU_ICONS)) if (n !== 'more') ICONS[n] ??= d;
     if (ICONS[k]) s.append(ico(k, '', 16));
     return s;
   };
@@ -116,7 +89,7 @@ import { THEMES, applyTheme, currentTheme } from '../views/settings.js';
     if (!items.length || !sel) {
       if (items.length) items.push({ sep: true });
       if (S) items.push({ label: 'New task', icon: 'plus', hint: 'C', run: () => newTask() });
-      if (S && !S.hosted) items.push({ label: 'Ask AI', icon: 'text', hint: 'A', run: () => askToggle(true) });
+      if (S && !S.hosted) items.push({ label: 'Ask AI', icon: 'sparkle', hint: 'A', run: () => askToggle(true) });
       // The read-only hosted copy hides the header's pause button, so the menu leaves it out too.
       if (S && !S.hosted) items.push({ label: S.computer.paused ? 'Resume work' : 'Pause work', icon: S.computer.paused ? 'play' : 'pause', run: () => $('#pause')?.click() });
       items.push({ label: 'Go to', icon: 'goto', sub: navTabs().map(([k, label]) => ({ label, icon: k, current: view.name === k, run: () => (location.hash = `#${k}`) })) });

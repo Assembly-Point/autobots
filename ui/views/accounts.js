@@ -8,7 +8,7 @@ import { cap, when } from '../lib/format.js';
 import { S } from '../state.js';
 
 // ───────── AI accounts and spend caps ─────────
-export const ACCOUNT_ICONS = { claude: '✳️', codex: '🌀', openai: '🌀', cursor: '🖱️', antigravity: '🪐' };
+export const ACCOUNT_ICONS = { claude: 'sparkle', codex: 'spiral', openai: 'spiral', cursor: 'cursor', antigravity: 'planet' };
 const SOURCE_NOTE = {
   cli: 'Read from the token the CLI saved on this computer (never refreshed by autobots).',
   api: 'Added from this page (Add account). Its sign-in is kept in data/tokens.json and can be removed here.',
@@ -31,7 +31,7 @@ function accountCard(a) {
   return h('div', { class: 'box', style: 'padding:10px 12px' },
     h('div', { class: 'row', style: 'border:0;padding:0 0 6px;gap:8px' },
       h('span', { class: `dot ${st}`, style: 'margin:0' }),
-      h('span', { 'aria-hidden': 'true' }, ACCOUNT_ICONS[a.provider] || '🔑'),
+      h('span', { 'aria-hidden': 'true' }, ico(ACCOUNT_ICONS[a.provider] || 'key')),
       h('b', { class: 'grow' }, a.label),
       a.plan ? h('span', { class: 'label' }, a.plan) : null,
       h('span', { class: 'label', title: SOURCE_NOTE[a.source] || '' }, a.source),

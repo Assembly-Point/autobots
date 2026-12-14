@@ -61,16 +61,17 @@ export const switchOn = (r, k) => r.switches?.[k] !== false;
  * `api` and `bionic` are both autobots' own agent loop (file tools, code search, tests); they differ in which models they call.
  */
 const ENGINES = {
-  claude: { icon: '✳️', name: 'Claude Code', what: 'Anthropic’s CLI on this computer' },
-  codex: { icon: '📘', name: 'Codex', what: 'OpenAI’s CLI on this computer' },
-  antigravity: { icon: '🪐', name: 'Antigravity', what: 'Google’s CLI on this computer' },
-  bionic: { icon: '🖥️', name: 'Bionic', what: 'built-in agent on this computer’s own model' },
-  api: { icon: '🌐', name: 'Autobots agent', what: 'built-in agent on the model providers below' },
-  outside: { icon: '🤝', name: 'Fixed outside autobots', what: 'a fix from a copied prompt, found by its Autobots-Task line' },
+  claude: { icon: 'sparkle', name: 'Claude Code', what: 'Anthropic’s CLI on this computer' },
+  codex: { icon: 'spiral', name: 'Codex', what: 'OpenAI’s CLI on this computer' },
+  antigravity: { icon: 'planet', name: 'Antigravity', what: 'Google’s CLI on this computer' },
+  bionic: { icon: 'monitor', name: 'Bionic', what: 'built-in agent on this computer’s own model' },
+  api: { icon: 'globe', name: 'Autobots agent', what: 'built-in agent on the model providers below' },
+  outside: { icon: 'handshake', name: 'Fixed outside autobots', what: 'a fix from a copied prompt, found by its Autobots-Task line' },
 };
-export const engineInfo = (id) => ENGINES[id] || { icon: '🛠️', name: id ? id[0].toUpperCase() + id.slice(1) : '?', what: 'custom command' };
+export const engineInfo = (id) => ENGINES[id] || { icon: 'tool', name: id ? id[0].toUpperCase() + id.slice(1) : '?', what: 'custom command' };
 export const engineName = (id) => engineInfo(id).name;
 
-export const PROVIDER_ICONS = { bionic: '🖥️', groq: '⚡', cerebras: '🧠', nvidia: '🟩', gemini: '✨', mistral: '🌬️', zai: '🔷',openrouter: '🔀', cloudflare: '☁️', deepseek: '🐋', ollama: '🦙', ollamacloud: '🦙', modelscope: '🔭', siliconflow: '🪨', requesty: '🧭', meganova: '🌟', pollinations: '🐝', github: '🐙' };
+/** vvd-icons names, drawn with ico(). */
+export const PROVIDER_ICONS = { bionic: 'monitor', groq: 'bolt', cerebras: 'brain', nvidia: 'square', gemini: 'sparkle', mistral: 'wind', zai: 'hexagon', openrouter: 'shuffle', cloudflare: 'cloud', deepseek: 'whale', ollama: 'llama', ollamacloud: 'llama', modelscope: 'telescope', siliconflow: 'rock', requesty: 'compass', meganova: 'star', pollinations: 'bee', github: 'octopus' };
 /** Seconds between the connection help's own tries to reach the runner. */
 export const RETRY_EVERY = 10;

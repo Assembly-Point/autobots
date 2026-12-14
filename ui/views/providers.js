@@ -296,7 +296,7 @@ function engineReadyDetail(e) {
     const ps = usableProviders();
     if (!ps.length) return null;
     const short = (p) => p.name.replace(/\s*\(.*\)$/, '');
-    const first = ps.slice(0, 3).map((p) => h('span', { class: 'eng-p' }, h('span', { 'aria-hidden': 'true' }, PROVIDER_ICONS[p.id] || '🔌'), ' ', short(p)));
+    const first = ps.slice(0, 3).map((p) => h('span', { class: 'eng-p' }, ico(PROVIDER_ICONS[p.id] || 'plug', '', 14), ' ', short(p)));
     const chain = first.flatMap((x, i) => (i ? [h('span', { class: 'eng-arrow', 'aria-label': 'then' }, '→'), x] : [x]));
     return h('span', { class: 'eng-chain', title: 'Tries these in order and moves to the next when one is limited or failing' }, 'tries ', ...chain, ps.length > 3 ? h('span', { class: 'muted' }, `+${ps.length - 3} more`) : null);
   }
@@ -317,7 +317,7 @@ export function engineHead(e) {
   const off = e.ready && e.inOrder === false;
   return h('div', { class: 'row eng grow', style: 'border:0;padding:0;background:none;font-weight:400' },
     h('span', { class: `dot ${off ? '' : e.ready ? 'ok' : 'error'}`, title: off ? 'Ready, but not used' : e.ready ? 'Ready' : 'Not available' }),
-    h('span', { class: 'eng-ico', 'aria-hidden': 'true' }, info.icon),
+    h('span', { class: 'eng-ico', 'aria-hidden': 'true' }, ico(info.icon)),
     h('div', { class: 'grow' },
       h('div', { class: 'eng-h' }, h('b', null, info.name), h('span', { class: 'muted sm' }, info.what), h('span', { class: 'label mono eng-id', title: 'Engine id, as used in config and when retrying on another engine' }, e.name)),
       reason
@@ -469,7 +469,7 @@ export function providersView() {
         h('summary', { class: 'box-h prow-h' },
           ico('chev', 'chev'),
           h('span', { class: `dot ${hl.status}`, style: 'margin:0' }),
-          h('span', { 'aria-hidden': 'true' }, PROVIDER_ICONS[p.id] || '🔌'),
+          ico(PROVIDER_ICONS[p.id] || 'plug'),
           h('b', { class: 'prow-name' }, p.name),
           p.source === 'plugin' ? h('span', { class: 'label' }, 'plugin') : null,
           h('span', { class: `prow-state${failing ? ' s-failed' : ''}`, title: failing ? hl.lastError.message : null }, failing ? ERR_HEAD[hl.lastError.kind] || stateOf(hl) : stateOf(hl)),

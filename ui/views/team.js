@@ -1,7 +1,7 @@
 // @ts-check
 // The Agents tab: you, one orchestrator per computer, and its agents.
 import { repoTag, showTasks } from '../components.js';
-import { ICONS, h, ico } from '../lib/dom.js';
+import { h, ico } from '../lib/dom.js';
 import { plural, when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
 import { render } from '../shell/render.js';
@@ -11,13 +11,6 @@ import { S, STATUS, askLine, askWhy, engineInfo, openKeys, task } from '../state
 // Each computer's runner is an orchestrator. Its agents are the engines working on tasks (each in its own worktree
 // and branch) and, while a pass runs, the scouts. Every computer reports them in its summary, so this view shows
 // the whole team, also on the hosted copy, where only the computer that publishes is connected.
-ICONS.branch = '<circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5" r="1.5"/><path d="M4.5 5v6M11.5 6.5c0 2.5-3 2.5-7 4.5"/>';
-ICONS.computer = '<rect x="2" y="2.5" width="12" height="8.5" rx="1.5"/><path d="M6 14h4M8 11v3"/>';
-ICONS.scout = '<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/>';
-ICONS.you = '<circle cx="8" cy="5.5" r="3"/><path d="M2.5 14c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/>';
-ICONS.pr = '<circle cx="4" cy="3.5" r="1.6"/><circle cx="4" cy="12.5" r="1.6"/><circle cx="12" cy="12.5" r="1.6"/><path d="M4 5.1v5.8M12 10.9V6.5a2 2 0 0 0-2-2H7.5M9 3l-1.5 1.5L9 6"/>';
-ICONS.merged = '<circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="8" r="1.5"/><path d="M4.5 5v6M4.5 5c0 2.5 2.5 3 5.5 3"/>';
-ICONS.idea = '<path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.6 7.5c.5.4.6.9.6 1.4h4c0-.5.1-1 .6-1.4A4.2 4.2 0 0 0 8 1.8z"/>';
 
 const DAY_MS = 86_400_000;
 /** Every agent at work, on every computer: { kind: 'task' | 'scout', computer, ... }. */
@@ -48,7 +41,7 @@ export function agentRow(a, { showComputer = false, showRepo = true } = {}) {
   const info = engineInfo(a.engine);
   const pct = a.steps ? Math.round(((a.done || 0) / a.steps) * 100) : null;
   return h('div', { class: `agent${open ? ' click' : ''}`, role: open ? 'button' : null, tabindex: open ? '0' : null, title: open ? 'Open this task' : null, onclick: open ? () => openTask(a.id) : null, onkeydown: open ? (e) => e.key === 'Enter' && openTask(a.id) : null },
-    h('span', { class: 'av', 'aria-hidden': 'true' }, h('i', null, info.icon), h('span', { class: 'ring' })),
+    h('span', { class: 'av', 'aria-hidden': 'true' }, h('i', null, ico(info.icon, '', 16)), h('span', { class: 'ring' })),
     h('div', { class: 'grow' },
       h('div', { class: 'agent-h' }, h('b', null, info.name), showRepo ? repoTag(a.repo) : null, a.attempt > 1 ? h('span', { class: 'label', title: 'Attempt number' }, `try ${a.attempt}`) : null),
       h('div', { class: 'agent-t' }, a.title),

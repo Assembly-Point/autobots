@@ -71,7 +71,7 @@ function providerChips(v) {
   return h('div', { class: 'sub-provs', role: 'list', 'aria-label': 'By provider' }, ps.map((p) => {
     const lv = LEVELS[p.level] || LEVELS['no-data'];
     return h('a', { class: `sub-prov ${lv.cls}`, role: 'listitem', href: `#usage`, title: p.headline, onclick: (e) => { e.preventDefault(); document.getElementById(`sub-${p.provider}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
-      h('span', { 'aria-hidden': 'true' }, ACCOUNT_ICONS[p.provider] || ''),
+      ACCOUNT_ICONS[p.provider] ? ico(ACCOUNT_ICONS[p.provider]) : null,
       h('b', null, p.name),
       h('span', null, p.leftPercent == null ? 'no data' : `${pct(p.leftPercent)} left`),
       h('span', { class: 'muted' }, `${p.counted}/${Math.max(p.total, p.expected)}`));
@@ -206,7 +206,7 @@ function card(s) {
   const per = periodOf(s);
   const lead = s.state === 'not-linked' ? 'unknown' : !w ? 'no number' : null;
   const head = h('div', { class: 'sub-card-h' },
-    h('span', { class: `sub-av p-${p}`, 'aria-hidden': 'true', title: NAME[p] }, ACCOUNT_ICONS[p] || (s.email[0] || '?').toUpperCase()),
+    h('span', { class: `sub-av p-${p}`, 'aria-hidden': 'true', title: NAME[p] }, ACCOUNT_ICONS[p] ? ico(ACCOUNT_ICONS[p], '', 20) : (s.email[0] || '?').toUpperCase()),
     h('div', { class: 'sub-who' }, h('b', { title: s.email }, s.email),
       h('span', { class: 'muted sm' }, s.plan ? `${NAME[p]} ${s.plan}` : NAME[p], s.source && SOURCE[s.source] ? [' · ', SOURCE[s.source]] : null, s.expected ? null : ' · not in your list')),
     s.state === 'live' ? h('span', { class: 'dot ok', title: s.fetchedAt ? `Read ${new Date(s.fetchedAt).toLocaleTimeString()}` : '' }) : h('span', { class: `dot ${s.state === 'error' ? 'error' : s.state === 'needs-signin' ? 'unchecked' : 'no-key'}` }));
@@ -313,7 +313,7 @@ function editList() {
   h('b', { style: 'font-size:16px' }, 'Your AI subscriptions'),
   h('div', { class: 'meta' }, 'List every account you pay for, one email address per line, under its service.'),
   h('div', { class: 'meta' }, 'An account you list but have not connected shows as missing, so it never silently drops out of the totals. Connected accounts you leave out are still shown.'),
-  PROVIDERS.map((p) => h('label', null, h('span', null, ACCOUNT_ICONS[p] ? `${ACCOUNT_ICONS[p]} ` : '', NAME[p],
+  PROVIDERS.map((p) => h('label', null, h('span', null, ACCOUNT_ICONS[p] ? [ico(ACCOUNT_ICONS[p], '', 14), ' '] : '', NAME[p],
     h('span', { class: 'muted sm' }, p === 'codex' ? ' · the ChatGPT account Codex uses' : p === 'antigravity' ? ' · the Google account signed in to the Antigravity app' : '')), boxes[p])),
   err,
   h('div', { class: 'sub-dlg-a' }, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'), h('button', { class: 'btn primary', type: 'submit' }, 'Save'))));
@@ -378,7 +378,7 @@ function editEmail() {
 function providerGroup(v, p, subs, many) {
   const f = (v.providers || []).find((x) => x.provider === p);
   return h('section', { class: 'sub-group', id: `sub-${p}`, 'aria-label': `${NAME[p]} subscriptions` },
-    many ? h('h3', { class: 'sub-group-h' }, h('span', { 'aria-hidden': 'true' }, ACCOUNT_ICONS[p] || ''), NAME[p],
+    many ? h('h3', { class: 'sub-group-h' }, ACCOUNT_ICONS[p] ? ico(ACCOUNT_ICONS[p]) : null, NAME[p],
       f ? h('span', { class: 'muted sm' }, f.headline) : null) : null,
     h('div', { class: 'sub-grid' }, subs.map(card)));
 }

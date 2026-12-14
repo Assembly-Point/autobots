@@ -2,7 +2,7 @@
 // Projects tab: the priority order (drag, arrows, keyboard) saved on the runner.
 import { api } from '../../lib/api.js';
 import { toast } from '../../lib/dialog.js';
-import { $, NS } from '../../lib/dom.js';
+import { $ } from '../../lib/dom.js';
 import { render } from '../../shell/render.js';
 import { S } from '../../state.js';
 
@@ -10,18 +10,6 @@ import { S } from '../../state.js';
 // The runner saves the order (state.json), so it is the same in every browser and survives restarts.
 // Higher projects run first among tasks of the same priority, and are scouted first.
 export let dragging = false; // while a row is being dragged, state pushes must not rebuild the list under the pointer
-export const GRIP = '<circle cx="6" cy="4" r="1" fill="currentColor"/><circle cx="10" cy="4" r="1" fill="currentColor"/><circle cx="6" cy="8" r="1" fill="currentColor"/><circle cx="10" cy="8" r="1" fill="currentColor"/><circle cx="6" cy="12" r="1" fill="currentColor"/><circle cx="10" cy="12" r="1" fill="currentColor"/>';
-export const ARROW = { up: '<path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/>', down: '<path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/>', top: '<path d="M3 2.5h10M8 14V5.5M4 9.5l4-4 4 4"/>' };
-export const svg = (paths, size = 14) => {
-  const e = document.createElementNS(NS, 'svg');
-  e.setAttribute('viewBox', '0 0 16 16');
-  e.setAttribute('width', String(size));
-  e.setAttribute('height', String(size));
-  e.setAttribute('class', 'ico');
-  e.setAttribute('aria-hidden', 'true');
-  e.innerHTML = paths; // static, trusted strings only
-  return e;
-};
 
 /** Save a new order: show it at once, then tell the runner. `focus` names the project whose grip gets focus back. */
 export async function saveOrder(names, focus, msg = 'Project order saved') {
