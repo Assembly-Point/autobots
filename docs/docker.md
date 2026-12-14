@@ -180,7 +180,7 @@ For anything bigger (.NET, Rust, a custom engine), write a small Dockerfile that
 
 - **The dashboard asks for a token**: it is in `AUTOBOTS_TOKEN`, or in the first start's log (`docker compose logs | grep -A1 token`), or in `/data/config.json`.
 - **`permission denied` writing in a repo (Linux)**: set `AUTOBOTS_UID` and `AUTOBOTS_GID` in `.env` to the owner of your repos (`id -u`, `id -g`), then `docker compose up -d`. Keep the same ids afterwards, since the data volume belongs to them.
-- **`0 repos found`**: `REPOS_DIR` is wrong or holds no clones two levels deep. `docker compose exec autobots ls /repos` shows what the container sees.
+- **`0 projects found`**: `REPOS_DIR` is wrong or holds no clones two levels deep. `docker compose exec autobots ls /repos` shows what the container sees.
 - **The page does not load (empty reply or connection reset)**: `AUTOBOTS_HOST` was set to `127.0.0.1` in the container, so it only answers itself. Leave it at `0.0.0.0`, as compose sets it.
 - **A local model is unreachable**: inside the container, `localhost` is the container. Use `host.docker.internal`, and on Linux make the model server listen beyond `127.0.0.1`.
 - **Port 4790 is taken**: set `AUTOBOTS_PORT` in `.env`.

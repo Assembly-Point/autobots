@@ -180,7 +180,7 @@ Pour plus gros (.NET, Rust, un moteur personnalisé), écrivez un petit Dockerfi
 
 - **Le tableau de bord demande un jeton** : il est dans `AUTOBOTS_TOKEN`, ou dans le journal du premier démarrage (`docker compose logs | grep -A1 token`), ou dans `/data/config.json`.
 - **`permission denied` en écrivant dans un dépôt (Linux)** : mettez dans `AUTOBOTS_UID` et `AUTOBOTS_GID` le propriétaire de vos dépôts (`id -u`, `id -g`), puis `docker compose up -d`. Gardez ensuite les mêmes identifiants, car le volume de données leur appartient.
-- **`0 repos found`** : `REPOS_DIR` est faux ou ne contient pas de clones à deux niveaux de profondeur. `docker compose exec autobots ls /repos` montre ce que voit le conteneur.
+- **`0 projects found`** : `REPOS_DIR` est faux ou ne contient pas de clones à deux niveaux de profondeur. `docker compose exec autobots ls /repos` montre ce que voit le conteneur.
 - **La page ne se charge pas (réponse vide ou connexion réinitialisée)** : `AUTOBOTS_HOST` vaut `127.0.0.1` dans le conteneur, qui ne répond alors qu'à lui-même. Laissez `0.0.0.0`, comme le fait compose.
 - **Un modèle local est injoignable** : dans le conteneur, `localhost` est le conteneur. Utilisez `host.docker.internal` et, sous Linux, faites écouter le serveur au-delà de `127.0.0.1`.
 - **Le port 4790 est pris** : définissez `AUTOBOTS_PORT` dans `.env`.

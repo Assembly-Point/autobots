@@ -102,7 +102,7 @@ Vérifiez ensuite le tout :
 npm run doctor
 ```
 
-Chaque ligne dit `OK`, `MISSING` ou `ERROR`, et chaque ligne qui n'est pas OK dit comment corriger. Seuls Node, Git et vos dossiers de projets sont obligatoires.
+Chaque ligne commence par ✓ (tout va bien), ✗ (échec, avec la solution après la →) ou - (un extra que vous n'avez pas configuré). Les échecs marqués `(optional)` n'empêchent pas autobots de fonctionner.
 
 ## 5. Votre première tâche
 

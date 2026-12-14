@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Start with `npm run doctor`. Every line that is not `OK` says what to do. Only the lines marked `[required]` stop autobots from working.
+Start with `npm run doctor`. Every line with a ✗ says what to do after the →. Failures marked `(optional)` do not stop autobots from working.
 
 ## Installing and starting
 
@@ -21,7 +21,7 @@ PowerShell's execution policy blocks `.ps1` files. Use the `.bat` launchers (`ru
 
 ## Finding projects
 
-**`roots: ...` is `MISSING`, or `0 repos found`**
+**`Folder not found: ...`, or `0 projects found`**
 The folders in `roots` do not exist, or hold no git clones within two levels. Open the **Setup** tab and press *Scan this computer*, or set `roots` in `data/config.json` to the folder that contains your clones. A clone with no commits yet is skipped.
 
 **A project is missing from the list**
