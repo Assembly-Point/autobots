@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { checkBasics, ENGINE_GUIDES, guidesFor, installHint, npmInstallAdvice, pickStarter, platformOf, STARTER_TASKS, versionAtLeast, type BasicCheck } from '../src/firstrun.ts';
-import { onboard, type OnboardIO } from '../src/onboard-cli.ts';
+import { onboard, printProjects, type OnboardIO } from '../src/onboard-cli.ts';
 import { nextStep, onboardingStatus } from '../src/onboarding.ts';
 import { cleanup, DEMO_FILES, harness, makeRepo, sandbox, type Sandbox } from './kit.ts';
 
@@ -180,6 +180,7 @@ describe('the terminal wizard', () => {
       assert.deepEqual(queued, [{ repo: 'demo', prompt: STARTER_TASKS[0]!.prompt }]);
       assert.ok(io.lines.some((l) => /Sign in: run "claude" once/.test(l)));
       assert.ok(io.lines.some((l) => /Queued task t1 on demo/.test(l)));
+      assert.ok(io.lines.includes(`  demo  no AI tool ready  ${h.runner.repos[0]!.path}`), 'the summary lists the project');
       assert.ok(io.lines.some((l) => /OK +First task/.test(l)), 'the closing checklist counts the queued task');
       assert.equal(h.cfg.onboarding.done, true);
     } finally {
@@ -206,6 +207,29 @@ describe('the terminal wizard', () => {
       assert.ok(io.lines.some((l) => /Claude Code did not install\. .*npm config set prefix/.test(l)));
       assert.ok(io.lines.some((l) => /To install it later: npm install -g @openai\/codex/.test(l)));
       assert.ok(io.lines.some((l) => /No projects yet/.test(l)));
+      const at = io.lines.findIndex((l) => l.startsWith('\nNo projects detected in '));
+      assert.ok(at > 0);
+      assert.match(io.lines.slice(at).join(' '), /git clone.*npm run onboard/);
+    } finally {
+      await h.close();
+    }
+  });
+
+  it('lists each project with the first ready AI tool in its own order', async () => {
+    const s = sb();
+    makeRepo(s, 'alpha', DEMO_FILES);
+    makeRepo(s, 'beta', DEMO_FILES);
+    const h = await harness(s, []);
+    await h.runner.refresh();
+    try {
+      h.cfg.engines.order = ['claude', 'codex'];
+      h.runner.engineStatus = () => ['claude', 'codex'].map((name) => ({ name, ready: true, installable: false, reason: null, holdUntil: null, fails: 0, quota: { state: 'ok' } as never, inOrder: true }));
+      const [alpha, beta] = h.runner.repos;
+      delete alpha!.engines;
+      beta!.engines = ['antigravity', 'codex'];
+      const lines: string[] = [];
+      printProjects(h.runner, (l) => void lines.push(l));
+      assert.deepEqual(lines.map((l) => l.trim().split(/ {2,}/)), [['Detected projects (2)'], ['alpha', 'Claude Code', alpha!.path], ['beta', 'Codex CLI', beta!.path]]);
     } finally {
       await h.close();
     }

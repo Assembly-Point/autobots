@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
-import { checkBasics, guidesFor, npmInstallAdvice, OS_NAME, platformOf, STARTER_TASKS, pickStarter, type BasicCheck, type EngineGuide, type Platform } from './firstrun.ts';
+import { checkBasics, engineGuide, guidesFor, npmInstallAdvice, OS_NAME, platformOf, STARTER_TASKS, pickStarter, type BasicCheck, type EngineGuide, type Platform } from './firstrun.ts';
 import { applyRoots, markDone, onboardingStatus, Scans, validateRoots, type OnboardingView } from './onboarding.ts';
 import type { Runner } from './runner.ts';
 import { which } from './util.ts';
@@ -18,6 +18,25 @@ export function printChecklist(v: OnboardingView, out: (s: string) => void = con
   out('Setup checklist');
   for (const s of v.steps) out(`  ${MARK[s.status]}  ${s.label.padEnd(15)} ${s.detail}`);
   if (v.next) out(`\nNext: ${v.next}`);
+}
+
+/** Every detected project with its path and the AI tool its next task would use, or what to do when there is none. */
+export function printProjects(r: Runner, out: (s: string) => void = console.log) {
+  if (!r.repos.length) {
+    out(`\nNo projects detected in ${r.cfg.roots.join(', ')}. Next steps:`);
+    out('  1. Get a project with at least one commit: git clone <url>, or git init and commit in an existing folder.');
+    out('  2. Run "npm run onboard" again and pick the folder that holds it (step 3), or use the dashboard\'s Setup tab.');
+    return;
+  }
+  const ready = new Set(r.engineStatus().filter((e) => e.ready).map((e) => e.name));
+  const rows = r.repos.map((x) => {
+    const tool = r.enginesFor(x).find((n) => ready.has(n));
+    return [x.name, tool ? (engineGuide(tool)?.label ?? tool) : 'no AI tool ready', x.path] as const;
+  });
+  const width = (i: 0 | 1) => Math.max(...rows.map((row) => row[i].length));
+  const [w0, w1] = [width(0), width(1)];
+  out(`\nDetected projects (${rows.length})`);
+  for (const [name, tool, path] of rows) out(`  ${name.padEnd(w0)}  ${tool.padEnd(w1)}  ${path}`);
 }
 
 /** One answer from the terminal. `secret` hides what is typed (API keys). */
@@ -331,6 +350,7 @@ export async function onboard(r: Runner, opt: OnboardOptions): Promise<boolean> 
   io.say('');
   printChecklist(w.view(), io.say);
   markDone(r);
+  printProjects(r, io.say);
   if (opt.serverRunning) io.say('\nAutobots is already running: restart it so it picks up these changes.');
   else if (opt.startHint !== null) io.say(`\nAll set. Start autobots with:  ${opt.startHint ?? 'npm start'}`);
   return true;
