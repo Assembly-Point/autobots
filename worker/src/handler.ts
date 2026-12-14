@@ -36,6 +36,8 @@ const STATE_PREFIX = "state:";
 const COMPUTERS_KEY = "computers";
 const MAX_COMPUTERS = 20;
 const PUBLIC_ICONS = new Set(["/favicon.svg", "/icon.svg", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png"]);
+/** The holiday icons in ui/seasonal/ (made by scripts/make-seasonal-icons.mjs): public for the same reason as the icons above. */
+const SEASONAL_ICON = /^\/seasonal\/[a-z]+-(?:180|32)\.png$/;
 /** A computer that has not pushed for this long is shown offline (it pushes at least every 5 minutes). */
 export const ONLINE_MS = 15 * 60_000;
 /** KV allows 25 MiB per value; the runner's state is far smaller. */
@@ -342,7 +344,7 @@ async function route(req: Request, env: Env, f: Fetch): Promise<Response> {
 
   // Public: browsers ask for these before any session exists.
   // The home-screen icons are public too: iOS fetches the touch icon without the session, and the sign-in page links it.
-  if (req.method === "GET" && PUBLIC_ICONS.has(path)) return env.ASSETS.fetch(new Request(new URL(path, url.origin)));
+  if (req.method === "GET" && (PUBLIC_ICONS.has(path) || SEASONAL_ICON.test(path))) return env.ASSETS.fetch(new Request(new URL(path, url.origin)));
   if (req.method === "GET" && path === "/locked.css") {
     return new Response(LOCKED_CSS, { headers: { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
   }
