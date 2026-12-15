@@ -17,9 +17,23 @@ export interface LocalLimits {
   maxWaitMs: number;
   /** Let a call that is waiting for the local queue go to a free hosted provider instead. */
   spill: boolean;
+  /** Watch this computer and stop local model servers that fill video or system memory (see src/guard.ts). */
+  guard: boolean;
+  /** Video memory use at which the guard acts. */
+  vramKillPercent: number;
+  /** System memory use at which the guard acts. */
+  ramKillPercent: number;
+  /** How long the computer may stay over a limit before the heaviest model server is killed. */
+  killAfterSeconds: number;
+  /** A loaded model bigger than this is unloaded. */
+  maxModelGb: number;
+  /** Models loaded at once. */
+  maxModels: number;
+  /** Extra program names the guard may kill, for a script that loads a model itself (for example `python.exe`). Empty by default. */
+  killNames: string[];
 }
 
-export const DEFAULT_LOCAL: LocalLimits = { concurrency: 1, gapMs: 3000, busyGapMs: 15_000, cpuPercent: 50, memoryPercent: 75, maxWaitMs: 300_000, spill: true };
+export const DEFAULT_LOCAL: LocalLimits = { concurrency: 1, gapMs: 3000, busyGapMs: 15_000, cpuPercent: 50, memoryPercent: 75, maxWaitMs: 300_000, spill: true, guard: true, vramKillPercent: 92, ramKillPercent: 95, killAfterSeconds: 20, maxModelGb: 8, maxModels: 1, killNames: [] };
 
 /** Reads the `localModels` block of the config file: bad values fall back to the defaults. */
 export function readLocalLimits(raw: unknown): LocalLimits {
@@ -34,6 +48,13 @@ export function readLocalLimits(raw: unknown): LocalLimits {
     memoryPercent: num(m.memoryPercent, d.memoryPercent, 20, 100),
     maxWaitMs: num(m.maxWaitMinutes, d.maxWaitMs / 60_000, 0, 240) * 60_000,
     spill: typeof m.spill === 'boolean' ? m.spill : d.spill,
+    guard: typeof m.guard === 'boolean' ? m.guard : d.guard,
+    vramKillPercent: num(m.vramKillPercent, d.vramKillPercent, 50, 100),
+    ramKillPercent: num(m.ramKillPercent, d.ramKillPercent, 50, 100),
+    killAfterSeconds: num(m.killAfterSeconds, d.killAfterSeconds, 5, 600),
+    maxModelGb: num(m.maxModelGb, d.maxModelGb, 1, 200),
+    maxModels: Math.floor(num(m.maxModels, d.maxModels, 1, 8)),
+    killNames: Array.isArray(m.killNames) ? m.killNames.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim()) : d.killNames,
   };
 }
 

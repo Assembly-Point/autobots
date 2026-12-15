@@ -75,6 +75,11 @@ Each engine run uses a full copy of the project and its dependencies. On a lapto
 | `cpuPercent`, `memoryPercent` | `50`, `75` | No new local call starts above these. Calls wait (at most `maxWaitMinutes`) until the computer calms down. |
 | `maxWaitMinutes` | `5` | Longest a call waits for a calmer computer. After that the next provider is tried; a busy computer is never pushed further. |
 | `spill` | `true` | A call that would wait for the local queue goes to a free hosted provider instead. Paid providers are never used for this, and a call with an image or one pinned to a provider stays local. `false` keeps everything local and queued. |
+| `guard` | `true` | Every 5 s, watch video and system memory. Over a limit for 5 s: LM Studio is asked to unload its models. Still over after `killAfterSeconds`: the heaviest local model server (LM Studio, Ollama, llama.cpp, Bionic, KoboldCpp) is killed. Nothing else is touched unless listed in `killNames`. |
+| `vramKillPercent`, `ramKillPercent` | `92`, `95` | The limits the guard watches. |
+| `killAfterSeconds` | `20` | How long the computer may stay over a limit before the kill. |
+| `killNames` | `[]` | Extra program names the guard may kill, for a script that loads a model itself (e.g. `["python.exe"]`). Off by default. |
+| `maxModelGb`, `maxModels` | `8`, `1` | LM Studio models bigger than this, or beyond this many loaded at once, are unloaded. |
 
 ```json
 {

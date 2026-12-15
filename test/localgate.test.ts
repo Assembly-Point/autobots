@@ -161,7 +161,7 @@ describe('local queue in the registry', () => {
   it('sends a call to a free hosted provider while the local one is busy, never to a paid one', async () => {
     const { reg, hits, holdLocal } = await setup();
     const open = holdLocal();
-    const first = reg.chat(text, [], never);
+    const first = reg.chat(text, [], never, undefined, undefined, 'mine');
     await tick(50);
     assert.equal(reg.localView().inFlight, 1);
     const second = await reg.chat(text, [], never);
@@ -183,7 +183,7 @@ describe('local queue in the registry', () => {
     const { reg, hits, holdLocal } = await setup();
     reg.configureLocal({ ...fast, spill: false });
     const open = holdLocal();
-    const first = reg.chat(text, [], never);
+    const first = reg.chat(text, [], never, undefined, undefined, 'mine');
     await tick(50);
     const second = reg.chat(text, [], never);
     await tick(80);
@@ -196,7 +196,7 @@ describe('local queue in the registry', () => {
   it('keeps a call with an image local, and a call pinned to one provider on it', async () => {
     const { reg, hits, holdLocal } = await setup();
     const open = holdLocal();
-    const first = reg.chat(text, [], never);
+    const first = reg.chat(text, [], never, undefined, undefined, 'mine');
     await tick(50);
     const withImage = [{ role: 'user', content: [{ type: 'text', text: 'what is this' }, { type: 'image_url', image_url: { url: 'data:image/png;base64,AAAA' } }] }] as never;
     const img = reg.chat(withImage, [], never);
@@ -215,7 +215,7 @@ describe('local queue in the registry', () => {
     const real = globalThis.fetch;
     globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => (String(url).includes('free.') ? new Response('{"error":{"message":"down"}}', { status: 500 }) : real(url, init))) as typeof fetch;
     const open = holdLocal();
-    const first = reg.chat(text, [], never);
+    const first = reg.chat(text, [], never, undefined, undefined, 'mine');
     await tick(50);
     const second = reg.chat(text, [], never);
     await tick(80);

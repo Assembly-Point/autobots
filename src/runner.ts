@@ -13,6 +13,7 @@ import { installable } from './installer.ts';
 import { gitRaw } from './git.ts';
 import { startDeploy } from './deploy.ts';
 import { mergeTask, pendingDelivery } from './merge.ts';
+import { Guard } from './guard.ts';
 import { Machine } from './machine.ts';
 import { OUTSIDE, findOutsideFixes, fixFromCommit, markerLine, takeOutsideFix } from './outside.ts';
 import { findCodeNotes, proposeFromNotes, triage, type Decision } from './orchestrator.ts';
@@ -124,6 +125,8 @@ export class Runner {
   usageMail: UsageMail | null = null;
   /** CPU, memory, disk, GPUs and self-hosted runners of this computer, for the Computers tab and peers. */
   readonly machine: Machine;
+  /** Stops local model servers that fill video or system memory. */
+  readonly guard: Guard;
   /** Local code search index over every repo; opened by start(), null until then. */
   index: CodeIndex | null = null;
   private indexTimer?: NodeJS.Timeout;
@@ -143,6 +146,7 @@ export class Runner {
     this.engines = buildEngines(cfg, registry, () => this.index, () => this.repos);
     this.machine = new Machine(cfg.home);
     registry.configureLocal(cfg.localModels, () => this.machine.get(3000));
+    this.guard = new Guard({ limits: () => cfg.localModels, busy: () => registry.localView().inFlight, log: (level, msg) => log.add(level, msg) });
     const self = this;
     this.host = {
       cfg,
@@ -189,6 +193,7 @@ export class Runner {
       // A deploy cut short by a restart is picked up again; a known workflow run is watched, not started twice.
       for (const t of s.tasks) if (t.deploy?.state === 'running') (t.deploy.state = 'pending'), (t.deploy.phase = 'restarted');
     });
+    this.guard.start();
     op.step('loading the model providers');
     await this.registry.load();
     op.step('scanning the projects');
@@ -228,6 +233,7 @@ export class Runner {
     this.loopOp?.step('stopping: waiting for running work to wind down');
     clearInterval(this.timer);
     this.accounts?.stop();
+    this.guard.stop();
     clearInterval(this.indexTimer);
     this.indexAc.abort();
     for (const r of this.running.values()) r.ac.abort('shutdown');

@@ -454,6 +454,12 @@ export class Registry {
       // Images need the local vision model, and with spilling off the user wants everything local: local servers go first and wait their turn.
       if (hasImages(messages) || !this.local.limits.spill) order = [...order.filter((p) => isLocalUrl(p.baseUrl)), ...order.filter((p) => !isLocalUrl(p.baseUrl))];
     }
+    // Otherwise a big local model is the last resort, never the first pick just because it costs nothing and is idle.
+    if (!only && order.length > 1 && !hasImages(messages) && this.local.limits.spill) {
+      // Free hosted providers first, then the local server, then paid ones: a paid call is never made before the free local model has had a go.
+      const local = (p: Resolved) => isLocalUrl(p.baseUrl);
+      order = [...order.filter((p) => !local(p) && this.unitCost(p) === 0), ...order.filter(local), ...order.filter((p) => !local(p) && this.unitCost(p) !== 0)];
+    }
     // Shown live on the Activity page, nested under whatever asked (a scout, a task, a goal).
     const first = order[0];
     const op = this.ops?.start({ kind: 'provider', title: 'Ask a model', step: first ? `waiting for ${first.name} (${model ?? first.model})` : 'no provider available', ...(order.length > 1 ? { detail: `${order.length} providers to try in turn` } : {}) });
