@@ -26,9 +26,10 @@ describe('loadOf', () => {
     assert.equal(loadOf(stats(null, 10), DEFAULT_LOCAL).level, 'ok');
   });
   it('names what is high', () => {
-    assert.deepEqual(loadOf(stats(40, 50), DEFAULT_LOCAL), { level: 'ok', reason: '' });
-    assert.equal(loadOf(stats(75, 50), DEFAULT_LOCAL).level, 'busy');
-    assert.deepEqual(loadOf(stats(93, 97), DEFAULT_LOCAL), { level: 'overloaded', reason: 'CPU 93%, memory 97%' });
+    const at = { cpuPercent: 85, memoryPercent: 90 };
+    assert.deepEqual(loadOf(stats(40, 50), at), { level: 'ok', reason: '' });
+    assert.equal(loadOf(stats(75, 50), at).level, 'busy');
+    assert.deepEqual(loadOf(stats(93, 97), at), { level: 'overloaded', reason: 'CPU 93%, memory 97%' });
   });
 });
 
@@ -95,11 +96,11 @@ describe('LocalGate', () => {
     assert.equal(started, true);
   });
 
-  it('goes ahead after the longest wait so a task never hangs for ever', async () => {
+  it('gives up after the longest wait instead of pushing a busy computer', async () => {
     const g = new LocalGate({ ...fast, maxWaitMs: 60 }, () => stats(99, 99));
-    const t0 = Date.now();
-    (await g.acquire('p', never))();
-    assert.ok(Date.now() - t0 < 5000);
+    await assert.rejects(g.acquire('p', never), (e: Error & { kind?: string }) => e.kind === 'timeout');
+    assert.equal(g.view().waiting, 0);
+    assert.equal(g.view().inFlight, 0);
   });
 
   it('rests between calls', async () => {
@@ -168,6 +169,14 @@ describe('local queue in the registry', () => {
     open();
     assert.equal((await first).provider, 'mine');
     assert.deepEqual([...new Set(hits)].sort(), ['free', 'mine']);
+  });
+
+  it('tries the next provider when the computer stays busy, and never calls the local one', async () => {
+    const { reg, hits } = await setup();
+    reg.configureLocal({ ...fast, spill: false, maxWaitMs: 0 }, () => stats(99, 50));
+    assert.equal((await reg.chat(text, [], never)).provider, 'free');
+    assert.deepEqual(hits, ['free']);
+    assert.equal(reg.list().find((p) => p.id === 'mine')?.health.status, 'unchecked');
   });
 
   it('keeps the call local when spilling is off, and queues it', async () => {

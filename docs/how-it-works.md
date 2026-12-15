@@ -92,12 +92,12 @@ Merges to one project's default branch happen one at a time, so two attempts nev
 
 ## The orchestrator
 
-Every 30 minutes a rules-based pass keeps the task list worth running. Each decision names its rule on the task.
+Off by default. When on, every 30 minutes a rules-based pass keeps the task list worth running. Each decision names its rule on the task.
 
 - **Triage** of waiting tasks that never started: **vague** (one word, "improve the code"), **bloated** (over 6,000 characters, more than 12 list items, "rewrite everything"), **stale** (waiting over 30 days), **duplicate** (same words as another waiting task in the project), **flood** (more than 15 auto-found tasks waiting in one project). Tasks autobots found by itself are cancelled; tasks you added only get a note. Retry undoes a cancel.
 - **TODO/FIXME suggestions**: a file with three or more `TODO`/`FIXME`/`HACK`/`XXX` comments, or any `FIXME`, becomes one suggestion in the inbox. At most three wait per project.
 
-Turn it off with `"orchestrator": false`.
+Turn it on with `"orchestrator": true`.
 
 ## Scouts and the debate
 

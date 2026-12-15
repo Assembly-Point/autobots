@@ -188,7 +188,7 @@ Les offres gratuites sont petites. Attendez-vous à un travail plus lent et plus
 
 *Vous aimeriez qu'autobots trouve du travail utile tout seul pendant que vous dormez.*
 
-C'est l'**exploration** (scouting), active par défaut. Quand un projet est inactif, trois personas (un penseur produit, un designer UX et un utilisateur avancé) proposent chacun des changements qu'un utilisateur remarquerait, puis notent les propositions des autres sur la valeur, le risque et l'effort. Seule une proposition utile, peu risquée et approuvée devient une tâche. Les renommages, déplacements de fichiers, tâches d'entretien et tout ce qui demande une personne sont refusés avant le vote.
+C'est l'**exploration** (scouting). Elle est désactivée à chaque démarrage d'autobots : activez-la avec **Reprendre les éclaireurs** dans l'onglet Idées. Quand un projet est inactif, trois personas (un penseur produit, un designer UX et un utilisateur avancé) proposent chacun des changements qu'un utilisateur remarquerait, puis notent les propositions des autres sur la valeur, le risque et l'effort. Seule une proposition utile, peu risquée et approuvée devient une tâche. Les renommages, déplacements de fichiers, tâches d'entretien et tout ce qui demande une personne sont refusés avant le vote.
 
 - L'onglet **Ideas** liste chaque proposition avec ses notes. Cliquez **Veto** et elle ne devient jamais une tâche (et les personas en sont informés la fois suivante).
 - Limitez-la : `"scout": { "maxPerDay": 5, "repoHours": 24 }`.

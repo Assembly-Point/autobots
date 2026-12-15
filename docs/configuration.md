@@ -36,7 +36,7 @@ On Windows, write paths with doubled backslashes or forward slashes: `"C:\\Users
 | `deliver` | `"merge"` | What a finished, checked change becomes: `"merge"` (merged and pushed to the default branch), `"pr"` (a pull request) or `"branch"` (a local `autobots/<id>` branch). Also where each project's **Merge** switch starts. |
 | `autoqueue` | `true` | Queue tasks from task files right away. `false` leaves them in the inbox for approval. |
 | `ci` | `true` | Turn failing GitHub Actions runs on the default branch into fix tasks. Needs `gh`. |
-| `orchestrator` | `true` | Every 30 minutes, cancel vague, duplicate and stale tasks autobots found itself, and suggest tasks from `TODO`/`FIXME` notes. |
+| `orchestrator` | `false` | Every 30 minutes, cancel vague, duplicate and stale tasks autobots found itself, and suggest tasks from `TODO`/`FIXME` notes. |
 | `outsideFixes` | `true` | Every 30 minutes, look for commits and pull requests carrying `Autobots-Task: <id>` and close their tasks once checked. |
 | `codeIndex` | `true` | Index every project for local code search, and give every engine the search tools. |
 | `onboarding` | `{ "done": false, "at": "" }` | Set by the **Setup** tab when you finish or skip it. Set `done` back to `false` to see Setup again. |
@@ -71,9 +71,9 @@ Each engine run uses a full copy of the project and its dependencies. On a lapto
 | Key | Default | What it does |
 | --- | --- | --- |
 | `concurrency` | `1` | Local calls running at once, across all local providers together (1 to 8). |
-| `gapSeconds`, `busyGapSeconds` | `1`, `5` | Rest after a local call before the next one, when the computer is fine and when it is getting busy. |
-| `cpuPercent`, `memoryPercent` | `85`, `90` | No new local call starts above these. Calls wait (at most `maxWaitMinutes`) until the computer calms down. |
-| `maxWaitMinutes` | `5` | Longest a call waits for a calmer computer before it goes ahead anyway. |
+| `gapSeconds`, `busyGapSeconds` | `3`, `15` | Rest after a local call before the next one, when the computer is fine and when it is getting busy. |
+| `cpuPercent`, `memoryPercent` | `50`, `75` | No new local call starts above these. Calls wait (at most `maxWaitMinutes`) until the computer calms down. |
+| `maxWaitMinutes` | `5` | Longest a call waits for a calmer computer. After that the next provider is tried; a busy computer is never pushed further. |
 | `spill` | `true` | A call that would wait for the local queue goes to a free hosted provider instead. Paid providers are never used for this, and a call with an image or one pinned to a provider stays local. `false` keeps everything local and queued. |
 
 ```json

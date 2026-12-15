@@ -41,7 +41,7 @@ export function summarizeStats(log: ProviderStat[] = [], now = Date.now(), bucke
   };
 }
 
-const empty = (): State => ({ v: 1, tasks: [], goals: [], ideas: [], paused: false, scouting: true, scoutedAt: {}, seen: {}, engineHold: {}, engineFails: {} });
+const empty = (): State => ({ v: 1, tasks: [], goals: [], ideas: [], paused: false, scouting: false, scoutedAt: {}, seen: {}, engineHold: {}, engineFails: {} });
 const KEEP_CLOSED = 300;
 
 /** The one place state lives: an in-memory object, saved atomically and debounced. */

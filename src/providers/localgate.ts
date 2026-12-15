@@ -13,13 +13,13 @@ export interface LocalLimits {
   cpuPercent: number;
   /** Memory use at which no new local call starts. */
   memoryPercent: number;
-  /** Longest a call waits for a quiet computer; after that it goes ahead so a task never hangs forever. */
+  /** Longest a call waits for a quiet computer; after that it gives up on the local model, so the next provider is tried. */
   maxWaitMs: number;
   /** Let a call that is waiting for the local queue go to a free hosted provider instead. */
   spill: boolean;
 }
 
-export const DEFAULT_LOCAL: LocalLimits = { concurrency: 1, gapMs: 1000, busyGapMs: 5000, cpuPercent: 85, memoryPercent: 90, maxWaitMs: 300_000, spill: true };
+export const DEFAULT_LOCAL: LocalLimits = { concurrency: 1, gapMs: 3000, busyGapMs: 15_000, cpuPercent: 50, memoryPercent: 75, maxWaitMs: 300_000, spill: true };
 
 /** Reads the `localModels` block of the config file: bad values fall back to the defaults. */
 export function readLocalLimits(raw: unknown): LocalLimits {
@@ -117,13 +117,13 @@ export class LocalGate {
 
   /** Whether a call asking now would have to wait. */
   wouldWait(): boolean {
-    return this.inFlight >= this.limits.concurrency || this.line.length > 0 || this.why(0) !== '';
+    return this.inFlight >= this.limits.concurrency || this.line.length > 0 || this.why() !== '';
   }
 
-  /** Why a call cannot start yet ('' when it can), given how long it has already waited. */
-  private why(waited: number): string {
+  /** Why a call cannot start yet ('' when it can). */
+  private why(): string {
     const load = loadOf(this.read(), this.limits);
-    if (load.level === 'overloaded' && waited < this.limits.maxWaitMs) return `this computer is under heavy load (${load.reason})`;
+    if (load.level === 'overloaded') return `this computer is under heavy load (${load.reason})`;
     const gap = load.level === 'ok' ? this.limits.gapMs : this.limits.busyGapMs;
     if (this.inFlight === 0 && this.lastEnd && this.now() - this.lastEnd < gap) return 'giving this computer a short rest';
     return '';
@@ -145,7 +145,8 @@ export class LocalGate {
 
   /**
    * Waits for a turn: first in line, a free slot, a rested and not overloaded computer. `onWait` hears why, each time the
-   * reason changes. Call the returned function when the call ends. Throws ProviderError('aborted') when `signal` fires.
+   * reason changes. Call the returned function when the call ends. Throws ProviderError('aborted') when `signal` fires,
+   * and ProviderError('timeout') when the computer stays overloaded for `maxWaitMs`: a busy computer is never pushed further.
    */
   async acquire(provider: string, signal: AbortSignal, onWait: (why: string) => void = () => {}): Promise<() => void> {
     const me = {};
@@ -155,8 +156,9 @@ export class LocalGate {
     try {
       for (;;) {
         if (signal.aborted) throw new ProviderError('aborted', provider, 'aborted');
-        let why = this.line[0] !== me ? 'other local models are queued first' : this.inFlight >= this.limits.concurrency ? 'another local model is running' : this.why(this.now() - t0);
+        let why = this.line[0] !== me ? 'other local models are queued first' : this.inFlight >= this.limits.concurrency ? 'another local model is running' : this.why();
         if (!why) break;
+        if (why.startsWith('this computer') && this.now() - t0 >= this.limits.maxWaitMs) throw new ProviderError('timeout', provider, `not started: ${why}`);
         if (why !== said) onWait((said = why));
         await this.sleep(why.startsWith('this computer') ? 2000 : 500, signal);
       }

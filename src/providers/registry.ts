@@ -496,7 +496,18 @@ export class Registry {
       }
       const t0 = Date.now();
       step(`waiting for ${p.name} (${model ?? p.model})`);
-      const releaseGate = local ? await this.local.acquire(p.id, signal, (why) => onNote(`${p.id}: waiting, ${why}`)) : undefined;
+      let releaseGate: (() => void) | undefined;
+      if (local) {
+        try {
+          releaseGate = await this.local.acquire(p.id, signal, (why) => onNote(`${p.id}: waiting, ${why}`));
+        } catch (e) {
+          // The computer stayed busy: not the server's fault, so no failure is counted against it.
+          if (!(e instanceof ProviderError) || e.kind === 'aborted') throw e;
+          onNote(`${p.id}: ${e.message}; trying next`);
+          last = e;
+          continue;
+        }
+      }
       let releaseLane: () => void;
       try {
         releaseLane = await this.acquire(p);

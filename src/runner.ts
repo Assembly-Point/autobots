@@ -208,6 +208,8 @@ export class Runner {
   }
 
   start() {
+    // Launching never starts thinking up ideas: scouts wait until you turn them on.
+    this.store.mutate((s) => void (s.scouting = false));
     void this.boot().catch((e) => this.log.add('err', `boot failed: ${oneLine(String((e as Error)?.message ?? e), 160)}`)).then(() => {
       this.log.add('info', `runner started on ${this.cfg.name}: ${this.repos.length} repos`);
       this.loopOp ??= this.ops.start({ kind: 'runner', title: 'Runner loop', step: 'starting', detail: `checks for work every ${Math.round(this.cfg.pollMs / 1000)}s`, root: true });
@@ -707,6 +709,8 @@ export class Runner {
         void scanCi(this.host, repos, (gh) => (this.ciGh = gh)).catch((e) => this.log.add('warn', `CI scan failed: ${oneLine(String(e.message))}`));
       }
       for (const t of this.store.state.tasks) {
+        // Ideas the scouts queued stay put while scouting is off: only Retry runs them.
+        if (t.source === 'scout' && !this.store.state.scouting) continue;
         if (t.status === 'blocked' && t.retryAt && t.retryAt <= now()) {
           this.set(t, (x) => ((x.status = 'queued'), delete x.retryAt));
           this.log.add('info', 'retrying a blocked task automatically', t.id);

@@ -72,7 +72,7 @@ export interface Config {
   codeIndex: boolean;
   /** How hard local models may push this computer: one queue for all of them (see src/providers/localgate.ts). */
   localModels: LocalLimits;
-  /** Every 30 minutes, cancel vague, duplicate and stale auto-found tasks and suggest tasks from TODO/FIXME notes. */
+  /** Off by default. Every 30 minutes, cancel vague, duplicate and stale auto-found tasks and suggest tasks from TODO/FIXME notes. */
   orchestrator: boolean;
   /**
    * Watch for fixes made outside autobots (a copied prompt pasted into another AI): commits and pull requests that carry
@@ -152,7 +152,7 @@ export function defaults(home: string): Config {
     repos: {},
     codeIndex: true,
     localModels: DEFAULT_LOCAL,
-    orchestrator: true,
+    orchestrator: false,
     outsideFixes: true,
     mcpServers: {},
     publish: { url: process.env.AUTOBOTS_PUBLISH_URL ?? '', token: process.env.AUTOBOTS_PUBLISH_TOKEN ?? '', minGapMs: 2 * 60_000 },

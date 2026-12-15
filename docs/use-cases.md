@@ -188,7 +188,7 @@ Free tiers are small. Expect slower, simpler work than with Claude Code or Codex
 
 *You would like autobots to find useful work by itself while you sleep.*
 
-That is **scouting**, on by default. When a project is idle, three personas (a product thinker, a UX designer and a power user) each propose changes a user would notice, then score each other's proposals on value, risk and effort. Only a proposal that is valuable, low-risk and agreed on becomes a task. Renames, file moves, housekeeping and anything that needs a person are refused before the vote.
+That is **scouting**. It is off every time autobots starts: turn it on with **Resume scouts** in the Ideas tab. When a project is idle, three personas (a product thinker, a UX designer and a power user) each propose changes a user would notice, then score each other's proposals on value, risk and effort. Only a proposal that is valuable, low-risk and agreed on becomes a task. Renames, file moves, housekeeping and anything that needs a person are refused before the vote.
 
 - The **Ideas** tab lists every proposal with its scores. **Veto** one and it never becomes a task (and scouts are told about it next time).
 - Limit it: `"scout": { "maxPerDay": 5, "repoHours": 24 }`.

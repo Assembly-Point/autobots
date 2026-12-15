@@ -1,4 +1,10 @@
 # Changelog
+## 2026-12-15
+- Starting autobots no longer slows your computer: scouts stay off until you press Resume scouts, ideas they queued earlier are not retried by themselves, and the 30-minute orchestrator pass is off unless you set `"orchestrator": true`.
+  fr: Démarrer autobots ne ralentit plus votre ordinateur : les éclaireurs restent arrêtés jusqu'à ce que vous appuyiez sur Reprendre les éclaireurs, leurs idées déjà en file ne sont plus relancées d'elles-mêmes, et le passage de l'orchestrateur aux 30 minutes est désactivé à moins de régler `"orchestrator": true`.
+- Local models only run while your computer is quiet (CPU under 50%, memory under 75%) and rest longer between calls. When it stays busy, the next provider is tried instead of running the local model anyway.
+  fr: Les modèles locaux ne tournent que si votre ordinateur est tranquille (processeur sous 50 %, mémoire sous 75 %) et se reposent plus longtemps entre les appels. S'il reste occupé, le fournisseur suivant est essayé au lieu de lancer quand même le modèle local.
+
 
 ## 2026-12-14
 - Icons across the dashboard now come from the shared VVD set, and the emoji used for providers, engines and accounts are drawn icons too.

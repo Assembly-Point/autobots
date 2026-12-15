@@ -199,7 +199,7 @@ export interface State {
   goals: Goal[];
   ideas: Idea[];
   paused: boolean;
-  /** Scout loop on/off (the chat box and queue keep working when off). */
+  /** Scout loop on/off (the chat box and queue keep working when off). Off at every launch: scouts only run once you turn them on. */
   scouting: boolean;
   scoutedAt: Record<string, number>;
   /** Every task key ever created, so pruned or finished file tasks are never re-created. */
