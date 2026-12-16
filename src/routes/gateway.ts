@@ -202,7 +202,21 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
         }
       },
     },
-    { method: 'GET', path: '/v1/local/models', handle: async ({ res }) => json(res, 200, await localModels()) },
+    // `/v1/local` is a base address any OpenAI client can use: it only ever answers from this computer.
+    {
+      method: 'POST',
+      path: '/v1/local/chat/completions',
+      handle: (c) => chat({ ...c, body: { ...c.body, model: `lmstudio/${String(c.body.model ?? '').replace(/^lmstudio\//, '')}` } }),
+    },
+    {
+      method: 'GET',
+      path: '/v1/local/models',
+      handle: async ({ res }) => {
+        const m = await localModels();
+        const data = m.installed.map((x) => ({ id: x.id, object: 'model', owned_by: 'lmstudio', state: m.loaded.some((l) => l.id === x.id) ? 'loaded' : 'not-loaded' }));
+        return json(res, 200, { object: 'list', data, ...m });
+      },
+    },
     {
       method: 'POST',
       path: '/v1/local/load',

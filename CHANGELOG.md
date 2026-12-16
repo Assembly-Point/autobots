@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-16
+- Other tools can use `http://127.0.0.1:4790/v1/local` as their AI address to stay on this computer.
+  fr: Les autres outils peuvent utiliser `http://127.0.0.1:4790/v1/local` comme adresse d’IA pour rester sur cet ordinateur.
 - Autobots now offers local embeddings (`/v1/embeddings`) and load, unload and list routes (`/v1/local/...`) for your other tools.
   fr: Autobots offre maintenant les plongements locaux (`/v1/embeddings`) et des routes pour charger, décharger et lister les modèles (`/v1/local/...`) à vos autres outils.
 - Autobots now starts LM Studio and loads the model itself, one at a time and never one over 8 GB, so your other tools only need to call autobots.
