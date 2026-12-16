@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-16
+- When a local model cannot start in time, the error now says why (for example memory too full) instead of just “aborted”.
+  fr: Quand un modèle local ne peut pas démarrer à temps, l’erreur dit maintenant pourquoi (par exemple la mémoire trop pleine) au lieu de seulement « aborted ».
 - Other tools can use `http://127.0.0.1:4790/v1/local` as their AI address to stay on this computer.
   fr: Les autres outils peuvent utiliser `http://127.0.0.1:4790/v1/local` comme adresse d’IA pour rester sur cet ordinateur.
 - Autobots now offers local embeddings (`/v1/embeddings`) and load, unload and list routes (`/v1/local/...`) for your other tools.

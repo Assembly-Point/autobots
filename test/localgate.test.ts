@@ -225,3 +225,12 @@ describe('local queue in the registry', () => {
     assert.equal(hits.includes('paid'), false);
   });
 });
+
+it('a caller that gives up is told what the call was waiting for', async () => {
+  const busy = { cpu: { usagePercent: 10 }, memory: { usedBytes: 93, totalBytes: 100 } } as never;
+  const gate = new LocalGate(DEFAULT_LOCAL, () => busy);
+  const ac = new AbortController();
+  const waiting = gate.acquire('lmstudio', ac.signal);
+  ac.abort();
+  await assert.rejects(waiting, /not started: this computer is under heavy load \(memory 93%\)/);
+});

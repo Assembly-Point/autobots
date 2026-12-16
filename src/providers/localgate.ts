@@ -176,7 +176,7 @@ export class LocalGate {
     let said = '';
     try {
       for (;;) {
-        if (signal.aborted) throw new ProviderError('aborted', provider, 'aborted');
+        if (signal.aborted) throw new ProviderError('aborted', provider, said ? `aborted, not started: ${said}` : 'aborted');
         let why = this.line[0] !== me ? 'other local models are queued first' : this.inFlight >= this.limits.concurrency ? 'another local model is running' : this.why();
         if (!why) break;
         if (why.startsWith('this computer') && this.now() - t0 >= this.limits.maxWaitMs) throw new ProviderError('timeout', provider, `not started: ${why}`);
