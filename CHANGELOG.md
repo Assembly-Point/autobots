@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-16
+- Autobots now offers local embeddings (`/v1/embeddings`) and load, unload and list routes (`/v1/local/...`) for your other tools.
+  fr: Autobots offre maintenant les plongements locaux (`/v1/embeddings`) et des routes pour charger, décharger et lister les modèles (`/v1/local/...`) à vos autres outils.
 - Autobots now starts LM Studio and loads the model itself, one at a time and never one over 8 GB, so your other tools only need to call autobots.
   fr: Autobots démarre maintenant LM Studio et charge lui-même le modèle, un seul à la fois et jamais plus de 8 Go : vos autres outils n’ont qu’à appeler autobots.
 

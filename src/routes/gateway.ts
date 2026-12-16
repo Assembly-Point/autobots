@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { json, type Call, type Route } from '../http.ts';
 import { costUsd, priceFor, readOverrides } from '../pricing.ts';
+import { localEmbeddings, localModels, ensureLmStudio, unloadLmStudio } from '../providers/lmstudio.ts';
 import { ProviderError, type ChatMessage } from '../providers/types.ts';
 import { appName, dayOf, preview } from '../requests.ts';
 import { buildGraph } from '../graph.ts';
@@ -188,6 +189,52 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
     { method: 'POST', path: '/v1/chat/completions', handle: chat },
     // The path vvd-ai-proxy used, so tools pointed at the proxy keep working when pointed here.
     { method: 'POST', path: '/ai/v1/chat/completions', handle: chat },
+    // Local models are loaded and unloaded here only: callers never run `lms` or talk to LM Studio.
+    {
+      method: 'POST',
+      path: '/v1/embeddings',
+      handle: async ({ res, body }) => {
+        try {
+          const up = await localEmbeddings(body);
+          return json(res, up.status, await up.json());
+        } catch (e) {
+          return openAiError(res, 502, (e as Error).message, 'autobots_error', 'local_embeddings');
+        }
+      },
+    },
+    { method: 'GET', path: '/v1/local/models', handle: async ({ res }) => json(res, 200, await localModels()) },
+    {
+      method: 'POST',
+      path: '/v1/local/load',
+      handle: async ({ res, body }) => {
+        const model = typeof body.model === 'string' ? body.model.replace(/^lmstudio\//, '') : '';
+        if (!model) return openAiError(res, 400, 'the "model" field is required', 'invalid_request_error', 'missing_model');
+        let release: (() => void) | undefined;
+        try {
+          release = await r.registry.local.acquire('lmstudio', AbortSignal.timeout(300_000));
+          await ensureLmStudio('http://127.0.0.1:1234/v1', model, r.registry.local.limits);
+          return json(res, 200, { loaded: (await localModels()).loaded.some((m) => m.id === model) });
+        } catch (e) {
+          return openAiError(res, 409, (e as Error).message, 'autobots_error', 'local_load');
+        } finally {
+          release?.();
+        }
+      },
+    },
+    {
+      method: 'POST',
+      path: '/v1/local/unload',
+      handle: async ({ res }) => {
+        // Never under a running call: the caller asks again, or the guard handles a full card.
+        if (r.registry.localView().inFlight) return json(res, 409, { unloaded: false, reason: 'a local model is answering' });
+        try {
+          await unloadLmStudio();
+          return json(res, 200, { unloaded: true });
+        } catch (e) {
+          return openAiError(res, 502, (e as Error).message, 'autobots_error', 'local_unload');
+        }
+      },
+    },
     {
       method: 'GET',
       path: '/v1/models',
