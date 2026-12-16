@@ -245,7 +245,7 @@ describe('registry calls on the Activity page', () => {
       'test.mjs': plugin({ id: 'fake', name: 'Fake', vars: [], keyless: true, baseUrl: url('rate'), model: 'm', priority: 1 }),
       'second.mjs': plugin({ id: 'fake2', name: 'Fake 2', vars: [], keyless: true, baseUrl: url('ok'), model: 'm', priority: 2 }),
     });
-    const reg = new Registry(home);
+    const reg = new Registry(home, builtin.map((b) => b.id));
     await reg.load();
     const ops = (reg.ops = new Ops());
     const steps: string[] = [];
