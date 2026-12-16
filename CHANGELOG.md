@@ -1,4 +1,8 @@
 # Changelog
+## 2026-12-16
+- Autobots now starts LM Studio and loads the model itself, one at a time and never one over 8 GB, so your other tools only need to call autobots.
+  fr: Autobots démarre maintenant LM Studio et charge lui-même le modèle, un seul à la fois et jamais plus de 8 Go : vos autres outils n’ont qu’à appeler autobots.
+
 ## 2026-12-15
 - A guard now watches video and system memory: when a local model fills them for 20 seconds, LM Studio is asked to unload, then the heaviest local model server is stopped. Only one model of 8 GB or less stays loaded, and local models are tried after hosted ones instead of first.
   fr: Une sentinelle surveille la mémoire vidéo et la mémoire du système : si un modèle local les remplit pendant 20 secondes, LM Studio doit décharger ses modèles, puis le serveur de modèle local le plus lourd est arrêté. Un seul modèle de 8 Go ou moins reste chargé, et les modèles locaux passent après les modèles hébergés au lieu d'être essayés en premier.

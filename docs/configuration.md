@@ -78,6 +78,7 @@ Each engine run uses a full copy of the project and its dependencies. On a lapto
 | `guard` | `true` | Every 5 s, watch video and system memory. Over a limit for 5 s: LM Studio is asked to unload its models. Still over after `killAfterSeconds`: the heaviest local model server (LM Studio, Ollama, llama.cpp, Bionic, KoboldCpp) is killed. Nothing else is touched unless listed in `killNames`. |
 | `vramKillPercent`, `ramKillPercent` | `92`, `95` | The limits the guard watches. |
 | `killAfterSeconds` | `20` | How long the computer may stay over a limit before the kill. |
+| LM Studio | | Autobots starts it and loads the model itself (context 8192, one at a time, never over `maxModelGb`); other tools call `127.0.0.1:4790` only. |
 | `killNames` | `[]` | Extra program names the guard may kill, for a script that loads a model itself (e.g. `["python.exe"]`). Off by default. |
 | `maxModelGb`, `maxModels` | `8`, `1` | LM Studio models bigger than this, or beyond this many loaded at once, are unloaded. |
 

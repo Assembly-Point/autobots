@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { ensureLmStudio } from './lmstudio.ts';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Ops } from '../ops.ts';
@@ -536,6 +537,8 @@ export class Registry {
         const models = model ? [...new Set([this.healed.get(healKey(p.id, model)) ?? model, ...own])] : own;
         let answeredBy = p.model;
         let looked = false;
+        // Only autobots starts LM Studio and loads its model (see lmstudio.ts).
+        if (local) await ensureLmStudio(p.baseUrl, models[0]!, this.local.limits);
         for (let i = 0; i < models.length; i++) {
           try {
             message = await chat(i || model ? { ...p, model: models[i]! } : p, messages, tools, signal, usage, onDelta);

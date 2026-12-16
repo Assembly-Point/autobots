@@ -6,3 +6,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-14 claude: fixed 3 failing tests (loose handoffs moved to handoffs/done/, gemini tests ignore shell keys) | handoffs/, test/, AGENTS.md
 - 2026-12-14 claude: gateway chat answers send x-autobots-cost-usd when the price is known (src/routes/gateway.ts, test).
 2026-12-15 claude: guard may also kill programs listed in localModels.killNames (src/guard.ts, localgate.ts, docs, test)
+2026-12-16 claude: autobots starts LM Studio and loads its model itself (src/providers/lmstudio.ts, registry.ts, test)
