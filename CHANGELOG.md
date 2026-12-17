@@ -1,4 +1,7 @@
 # Changelog
+## 2026-12-17
+- Free tiers (Groq, Cerebras, NVIDIA, Mistral and `:free` models) now report a cost of 0 $ to your tools.
+  fr: Les forfaits gratuits (Groq, Cerebras, NVIDIA, Mistral et les modèles `:free`) indiquent maintenant un coût de 0 $ à vos outils.
 ## 2026-12-16
 - When a local model cannot start in time, the error now says why (for example memory too full) instead of just “aborted”.
   fr: Quand un modèle local ne peut pas démarrer à temps, l’erreur dit maintenant pourquoi (par exemple la mémoire trop pleine) au lieu de seulement « aborted ».

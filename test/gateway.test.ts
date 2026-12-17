@@ -24,6 +24,7 @@ describe('pricing', () => {
     assert.deepEqual(priceFor('openai', 'gpt-6-astra-law'), [10, 50]);
     assert.equal(costUsd('openai', 'mystery-model', 1000, 1000), 0);
     assert.equal(costUsd('local', 'anything', 1000, 1000), 0);
+    assert.deepEqual(priceFor('groq', 'openai/gpt-oss-120b'), [0, 0], 'a free tier is a known price: 0');
   });
 
   it('reads overrides from pricing.json and skips bad entries', () => {

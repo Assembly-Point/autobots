@@ -9,3 +9,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: autobots starts LM Studio and loads its model itself (src/providers/lmstudio.ts, registry.ts, test)
 2026-12-16 claude | local load abort now says what it was waiting for | src/providers/localgate.ts, test/localgate.test.ts
 2026-12-16 claude | Activity-page registry test no longer asks builtin providers | test/providers.test.ts
+- 2026-12-17 claude: free tiers report cost 0 (src/pricing.ts, test/gateway.test.ts)

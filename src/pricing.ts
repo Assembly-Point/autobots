@@ -4,7 +4,7 @@ import { join } from 'node:path';
 // Online model prices (USD per million tokens) and the cost of one request. Ported from vvd-ai-proxy's app/pricing.py.
 // These are estimates: prices change. Fix them without touching code with `<home>/pricing.json`, e.g.
 //   { "gpt-4o": [2.5, 10], "my-model": { "in": 1, "out": 3 } }
-// which wins over the table below. A model not in either is free (cost 0), never invented. Local models are free.
+// which wins over the table below. A model not in either costs 0 in the journal, never invented. Local models and free tiers are free.
 
 type Price = [number, number];
 
@@ -31,6 +31,9 @@ export const DEFAULT_PRICES: Record<string, Record<string, Price>> = {
   deepseek: { 'deepseek-chat': [0.27, 1.1], 'deepseek-reasoner': [0.55, 2.19] },
   xai: { 'grok-3-mini': [0.3, 0.5], 'grok-3': [3, 15], 'grok-4': [3, 15] },
 };
+
+/** Providers whose key is a free tier with hard caps: nothing is billed. Paying for one? Give its models a price in pricing.json. */
+export const FREE_TIER = new Set(['groq', 'cerebras', 'nvidia', 'mistral']);
 
 /** Parses `<home>/pricing.json`. Bad entries are skipped; a missing or unreadable file gives no overrides. */
 export function readOverrides(home: string): Record<string, Price> {
@@ -66,7 +69,10 @@ function lookup(table: Record<string, Price>, model: string): Price | undefined 
 export function priceFor(provider: string, model: string, overrides: Record<string, Price> = {}): Price | undefined {
   if (provider === 'local') return [0, 0];
   const m = (model || '').toLowerCase().replace(/^models\//, '');
-  return lookup(overrides, m) ?? lookup(DEFAULT_PRICES[provider] ?? {}, m);
+  const own = lookup(overrides, m);
+  if (own) return own;
+  if (FREE_TIER.has(provider) || m.endsWith(':free')) return [0, 0];
+  return lookup(DEFAULT_PRICES[provider] ?? {}, m);
 }
 
 /** Estimated cost in USD of one request. Unknown models cost 0. */
