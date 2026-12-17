@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import { stageChanges } from '../src/attempt.ts';
 import { CodeIndex, chunkText, words } from '../src/codeindex.ts';
@@ -105,7 +105,8 @@ test('the MCP server speaks the protocol over stdio and answers a search', async
   const home = mkdtempSync(join(tmpdir(), 'ab-home-'));
   writeFileSync(join(home, 'config.json'), JSON.stringify({ roots: [parent] }));
   const idx = new CodeIndex(join(home, 'index.db'));
-  await idx.indexRepo({ name: 'r', path: dir });
+  // Discovery names a repo by its folder, so index it under that name or the cold-start index drops it.
+  await idx.indexRepo({ name: basename(dir), path: dir });
   idx.close();
   const child = spawn(process.execPath, [join(import.meta.dirname, '..', 'src', 'cli.ts'), 'mcp', '--home', home], { stdio: ['pipe', 'pipe', 'ignore'] });
   const lines: Record<string, any>[] = [];
