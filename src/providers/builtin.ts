@@ -228,6 +228,20 @@ export const builtin: ProviderPlugin[] = [
     signup: 'https://enter.pollinations.ai',
   },
   {
+    // Anthropic's own Messages API (not the OpenAI-compatibility layer, which has no tool-use parity). Paid: bills your Console credit.
+    id: 'anthropic',
+    name: 'Anthropic Claude',
+    vars: ['ANTHROPIC_API_KEY'],
+    protocol: 'anthropic',
+    baseUrl: 'https://api.anthropic.com/v1',
+    urlVar: 'AUTOBOTS_ANTHROPIC_BASE_URL',
+    model: 'claude-sonnet-5-5',
+    fallbackModels: ['claude-haiku-5-5'],
+    priority: 85,
+    limits: 'paid, billed to your Anthropic Console credit',
+    signup: 'https://platform.claude.com/settings/keys',
+  },
+  {
     id: 'huggingface',
     name: 'Hugging Face Inference Providers',
     vars: ['HF_TOKEN'],

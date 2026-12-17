@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-17
+- Anthropic Claude is now a provider: add an Anthropic API key (`ANTHROPIC_API_KEY`) on the Providers tab and autobots can use Claude, billed to your Console credit.
+  fr: Anthropic Claude est maintenant un fournisseur : ajoutez une clé d’API Anthropic (`ANTHROPIC_API_KEY`) dans l’onglet Fournisseurs et autobots peut utiliser Claude, facturé à votre crédit de la console.
 - Free tiers (Groq, Cerebras, NVIDIA, Mistral and `:free` models) now report a cost of 0 $ to your tools.
   fr: Les forfaits gratuits (Groq, Cerebras, NVIDIA, Mistral et les modèles `:free`) indiquent maintenant un coût de 0 $ à vos outils.
 ## 2026-12-16

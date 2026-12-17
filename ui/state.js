@@ -72,6 +72,6 @@ export const engineInfo = (id) => ENGINES[id] || { icon: 'tool', name: id ? id[0
 export const engineName = (id) => engineInfo(id).name;
 
 /** vvd-icons names, drawn with ico(). */
-export const PROVIDER_ICONS = { bionic: 'monitor', groq: 'bolt', cerebras: 'brain', nvidia: 'square', gemini: 'sparkle', mistral: 'wind', zai: 'hexagon', openrouter: 'shuffle', cloudflare: 'cloud', deepseek: 'whale', ollama: 'llama', ollamacloud: 'llama', modelscope: 'telescope', siliconflow: 'rock', requesty: 'compass', meganova: 'star', pollinations: 'bee', github: 'octopus' };
+export const PROVIDER_ICONS = { bionic: 'monitor', groq: 'bolt', cerebras: 'brain', nvidia: 'square', gemini: 'sparkle', mistral: 'wind', zai: 'hexagon', openrouter: 'shuffle', cloudflare: 'cloud', deepseek: 'whale', anthropic: 'sparkle', ollama: 'llama', ollamacloud: 'llama', modelscope: 'telescope', siliconflow: 'rock', requesty: 'compass', meganova: 'star', pollinations: 'bee', github: 'octopus' };
 /** Seconds between the connection help's own tries to reach the runner. */
 export const RETRY_EVERY = 10;

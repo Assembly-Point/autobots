@@ -254,6 +254,7 @@ export class Registry {
       id: p.id,
       name: p.name,
       baseUrl,
+      ...(p.protocol ? { protocol: p.protocol } : {}),
       model: modelOverride || p.model,
       ...(!modelOverride && p.autoModel ? { autoModel: true } : {}),
       ...(p.fallbackModels?.length ? { fallbackModels: p.fallbackModels } : {}),

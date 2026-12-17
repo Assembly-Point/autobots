@@ -1,5 +1,6 @@
 import { oneLine, replyText } from '../util.ts';
 import { networkReason } from './explain.ts';
+import { chatAnthropic } from './anthropic.ts';
 import { ProviderError, type ChatMessage, type ErrorKind, type Resolved } from './types.ts';
 
 // How providers say "this conversation does not fit": llama.cpp/LM Studio ("Context size has been exceeded"), OpenAI
@@ -11,6 +12,8 @@ export function classify(status: number, body: string): ErrorKind {
   if (status === 413) return 'context';
   if (status === 429) return /quota|credit|billing|exceeded your current/i.test(body) ? 'quota' : 'rate_limit';
   if (status === 402) return 'quota';
+  // Anthropic answers an empty balance with a 400, not a 402.
+  if (status === 400 && /credit balance is too low/i.test(body)) return 'quota';
   if (status === 408) return 'timeout';
   if ((status === 400 || status === 422) && CONTEXT_FULL.test(body)) return 'context';
   // The model is down, not our request: counts as a server error so the provider's next model is tried and the hold is short.
@@ -29,14 +32,15 @@ function retryAfter(h: Headers): number | undefined {
   return Number.isNaN(d) ? undefined : Math.max(0, d - Date.now());
 }
 
-const root = (p: Resolved) => p.baseUrl.replace(/\/$/, '');
-const headers = (p: Resolved) => ({
+export const root = (p: Resolved) => p.baseUrl.replace(/\/$/, '');
+export const headers = (p: Resolved): Record<string, string> => ({
   'content-type': 'application/json',
-  ...(p.key ? { authorization: `Bearer ${p.key}` } : {}),
+  // Anthropic's own API takes the key in x-api-key and wants a version; everyone else takes a bearer token.
+  ...(p.protocol === 'anthropic' ? { 'anthropic-version': '2023-06-01', ...(p.key ? { 'x-api-key': p.key } : {}) } : p.key ? { authorization: `Bearer ${p.key}` } : {}),
   ...p.headers,
 });
 
-async function call(p: Resolved, url: string, init: RequestInit, signal: AbortSignal, timeoutMs: number): Promise<Response> {
+export async function call(p: Resolved, url: string, init: RequestInit, signal: AbortSignal, timeoutMs: number): Promise<Response> {
   try {
     return await fetch(url, { ...init, signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) });
   } catch (e) {
@@ -67,7 +71,7 @@ export function readError(body: string): { message: string; code?: string; link?
   return { message: oneLine(message, 300), ...(code ? { code } : {}), ...(link ? { link } : {}) };
 }
 
-async function fail(p: Resolved, r: Response): Promise<never> {
+export async function fail(p: Resolved, r: Response): Promise<never> {
   const body = await r.text().catch(() => '');
   const ra = retryAfter(r.headers);
   const e = readError(body);
@@ -195,6 +199,7 @@ async function readStream(p: Resolved, r: Response, usage: { tokensIn?: number; 
 
 /** One chat completion. Throws ProviderError only. With `onDelta` and no tools it streams, and calls it with each piece of text. */
 export async function chat(p: Resolved, messages: ChatMessage[], tools: unknown[], signal: AbortSignal, usage?: { tokensIn?: number; tokensOut?: number; quota?: QuotaWindow[] }, onDelta?: (s: string) => void): Promise<ChatMessage> {
+  if (p.protocol === 'anthropic') return chatAnthropic(p, messages, tools, signal, usage);
   if (p.autoModel) p = { ...p, model: await detectModel(p, signal) };
   // Text-only calls with a listener ask for a stream, so the answer can be shown as it is written.
   const wantStream = !!onDelta && !tools.length;
