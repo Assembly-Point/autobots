@@ -57,7 +57,7 @@ Every change I would notice in the product gets one line at the top of the proje
 
 ## 7. Commands I run myself (Windows PowerShell 5.1)
 I paste each command into a fresh PowerShell window, so every command:
-- starts with `cd "C:\Users\demersa\Documents\GitHub\<repo>";` and chains with `;`, never `&&` or `||`;
+- starts with `cd "$env:USERPROFILE\Documents\GitHub\<repo>";` and chains with `;`, never `&&` or `||`;
 - uses Windows paths and `.\` before local scripts (`.\launch.bat`), and PowerShell syntax only (`$env:NAME = 'value'`; no `export`, `$(...)`, heredocs or `~`);
 - sits alone in a `powershell` code block, and is the exact command, checked, never a guess. Say when a server must be restarted.
 
@@ -72,7 +72,7 @@ I paste each command into a fresh PowerShell window, so every command:
 - Write and edit files with the Write and Edit tools, never shell heredocs or `python - <<EOF` (they eat `\` and `$`). In JavaScript, never pass `$&`, `$'` or `` $` `` replacement strings to `String.replace`; use a function.
 - One source of truth per value: search for every copy before changing a constant, and import instead of copying.
 - New modules go in their own small file; split a file before it passes about 400 lines.
-- Nothing loose at the root of `C:\Users\demersa\Documents\GitHub` or of a repo: scratch files, logs, `.diff`/`.patch` files and dumps go in the repo's `tmp/` folder (add `tmp/` to `.gitignore` if missing) and are deleted before the task ends. Backups (`.bundle`, zips) live outside the GitHub folder. Every repo folder under GitHub is a git repo.
+- Nothing loose at the root of `$env:USERPROFILE\Documents\GitHub` or of a repo: scratch files, logs, `.diff`/`.patch` files and dumps go in the repo's `tmp/` folder (add `tmp/` to `.gitignore` if missing) and are deleted before the task ends. Backups (`.bundle`, zips) live outside the GitHub folder. Every repo folder under GitHub is a git repo.
 - Code, names and comments in English. Comment why, not what.
 
 ## 10. Language
@@ -91,7 +91,7 @@ I paste each command into a fresh PowerShell window, so every command:
 ## 12. Secrets, privacy and scope
 - Secrets live in `.env`, `.dev.vars`, `data/` (gitignored), Worker secrets or GitHub secrets, entered by me. Never in the repo, logs, handoffs or chat.
 - Never send private documents to an outside service without my explicit OK.
-- A site under alderoberge.com or villevd.ca owns only its own path. Never touch another path or the shared zone.
+- A site on one of my shared domains owns only its own path. Never touch another path or the shared zone.
 - Self-hosted runners only on private repos, set up with `github-self-hosted-runner-tools` (`setup-runner.ps1`, `ci-step.sh`), not a per-repo copy.
 
 ## 13. Replies
@@ -102,10 +102,10 @@ I paste each command into a fresh PowerShell window, so every command:
 ## This project
 
 - **What it is:** autobots, a local dashboard that hands AI agents tasks across all repos (Node 22.18+, TypeScript run directly from `src/`, no build step). Open source: `README.md` is English, `README.fr.md` is French.
-- **Run:** `cd "C:\Users\demersa\Documents\GitHub\autobots"; node src/cli.ts up` (port 4790; preview config `autobots` in `.claude/launch.json`). `npm start` also opens an external browser.
-- **Check:** `cd "C:\Users\demersa\Documents\GitHub\autobots"; npm run typecheck; npm test` (`npm run check` runs both plus lint).
+- **Run:** `cd "$env:USERPROFILE\Documents\GitHub\autobots"; node src/cli.ts up` (port 4790; preview config `autobots` in `.claude/launch.json`). `npm start` also opens an external browser.
+- **Check:** `cd "$env:USERPROFILE\Documents\GitHub\autobots"; npm run typecheck; npm test` (`npm run check` runs both plus lint).
 - **Read first:** `ARCHITECTURE.md`, `docs/development.md`.
 - Handoffs go in `handoffs/done/` (or `pending/`, `working/`) with a `status:` front matter, never loose in `handoffs/`: `npm test` fails otherwise.
 - Bind to `127.0.0.1` by default; no feature may weaken that.
 - Handoffs from before the standard are named `handoffs/YYYY-MM-DD-<slug>.md`; leave them, new ones use the standard name.
-- Not without my explicit OK: deploying the hosted Worker to alderoberge.com, making the repo public, rewriting history.
+- Not without my explicit OK: deploying the hosted Worker, making the repo public, rewriting history.

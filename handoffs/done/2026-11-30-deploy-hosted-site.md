@@ -3,10 +3,10 @@ status: done
 completed: 2026-12-01T04:06:12Z
 ---
 
-# Handoff: deploy alderoberge.com
+# Handoff: deploy the hosted site
 
 ## Task
-"Run deploy so alderoberge.com version is up to date." Deploy = `scripts\deploy-worker.ps1` (Cloudflare Worker in `worker\`, URL from AUTOBOTS_SITE_URL). See docs/hosting.md.
+"Run deploy so the hosted version is up to date." Deploy = `scripts\deploy-worker.ps1` (Cloudflare Worker in `worker\`, URL from AUTOBOTS_SITE_URL). See docs/hosting.md.
 
 ## Status
 - [x] Found the deploy script
@@ -18,7 +18,7 @@ completed: 2026-12-01T04:06:12Z
 - The working tree has uncommitted IDE-view work (see 2026-11-30-ide-view.md). The script pulls only on a clean tree and otherwise deploys what is checked out, so a plain deploy would publish that unfinished work.
 
 ## Files touched
-- handoffs/done/2026-11-30-deploy-alderoberge.md (this file). No source changes.
+- handoffs/done/2026-11-30-deploy-hosted-site.md (this file). No source changes.
 
 ## Next steps
 Run `powershell scripts\deploy-worker.ps1` (add `-DryRun` first) once it is decided what code should go live.

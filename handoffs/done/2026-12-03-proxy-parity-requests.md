@@ -6,7 +6,7 @@ status: done
 
 ## Task
 
-Study `vvd-ai-proxy` (`C:\Users\demersa\Documents\GitHub\vvd-ai-proxy`, FastAPI, `app/main.py`) and bring its
+Study `vvd-ai-proxy` (a sibling repo, FastAPI, `app/main.py`) and bring its
 features into autobots, so autobots can eventually replace it. First priority, as the user asked: callers can use
 autobots like an OpenAI endpoint, and every request is visible in real time (the proxy's "En direct" tab).
 
@@ -37,7 +37,7 @@ autobots like an OpenAI endpoint, and every request is visible in real time (the
 A scratch autobots run (`--home` in the scratch folder) was started with `config.json` invalid, so it ignored the file
 and fell back to the default root (the parent `GitHub` folder). It discovered the YACHT repo and queued 23 of its
 tasks; 3 started and left worktrees and local branches `autobots/521859b4`, `autobots/54f3fc9c`,
-`autobots/61f8f3fc` in `C:\Users\demersa\Documents\GitHub\YACHT` (worktrees under the scratch folder `ab-home\wt`).
+`autobots/61f8f3fc` in `another local repo` (worktrees under the scratch folder `ab-home\wt`).
 Their commits sit on those branches only; YACHT `main` was not changed. No engine processes were left running.
 The scratch state was cleared and the scratch instance stopped. The user's own instance on port 4790 was not touched.
 Resolved: the user approved deletion. The three scratch worktrees and their branches were removed from YACHT (one
