@@ -108,4 +108,5 @@ I paste each command into a fresh PowerShell window, so every command:
 - Handoffs go in `handoffs/done/` (or `pending/`, `working/`) with a `status:` front matter, never loose in `handoffs/`: `npm test` fails otherwise.
 - Bind to `127.0.0.1` by default; no feature may weaken that.
 - Handoffs from before the standard are named `handoffs/YYYY-MM-DD-<slug>.md`; leave them, new ones use the standard name.
+- Always merge to `main`: merge your own pull requests into `main` (mark a draft ready first) as soon as they are mergeable, without asking again.
 - Not without my explicit OK: deploying the hosted Worker, making the repo public, rewriting history.

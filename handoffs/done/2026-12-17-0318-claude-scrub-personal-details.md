@@ -18,6 +18,7 @@ Remove the villevd domain and other personal leftovers from `AGENTS.md` and the 
 
 ## Decisions
 - `$env:USERPROFILE\Documents\GitHub\<repo>` keeps the "cd first" rule runnable in PowerShell 5.1 without naming the user.
+- AGENTS.md project section now says to always merge own PRs into main (the shared block is synced, so not edited there).
 - Sibling project names (vvd-ai-proxy, YACHT) stay: they appear throughout source comments, not only notes.
 - Git history is untouched; old commits still hold the old text and the author email.
 
