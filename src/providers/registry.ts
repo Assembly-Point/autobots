@@ -15,7 +15,7 @@ import { ProviderError, type ChatMessage, type ErrorKind, type ProviderPlugin, t
 
 /** What a caller learns about each attempt of one chat call, as it happens: a start, then an end. */
 export type AttemptEvent =
-  | { type: 'start'; provider: string; model: string }
+  | { type: 'start'; provider: string; model: string; local: boolean }
   | { type: 'end'; provider: string; model: string; outcome: 'ok' | 'error' | 'aborted'; kind?: ErrorKind; message?: string; latencyMs: number };
 
 interface Lane {
@@ -526,7 +526,7 @@ export class Registry {
         releaseLane();
         releaseGate?.();
       };
-      hooks?.onAttempt?.({ type: 'start', provider: p.id, model: model ?? p.model });
+      hooks?.onAttempt?.({ type: 'start', provider: p.id, model: model ?? p.model, local });
       this.record(p.id, (h) => h.calls++);
       try {
         const usage: { tokensIn?: number; tokensOut?: number; quota?: QuotaWindow[] } = {};

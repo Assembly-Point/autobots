@@ -137,10 +137,11 @@ function row(/** @type {any} */ x) {
       h('td', null, h('b', null, x.app)),
       h('td', null, x.provider ?? '–', h('div', { class: 'muted sm' }, x.usedModel ?? x.model), tries > 1 ? h('div', { class: 'req-retry sm' }, `↺ retried, ${tries} providers`) : null),
       h('td', null, h('span', { class: cls }, label)),
+      h('td', null, x.isLocal == null ? '–' : x.isLocal ? 'Yes' : 'No'),
       h('td', { class: 'num' }, tokens),
       h('td', { class: 'num' }, x.costUsd != null ? money(x.costUsd) : '–'),
       h('td', { class: 'num' }, x.durationMs != null ? fmtMs(x.durationMs) : '–')),
-    open ? h('tr', { class: 'req-detail' }, h('td', { colspan: '7' },
+    open ? h('tr', { class: 'req-detail' }, h('td', { colspan: '8' },
       thread(x),
       x.preview ? h('div', null, h('span', { class: 'muted sm' }, 'Asked: '), x.preview) : null,
       x.reply ? h('div', null, h('span', { class: 'muted sm' }, 'Answered: '), x.reply) : null,
@@ -219,7 +220,7 @@ export function requestsView() {
         apps.map((a) => h('option', { value: a, selected: a === app }, a))) : null),
     rows.length
       ? h('div', { class: 'box req-table' }, h('table', null,
-        h('thead', null, h('tr', null, h('th', null, 'When'), h('th', null, 'App'), h('th', null, 'Answered by'), h('th', null, 'Status'), h('th', { class: 'num' }, 'Tokens in → out'), h('th', { class: 'num' }, 'Cost'), h('th', { class: 'num' }, 'Time'))),
+        h('thead', null, h('tr', null, h('th', null, 'When'), h('th', null, 'App'), h('th', null, 'Answered by'), h('th', null, 'Status'), h('th', null, 'Is local'), h('th', { class: 'num' }, 'Tokens in → out'), h('th', { class: 'num' }, 'Cost'), h('th', { class: 'num' }, 'Time'))),
         h('tbody', null, rows.flatMap(row))))
       : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'No requests yet. Point a tool at the address above and its calls will appear here as they happen.')));
 }
