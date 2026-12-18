@@ -323,5 +323,5 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 
 ## Iteration 64 story round (Haiku: Priya, local model only)
 - [x] Setup called a stopped Ollama ready; Ask AI offered it; Providers silent on what local servers need; raw engine names.
-- [ ] "Queued" toast when intake failed because the local server is down: say "start your local model server" with a Providers link (low).
+- [x] Home box says no model answered when the provider was unreachable (iteration 65).
 - [ ] LM Studio auto-load uses the placeholder model id when none is picked, so nothing loads (medium, load path).

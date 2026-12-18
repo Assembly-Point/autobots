@@ -720,6 +720,7 @@ export default {
  "Keep typing to narrow it.": "Sigue escribiendo para acotar.",
  "Queued in {0}: {1}": "En cola en {0}: {1}",
  "Queued as written in {0}: no model is connected, so it was not prepared": "En cola tal cual en {0}: no hay ningún modelo conectado, así que no se preparó",
+ "Queued as written in {0}: no model answered (is your local model server running? Keys are in Providers)": "En cola tal cual en {0}: ningún modelo respondió (¿está en marcha tu servidor de modelos local? Las claves están en Proveedores)",
  "Queued as written in {0}: the model could not prepare it": "En cola tal cual en {0}: el modelo no pudo prepararla",
  "Could not check which project this is. Pick one.": "No se pudo comprobar de qué proyecto se trata. Elige uno.",
  "Queued: {0}": "En cola: {0}",

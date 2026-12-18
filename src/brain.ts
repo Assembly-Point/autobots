@@ -261,8 +261,9 @@ export interface IntakeAnswer {
   q: string;
   a: string;
 }
-/** `unprepared`: queued exactly as typed because no model is connected, or because the model's answer was unusable. */
-export type IntakeResult = { questions: string[] } | { id: string; title: string; asked: boolean; unprepared?: 'no-model' | 'failed' };
+/** `unprepared`: queued exactly as typed because no model is connected, no model answered (a stopped local server, no network), or the model's answer was unusable. */
+export type Unprepared = 'no-model' | 'unreachable' | 'failed';
+export type IntakeResult = { questions: string[] } | { id: string; title: string; asked: boolean; unprepared?: Unprepared };
 interface Intake {
   ready: boolean | string;
   questions?: unknown;
@@ -288,13 +289,13 @@ async function intakeIn(r: Runner, o: { repo: string; text: string; answers?: In
   const answers = (o.answers ?? []).filter((x) => x.a?.trim()).map((x) => ({ q: oneLine(String(x.q), 200), a: oneLine(String(x.a), 600) }));
   const asked = answers.length > 0;
   const qa = answers.map((x) => `Q: ${x.q}\nA: ${x.a}`).join('\n');
-  const queue = (title: string, prompt: string, unprepared?: 'no-model' | 'failed'): IntakeResult => {
+  const queue = (title: string, prompt: string, unprepared?: Unprepared): IntakeResult => {
     const t = r.add({ repo: repo.name, prompt: `${title}\n\n${prompt}`, priority: 2, source: 'manual' });
     if (!t) throw new Error('that task already exists');
     return { id: t.id, title: t.title, asked, ...(unprepared ? { unprepared } : {}) };
   };
   // The box says when it could not prepare the request, so a plain "Queued" never hides that no model answered.
-  const asWritten = (unprepared?: 'no-model' | 'failed') => queue(oneLine(text.split('\n')[0]!, 90), `${text}${qa ? `\n\nThe owner's answers to follow-up questions:\n${qa}` : ''}`, unprepared);
+  const asWritten = (unprepared?: Unprepared) => queue(oneLine(text.split('\n')[0]!, 90), `${text}${qa ? `\n\nThe owner's answers to follow-up questions:\n${qa}` : ''}`, unprepared);
   if (o.skip) return asWritten();
   if (r.registry.unavailable()) return asWritten('no-model');
   try {
@@ -314,7 +315,9 @@ async function intakeIn(r: Runner, o: { repo: string; text: string; answers?: In
   } catch (e) {
     if (signal.aborted) throw e;
     r.log.add('warn', `could not prepare "${oneLine(text, 50)}" for ${repo.name}: ${oneLine(String((e as Error).message), 120)}; queued it as written`);
-    return asWritten('failed');
+    // Nothing answered at all (a stopped Ollama or LM Studio is the usual case): say that, not "the model could not prepare it".
+    const kind = (e as { kind?: string }).kind;
+    return asWritten(kind === 'network' || kind === 'timeout' ? 'unreachable' : 'failed');
   }
 }
 

@@ -718,6 +718,7 @@ export default {
  "Keep typing to narrow it.": "Continuez à taper pour préciser.",
  "Queued in {0}: {1}": "En file d’attente dans {0} : {1}",
  "Queued as written in {0}: no model is connected, so it was not prepared": "Mise en file telle quelle dans {0} : aucun modèle n’est connecté, elle n’a donc pas été préparée",
+ "Queued as written in {0}: no model answered (is your local model server running? Keys are in Providers)": "Mise en file telle quelle dans {0} : aucun modèle n’a répondu (votre serveur de modèles local tourne-t-il? Les clés sont dans Fournisseurs)",
  "Queued as written in {0}: the model could not prepare it": "Mise en file telle quelle dans {0} : le modèle n’a pas pu la préparer",
  "Could not check which project this is. Pick one.": "Impossible de vérifier de quel projet il s’agit. Choisissez-en un.",
  "Queued: {0}": "En file d’attente : {0}",
