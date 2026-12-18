@@ -24,6 +24,7 @@ import { startServer } from './server.ts';
 import { Log, Store } from './store.ts';
 import { localTools } from './tools.ts';
 import { run, which } from './util.ts';
+import { monitorReport, readHeartbeat, type Stall } from './monitor.ts';
 
 loadEnv();
 process.on('unhandledRejection', (e) => console.error('unhandled rejection (continuing):', e));
@@ -68,6 +69,7 @@ Commands:
   usage                  AI account usage, with estimated trends
   ai                     The model providers and their state
   agents                 Other AI agents running on this computer
+  monitor [--json]       Is the runner alive, the queue, blocked tasks and stalled work; reads the data folder, so it works when autobots is down
   search "<query>"      Search the local code index (indexes first if needed); --repo <name> limits it to one repo
   signin <claude|codex>  Sign in to a Claude or ChatGPT account in the browser so its usage is tracked (saved in data/tokens.json)
   mcp                    Serve the code search tools over MCP (stdio); the claude and codex engines start this themselves
@@ -341,6 +343,28 @@ async function main() {
         setInterval(drain, 500);
         process.on('SIGINT', () => resolve());
       });
+      return;
+    }
+    case 'monitor': {
+      // Reads the data files directly: the question is often "is it alive?", and the server may be the thing that is down.
+      const cfg = loadConfig(flag('home'));
+      const state = new Store(cfg.home).state;
+      const report = monitorReport({ tasks: state.tasks, heartbeat: readHeartbeat(cfg.home), now: Date.now(), paused: Boolean(state.paused) });
+      if (rest.includes('--json')) {
+        console.log(JSON.stringify(report, null, 2));
+        return;
+      }
+      const { liveness, queue, stalled, paused } = report;
+      const lines = [
+        `Runner: ${liveness.alive ? 'alive' : 'NOT ALIVE'}, ${liveness.reason}${paused ? ' (paused)' : ''}`,
+        `Queue: ${queue.counts.queued} queued, ${queue.counts.running} running, ${queue.counts.blocked} blocked, ${queue.counts.inbox} in inbox, ${queue.counts.delivered} delivered`,
+      ];
+      if (queue.waitingRetry) lines.push(`Waiting to retry: ${queue.waitingRetry}`);
+      for (const b of queue.blocked.slice(0, 10)) lines.push(`Blocked: ${b.id} ${b.title}`);
+      if (stalled.length) for (const s of stalled as Stall[]) lines.push(`Stalled: ${s.id} ${s.title}, ${s.reason}`);
+      else lines.push('Stalled: none');
+      console.log(lines.join('\n'));
+      process.exitCode = liveness.alive && !stalled.length ? 0 : 1;
       return;
     }
     case 'agents': {

@@ -1,3 +1,5 @@
+import { appVersion } from './health.ts';
+import { HEARTBEAT_EVERY_MS, writeHeartbeat } from './monitor.ts';
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { UsageMail } from './usagemail.ts';
@@ -100,6 +102,7 @@ export class Runner {
   deployPollMs = 15_000;
   /** Heartbeat for the UI: proves the loop is alive even when nothing is happening. */
   lastTickAt = 0;
+  private lastHeartbeatAt = 0;
   lastScanAt = 0;
   private refreshing?: Promise<void>;
   lastCiAt = 0;
@@ -701,6 +704,15 @@ export class Runner {
     this.busy = true;
     try {
       this.lastTickAt = now();
+      if (now() - this.lastHeartbeatAt >= HEARTBEAT_EVERY_MS) {
+        this.lastHeartbeatAt = now();
+        // A failed write must never stop scheduling; the monitor reports the stale heartbeat anyway.
+        try {
+          writeHeartbeat(this.cfg.home, { pid: process.pid, at: this.lastHeartbeatAt, version: appVersion() });
+        } catch {
+          /* ignored: see above */
+        }
+      }
       // Rescan in the background: a slow scan of many repos must not stall scheduling of queued tasks.
       if (now() - this.lastScanAt > MIN && !this.refreshing) {
         this.refreshing = this.refresh()

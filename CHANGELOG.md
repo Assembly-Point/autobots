@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- `autobots monitor` says whether the runner is alive (from its last tick), how many tasks are queued, running or blocked, and which running or queued tasks have stalled. It reads the data folder, so it works when autobots is down.
+  fr: `autobots monitor` indique si le moteur est vivant (d'après son dernier cycle), combien de tâches sont en file, en cours ou bloquées, et quelles tâches en cours ou en file semblent bloquées. Il lit le dossier de données, donc il fonctionne même quand autobots est arrêté.
 - Provider rows no longer crop their model and spending lines on a phone, and the new Home, Projects, Settings and Add a provider labels are in French and Spanish.
   fr: Les lignes de fournisseurs ne coupent plus leur modèle ni leurs dépenses sur un téléphone, et les nouveaux libellés Accueil, Projets, Paramètres et Ajouter un fournisseur sont en français et en espagnol.
 ## 2026-12-17
