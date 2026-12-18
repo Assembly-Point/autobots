@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- `autobots insights --propose` turns a check that keeps failing across several tasks into one task that fixes its root cause, waiting in the inbox for your approval, and never proposes the same problem twice.
+  fr: `autobots insights --propose` transforme une vérification qui échoue dans plusieurs tâches en une seule tâche qui en corrige la cause, en attente de votre approbation dans la boîte de réception, sans jamais proposer deux fois le même problème.
 - Queued tasks say "Waiting for an engine" in one line instead of repeating every engine's problem (Home keeps the detail once, with a link to Providers), the Agents card no longer says it is starting a task it cannot start, Send with nothing typed says what is missing, and the New task dialog keeps your text if you close it by accident.
   fr: Les tâches en file disent « En attente d’un moteur » en une ligne au lieu de répéter le problème de chaque moteur (l’Accueil garde le détail une fois, avec un lien vers Fournisseurs), la carte Agents ne dit plus qu’elle démarre une tâche qu’elle ne peut pas démarrer, Envoyer sans texte dit ce qui manque, et la fenêtre Nouvelle tâche garde votre texte si vous la fermez par erreur.
 - autobots now watches itself: once a minute it checks for stalled agents, a stuck scheduler, failing CI and failed deploys, notes each new problem once in the activity feed, and raises a desktop notification (and your webhook, if set) for critical ones. `autobots insights` lists the problems that keep coming back.
