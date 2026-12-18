@@ -25,5 +25,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-17 claude: voice input in the command box: Chrome's speech recognition sends audio to Google. Decision for Alex: allow it (opt-in in Settings > Display) or skip it.
 2026-12-18 claude: `ui/app.css` still has 3 fixed sizes above the scale (34px, 30px, 32px, in the sub-view ring and stat numbers), and `ui/views/*.js` has inline `style: 'font-size:16px'` and `12px` (usage.js, accounts.js, connection.js, new-task.js). Add a `--fs-3xl` token and move them to the tokens.
 2026-12-18 claude: `ui/design.css` (text-size overrides) and `ui/app.css` (:root tokens) both define `--fs-*`; one source of truth is needed. Check the load order before moving them.
-2026-12-18 claude: other `replaceChildren(...)` calls may pass `null` and show the text "null". Grep `replaceChildren(` in `ui/` and filter the nulls as `ui/shell/sidebar.js` now does.
 2026-12-18 claude: the new fr/es workspace strings (Add a provider, Automation, Manage...) were written by me, not a native speaker: have one read `ui/lib/i18n/fr.js` and `es.js` from the end of the file.

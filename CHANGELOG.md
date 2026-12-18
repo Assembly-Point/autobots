@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Ask AI and the project picker no longer show the word "null" when there is nothing to list yet.
+  fr: Ask AI et le choix de projet n’affichent plus le mot « null » quand il n’y a rien à afficher.
 - On a phone, the Projects page shows one "Projects" heading instead of two.
   fr: Sur téléphone, la page Projets n’affiche plus deux titres « Projets ».
 - Text size in Settings > Display now also scales the small labels, badges and captions that had fixed sizes before.
