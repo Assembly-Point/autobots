@@ -84,9 +84,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .crumbs li { display: flex; align-items: center; min-width: 0; flex: 0 1 auto; }
 .crumbs li:not(:last-child)::after { content: "/"; flex: none; margin: 0 8px; color: var(--muted); }
 .crumbs li:last-child { min-width: 0; max-width: 60vw; }
-.crumbs a, .crumbs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; border-radius: var(--r-sm); }
+.crumbs a, .crumbs span, .crumbs h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; border-radius: var(--r-sm); }
 .crumbs a { color: var(--accent); } .crumbs a:hover { text-decoration: underline; }
 .crumbs [aria-current="page"] { color: var(--fg); font-weight: var(--fw-semi); }
+/* the page you are on is the page's h1 for screen readers, drawn like the rest of the trail */
+.crumbs h1 { margin: 0; font: inherit; font-weight: var(--fw-semi); }
 .crumbs li:first-child:not(:last-child) a { font-weight: var(--fw-semi); }
 .brand .ico { color: var(--accent); }
 /* click the logo: both eyes blink, or the right eye winks */

@@ -76,12 +76,15 @@ export function ico(n, cls = '', size = 16) {
   e.setAttribute('width', String(px));
   e.setAttribute('height', String(px));
   e.setAttribute('class', `ico ${cls}`);
+  // Icons sit next to words or inside named buttons: a screen reader would only say "image" for each one.
+  e.setAttribute('aria-hidden', 'true');
   e.innerHTML = ICONS[n] || ''; // static, trusted strings only
   return e;
 }
 // Icons written in index.html are empty <svg data-ico="name"> placeholders, filled here.
 for (const e of document.querySelectorAll('svg[data-ico]')) {
   e.setAttribute('viewBox', '0 0 24 24');
+  e.setAttribute('aria-hidden', 'true');
   e.innerHTML = ICONS[e.getAttribute('data-ico') || ''] || '';
 }
 /** An SVG element, built like h(). @param {string} tag @param {Record<string, any> | null} [a] @param {...any} kids @returns {any} */

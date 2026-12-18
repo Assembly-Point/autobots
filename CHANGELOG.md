@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Screen readers now hear what changes on its own: a task finishing, failing or waiting for approval, and the connection or runner going down, pausing or coming back. Each page has a heading (the page name in the trail), and icons are no longer read as unnamed images.
+  fr: Les lecteurs d’écran entendent maintenant ce qui change de lui-même : une tâche qui se termine, échoue ou attend une approbation, et la connexion ou l’exécuteur qui tombe, se met en pause ou revient. Chaque page a un titre (le nom de la page dans le fil d’Ariane), et les icônes ne sont plus lues comme des images sans nom.
 - The Activity page is in French and Spanish: "Happening now", operation kinds and counts, the runner loop, the event log tiles and the outcome of each attempt ("erreur du moteur : …").
   fr: La page Activité est en français et en espagnol : « En cours », les types et les nombres d’opérations, la boucle de l’exécuteur, les tuiles du journal et le résultat de chaque tentative (« erreur du moteur : … »).
 - The access token form says why it appears: the token stopped working, or this autobots is shared on your network and where its token lives. The empty Pause button no longer shows behind it.
