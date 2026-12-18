@@ -8,6 +8,7 @@ A lesson seen three times moves into the "This project" section of AGENTS.md (or
 2026-12-18 claude: `nav.replaceChildren(a, null)` puts the text "null" on the page; filter empty slots before passing them (`ui/shell/sidebar.js`).
 2026-12-18 claude: `el.onkeydown = (e) => e.key === 'Enter' && go()` returns false for every other key, which cancels Tab and traps keyboard focus. Give property key handlers a block body (`h()` listeners are not affected).
 2026-12-18 claude: an optimistic update that removes a row moves the next row under the pointer, so a double click acts on two items. Ignore `e.detail > 1` on such buttons.
+2026-12-18 claude: `npm test | grep "^# (pass|fail)" && git commit` commits even when tests fail (grep matches "fail 1"). Gate on `grep -q "^# fail 0"`.
 
 ## General
 2026-12-09 claude: the main checkout had 9 unstaged files from another session; work in a `git worktree` from `origin/main` instead of touching them.
