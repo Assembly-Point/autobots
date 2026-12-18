@@ -15,7 +15,7 @@ import { S, STATUS, askLine, engineName, task, taskBadge } from '../state.js';
 import { branchChip } from '../views/team.js';
 import { diffBody, diffMeta, prTextBox } from '../views/task-diff.js';
 import { newTask } from '../dialogs/new-task.js';
-import { busy } from '../lib/progress.js';
+import { busyButton } from '../lib/progress.js';
 import { pageQuery, splitHash } from '../lib/listurl.js';
 
 // ───────── drawer ─────────
@@ -179,10 +179,10 @@ export function renderDrawer() {
   // Actions: the one or two that move this task forward stay in view, the rest sit in the ⋯ menu.
   const acts = [];
   const menu = [];
-  if (t.status === 'inbox') acts.push(h('button', { class: 'btn primary', onclick: (e) => busy(e.currentTarget, () => act(`/api/tasks/${t.id}/approve`, {}, 'Approved')) }, 'Approve'));
-  if (t.status === 'blocked' || t.status === 'cancelled') acts.push(h('button', { class: 'btn primary', onclick: (e) => busy(e.currentTarget, () => act(`/api/tasks/${t.id}/retry`, {}, 'Queued again')) }, 'Retry'));
-  if (t.status === 'delivered' && !t.merged && last && (last.delivered === 'branch' || last.delivered === 'pr')) acts.push(h('button', { class: 'btn primary', title: 'Rebase on the newest default branch, run the checks again and merge', onclick: (e) => busy(e.currentTarget, () => act(`/api/tasks/${t.id}/merge`, {}, 'Merging…')) }, `Merge to ${base}`));
-  if (t.merged && S.repos.find((r) => r.name === t.repo)?.deploy && !['pending', 'running'].includes(t.deploy?.state)) acts.push(h('button', { class: 'btn', onclick: (e) => busy(e.currentTarget, () => act(`/api/tasks/${t.id}/deploy`, {}, 'Deploy queued')) }, t.deploy ? 'Deploy again' : 'Deploy'));
+  if (t.status === 'inbox') acts.push(busyButton(`${t.id}:approve`, { class: 'btn primary' }, 'Approve', () => act(`/api/tasks/${t.id}/approve`, {}, 'Approved'), renderDrawer));
+  if (t.status === 'blocked' || t.status === 'cancelled') acts.push(busyButton(`${t.id}:retry`, { class: 'btn primary' }, 'Retry', () => act(`/api/tasks/${t.id}/retry`, {}, 'Queued again'), renderDrawer));
+  if (t.status === 'delivered' && !t.merged && last && (last.delivered === 'branch' || last.delivered === 'pr')) acts.push(busyButton(`${t.id}:merge`, { class: 'btn primary', title: 'Rebase on the newest default branch, run the checks again and merge' }, `Merge to ${base}`, () => act(`/api/tasks/${t.id}/merge`, {}, 'Merging…'), renderDrawer));
+  if (t.merged && S.repos.find((r) => r.name === t.repo)?.deploy && !['pending', 'running'].includes(t.deploy?.state)) acts.push(busyButton(`${t.id}:deploy`, { class: 'btn' }, t.deploy ? 'Deploy again' : 'Deploy', () => act(`/api/tasks/${t.id}/deploy`, {}, 'Deploy queued'), renderDrawer));
   // Same path as the row's Cancel, so cancelling a queued task here can be undone from the notice too.
   const cancel = h('button', { class: 'btn danger', onclick: () => taskAction(t, 'cancel', 'Cancelled') }, 'Cancel');
   const canCancel = ['inbox', 'queued', 'running', 'blocked'].includes(t.status);

@@ -89,8 +89,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Projects toolbar: "3 of 3 projects" crushed under Update all at 390 px (`ui/app.css:1585`, nowrap text allowed to shrink). The DOM scan missed it (overlap, not overflow).
 - [x] (iter 13) Command box sent polite change requests ("Can you add a dark mode?") to Ask AI: they are work now (`ui/lib/cmdmode.js`, sentence tests). "List…"/"Describe…" stay questions: both readings exist and the button label says which.
 - [x] (iter 12) Ideas tab and project in the URL (`#ideas?tab=picked&repo=web`); sort stays a remembered choice.
-- [ ] Project tags use jargon ("deploys", "local branch") (`ui/views/project.js:38,49`).
-- [ ] Ideas score formula only on hover (`ui/views/ideas.js:108`).
+- [x] (iter 16) Project tags: "keeps a local branch (no remote)", "deploys after each merge".
+- [x] (iter 16) Ideas score rule shown in the open card; the hover text said 0.7 × risk while `judge()` uses 1.2: corrected.
 - [ ] Phone Projects page shows two "Projects" headings (cards, then the table).
 
 ## Iteration 14 (seventh audit round: error recovery)
@@ -99,9 +99,16 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Approve, Retry, Merge, Deploy and Open pull request in the task panel had no busy state; Open pull request is also refused (409) while one is being opened.
 - [x] Lost connection with an expired sign-in only said "Retrying…": "Sign in again" button.
 - [x] (iter 15) Merge that throws was silent (`src/merge.ts:110`): "Merge failed: <reason>" on the task and in the log, with a test.
-- [ ] No client timeout feedback on long requests ("Still working…" after 15 s).
-- [ ] Unknown provider ids answer 200 on probe (`src/routes/accounts.ts:244`).
-- [ ] Server error classification by message text (`src/server.ts:266`), already listed.
+- [x] (iter 16) "Still working…" after 15 s on long actions. Found on the way: task panel buttons lost their busy state on every live update (the panel is rebuilt); `busyButton` keeps it by key.
+- [x] (iter 16) Unknown provider ids answered 200 on probe (`src/routes/accounts.ts:244`, apply `probe_provider`): 404 now, with a test.
+- [-] (iter 16) Server error classification by message text (`src/server.ts:266`): rejected for now. Several domain throws (runner.add, tools, brain) rely on it for 400s; changing them is medium risk for little user gain on a local, single-user tool where the raw message helps "Copy for AI".
+
+## Iteration 15 (own look: Activity, Branches)
+- [x] A project page's Branches link opened another project's branches (`ui/views/branches.js:74` ignored the project you came from).
+- [x] Branches project and Activity level not in the URL: `#branches?repo=`, `#activity?level=`.
+- [x] Log line "retrying a blocked task automatically" did not say which task (`src/runner.ts:722`).
+- [x] Phone header: "Ask AI" wrapped onto two lines and the page name was cut to "Ta…" at 360 px when paused; Ask AI stays on one line and the Paused pill hides on phones (Resume already says it).
+- [x] Providers chart key cut "LM Studio (this computer)"; long names wrap. DOM scan: 0 cropped texts on 16 pages × 2 widths (baseline: 2 places).
 
 ## Iteration 15 (own look: Activity, Branches)
 - [x] A project page's Branches link opened another project's branches (`ui/views/branches.js:74` ignored the project you came from).

@@ -76,3 +76,7 @@
 - `test/merge-fail.test.ts` 1/1 (a throwing merge writes "Merge failed: …", clears the phase, logs, frees the task); `test/listurl.test.ts` 4/4.
 - Playwright `qa24.mjs`: Branches link on `#project/notes-api` opens `#branches?repo=notes-api` with notes-api picked (before: demo-web); picking demo-web rewrites the link; `#activity?level=warn` selects Warnings; Info rewrites to `?level=info`. 0 page errors.
 - Header at 360 and 390 px (paused): "Tasks" and "Subscriptions" in full, Ask AI on one line, Resume visible; 1400 px unchanged. Providers chart key wraps "LM Studio (this computer)". `scan.mjs`: 0 stray texts, 0 cropped texts, 0 horizontal scroll on 16 pages at 1400 and 390 px.
+
+## Iteration 16
+- Playwright `qa27.mjs`: Retry in the task panel with the request held 17 s: disabled with a spinner, "Still working…" at 16 s (looked at), back to "Retry" when done; `qa23.mjs` again: 1 request for two Retry clicks, 1 intake for three Enters. Ideas card at 390 px shows the score rule (looked at). Project tags read "keeps a local branch (no remote)", "deploys after each merge". 0 page errors.
+- lint, typecheck, i18n.

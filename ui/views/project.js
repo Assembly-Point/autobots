@@ -35,7 +35,7 @@ export function projectView() {
   const done = tasks.filter((t) => t.status === 'delivered').sort(byNew);
   const ideas = (S.ideas || []).filter((i) => i.repo === name && !i.vetoed);
   const go = (hash, filter) => () => { view.repo = name; view.filter = filter || view.filter; view.q = ''; location.hash = hash; };
-  const how = r && (!r.hasOrigin ? 'local branch' : { merge: 'merges when checks pass', pr: 'opens pull requests', branch: 'keeps a branch' }[r.deliver] || r.deliver);
+  const how = r && (!r.hasOrigin ? 'keeps a local branch (no remote)' : { merge: 'merges when checks pass', pr: 'opens pull requests', branch: 'keeps a branch' }[r.deliver] || r.deliver);
   const paused = r && !switchOn(r, 'run');
   return h('div', { class: 'proj-page feed' },
     h('div', { class: 'pp-h' },
@@ -46,7 +46,7 @@ export function projectView() {
       branchChip(r.defaultBranch || 'main', 'Default branch'),
       h('span', { class: 'label' }, how),
       paused ? h('span', { class: 'label paused' }, 'Paused') : null,
-      r.deploy ? h('span', { class: 'label' }, 'deploys') : null,
+      r.deploy ? h('span', { class: 'label' }, 'deploys after each merge') : null,
       isArchived(name) ? archivedLabel() : null,
       movedTo(name) ? movedLabel(name) : null) : null,
     statusLine(run, queued, { project: name, paused: !!paused }),

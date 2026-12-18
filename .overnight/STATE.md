@@ -3,7 +3,7 @@
 Authoritative state of the overnight product improvement loop (started 2026-12-18 01:32 Québec time, asked by Alex).
 
 ## Status
-- Iteration: 15 (in progress). Merged: #87 (iter 1), #91 (iter 2), #98 (iter 3+4), #101 (iter 5), #102 (iter 6+7), #103 (iter 8), #105 (iter 9), #106 (iter 10), #107 (iter 11-14). Progress emails sent to Alex after #98 and after #105.
+- Iteration: 16 (in progress). Merged: #87 (iter 1), #91 (iter 2), #98 (iter 3+4), #101 (iter 5), #102 (iter 6+7), #103 (iter 8), #105 (iter 9), #106 (iter 10), #107 (iter 11-14), #108 (iter 15). Progress emails sent to Alex after #98 and after #105.
 - Branch per iteration: `claude/overnight-<n>`, one PR each, merged once CI passes.
 - Sandbox: `AUTOBOTS_HOME=/home/user/sbx/home` (concurrency 0, autoqueue, CI, scouts and code index off), roots = two throwaway git repos, port 4791. Note: `concurrency: 0` does not stop the built-in `bionic` engine from picking a task; it fails at once (no local server), which gives blocked tasks to look at.
 - Tools (cloud container, not in the repo): Playwright + `/usr/bin/google-chrome`; `shot.mjs` screenshots every page at 1400 and 390 px, `scan.mjs` flags stray `null`/`undefined`/`NaN` text, cropped text and horizontal scroll on every page.
@@ -24,3 +24,4 @@ Authoritative state of the overnight product improvement loop (started 2026-12-1
 - Main moves fast (other threads merge every few minutes) and GitHub cannot apply `merge=union` to CHANGELOG.md, so every PR conflicts there. Recipe: worktree on the PR branch, `git merge origin/main` (union merges locally), run lint + typecheck + full tests, push, merge right away.
 - The sandbox `api` engine and Ask AI reach a keyless free provider (LLM7) over the internet with the demo prompts. Harmless (throwaway repos), but keep chat QA to a few calls.
 - Stacking an iteration branch on the previous (unmerged) one, then merging main after that one is squash-merged, can duplicate whole blocks with no conflict (it happened to `approveAll` in `ui/views/tasks.js`). After such a merge, read `git diff origin/main` before pushing; lint catches duplicate functions, not duplicate keys.
+- Busy state on a view that is rebuilt on every update must live outside the DOM (see `busyButton` in ui/lib/progress.js); test it for longer than one update.
