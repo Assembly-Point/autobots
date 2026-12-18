@@ -4,7 +4,8 @@ import { repoTag, showTasks } from '../components.js';
 import { h, ico, pressable } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { plural, when } from '../lib/format.js';
-import { openTask } from '../panels/drawer.js';
+import { openTask, syncUrl } from '../panels/drawer.js';
+import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S, STATUS, askLine, askWhy, engineInfo, openKeys, task } from '../state.js';
 
@@ -127,10 +128,13 @@ function youCard() {
         h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done') }, h('b', null, done), ' delivered today'))));
 }
 
-const teamBy = () => { try { return localStorage.getItem('teamBy') || 'computer'; } catch { return 'computer'; } };
+// A link's ?by= wins; otherwise the last choice on this browser.
+const teamBy = () => { if (view.teamBy === 'project' || view.teamBy === 'computer') return view.teamBy; try { return localStorage.getItem('teamBy') || 'computer'; } catch { return 'computer'; } };
 export function teamView() {
   const by = teamBy();
-  const seg = (k, label) => h('button', { type: 'button', class: `seg-b${by === k ? ' on' : ''}`, 'aria-pressed': String(by === k), onclick: () => { try { localStorage.setItem('teamBy', k); } catch {} render(true); } }, label);
+  view.teamBy = by;
+  if (view.name === 'team') syncUrl();
+  const seg = (k, label) => h('button', { type: 'button', class: `seg-b${by === k ? ' on' : ''}`, 'aria-pressed': String(by === k), onclick: () => { view.teamBy = k; try { localStorage.setItem('teamBy', k); } catch {} render(true); } }, label);
   const top = [youCard(), h('div', { class: 'seg', role: 'group', 'aria-label': 'Group agents by' }, seg('computer', 'By computer'), seg('project', 'By project'))];
   if (by === 'project') {
     const ag = allAgents();

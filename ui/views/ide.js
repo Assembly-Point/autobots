@@ -320,13 +320,18 @@ export function ideView() {
       h('div', { class: 'ide-err-b' }, fix, copy));
   }
   const bubble = (m, i, all) => (m.role === 'user' ? userMsg(m) : m.error ? errorCard(m, [...all].slice(0, i).reverse().find((x) => x.role === 'user')?.content) : asstMsg(m, replyTo(all, i)));
+  // The background wait repaints the same chat every few seconds: keep the reader's place unless something new arrived.
+  let painted = '';
   function paintChat() {
+    const key = st.chat ? `${st.chat.id}:${st.chat.log?.length ?? 0}` : '';
+    const keep = key && key === painted ? log.scrollTop : null;
+    painted = key;
     if (st.chat) { sel = st.chat.backend; model = st.chat.model || ''; }
     paintCtl();
     titleText.textContent = st.chat ? (st.chat.title || 'New chat') : (st.repo || 'New chat');
     title.hidden = !st.chat;
     log.replaceChildren(...(st.chat?.log?.length ? st.chat.log.map((m, i, all) => bubble(m, i, all)) : [h('div', { class: 'ide-welcome' }, h('div', { class: 'ide-hi' }, st.repo || 'Ask AI'), h('div', { class: 'muted' }, st.repo ? 'Ask about this project, or ask for a change. Chats run in the project folder.' : 'No project selected, so this is a general chat. Pick a project on the left to work in its folder.'))]));
-    log.scrollTop = log.scrollHeight;
+    log.scrollTop = keep ?? log.scrollHeight;
     sendBtn.hidden = st.busy;
     stopBtn.hidden = !st.busy;
   }

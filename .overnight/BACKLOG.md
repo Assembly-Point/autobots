@@ -139,8 +139,9 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Ask AI: "1 messages" in the outside-chat tooltip: `plural`.
 - [x] Carte: the totals line never updated after the first paint, and an error answer was parsed as a graph: kept current by the polling, `r.ok` checked, "Cannot reach autobots right now" shown.
 - [ ] Carte nodes keyboard access (medium: touches the drag engine).
-- [ ] Ask AI: background wait re-renders the chat and scrolls to the bottom every 2.5 s (medium).
-- [ ] Agents "By computer / By project", Ask AI project and chat, Carte selection not in the address (medium).
+- [x] (iter 20) Ask AI: background wait re-renders the chat and scrolls to the bottom every 2.5 s (medium).
+- [x] (iter 20) Agents "By computer / By project" in the address (`?by=`).
+- [ ] Ask AI project and chat, Carte selection not in the address (medium).
 - [-] Agents empty state with zero computers: this computer is always listed, so the list is never empty.
 
 ## Rejected

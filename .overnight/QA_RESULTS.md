@@ -97,3 +97,8 @@
 - Carte (graph answers intercepted): summary 3 → 6 requests across polls; on HTTP 500 it reads "Cannot reach autobots right now. Showing the last numbers."; no page error.
 - Agents: report row has tabindex 0, Enter opens `#team/c6bd28b7`.
 - Ask AI refresh after a turn and the backends notice: code review only (needs a live agent turn).
+
+## Iteration 20
+- Ask AI (intercepted busy chat, 40 messages): scrollTop 300 before, 300 after two background polls (max 5931); no page error.
+- Agents: `#team` → `?by=computer`; clicking By project → `?by=project`; a fresh browser on `#team?by=project` shows By project.
+- listurl tests 5/5; full suite 910: 909 pass, 1 todo, 0 fail.
