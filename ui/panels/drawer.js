@@ -167,20 +167,33 @@ function deploySection(d) {
   ];
 }
 
-// Which folded parts of the task panel are open. Kept outside renderDrawer because the panel is rebuilt on every state update.
+// Which folded parts of the task panel are open. Kept outside renderDrawer because the panel is rebuilt when its task changes.
 const dOpen = new Set();
 /** A folded part of the task panel: a one-line summary that opens to the full detail. */
 function fold(key, title, meta, ...kids) {
-  // The Changes part loads its diff when opened, so opening it redraws the panel once.
-  return h('details', { class: 'dfold', open: dOpen.has(key) || null, ontoggle: (e) => ((e.currentTarget.open ? dOpen.add(key) : dOpen.delete(key)), key === 'changes' && renderDrawer()) },
+  // The Changes part loads its diff when opened, so opening it redraws the panel once. A <details> drawn already open also
+  // fires "toggle": acting on that redrew the panel, which fired it again, thousands of times a second while Changes was open.
+  return h('details', { class: 'dfold', open: dOpen.has(key) || null, ontoggle: (e) => {
+    const open = e.currentTarget.open;
+    if (open === dOpen.has(key)) return;
+    open ? dOpen.add(key) : dOpen.delete(key);
+    if (key === 'changes') renderDrawer();
+  } },
     h('summary', null, h('span', { class: 'dfold-t' }, title), meta ? h('span', { class: 'dfold-m' }, meta) : null, h('span', { class: 'dfold-c', 'aria-hidden': 'true' }, ico('chevron', '', 12))),
     h('div', { class: 'dfold-b' }, kids));
 }
 let menuWired = false;
-export function renderDrawer() {
+// What the panel was last drawn from. Live updates arrive every few seconds; rebuilding an unchanged panel detached its
+// buttons between press and release (a slow click did nothing) and rebuilt every diff line each time.
+let drawnFrom = '';
+/** @param {boolean} [ifChanged] from a live update: skip when nothing the panel shows has changed */
+export function renderDrawer(ifChanged = false) {
   const t = drawerId && task(drawerId);
   const el = $('#drawer');
   if (!t) return drawerId && closeDrawer();
+  const sig = JSON.stringify([t, S.repos?.find((r) => r.name === t.repo), S.hosted, S.engines, view.name]);
+  if (ifChanged && sig === drawnFrom) return;
+  drawnFrom = sig;
   if (!menuWired) {
     menuWired = true;
     // A click anywhere outside the "more" menu closes it.

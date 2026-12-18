@@ -249,8 +249,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] A goal with nothing planned showed a full green bar: "No task was needed."
 - [x] Changes: "Could not read the change" stuck until the task changed: Try again.
 - [x] Task output re-read every 1.5 s after the task finished: once per change of the task.
-- [ ] Changes builds every line of every file up front (up to 300 KB) and the panel is rebuilt on each state frame: render a file's patch when its fold opens, cap lines (medium).
-- [ ] The task panel is rebuilt on every state frame, so a button can detach between press and release (Playwright clicks time out; a slow human click could miss). Patch in place or skip rebuilds when the task did not change (medium).
+- [x] Changes built every line of every file up front: a file's patch is built when its fold opens, 2,000 lines first (iteration 40).
+- [x] The task panel rebuilt itself in a loop while Changes was open (a `<details>` drawn open fires "toggle", which redrew it): 4,224 rebuilds in 3 s, now 2; live updates redraw it only when what it shows changed (iteration 40).
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.

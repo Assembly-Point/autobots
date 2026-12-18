@@ -820,6 +820,7 @@ export default {
  "Share of calls that worked, per hour": "Part des appels réussis, par heure",
  "Share of {0} by provider": "Part de {0} par fournisseur",
  "Show": "Afficher",
+ "lines": "lignes",
  "Show all": "Tout afficher",
  "Show all {0} providers": "Afficher les {0} fournisseurs",
  "Show fewer providers": "Afficher moins de fournisseurs",

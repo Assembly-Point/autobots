@@ -138,7 +138,7 @@ export function render(force) {
     if (btn && !btn.disabled) btn.focus({ preventScroll: true });
     else refocus(keep.name);
   }
-  if (drawerId) renderDrawer();
+  if (drawerId) renderDrawer(true);
 }
 
 export function route() {

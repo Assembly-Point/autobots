@@ -42,13 +42,27 @@ function lineStyle(line) {
 }
 
 /** One file: a folded row with its counts, opening to the coloured patch. */
+const SHOW_LINES = 2000;
+/** The coloured lines of one patch, the first SHOW_LINES of them until you ask for the rest. */
+function patchView(f) {
+  const lines = f.patch.split('\n');
+  const pre = h('pre', { class: 'log mono', style: 'max-height:420px;overflow:auto;margin:6px 0;white-space:pre' });
+  const fill = (n) => pre.replaceChildren(...lines.slice(0, n).map((line) => h('div', { style: lineStyle(line) }, line || ' ')),
+    n < lines.length ? h('button', { type: 'button', class: 'btn sm', onclick: () => fill(lines.length) }, h('span', null, 'Show all'), ' ', h('span', null, String(lines.length)), ' ', h('span', null, 'lines')) : null,
+    f.truncated ? h('div', { class: 'muted sm' }, 'Patch cut for size.') : null);
+  fill(SHOW_LINES);
+  return pre;
+}
+/** One file: a folded row with its counts. Its patch is built when the fold first opens: a big change has thousands of lines. */
 function fileBlock(f) {
-  const body = f.patch
-    ? h('pre', { class: 'log mono', style: 'max-height:420px;overflow:auto;margin:6px 0;white-space:pre' }, f.patch.split('\n').map((line) => h('div', { style: lineStyle(line) }, line || ' ')), f.truncated ? h('div', { class: 'muted sm' }, 'Patch cut for size.') : null)
-    : h('div', { class: 'muted sm' }, f.status === 'binary' ? 'Binary file, no preview.' : 'Patch left out for size.');
-  return h('details', { class: 'dfold' },
+  const inner = h('div', { class: 'dfold-b' });
+  const d = h('details', { class: 'dfold', ontoggle: () => {
+    if (!d.open || inner.firstChild) return;
+    inner.append(f.patch ? patchView(f) : h('div', { class: 'muted sm' }, f.status === 'binary' ? 'Binary file, no preview.' : 'Patch left out for size.'));
+  } },
     h('summary', { class: 'mono sm' }, h('span', { style: 'word-break:break-all' }, f.path), ' ', h('span', { class: 's-delivered' }, `+${f.additions}`), ' ', h('span', { class: 's-blocked' }, `−${f.deletions}`), f.status !== 'modified' ? h('span', { class: 'muted' }, ` ${f.status}`) : null),
-    h('div', { class: 'dfold-b' }, body));
+    inner);
+  return d;
 }
 
 /** The list of changed files, or why there is none. */

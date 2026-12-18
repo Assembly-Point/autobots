@@ -823,6 +823,7 @@ export default {
  "Share of calls that worked, per hour": "Proporción de llamadas exitosas, por hora",
  "Share of {0} by provider": "Proporción de {0} por proveedor",
  "Show": "Mostrar",
+ "lines": "líneas",
  "Show all": "Mostrar todo",
  "Show all {0} providers": "Mostrar los {0} proveedores",
  "Show fewer providers": "Mostrar menos proveedores",
