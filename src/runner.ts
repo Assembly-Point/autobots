@@ -25,6 +25,7 @@ import type { Log, Store } from './store.ts';
 import type { Deliver, DeployConfig, Idea, OutsideFix, ProjectSwitch, Repo, Source, Task } from './types.ts';
 import { PROJECT_SWITCHES, hash, newId, now, oneLine, projectOn, repoRank, sortByOrder } from './util.ts';
 import { unlinkModules } from './verify.ts';
+import { writeBeat } from './command/liveness.ts';
 import { budgetFor, buildSpendReport, nextMonthUtc, readLimits } from './spend.ts';
 
 /** Shown on a queued task while its project has "Run tasks" off. */
@@ -225,7 +226,18 @@ export class Runner {
       this.accounts?.start();
       this.timer = setInterval(() => void this.tick(), this.cfg.pollMs);
       void this.tick();
+      this.beatCommandCenter();
+      setInterval(() => this.beatCommandCenter(), 30_000).unref();
     });
+  }
+
+  /** Tells the command center (`npm run command -- status`) that the runner is alive. Never throws: a failed beat must not stop the runner. */
+  private beatCommandCenter() {
+    try {
+      writeBeat(join(this.cfg.home, 'command', 'orchestrator.json'), { pid: process.pid, name: 'runner', at: now() });
+    } catch {
+      // Reading the beat is the command center's job; the runner carries on without it.
+    }
   }
 
   async stop() {
