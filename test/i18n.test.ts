@@ -36,6 +36,11 @@ describe('translation', () => {
     assert.equal(tr('Queued tasks start.'), 'Les tâches démarrent.');
     assert.equal(tr('Project: demo\nClick to open'), 'Projet : demo\nCliquez pour ouvrir');
     assert.equal(tr('Ready: Claude Code, Bionic, Built-in agent'), 'Prêts : Claude Code, Bionic, Built-in agent');
+    // The real catalog: an Activity line from the server translates around the task title, which stays as typed.
+    const real = (await import(fr)).default;
+    useCatalog('fr', real);
+    assert.equal(tr('new manual task in web: Seeded task 9 for list paging'), 'nouvelle tâche (manuelle) dans web\u00a0: Seeded task 9 for list paging');
+    useCatalog('fr', { 'Ready: {0}': 'Prêts : {0}' });
     // A list that is really a sentence still stays whole.
     assert.equal(tr('Ready: we checked it, and it works fine now'), 'Ready: we checked it, and it works fine now');
   });

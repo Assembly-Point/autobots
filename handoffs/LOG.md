@@ -25,3 +25,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-18 claude: Team gets an "N queued" chip that opens the queue (ui/views/team.js).
 - 2026-12-18 claude: settled the open product decisions, moved from OPEN.md to MEMORY.md "Decisions" (handoffs only).
 - 2026-12-18 claude: main's handoff test failed after a merge of old branches re-added 5 loose copies of handoffs already filed in done/ and pending/; removed the duplicates. Files: handoffs/2026-12-0{1,2,5}-*.md
+- 2026-12-18 claude: overnight iter 100, fr/es patterns for the common Activity log lines (ui/lib/i18n/fr.js, es.js, test/i18n.test.ts).

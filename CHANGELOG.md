@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Activity in French and Spanish: the most common log lines (new task, attempt, retry, waiting in the queue, scouts, merges, deploys) are translated; task titles stay as you wrote them.
+  fr: Activité en français et en espagnol : les lignes de journal les plus courantes (nouvelle tâche, tentative, nouvel essai, attente dans la file, éclaireurs, fusions, déploiements) sont traduites; les titres des tâches restent tels que vous les avez écrits.
 - In French and Spanish, sentences no longer come out half translated ("this projet’s task fichiers"): a sentence is translated whole or left as written. About 45 more strings are translated (project status tips, provider limits, Activity labels, text box labels), and the reliability chart says "105 minutes" instead of "1.75 hours".
   fr: En français et en espagnol, les phrases ne sont plus à moitié traduites (« this projet’s task fichiers ») : une phrase est traduite en entier ou laissée telle quelle. Environ 45 textes de plus sont traduits (infobulles d’état des projets, limites des fournisseurs, libellés de l’Activité, étiquettes des zones de texte), et le graphique de fiabilité indique « 105 minutes » au lieu de « 1.75 hours ».
 - A thin bar under the header shows again while autobots is answering, and a click it takes over 3 seconds to answer says "Still waiting for Autobots to answer…" instead of looking ignored.
