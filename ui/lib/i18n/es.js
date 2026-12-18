@@ -1843,6 +1843,7 @@ export default {
  "Idle. Describe a change above to get started.": "En reposo. Describe un cambio arriba para empezar.",
  "{0} more": "{0} más",
  "Working now": "En curso",
+ "Only what changed since you last looked": "Solo lo que cambió desde tu última visita",
  "All done": "Todo lo terminado",
  "Retry is off: this task's project is no longer on disk, or you vetoed the idea it came from.": "Reintentar está desactivado: el proyecto de esta tarea ya no está en el disco, o vetaste la idea de la que surgió.",
  "All delivered": "Todo lo entregado",

@@ -81,8 +81,8 @@ function awayCard() {
   return h('div', { class: 'away', role: 'status' },
     ico('history', '', 16),
     h('span', { class: 'grow' }, h('span', null, 'Since you last looked'), ' ', when(a.at)),
-    a.delivered ? h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done') }, `${a.delivered} delivered`) : null,
-    a.blocked ? h('button', { type: 'button', class: 'kchip attn', onclick: () => showTasks('blocked') }, `${a.blocked} waiting for you`) : null,
+    a.delivered ? h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done', '', a.at) }, `${a.delivered} delivered`) : null,
+    a.blocked ? h('button', { type: 'button', class: 'kchip attn', onclick: () => showTasks('blocked', '', a.at) }, `${a.blocked} waiting for you`) : null,
     h('button', { type: 'button', class: 'btn sm icon', title: 'Dismiss', 'aria-label': 'Dismiss', onclick: () => { dismissAway(); render(true); } }, ico('close', '', 14)));
 }
 
