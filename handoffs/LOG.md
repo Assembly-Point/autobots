@@ -32,3 +32,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-18 claude: overnight iter 105, goal list items keyboard reachable, Projects grip header named (ui/components.js, ui/views/projects/table.js, i18n).
 - 2026-12-18 claude: overnight iter 106 (Haiku phone persona in French): provider names under Test now, Retry with in the row menu, Ideas paused repetition, engine notes translated.
 - 2026-12-18 claude: overnight iter 107, task details dialog: Retry only once stopped, Cancel task while it can run (ui/dialogs/task-detail.js).
+- 2026-12-18 claude: overnight iter 108, Activity rate tile says "of attempts worked" (ui/views/activity.js, i18n).

@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Activity: the "success rate" tile now says what it counts, "0% of attempts worked", so it no longer reads as contradicting the finished operations above it.
+  fr: Activité : la tuile « taux de réussite » dit maintenant ce qu’elle compte, « 0% des tentatives ont réussi », et ne semble plus contredire les opérations terminées au-dessus.
 - Task details: Retry appears only once a task has stopped, instead of sitting greyed out, and Cancel task is right there while the task can still run.
   fr: Détails de la tâche : Réessayer n’apparaît qu’une fois la tâche arrêtée, au lieu de rester grisé, et Annuler la tâche est à portée de main tant que la tâche peut encore s’exécuter.
 - On a phone, provider names are no longer hidden under "Test now" (it shows as its icon there). A blocked task's ⋯ menu offers "Retry with" another engine, as its note says. Ideas no longer repeats "Scouts are paused" four times, and engine notes ("not signed in", "waiting for an engine", "Back any moment") are translated.
