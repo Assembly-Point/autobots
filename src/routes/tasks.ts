@@ -167,7 +167,7 @@ export function taskRoutes(s: ServerCtx): Route[] {
         const given = String(b.commit ?? url.searchParams.get('commit') ?? '').trim();
         const commit = /^[\w./-]{4,200}$/.test(given) && !given.startsWith('-') ? given : undefined;
         const note = String(b.note ?? url.searchParams.get('note') ?? '').trim();
-        void r.reportDone(t, { ...(commit ? { commit } : {}), ...(note ? { note } : {}) }).then(() => push());
+        void r.reportDone(t, { ...(commit ? { commit } : {}), ...(note ? { note } : {}) }).then(() => push(), (e) => (r.log.add('warn', `could not check the reported fix: ${String((e as Error)?.message ?? e)}`, t.id), push()));
         push();
         json(res, 202, { ok: true, task: t.id, message: `autobots is looking for the fix of "${t.title}" and will run the repo's checks on it` });
       },

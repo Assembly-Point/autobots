@@ -2,6 +2,7 @@
 // The Setup tab: first-run onboarding.
 import { api } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
+import { splitHint } from '../lib/cmdhint.js';
 import { toast } from '../lib/dialog.js';
 import { h } from '../lib/dom.js';
 import { spinner } from '../lib/progress.js';
@@ -114,9 +115,11 @@ function suFolders(ob) {
   ];
 }
 
-/** A shell command the user can copy, with its button. */
+/** An install hint: each runnable command gets its own copy button; advice stays plain text. */
 function suCmd(text) {
-  return h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, h('code', { class: 'mono', style: 'overflow-wrap:anywhere;flex:1;min-width:0' }, text), copyBtn(() => text));
+  return splitHint(text).map((p) => p.cmd
+    ? h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, h('code', { class: 'mono', style: 'overflow-wrap:anywhere;flex:1;min-width:0' }, p.cmd), copyBtn(() => p.cmd))
+    : h('div', { class: 'meta', style: 'margin:0;overflow-wrap:anywhere' }, p.note));
 }
 
 function suBasics(ob) {
@@ -160,7 +163,7 @@ async function suQueue() {
 
 function suFirstTask(ob) {
   const repos = S.repos || [];
-  if (!repos.length) return [h('div', { class: 'meta' }, 'Pick a project folder in step 2 first; then give autobots something small to do here.')];
+  if (!repos.length) return [h('div', { class: 'meta' }, 'Pick a project folder in step 1 first; then give autobots something small to do here.')];
   if (!SU.repo || !repos.some((r) => r.name === SU.repo)) SU.repo = repos[0].name;
   return [
     h('div', { class: 'meta' }, 'Start small to see the whole loop: autobots works in its own branch, runs the project\'s checks, and shows every attempt. Nothing lands without passing.'),

@@ -51,6 +51,23 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 5) Ask AI: Enter during a running answer does nothing silently (`ui/panels/ask.js:170`).
 - [ ] Global delivery mode (merge / PR / branch) has no UI; config.json only.
 
+## Iteration 6 (third audit round: scale and error recovery)
+- [x] Tasks list drew every match (up to 300 kept tasks) on every update and keystroke (`ui/views/tasks.js:44`): pages of 100 with "Show N more".
+- [x] Git job poll retried forever on errors and left "Working…" when the runner forgot the job (`ui/views/projects/bulk.js:249-253`).
+- [x] Another computer's Projects: a failed read left a skeleton forever with no retry (`ui/views/projects/table.js:50,252`).
+- [x] `reportDone` rejection went unlogged (`src/routes/tasks.ts:170`).
+- [-] Per-row `S.repos.some` and per-project filters (O(rows x repos)): tens of repos, ≤100 rows per page now; not worth the churn.
+- [-] Merge result "discarded": false finding, `mergeTask` already writes "Merge failed: …" on the task.
+- [ ] Server error classification by message text (`src/server.ts:266`): throw HttpError at the source for "no provider" and intake provider failures (medium risk: check `bad_request` consumers).
+
+## Iteration 7 (fourth audit round: onboarding and phone)
+- [x] Setup copy buttons copied prose ("brew install gh, then gh auth login", "...   (or run setup.bat)") (`ui/views/setup.js:118`): each command gets its own Copy, advice stays text (`ui/lib/cmdhint.js`).
+- [x] "Pick a project folder in step 2" when folders are step 1 (`ui/views/setup.js:163`).
+- [x] Touch targets: small buttons, chips, menu items and drawer actions grow to 36-44 px on touch screens only.
+- [-] Dialog max height: Chrome's modal dialog already caps height and scrolls.
+- [ ] Hover-only info on touch (setup Remove reason, status dot titles).
+- [ ] Raw engine ids in onboarding text ("Ready: api").
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

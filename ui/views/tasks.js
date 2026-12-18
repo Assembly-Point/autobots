@@ -29,6 +29,16 @@ function emptyTasks(f) {
   const [title, text] = EMPTY_HINT[f] || ['No tasks match this filter', null];
   return emptyState({ icon: f === 'blocked' ? 'check' : 'tasks', title, text, actions: f === 'all' ? [add] : [{ label: 'Show all tasks', run: () => { view.filter = 'all'; render(true); }, primary: false }, add] });
 }
+// "All" and "Done" can hold the 300 kept tasks, rebuilt on every update and every keystroke in the filter. Draw a page
+// at a time; a new filter, project or search starts again from the first page.
+const STEP = 100;
+const PAGE = { key: '', n: STEP };
+/** @param {string} key */
+function limitFor(key) {
+  if (PAGE.key !== key) (PAGE.key = key), (PAGE.n = STEP);
+  return PAGE.n;
+}
+
 export function tasksView() {
   // With nothing open but tasks waiting on you, open on those instead of an empty list.
   const f = view.filter || (!S.tasks.some(isOpen) && S.tasks.some((t) => t.status === 'blocked') ? 'blocked' : 'open');
@@ -41,7 +51,8 @@ export function tasksView() {
     'div',
     null,
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center' }, seg('open', 'Open'), seg('running', 'Running'), seg('queued', 'Queued'), seg('blocked', 'Blocked'), seg('done', 'Done'), seg('all', 'All'), repoPicker(S.tasks.filter(sets[f])), sortPicker('tasks'), h('input', { id: 'tq', placeholder: 'Filter… (press /)', title: 'Filter by title, project, id or source',value: view.q || '', style: 'flex:1;min-width:140px;width:auto', oninput: (e) => ((view.q = e.target.value), render(true), $('#tq')?.focus(), $('#tq')?.setSelectionRange(99, 99)) }), S.tasks.some((t) => t.status === 'inbox') ? h('button', { class: 'btn', title: 'Queue every task waiting for approval', onclick: () => act('/api/inbox/approve', {}, 'Approved all') }, 'Approve all') : null, h('button', { class: 'btn primary', onclick: () => newTask(view.repo || undefined) }, 'New task')),
-    h('div', { class: 'box' }, list.length ? list.map((t) => taskRow(t, true, null, f === 'blocked')) : emptyTasks(f)),
+    h('div', { class: 'box' }, list.length ? list.slice(0, limitFor(`${f}|${view.repo || ''}|${q}`)).map((t) => taskRow(t, true, null, f === 'blocked')) : emptyTasks(f)),
+    list.length > PAGE.n ? h('div', { class: 'feed-more' }, h('button', { type: 'button', class: 'btn sm', onclick: () => ((PAGE.n += STEP), render(true)) }, `Show ${Math.min(STEP, list.length - PAGE.n)} more of ${list.length}`)) : null,
     peerTasks((t) => sets[f](t) && (!q || `${t.title} ${t.repo} ${t.id} ${t.source}`.toLowerCase().includes(q)), view.repo),
   );
 }
