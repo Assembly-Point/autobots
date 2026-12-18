@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Pages with many times on them, such as Activity and Branches, do far less work while you just look at them: "3m ago" labels are rewritten only when they change.
+  fr: Les pages qui affichent beaucoup d’heures, comme Activité et Branches, travaillent beaucoup moins quand vous les regardez simplement : les mentions « il y a 3 min » ne sont réécrites que quand elles changent.
 - The task panel no longer redraws itself thousands of times a second while Changes is open (buttons there could miss a click and the page worked hard for nothing), it redraws only when the task changes, and a big change shows 2,000 lines per file first with "Show all".
   fr: Le panneau d’une tâche ne se redessine plus des milliers de fois par seconde quand Changements est ouvert (ses boutons pouvaient rater un clic et la page travaillait pour rien), il se redessine seulement quand la tâche change, et un gros changement affiche d’abord 2 000 lignes par fichier avec « Tout afficher ».
 - Goals: a goal where a project could not be planned says "Needs you" instead of "Done", a goal keeps its tasks in history so its progress never falls back to zero, and a goal that needed no task says so instead of showing a full bar. In a task, Changes that could not be read has a Try again button, and the output of a finished task is no longer re-read every second and a half.
