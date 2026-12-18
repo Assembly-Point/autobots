@@ -106,3 +106,7 @@
 ## Iteration 21
 - Home (injected: 3 blocked, 1 in a missing project, runner not paused): "Idle: 3 tasks need you below." desktop and phone; links show Branches.
 - Retry all: dialog lists 2 tasks, 2 retry requests sent, notice "Skipped 1 task: old-gone-project is no longer on disk. Cancel it instead."
+
+## Iteration 22
+- Task details (log request held, then answered not retryable): Retry enabled before, disabled after with "Retry is off: this task's project is no longer on disk, or you vetoed the idea it came from."
+- DOM scan (16 pages × 2 widths): 0 stray text, 0 crops, 0 horizontal scroll. `/api/state` 2.9 to 6.1 ms over 5 calls.
