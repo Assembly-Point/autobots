@@ -3,6 +3,7 @@
 // the three bulk operations at the bottom, which never force, never rewrite history and never touch a
 // dirty tree they cannot fast-forward.
 
+import { plainGit } from './gitwhy.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gitRaw } from './git.ts';
@@ -281,6 +282,8 @@ export interface JobRow {
   startedAt: number | null;
   endedAt: number | null;
   ok?: boolean;
+  /** git's own text when `step` is a plain sentence made from it. */
+  raw?: string;
   /** The steps it finished before the current one, newest last (a few at most). */
   trail?: string[];
   /** Milliseconds left, from git's own progress or from how long this project took before. null = no idea yet. */
@@ -389,7 +392,10 @@ export function startGitJob(repos: Repo[], op: GitOp, message: string | Record<s
       row.endedAt = Date.now();
       row.state = out.ok ? 'done' : 'failed';
       row.ok = out.ok;
-      row.step = out.detail;
+      // A refusal reads as a sentence with the next step; git's own words stay in `raw` for the details.
+      const plain = out.ok ? null : plainGit(out.detail);
+      row.step = plain ?? out.detail;
+      if (plain) row.raw = out.detail;
       row.pct = null;
       if (out.ok) {
         const key = `${op}:${repo.name}`;

@@ -136,3 +136,14 @@
 - Project page (injected: Ideas off, CI locked, no tasks): "No tasks for this project yet. Off under Automation below: Ideas", Automation open. Removed project: notice shown, no New task button.
 - projectstatus tests 15/15 (2 new).
 - "Try again" on a failed row: code review only.
+
+## Iteration 29
+- Open detail refresh: add `qa47-new.txt` to demo-web, `loadStatus(true)` → detail lists it without reopening; removed → gone.
+- Injected failed push note (1400 px en, 390 px fr): plain sentence, Try again, "What git said" shows the raw text; the phone note wraps inside the screen. No page errors.
+- gitwhy tests 2/2.
+
+## Iteration 30
+- Ask AI links (qa49/qa50): 7 scenarios above, 0 page errors; the "link changed while on the page" case failed first and was fixed.
+
+## Iteration 31
+- Carte (qa51/qa52, injected graph): keyboard select, focus kept across poll, link restores selection, desktop and phone screenshots, 0 page errors.

@@ -7,6 +7,7 @@ import '../lib/graphcanvas.js';
 import { h, sv } from '../lib/dom.js';
 import { compact } from '../lib/format.js';
 import { view } from '../shell/nav.js';
+import { syncUrl } from '../panels/drawer.js';
 
 const GC = /** @type {any} */ (globalThis).GraphCanvas;
 const NODE_W = 230;
@@ -23,6 +24,8 @@ const CARTE = {
   /** @type {any} */ data: null,
   /** @type {Record<string, {x: number, y: number}>} */ pos: load('ab-carte-pos', {}),
   /** @type {string | null} */ sel: null,
+  /** The node that has keyboard focus, to give it back after a repaint. */
+  /** @type {string | null} */ kbd: null,
   dragging: false,
   fitted: false,
   /** @type {ReturnType<typeof setInterval> | 0} */ timer: 0,
@@ -33,8 +36,8 @@ const CARTE = {
 };
 const BLINK_MS = 1400;
 
-/** Cost for display: '$1.23', or 'Gratuit' when nothing was charged. */
-const costLabel = (/** @type {number} */ n) => (n > 0 ? (n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(2)}`) : 'Gratuit');
+/** Cost for display: '$1.23', or 'Free' when nothing was charged. */
+const costLabel = (/** @type {number} */ n) => (n > 0 ? (n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(2)}`) : 'Free');
 
 function load(/** @type {string} */ key, /** @type {any} */ fallback) {
   try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
@@ -87,8 +90,11 @@ function mount(/** @type {HTMLElement} */ host) {
   CARTE.host = host;
   if (!CARTE.gc) {
     CARTE.gc = GC.create(host, { view: { x: 40, y: 40, k: 1 } });
+    // A click anywhere but on a node ends keyboard use: a later repaint must not pull focus back.
+    document.addEventListener('pointerdown', (e) => { if (!(/** @type {HTMLElement} */ (e.target)).closest?.('.nd')) CARTE.kbd = null; }, true);
   } else {
     host.appendChild(CARTE.gc.el);
+    if (CARTE.kbd) /** @type {HTMLElement | null} */ (CARTE.gc.world.querySelector(`.nd[data-key="${CSS.escape(CARTE.kbd)}"]`))?.focus({ preventScroll: true });
   }
   startPolling();
   refresh();
@@ -111,6 +117,9 @@ function paint() {
   if (!gc || !d || CARTE.dragging) return;
   setSummary(totalsText(d));
   const world = gc.world;
+  // Nodes are rebuilt on every poll and the page on every update: keep keyboard focus on the same node.
+  const ae = /** @type {HTMLElement | null} */ (document.activeElement);
+  const focused = CARTE.kbd && (!ae || ae === document.body || ae.closest?.('.nd')) ? CARTE.kbd : null;
   for (const el of [...world.querySelectorAll('.nd')]) el.remove();
 
   d.apps.forEach((/** @type {any} */ a, /** @type {number} */ i) => {
@@ -149,6 +158,7 @@ function paint() {
   drawWires();
   paintTop();
   paintSide();
+  if (focused) /** @type {HTMLElement | null} */ (world.querySelector(`.nd[data-key="${CSS.escape(focused)}"]`))?.focus({ preventScroll: true });
   if (!CARTE.fitted && d.apps.length + d.providers.length) fit();
 }
 
@@ -160,7 +170,7 @@ function paintTop() {
   const now = Date.now();
   const top = [...d.providers].sort((a, b) => b.requests - a.requests || b.inFlight - a.inFlight).slice(0, 5);
   box.replaceChildren(...top.map((/** @type {any} */ p) => h('span', { class: 'carte-chip' + ((CARTE.blinkUntil[p.id] ?? 0) > now ? ' blink' : ''), style: `--c:${colorOf(p.id)}`, title: `${p.name}: ${p.requests} requests today` },
-    h('span', { class: 'dot' }), p.name, ' ', h('b', null, String(p.requests)), p.costUsd > 0 ? h('span', { class: 'cost' }, ` ${costLabel(p.costUsd)}`) : h('span', { class: 'free' }, ' gratuit'))));
+    h('span', { class: 'dot' }), p.name, ' ', h('b', null, String(p.requests)), p.costUsd > 0 ? h('span', { class: 'cost' }, ` ${costLabel(p.costUsd)}`) : [' ', h('span', { class: 'free' }, 'free')])));
 }
 
 /** A node element, wired to the drag and click handlers of the engine. */
@@ -168,6 +178,14 @@ function nodeEl(/** @type {string} */ key, /** @type {HTMLElement} */ el, /** @t
   el.style.left = `${n.x}px`;
   el.style.top = `${n.y}px`;
   el.dataset.key = key;
+  // A node is a button for the keyboard and screen readers too: Tab to it, Enter or Space shows its numbers.
+  el.tabIndex = 0;
+  el.setAttribute('role', 'button');
+  el.setAttribute('aria-pressed', String(CARTE.sel === key));
+  el.classList.toggle('on', CARTE.sel === key);
+  el.addEventListener('focus', () => { CARTE.kbd = key; });
+  el.addEventListener('blur', (e) => { if (e.relatedTarget) CARTE.kbd = null; }); // moved on to another control
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(key); } });
   const gc = CARTE.gc;
   gc.dragNode(el, {
     node: n,
@@ -181,12 +199,22 @@ function nodeEl(/** @type {string} */ key, /** @type {HTMLElement} */ el, /** @t
       CARTE.dragging = false;
       if (moved) saveLayout();
     },
-    onClick: () => {
-      CARTE.sel = key;
-      paintSide();
-    },
+    onClick: () => select(key),
   });
   return el;
+}
+
+/** Shows a node's numbers and names it in the address (#carte?sel=prov:groq), so a link opens the same node. */
+function select(/** @type {string} */ key) {
+  CARTE.sel = key;
+  view.carteSel = key;
+  if (view.name === 'carte') syncUrl();
+  for (const el of CARTE.gc?.world.querySelectorAll('.nd') ?? []) {
+    const on = el.getAttribute('data-key') === key;
+    el.setAttribute('aria-pressed', String(on));
+    el.classList.toggle('on', on);
+  }
+  paintSide();
 }
 
 /** Wires between the callers and providers that have traffic, each drawn from node to node. */
@@ -225,7 +253,7 @@ function paintSide() {
   side.replaceChildren();
   const key = CARTE.sel;
   if (!key) {
-    side.append(h('div', { class: 'muted sm' }, 'Click a node to see its numbers. Drag nodes to arrange them.'));
+    side.append(h('div', { class: 'muted sm' }, 'Click a node (or Tab to it and press Enter) to see its numbers. Drag nodes to arrange them.'));
     return;
   }
   if (key.startsWith('app:')) {
@@ -278,6 +306,7 @@ function resetLayout() {
 }
 
 export function carteView() {
+  if (view.carteSel) CARTE.sel = view.carteSel;
   const host = h('div', { class: 'carte-host' });
   const hdr = h('div', { class: 'carte-bar' },
     h('span', { class: 'muted sm carte-sum' }, totalsText(CARTE.data)),

@@ -41,7 +41,10 @@ export async function loadStatus(force, again) {
     if (cp !== PS.computer) return; // switched computers while it was reading
     const flags = (d) => d.map((x) => (x.github?.archived ? x.name + '!' : '') + (x.github?.movedTo ? x.name + '>' + x.github.movedTo : '')).join();
     const before = PS.data ? flags(PS.data) : null;
+    const was = new Map((PS.data || []).map((x) => [x.name, gitSig(x)]));
     if (j.at) { PS.data = j.repos; PS.at = j.at; }
+    // An open detail was read before a commit, pull or push: read it again when that row's git state moved.
+    if (j.at) for (const x of PS.data) if (PS.open.has(x.name) && was.has(x.name) && was.get(x.name) !== gitSig(x)) readDetail(x.name);
     PS.err = '';
     clearTimeout(PS.again);
     if (j.refreshing || !j.at) PS.again = setTimeout(() => (view.name === 'projects' && !document.hidden ? loadStatus(false, true) : 0), 3000);
@@ -176,7 +179,16 @@ async function toggleDetail(name) {
   if (PS.open.has(name)) { PS.open.delete(name); return paintStatus(); }
   PS.open.add(name);
   paintStatus();
-  try { PS.det.set(name, await api('/api/repos/detail?name=' + encodeURIComponent(name) + onComputer('&'))); } catch (e) { PS.det.set(name, { error: e.message }); }
+  await readDetail(name);
+}
+const gitSig = (x) => [x.branch, x.changed, x.ahead, x.behind, x.lastCommit, x.error].join('|');
+/** Reads one row's detail; the old one stays on screen until the new one is in. */
+async function readDetail(name) {
+  const cp = PS.computer;
+  let d;
+  try { d = await api('/api/repos/detail?name=' + encodeURIComponent(name) + onComputer('&')); } catch (e) { d = { error: e.message }; }
+  if (cp !== PS.computer) return;
+  PS.det.set(name, d);
   paintStatus();
 }
 function detailBody(name) {
@@ -330,7 +342,7 @@ function buildStatus() {
   });
   const jobRows = new Map((PS.job?.rows || []).map((r) => [r.name, r]));
   let tbody = null; // the drag handlers below need it, and it is created once the rows exist
-  const under = (cls, content, name) => h('tr', { class: cls, 'data-name': name }, h('td', { colspan: lead }), h('td', { colspan: span - lead }, content)); // a line under a project's row
+  const under = (cls, content, name) => h('tr', { class: cls, 'data-name': name }, h('td', { colspan: lead }), h('td', { colspan: span - lead }, h('div', { class: 'under-in' }, content))); // a line under a project's row
   const body = rows.map((x) => {
     const note = PS.notes.get(x.name);
     const jr = jobRows.get(x.name);
@@ -379,9 +391,11 @@ function buildStatus() {
       return [tr, det, under('p-prog', progBody(jr), x.name)];
     }
     if (!note && !x.error) return det ? [tr, det] : tr;
-    return [tr, det, under('p-note', x.error ? h('span', { class: 'bad' }, x.error) : [h('span', { class: note.ok ? 'ok' : 'bad' }, `${{ fetch: 'Fetch', pull: 'Pull', push: 'Push', commit: 'Commit', sync: 'Sync', update: 'Update', all: 'Update all' }[note.op]}: ${note.text}`),
+    return [tr, det, under('p-note', x.error ? h('span', { class: 'bad' }, x.error) : // Separate spans so each part (the operation, git's outcome, the time) is translated on its own.
+      [h('span', { class: note.ok ? 'ok' : 'bad' }, h('span', null, { fetch: 'Fetch:', pull: 'Pull:', push: 'Push:', commit: 'Commit:', sync: 'Sync:', update: 'Update:', all: 'Update all:' }[note.op]), ' ', h('span', null, note.text), note.took ? [' ', h('span', null, note.took)] : null),
       // One failed project can be tried again on its own, without ticking it and finding the menu again.
-      !note.ok && note.op !== 'commit' && !S.hosted ? [' ', h('button', { type: 'button', class: 'btn sm', disabled: !!PS.busy || null, onclick: () => bulkOp(note.op, [x.name]) }, 'Try again')] : null])];
+      !note.ok && note.op !== 'commit' && !S.hosted ? [' ', h('button', { type: 'button', class: 'btn sm', disabled: !!PS.busy || null, onclick: () => bulkOp(note.op, [x.name]) }, 'Try again')] : null,
+      note.raw ? h('details', { class: 'git-raw' }, h('summary', null, 'What git said'), h('pre', null, note.raw)) : null])];
   });
   tbody = h('tbody', null, body);
   statusBox.replaceChildren(...[
@@ -402,7 +416,7 @@ function buildStatus() {
     PS.err ? h('p', { class: 'bad sm' }, `Could not read project status${PS.computer ? ' on ' + PS.computer : ''}: ${PS.err}`) : null,
     h('div', { class: 'box ptable-wrap' }, h('table', { class: `ptable${ro ? ' ro' : ''}` }, h('thead', null, h('tr', null, th)), tbody), rows.length ? null : emptyState({ icon: 'search', title: 'No project matches this filter', text: PS.q ? `Nothing matches “${PS.q}”.` : null, actions: [PS.q ? { label: 'Clear the filter', run: () => { PS.q = ''; paintStatus(); } } : null] })),
     !ro && !canOrder ? h('p', { class: 'muted sm', style: 'margin:6px 0 0' }, 'Reordering is off while the table is sorted by another column or filtered. ', h('button', { type: 'button', class: 'linkbtn', onclick: () => { PS.sort = ['rank', 1]; PS.q = ''; paintStatus(); } }, 'Show in priority order')) : null,
-    PS.at ? h('p', { class: 'muted sm', style: 'margin:6px 0 0' }, 'Read ', when(PS.at), '. Ahead and behind compare with the last fetch; GitHub data is cached for 90 seconds.') : null,
+    PS.at ? h('p', { class: 'muted sm', style: 'margin:6px 0 0' }, h('span', null, 'Last read'), ' ', when(PS.at), '. ', h('span', null, 'Ahead and behind compare with the last fetch; GitHub data is cached for 90 seconds.')) : null,
   ].filter(Boolean));
 }
 /** The one projects table: priority order, live git status, and what autobots may do on its own, per project. */

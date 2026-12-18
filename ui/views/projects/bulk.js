@@ -272,7 +272,7 @@ export async function pollJob() {
 }
 function finishJob(job) {
   let bad = 0;
-  for (const r of job.rows) { PS.notes.set(r.name, { ok: !!r.ok, text: `${r.step}${r.startedAt && r.endedAt ? ` (${fmtDur(r.endedAt - r.startedAt)})` : ''}`, op: job.op }); if (!r.ok) bad++; }
+  for (const r of job.rows) { PS.notes.set(r.name, { ok: !!r.ok, text: r.step, took: r.startedAt && r.endedAt ? `(${fmtDur(r.endedAt - r.startedAt)})` : '', op: job.op, raw: r.raw || '' }); if (!r.ok) bad++; }
   toast(`${OP_LABEL[job.op]}: ${job.rows.length - bad} done${bad ? `, ${bad} could not (see the rows)` : ''}, took ${fmtDur(job.endedAt - job.startedAt)}`, !!bad);
   PS.job = null;
   PS.busy = '';
