@@ -50,4 +50,11 @@ describe('list filters in the address', () => {
     applyPageQuery('team', view, splitHash('#team?by=project').query);
     assert.equal(view.teamBy, 'project');
   });
+
+  it('keeps the Ask AI project and chat in the link, and a chat link without a project clears the old one', () => {
+    assert.equal(pageQuery('ide', { ideRepo: 'web', ideChat: 'c12', repo: 'api' }), '?repo=web&chat=c12');
+    const view: Record<string, string> = { ideRepo: 'web', ideChat: 'c12' };
+    applyPageQuery('ide', view, splitHash('#ide?chat=c99').query);
+    assert.deepEqual(view, { ideRepo: '', ideChat: 'c99' });
+  });
 });

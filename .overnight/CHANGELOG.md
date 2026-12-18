@@ -47,3 +47,6 @@
 - feat: a failed Git action says what happened in plain words and what to do next; git's own message is one tap away.
 - fix: an open "Changed files" list refreshes after a commit, pull or push.
 - fix: the line under a project's row is readable on a phone; the Projects notes are translated.
+
+## Iteration 30
+- feat: Ask AI keeps the project and the chat in the address, so a reload or a copied link opens the same conversation.

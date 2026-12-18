@@ -982,6 +982,7 @@ export default {
  "checked": "vérifié",
  "Last read": "Lu",
  "Ahead and behind compare with the last fetch; GitHub data is cached for 90 seconds.": "Les écarts avec le dépôt distant se comparent à la dernière récupération; les données GitHub sont gardées 90 secondes.",
+ "That chat no longer exists. Showing a new chat instead.": "Cette conversation n’existe plus. Une nouvelle conversation est affichée à la place.",
  "Try again": "Réessayer",
  "Try to reach it right now": "Essayer de le joindre maintenant",
  "Try to reach the runner now (R)": "Essayer de joindre le runner maintenant (R)",

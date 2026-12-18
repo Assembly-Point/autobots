@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Ask AI keeps the project and the conversation in the link, so a reload or a shared link opens the same chat (a deleted chat says so).
+  fr: Demander à l’IA garde le projet et la conversation dans le lien, donc un rechargement ou un lien partagé ouvre la même conversation (une conversation supprimée le dit).
 - Projects: when a Git action fails, the row says what happened in plain words and what to do next (for example "pull first"), with git's own message under "What git said"; an open list of changed files refreshes after a commit, pull or push; and these lines are readable on a phone.
   fr: Projets : quand une action Git échoue, la ligne dit ce qui s’est passé en mots simples et quoi faire ensuite (par exemple « tirez d’abord »), avec le message de git sous « Le message de git »; une liste de fichiers modifiés ouverte se met à jour après une validation, un tirage ou une poussée; et ces lignes sont lisibles sur téléphone.
 - Projects: a missing folder or broken clone now shows an error instead of reading as clean, Git actions only touch the ticked projects you can see (the toolbar says how many are hidden), a failed project has a Try again button, the filter box lists its keywords, and a project with no tasks says which automation is off.

@@ -12,11 +12,19 @@ import { md } from '../lib/markdown.js';
 import { codeLine, langOf } from '../lib/syntax.js';
 import { plural } from '../lib/format.js';
 import { S } from '../state.js';
+import { syncUrl } from '../panels/drawer.js';
+import { view } from '../shell/nav.js';
 
 const st = { repo: '', chat: /** @type {any} */ (null), file: '', open: /** @type {Set<string>} */ (new Set()), busy: false, none: false };
 
 /** Open the IDE fresh, as Ask AI does: no project picked, a blank chat on Auto. */
-export function ideStartBlank() { st.repo = ''; st.none = true; st.chat = null; st.file = ''; st.busy = false; try { sessionStorage.removeItem('ide.chat'); } catch { /* none */ } }
+export function ideStartBlank() { st.repo = ''; st.none = true; st.chat = null; st.file = ''; st.busy = false; view.ideRepo = ''; view.ideChat = ''; try { sessionStorage.removeItem('ide.chat'); } catch { /* none */ } }
+/** The project and chat ride in the address (#ide?repo=web&chat=c12), so a copied link or a reload opens the same conversation. */
+function toUrl() {
+  view.ideRepo = st.none ? '' : st.repo;
+  view.ideChat = st.chat?.id || '';
+  if (view.name === 'ide') syncUrl();
+}
 
 /**
  * Stream one turn from /send: calls `on` for every server-sent frame.
@@ -46,6 +54,9 @@ async function stream(id, text, on) {
 export function ideView() {
   const repos = (S.repos || []).map((r) => r.name);
   if (!repos.length) return emptyState({ icon: 'ide', title: 'No projects yet', text: 'The IDE opens any project autobots knows about.', actions: [{ label: 'Find my projects', href: '#onboarding' }], boxed: true });
+  const wantChat = view.ideChat && view.ideChat !== st.chat?.id ? view.ideChat : '';
+  if (wantChat) st.chat = null; // until the linked one is read, so the address is not put back to the old chat
+  if (view.ideRepo && repos.includes(view.ideRepo) && (view.ideRepo !== st.repo || st.none)) { st.none = false; st.repo = view.ideRepo; st.chat = null; st.file = ''; }
   if (st.none) st.repo = '';
   else if (!st.repo || !repos.includes(st.repo)) { st.repo = repos[0]; st.chat = null; st.file = ''; }
   const side = h('aside', { class: 'ide-side' });
@@ -323,6 +334,7 @@ export function ideView() {
   // The background wait repaints the same chat every few seconds: keep the reader's place unless something new arrived.
   let painted = '';
   function paintChat() {
+    toUrl();
     const key = st.chat ? `${st.chat.id}:${st.chat.log?.length ?? 0}` : '';
     const keep = key && key === painted ? log.scrollTop : null;
     painted = key;
@@ -353,7 +365,7 @@ export function ideView() {
   async function newChat() {
     try {
       st.chat = await api('/api/chat/sessions', { repo: st.repo || undefined, backend: sel === 'auto' ? undefined : sel, model: model || undefined, ...(outside ? { importFrom: outside } : {}) });
-      outside = ''; st.busy = false; refreshChats(); refreshChanges();
+      outside = ''; st.busy = false; toUrl(); refreshChats(); refreshChanges();
     } catch (e) { toast(e.message, true); }
   }
   async function send() {
@@ -428,7 +440,13 @@ export function ideView() {
   paintChat(); paintCode(null); loadDir('', tree, 0); refreshChats(); refreshChanges();
   let last = null;
   try { last = sessionStorage.getItem('ide.chat'); } catch { /* none */ }
-  if (st.chat) openChat(st.chat.id); // came back to the tab: reload it, it may have finished meanwhile
+  if (wantChat) { // a link to one chat: open it in its own project, or say it is gone
+    api(`/api/chat/sessions/${q(wantChat)}`).then((c) => {
+      if (c.repo && repos.includes(c.repo) && c.repo !== st.repo) selectRepo(c.repo);
+      else if (!c.repo && !st.none) selectNone();
+      openChat(wantChat);
+    }).catch(() => { toast('That chat no longer exists. Showing a new chat instead.'); toUrl(); });
+  } else if (st.chat) openChat(st.chat.id); // came back to the tab: reload it, it may have finished meanwhile
   else if (last) api(`/api/chat/sessions/${last}`).then((c) => { if (c.repo === st.repo) openChat(last); }).catch(() => {});
   return root;
 }

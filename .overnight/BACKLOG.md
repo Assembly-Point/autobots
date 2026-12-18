@@ -141,7 +141,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Carte nodes keyboard access (medium: touches the drag engine).
 - [x] (iter 20) Ask AI: background wait re-renders the chat and scrolls to the bottom every 2.5 s (medium).
 - [x] (iter 20) Agents "By computer / By project" in the address (`?by=`).
-- [ ] Ask AI project and chat, Carte selection not in the address (medium).
+- [x] Ask AI project and chat in the address (iteration 30). Carte selection: still open below.
 - [-] Agents empty state with zero computers: this computer is always listed, so the list is never empty.
 
 ## Iteration 21 (story round, Haiku: Marie back after a week, Sam on a phone)
@@ -188,6 +188,10 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 ## Iteration 29 (own look: Projects failures)
 - [x] Note lines under a row were cut off on a phone (inside the sideways-scrolling table): they stay in view and wrap.
 - [x] "Fetch: fetched", "checked", "Read … Ahead and behind…" were never translated (one joined string): split so each part translates.
+
+## Iteration 30 (own look: Ask AI links)
+- [x] A reload or a copied link lost the Ask AI project and chat: `#ide?repo=web&chat=id`; a chat link opens in its own project (or "No project"); a deleted chat says so and shows a new one.
+- [ ] Carte selection not in the address (medium).
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.

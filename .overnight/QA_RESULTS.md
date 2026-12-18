@@ -141,3 +141,6 @@
 - Open detail refresh: add `qa47-new.txt` to demo-web, `loadStatus(true)` → detail lists it without reopening; removed → gone.
 - Injected failed push note (1400 px en, 390 px fr): plain sentence, Try again, "What git said" shows the raw text; the phone note wraps inside the screen. No page errors.
 - gitwhy tests 2/2.
+
+## Iteration 30
+- Ask AI links (qa49/qa50): 7 scenarios above, 0 page errors; the "link changed while on the page" case failed first and was fixed.

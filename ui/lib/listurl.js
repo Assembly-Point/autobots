@@ -7,7 +7,7 @@
 
 // Address key to view field, per page that keeps its filters in the address.
 /** @type {Record<string, [string, string][]>} */
-const KEYS = { tasks: [['f', 'filter'], ['repo', 'repo'], ['q', 'q'], ['since', 'since']], ideas: [['tab', 'ideaTab'], ['repo', 'repo']], branches: [['repo', 'repo']], activity: [['level', 'level']], team: [['by', 'teamBy']] };
+const KEYS = { tasks: [['f', 'filter'], ['repo', 'repo'], ['q', 'q'], ['since', 'since']], ideas: [['tab', 'ideaTab'], ['repo', 'repo']], branches: [['repo', 'repo']], activity: [['level', 'level']], team: [['by', 'teamBy']], ide: [['repo', 'ideRepo'], ['chat', 'ideChat']] };
 
 /** @param {string} hash @returns {{ path: string, query: URLSearchParams }} path without "#" and without the query */
 export function splitHash(hash) {
