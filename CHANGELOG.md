@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Chat page: the open file is part of the link, so a reload or a shared link shows it again. On a phone the side list ends above the tab bar (its last files were hidden and a tap there changed page), and its buttons are easier to tap.
+  fr: Page de discussion : le fichier ouvert fait partie du lien, donc un rechargement ou un lien partagé le rouvre. Sur téléphone, la liste latérale s’arrête au-dessus de la barre d’onglets (ses derniers fichiers étaient cachés et un toucher changeait de page), et ses boutons sont plus faciles à toucher.
 - A "Retrying" task's reason says when that try was ("last try 6h ago"), so a provider's "retry in 3600 seconds" no longer reads as a live countdown.
   fr: La raison d’une tâche en « Nouvel essai » indique quand cet essai a eu lieu (« dernier essai il y a 6 h »), pour qu’un « réessayez dans 3600 secondes » du fournisseur ne se lise plus comme un compte à rebours en direct.
 - A "Retrying" task can be moved to another engine from its menu ("Retry with…"), without cancelling it first.

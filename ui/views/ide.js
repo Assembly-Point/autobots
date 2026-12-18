@@ -23,6 +23,8 @@ export function ideStartBlank() { st.repo = ''; st.none = true; st.chat = null; 
 function toUrl() {
   view.ideRepo = st.none ? '' : st.repo;
   view.ideChat = st.chat?.id || '';
+  // The open file too, so a reload or a shared link shows it again.
+  view.ideFile = st.file || '';
   if (view.name === 'ide') syncUrl();
 }
 
@@ -162,10 +164,12 @@ export function ideView() {
     try {
       const f = await api(`/api/files/read?repo=${q(st.repo)}&path=${q(path)}`);
       paintCode(f); st.file = path; diffOf = '';
+      toUrl();
     } catch (e) {
       // Gone (deleted by an answer, or renamed): close it once instead of failing again after every answer.
       if (st.file === path) { paintCode(null); if (quiet) toast(`${path} is no longer there, so it was closed.`); }
       if (!quiet) toast(e.message, true);
+      else toUrl(); // a linked file that is gone leaves the address
     }
     for (const b of tree.querySelectorAll('.ide-row')) b.classList.toggle('on', b.title === st.file);
   }
@@ -179,7 +183,12 @@ export function ideView() {
   function paintCode(f) {
     code.hidden = !f;
     root.classList.toggle('with-code', !!f);
-    if (!f) { st.file = ''; diffOf = ''; return code.replaceChildren(); }
+    if (!f) {
+      const had = !!st.file;
+      st.file = ''; diffOf = '';
+      if (had) toUrl();
+      return code.replaceChildren();
+    }
     const body = f.diff != null
       ? h('pre', { class: 'ide-pre mono' }, f.diff.split('\n').map((l) => h('div', { class: `ide-ln ${l.startsWith('+') && !l.startsWith('+++') ? 'df-add' : l.startsWith('-') && !l.startsWith('---') ? 'df-del' : l.startsWith('@@') ? 'df-hunk' : ''}` }, l || ' ')))
       : f.binary
@@ -472,7 +481,10 @@ export function ideView() {
     input.focus();
   }
 
+  // A file named in the address (a reload, a link) or open before this page was rebuilt opens again.
+  const wantFile = st.repo ? view.ideFile || st.file : '';
   paintChat(); paintCode(null); loadDir('', tree, 0); refreshChats(); refreshChanges();
+  if (wantFile) void openFile(wantFile, true);
   let last = null;
   try { last = sessionStorage.getItem('ide.chat'); } catch { /* none */ }
   if (wantChat) { // a link to one chat: open it in its own project, or say it is gone

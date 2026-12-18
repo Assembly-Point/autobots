@@ -354,3 +354,13 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [-] (iter 76: old sandbox data from before the 400-char cap; current code keeps the cause) Long provider errors cut at the end.
 - [ ] Phone Projects: a 17-column table as the main content (medium; large change).
 - [-] "Approve all" on phone: unverified scope; left until checked.
+
+## Iteration 78 (Haiku QA of the chat page, phone with touch and laptop)
+- [x] Phone: the side list ran under the tab bar (last Files rows hidden, a tap there changed page): panel height and page padding fixed.
+- [x] The open file was not in the address: `&file=`, restored on reload and rebuild.
+- [x] Phone tap sizes: + per project 40 px; Changes and Files headers taller.
+- [x] Missing fr/es keys: "Message…", "No changes yet.", welcome texts.
+- [ ] Back leaves the chat page: choosing a chat replaces the entry (medium: pushState without doubling drawer and task-detail entries).
+- [ ] Switching chats A to B to A lands at the bottom of A: keep scroll per chat (medium; unverified, the sandbox chats are empty).
+- [ ] Phone drawer does not close with Esc; an unused scrim in ide.js (low).
+- [ ] Chat search no-match has no clear button (low).
