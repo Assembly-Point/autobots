@@ -81,6 +81,7 @@ function hero(v) {
   const f = v.fleet;
   const lv = LEVELS[f.level] || LEVELS['no-data'];
   const n = f.counted;
+  const noPace = !n && !f.firstOutAt && !f.allOutAt;
   return h('section', { class: `box sub-hero lv-${lv.cls}` },
     ring(f),
     h('div', { class: 'sub-hero-b' },
@@ -92,8 +93,13 @@ function hero(v) {
       h('div', { class: 'sub-stats' },
         stat('Used', pct(f.usedPercent), f.pacePercent == null ? null : `even pace: ${pct(f.pacePercent)}`, f.pacePercent != null && f.usedPercent - f.pacePercent >= 10 ? 's-failed' : '', 'Average use of every subscription that reports a number, each over its own cycle (the week, or Cursor\'s month)'),
         stat('Using', f.ratePerHour == null ? '–' : `${perDay(f.ratePerHour)}/day`, 'of the total, est.', '', 'Combined rate: how much of all subscriptions together goes per day, at the current pace (an estimate)'),
-        stat('First runs out', f.firstOutAt ? at(f.firstOutAt) : 'not soon', f.firstOutAt && f.firstOutEmail ? f.firstOutEmail : 'at this pace', f.firstOutAt ? 's-failed' : 's-ok', 'Projection: each subscription at its own rate, refilling at its reset'),
-        stat('All run out', f.allOutAt ? at(f.allOutAt) : 'not soon', f.allOutAt ? 'unless you slow down' : 'resets come first', f.allOutAt ? 's-failed' : 's-ok', 'Projection: the first moment every subscription is empty at the same time'),
+        // With no reading there is no pace to project, so say so instead of a reassuring green "not soon".
+        noPace
+          ? stat('First runs out', '–', 'needs a reading', '', 'Projection: each subscription at its own rate, refilling at its reset')
+          : stat('First runs out', f.firstOutAt ? at(f.firstOutAt) : 'not soon', f.firstOutAt && f.firstOutEmail ? f.firstOutEmail : 'at this pace', f.firstOutAt ? 's-failed' : 's-ok', 'Projection: each subscription at its own rate, refilling at its reset'),
+        noPace
+          ? stat('All run out', '–', 'needs a reading', '', 'Projection: the first moment every subscription is empty at the same time')
+          : stat('All run out', f.allOutAt ? at(f.allOutAt) : 'not soon', f.allOutAt ? 'unless you slow down' : 'resets come first', f.allOutAt ? 's-failed' : 's-ok', 'Projection: the first moment every subscription is empty at the same time'),
         stat('Next reset', f.nextResetAt ? when(f.nextResetAt, 'in') : '–', f.nextResetAt ? at(f.nextResetAt) : null))));
 }
 
