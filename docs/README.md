@@ -24,6 +24,7 @@ autobots is a runner you leave on. You tell it what you want changed in your git
 | **[Hosting a read-only dashboard](hosting.md)** | Publish a read-only copy of your dashboard to the web with a Cloudflare Worker, behind Google sign-in. |
 | **[Full reference](reference.md)** | Everything on one long page: every feature, tab, switch and route. |
 | **[CLI and HTTP API](cli-and-api.md)** | Every command and every route, with examples. |
+| **[Command center](command-center.md)** | The job queue, runner liveness, build health and insights for the people and agents who run autobots. |
 | **[Chat API](chat-api.md)** | The routes behind the IDE view: project chats, backends, streaming answers. |
 | **[OpenAI-compatible endpoint](openai-endpoint.md)** | Point OpenAI-compatible tools at autobots (`/v1`), pick models, and watch every request in the Requests tab. |
 | **[Troubleshooting](troubleshooting.md)** | What an error means and how to fix it. |
