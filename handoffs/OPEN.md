@@ -5,7 +5,6 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 
 2026-12-09 claude: item 7 (build version, build time, SHA in Settings > About): none exists; `src/cli.ts:36` reads the version only. Decide where the build time comes from (git commit time at start, or a generated file), then add the About section in `ui/views/settings.js`.
 2026-12-09 claude: item 8 and 9 (new-version banner polling `/api/health`, What's new): not started. Needs item 7 first.
-2026-12-09 claude: item 14 (port): `src/config.ts:137` hard-codes `port: 4790` with no env var. Add `AUTOBOTS_PORT`, and fail fast naming the process holding the port.
 2026-12-09 claude: item 17 (server log): no rotating `logs/app.log`, no ring buffer, no `GET /api/logs`. New module `src/log.ts`, wired into `src/server.ts`.
 2026-12-09 claude: item 18 (browser console): no fetch or XHR wrapper, no `window.onerror` capture in `ui/`. Add `ui/lib/net-log.js`, imported first by `ui/app.js`.
 2026-12-09 claude: item 19 (crash report): no pid file or previous-run detection. Write `data/app.pid` at start, remove on exit, log a note when a stale one is found.
@@ -24,7 +23,8 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-16 claude: flaky on macOS CI: test/codeindex.test.ts "the MCP server speaks the protocol over stdio" returned "the index is empty" once, passed on rerun; look at it if it recurs.
 2026-12-17 claude: design system gaps (docs/design-system.md "Not done yet"): customizable shortcuts (`ui/shell/boot.js` keydown table), image drop/paste into New task (needs a server route for attachments), swipe actions on task rows, drag-resizable Ask panel.
 2026-12-17 claude: voice input in the command box: Chrome's speech recognition sends audio to Google. Decision for Alex: allow it (opt-in in Settings > Display) or skip it.
-2026-12-17 claude: 51 hardcoded `font-size: NNpx` in `ui/app.css` ignore Settings > Display > Text size. Replace each with the nearest `--fs-*` token.
+2026-12-18 claude: `ui/app.css` still has 3 fixed sizes above the scale (34px, 30px, 32px, in the sub-view ring and stat numbers), and `ui/views/*.js` has inline `style: 'font-size:16px'` and `12px` (usage.js, accounts.js, connection.js, new-task.js). Add a `--fs-3xl` token and move them to the tokens.
+2026-12-18 claude: `ui/design.css` (text-size overrides) and `ui/app.css` (:root tokens) both define `--fs-*`; one source of truth is needed. Check the load order before moving them.
 2026-12-18 claude: the new fr/es workspace strings (Add a provider, Automation, Manage...) were written by me, not a native speaker: have one read `ui/lib/i18n/fr.js` and `es.js` from the end of the file.
 2026-12-18 claude: command center: the runner now writes its beat (src/runner.ts beatCommandCenter) but does not take jobs from the queue. Decide with Alex whether queued jobs should run through the engines, and how: that changes live behaviour.
 2026-12-18 claude: Providers puts working providers first only once one works (ui/views/providers.js providersView); not seen in a browser because the sandbox had none. Open Settings > Providers on an install with a working key and check the order.

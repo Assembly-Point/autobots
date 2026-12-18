@@ -90,7 +90,7 @@ function drawChat() {
   chatEl.classList.toggle('open', c.open);
   chatEl.replaceChildren(
     h('button', { type: 'button', class: 'chat-h', 'aria-expanded': c.open ? 'true' : 'false', onclick: () => ((c.open = !c.open), drawChat()) }, h('b', { class: 'ico-l' }, ico('sparkle'), 'Ask AI about this task'), h('span', { class: 'grow' }), c.busy && !c.open ? spinner(12) : null, h('span', { class: 'sm muted' }, c.open ? '▾' : '▸')),
-    ...(c.open ? [c.turns.some((m) => !m.hidden) || c.busy ? msgs : null, h('div', { class: 'chips' }, quick), h('form', { class: 'chat-f', onsubmit: (e) => (e.preventDefault(), send()) }, ta, h('button', { class: 'btn primary sm', type: 'submit', disabled: c.busy || null }, 'Send'))].filter(Boolean) : []),
+    ...(c.open ? [c.turns.some((m) => !m.hidden) || c.busy ? msgs : '', h('div', { class: 'chips' }, quick), h('form', { class: 'chat-f', onsubmit: (e) => (e.preventDefault(), send()) }, ta, h('button', { class: 'btn primary sm', type: 'submit', disabled: c.busy || null }, 'Send'))].filter(Boolean) : []),
   );
   if (c.open) {
     msgs.scrollTop = msgs.scrollHeight;

@@ -1,5 +1,15 @@
 # Changelog
 ## 2026-12-18
+- Ask AI and the project picker no longer show the word "null" when there is nothing to list yet.
+  fr: Ask AI et le choix de projet n’affichent plus le mot « null » quand il n’y a rien à afficher.
+- On a phone, the Projects page shows one "Projects" heading instead of two.
+  fr: Sur téléphone, la page Projets n’affiche plus deux titres « Projets ».
+- Text size in Settings > Display now also scales the small labels, badges and captions that had fixed sizes before.
+  fr: La taille du texte dans Réglages > Affichage s’applique maintenant aussi aux petites étiquettes, badges et légendes qui avaient une taille fixe.
+- The sidebar no longer shows the word "null" under the project list when no project is found.
+  fr: La barre latérale n’affiche plus le mot « null » sous la liste des projets quand aucun projet n’est trouvé.
+- AUTOBOTS_PORT sets the dashboard port, for people who run autobots in a container or with a script. The --port flag still wins.
+  fr: AUTOBOTS_PORT règle le port du tableau de bord, pour ceux qui font tourner autobots dans un conteneur ou avec un script. L’option --port l’emporte toujours.
 - A hand-edited keys.json or subscriptions.json with a mistake is no longer wiped by the next save from the dashboard (the save stops and says to fix the file), and files saved by Windows PowerShell are read correctly.
   fr: Un keys.json ou subscriptions.json modifié à la main avec une erreur n’est plus effacé par le prochain enregistrement depuis le tableau de bord (l’enregistrement s’arrête et demande de corriger le fichier), et les fichiers enregistrés par Windows PowerShell sont lus correctement.
 - Ask AI handles two chats answering at once: each keeps its own Stop button and live progress.
