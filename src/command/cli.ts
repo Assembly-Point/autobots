@@ -48,7 +48,7 @@ const USAGE = `autobots command: the agent command center
                                  (--check exits 1 when anything needs attention)
   beat [name]                    Record that the orchestrator is alive (call this from its loop)
   queue list [status]            Jobs, most urgent first; status: ${JOB_STATUSES.join(', ')}
-  queue add <title> [--priority 1|2|3] [--max-attempts n]
+  queue add <title> [--priority 1|2|3] [--max-attempts n] [--task <task-id>]
   queue claim <owner> [--lease-min n]   Take the most urgent queued job (prints nothing when there is none)
   queue heartbeat <id> <owner>   Renew a claimed job's lease
   queue done <id> <owner>
@@ -68,7 +68,7 @@ interface Parsed {
   flags: Map<string, string | true>;
 }
 
-const VALUE_FLAGS = new Set(['priority', 'max-attempts', 'lease-min', 'timeout-min']);
+const VALUE_FLAGS = new Set(['priority', 'max-attempts', 'lease-min', 'timeout-min', 'task']);
 
 function parse(args: string[]): Parsed {
   const positional: string[] = [];
@@ -182,7 +182,8 @@ function queue(p: Parsed, ctx: CommandContext): number {
     case 'add': {
       const title = args.join(' ');
       const priority = intFlag(p, 'priority', 1, 3) as Priority | undefined;
-      const job = q.add(title, { priority, maxAttempts: intFlag(p, 'max-attempts', 1, 20) });
+      const task = p.flags.get('task');
+      const job = q.add(title, { priority, maxAttempts: intFlag(p, 'max-attempts', 1, 20), taskId: typeof task === 'string' ? task : undefined });
       show(job);
       return 0;
     }

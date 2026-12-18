@@ -23,6 +23,8 @@ export interface Job {
   owner: string | null;
   leaseUntil: number | null;
   error: string | null;
+  /** The autobots task this job starts when the queue runner takes it; null for a job done by hand. */
+  taskId: string | null;
 }
 
 export const DEFAULT_LEASE_MS = 10 * 60_000;
@@ -54,7 +56,7 @@ export class ExecutionQueue {
     return this.find(id);
   }
 
-  add(title: string, o: { priority?: Priority; maxAttempts?: number } = {}): Job {
+  add(title: string, o: { priority?: Priority; maxAttempts?: number; taskId?: string } = {}): Job {
     const clean = title.trim();
     if (!clean) throw new QueueError('a job needs a title');
     return this.mutate(() => {
@@ -71,6 +73,7 @@ export class ExecutionQueue {
         owner: null,
         leaseUntil: null,
         error: null,
+        taskId: o.taskId?.trim() || null,
       };
       this.jobs.push(job);
       return job;
