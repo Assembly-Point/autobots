@@ -20,7 +20,7 @@ describe('command center', () => {
     const lines = formatQueue(snap({ tasks: [task({ id: 'q1', phase: 'waiting for an engine (claude: limit)' }), task({ id: 'b1', status: 'blocked', retryAt: NOW + 20 * MIN }), task({ id: 'i1', status: 'inbox' })] }));
     assert.match(lines[0]!, /^ {2}1\. q1 [^\n]*\n {7}waiting for an engine/);
     assert.ok(lines.some((l) => /b1 .* in 20 min/.test(l)));
-    assert.ok(lines.some((l) => /1 more in the inbox/.test(l)));
+    assert.ok(lines.some((l) => /1 more waits in the inbox/.test(l)));
     assert.deepEqual(formatQueue(snap({})), ['The queue is empty.']);
   });
 
