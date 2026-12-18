@@ -28,7 +28,7 @@ describe('translation catalogs', () => {
     useCatalog('fr', (await import(frPath)).default);
     assert.equal(tr('Needs you to look at the error in the task log'), 'À vous de regarder l’erreur dans le journal de la tâche');
     assert.equal(tr('Autobots hit an unexpected error while preparing or delivering, after 3 attempts.'), 'Autobots a rencontré une erreur inattendue pendant la préparation ou la livraison, après 3 tentatives.');
-    const why = tr('Bionic could not answer: no answer in 120s, and it has stopped 7 times in a row. The task itself never ran to the end. Use "Retry with…" to pick a different engine, or open Providers to see why bionic is failing.');
+    const why = tr('Bionic could not answer: no answer in 120s, and it has stopped 7 times in a row. The task itself never ran to the end. Use "Retry with…" in its ⋯ menu to pick a different engine, or open Providers to see why bionic is failing.');
     assert.doesNotMatch(why, /\b(could|answer|stopped|never|Use|open)\b/);
     assert.equal(tr('merged to main after the checks passed'), 'fusionné dans main après la réussite des vérifications');
   });
