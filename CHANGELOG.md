@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Task panel: a merged task has Undo this change in its ⋯ menu. It opens a new task already asking an agent to revert that commit safely, so you can check the request before it is queued.
+  fr: Panneau de la tâche : une tâche fusionnée offre Défaire cette modification dans son menu ⋯. Elle ouvre une nouvelle tâche qui demande déjà à un agent d’annuler ce commit proprement, pour que vous vérifiiez la demande avant de la mettre en file.
 - Task panel: Open pull request is offered as soon as you look at the changes, no need to draft the text first. Without a draft, the pull request takes the task title and no description, so your request is never sent to GitHub unless you read the drafted text.
   fr: Panneau de la tâche : Ouvrir la pull request est proposé dès que vous regardez les modifications, sans rédiger le texte d’abord. Sans brouillon, la pull request prend le titre de la tâche et aucune description, donc votre requête n’est jamais envoyée à GitHub sans que vous ayez lu le texte rédigé.
 - French: proper Québec typography everywhere in the app (typographic apostrophes, a non-breaking space before colons and inside « », no space before ? ! ;), so a line never starts with a lone colon or guillemet.

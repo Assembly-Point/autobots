@@ -466,3 +466,4 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Open pull request offered next to Draft PR text (title only, no description: the request can be private).
 - [x] French catalog typography: 150 straight apostrophes, 145 plain spaces before ":", 56 spaces before ; ? !, 15 « » pairs (values only, keys untouched).
 - [ ] LOW: the Home placeholder example names a real project ("vvd"); maybe make it generic (ask Alex, it may be on purpose).
+- [x] (iter 111) Undo a merged task: "Undo this change" in the panel menu opens New task prefilled with a revert request (ui/lib/revert.js, test/revert.test.ts). Chosen over a copyable git command because merges are squash, fast-forward or merge commits.

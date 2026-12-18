@@ -799,6 +799,8 @@ export default {
  "Open the dashboard on the owning computer to view logs and download the result.": "Ouvrez le tableau de bord sur l’ordinateur qui exécute la tâche pour voir le journal et télécharger le résultat.",
  "Push the branch and open a pull request on GitHub titled with the task, without a description (needs gh). Draft the text first for one.": "Pousse la branche et ouvre une pull request sur GitHub avec le titre de la tâche, sans description (nécessite gh). Rédigez d’abord le texte pour en avoir une.",
  "{0} file{1} against {2} · +{3} −{4}": "{0} fichier{1} par rapport à {2} · +{3} −{4}",
+ "Undo this change": "Défaire cette modification",
+ "Start a task that reverts this change, prefilled so you can check it first": "Créer une tâche qui défait cette modification, préremplie pour que vous la vérifiiez d’abord",
  "Result screenshot": "Capture d’écran du résultat",
  "Resume": "Reprendre",
  "Resume all work": "Reprendre tout le travail",

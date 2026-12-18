@@ -15,6 +15,7 @@ import { S, STATUS, askLine, engineName, mergeFailed, retryingTask, task, taskBa
 import { branchChip } from '../views/team.js';
 import { diffBody, diffMeta, prTextBox } from '../views/task-diff.js';
 import { newTask } from '../dialogs/new-task.js';
+import { revertPrompt } from '../lib/revert.js';
 import { busyButton } from '../lib/progress.js';
 import { pageQuery, splitHash } from '../lib/listurl.js';
 
@@ -233,6 +234,9 @@ export function renderDrawer(ifChanged = false) {
   else menu.push(promptBtn('dmenu-i'));
   // Asking again with a tweak is common after a miss or a success; start a new task from this one's request.
   if (!S.hosted && S.repos?.some((r) => r.name === t.repo)) menu.push(h('button', { class: 'dmenu-i', type: 'button', onclick: () => newTask(t.repo, undefined, t.prompt) }, 'Edit as a new task'));
+  // Undoing merged work: merges land as squash, fast-forward or merge commits, so a ready-made git command would be
+  // wrong some of the time. An agent can read the history and revert properly; the dialog lets you check the request first.
+  if (!S.hosted && t.merged?.commit && S.repos?.some((r) => r.name === t.repo)) menu.push(h('button', { class: 'dmenu-i', type: 'button', title: 'Start a task that reverts this change, prefilled so you can check it first', onclick: () => newTask(t.repo, undefined, revertPrompt(t)) }, 'Undo this change'));
   menu.push(h('button', { class: 'dmenu-i', type: 'button', title: 'Copy the task id', onclick: async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(t.id); relabel(b, 'Copied!'); } catch { relabel(b, 'Copy failed'); } setTimeout(() => relabel(b, 'Copy task id'), 1500); } }, 'Copy task id'));
   if (canCancel && t.status === 'blocked' && !gone && !S.hosted) menu.push(h('button', { class: 'dmenu-i danger', type: 'button', onclick: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') }, 'Cancel task'));
   // A stuck task can be handed to a different engine than the one that failed it.
