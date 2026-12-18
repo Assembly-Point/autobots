@@ -58,11 +58,14 @@ describe('list filters in the address', () => {
     assert.equal(view.teamBy, 'project');
   });
 
-  it('keeps the Ask AI project and chat in the link, and a chat link without a project clears the old one', () => {
+  it('keeps the Ask AI project, chat and open file in the link, and a chat link without them clears the old ones', () => {
     assert.equal(pageQuery('ide', { ideRepo: 'web', ideChat: 'c12', repo: 'api' }), '?repo=web&chat=c12');
-    const view: Record<string, string> = { ideRepo: 'web', ideChat: 'c12' };
+    assert.equal(pageQuery('ide', { ideRepo: 'web', ideChat: 'c12', ideFile: 'src/a b.ts' }), '?repo=web&chat=c12&file=src%2Fa+b.ts');
+    const view: Record<string, string> = { ideRepo: 'web', ideChat: 'c12', ideFile: 'README.md' };
     applyPageQuery('ide', view, splitHash('#ide?chat=c99').query);
-    assert.deepEqual(view, { ideRepo: '', ideChat: 'c99' });
+    assert.deepEqual(view, { ideRepo: '', ideChat: 'c99', ideFile: '' });
+    applyPageQuery('ide', view, splitHash('#ide?repo=web&file=src%2Fa+b.ts').query);
+    assert.equal(view.ideFile, 'src/a b.ts');
   });
 
   it('keeps the selected Carte node and the Providers share toggle in the link', () => {
