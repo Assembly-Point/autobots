@@ -2026,6 +2026,7 @@ export default {
  "Quality chart": "Gráfico de calidad",
  "Arrow keys step through the days": "Las flechas recorren los días",
  "Model calls in the last 30 days, but none reported a token count.": "Llamadas a modelos en los últimos 30 días, pero ninguna indicó un número de tokens.",
+ "last try": "último intento",
  "Retrying": "Reintentando",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Su motor sigue fallando, así que autobots lo intentará de nuevo más tarde por sí solo. Ábrela para pasarla a otro motor.",
  "Tokens chart": "Gráfico de tokens",

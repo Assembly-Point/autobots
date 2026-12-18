@@ -19,3 +19,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-18 claude: Providers list heading says "Your providers" with an answering/listed count (ui/views/providers.js, i18n, CHANGELOG).
 - 2026-12-18 claude: Statistics says calls reported no token count instead of drawing an empty 0 to 1 token chart (ui/views/stats.js, i18n).
 - 2026-12-18 claude: Statistics quality chart end labels no longer overlap each other or the last day label (ui/views/stats.js).
+- 2026-12-18 claude: a Retrying task's reason ends with when that try was, and row-note titles no longer stringify elements (ui/components.js, i18n, CHANGELOG).

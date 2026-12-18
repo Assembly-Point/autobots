@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A "Retrying" task's reason says when that try was ("last try 6h ago"), so a provider's "retry in 3600 seconds" no longer reads as a live countdown.
+  fr: La raison d’une tâche en « Nouvel essai » indique quand cet essai a eu lieu (« dernier essai il y a 6 h »), pour qu’un « réessayez dans 3600 secondes » du fournisseur ne se lise plus comme un compte à rebours en direct.
 - A "Retrying" task can be moved to another engine from its menu ("Retry with…"), without cancelling it first.
   fr: Une tâche en « Nouvel essai » peut passer à un autre moteur depuis son menu (« Réessayer avec… »), sans l’annuler d’abord.
 - A queued task whose engine keeps failing now says "Retrying" in amber instead of a calm green "Queued", and its details show why. The details no longer show a stray "null" under the status.
