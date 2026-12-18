@@ -389,7 +389,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] New task dialog focus escape: not a bug, showModal makes the page inert.
 - [x] (iter 85) Home away card hid nights where tasks only kept failing: now counts them ("N tasks kept failing").
 - [x] (iter 86) Activity "errors 0" while 14 attempts failed: attempts tile says "all failed"; errors tile is "errors logged".
-- [ ] LOW: Activity "success rate" counts log events and shows "–" when only attempts happened.
+- [x] (iter 89) Activity success rate now from attempts (did not fail / ended).
 - [x] (iter 87) Phone touch targets: 132 under 32px to 4 (checkboxes at 24px), with invisible overlays on touch screens.
 - [x] (iter 88) Phone Projects: Git table behind a "Git status and bulk actions" heading.
 - [ ] LOW: Settings Providers tab dot has no visible meaning; sidebar Home count has no title.
