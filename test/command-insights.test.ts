@@ -10,7 +10,7 @@ import { selftest } from '../src/command/selftest.ts';
 import type { Job } from '../src/command/queue.ts';
 
 const build = (o: Partial<BuildRecord>): BuildRecord => ({ name: 'test', at: 0, durationMs: 1_000, ok: true, code: 0, timedOut: false, tail: '', ...o });
-const job = (o: Partial<Job>): Job => ({ id: 'job-1', title: 't', priority: 2, status: 'failed', attempts: 1, maxAttempts: 1, createdAt: 0, updatedAt: 0, owner: null, leaseUntil: null, error: null, ...o });
+const job = (o: Partial<Job>): Job => ({ id: 'job-1', title: 't', priority: 2, status: 'failed', attempts: 1, maxAttempts: 1, createdAt: 0, updatedAt: 0, owner: null, leaseUntil: null, error: null, taskId: null, ...o });
 
 describe('insights', () => {
   test('a build failing twice in a row is a finding, once it passes it is not', () => {

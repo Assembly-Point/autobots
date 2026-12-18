@@ -11,7 +11,7 @@ import type { Job } from '../src/command/queue.ts';
 const NOW = Date.UTC(2026, 11, 18, 12);
 const job = (o: Partial<Job>): Job => ({
   id: 'job-1', title: 'a job', priority: 2, status: 'queued', attempts: 0, maxAttempts: 3,
-  createdAt: NOW, updatedAt: NOW, owner: null, leaseUntil: null, error: null, ...o,
+  createdAt: NOW, updatedAt: NOW, owner: null, leaseUntil: null, error: null, taskId: null, ...o,
 });
 const build = (o: Partial<BuildRecord>): BuildRecord => ({ name: 'test', at: NOW, durationMs: 1, ok: true, code: 0, timedOut: false, tail: '', ...o });
 
