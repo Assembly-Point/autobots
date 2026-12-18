@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- `autobots insights --propose` turns a check that keeps failing across several tasks into one task that fixes its root cause, waiting in the inbox for your approval, and never proposes the same problem twice.
+  fr: `autobots insights --propose` transforme une vérification qui échoue dans plusieurs tâches en une seule tâche qui en corrige la cause, en attente de votre approbation dans la boîte de réception, sans jamais proposer deux fois le même problème.
 - autobots now watches itself: once a minute it checks for stalled agents, a stuck scheduler, failing CI and failed deploys, notes each new problem once in the activity feed, and raises a desktop notification (and your webhook, if set) for critical ones. `autobots insights` lists the problems that keep coming back.
   fr: autobots se surveille maintenant lui-même : chaque minute, il cherche les agents figés, un planificateur bloqué, une CI en échec et les déploiements ratés, note chaque nouveau problème une fois dans le fil d’activité, et envoie une notification (et votre webhook, s’il est réglé) pour les problèmes critiques. `autobots insights` liste les problèmes qui reviennent.
 - `autobots selftest` starts a throwaway copy of autobots on its own port and data folder, drives it end to end (start, scheduler, a task, status, MCP tools, cancel, clean stop, saved state) and says what passed, in about ten seconds, without touching your projects.

@@ -84,7 +84,9 @@ export function taskRoutes(s: ServerCtx): Route[] {
       path: '/api/tasks',
       handle: ({ res, body: b }) => {
         const prio = Number(b.priority ?? 2);
-        const t = r.add({ repo: String(b.repo ?? ''), prompt: String(b.prompt ?? ''), priority: ([1, 2, 3].includes(prio) ? prio : 2) as 1 | 2 | 3, ...(b.engine ? { engine: String(b.engine) } : {}) });
+        // `inbox` waits for your approval; an `insight:` key (autobots insights --propose) is never proposed twice.
+        const key = typeof b.key === 'string' && /^insight:/.test(b.key) ? b.key.slice(0, 200) : undefined;
+        const t = r.add({ repo: String(b.repo ?? ''), prompt: String(b.prompt ?? ''), priority: ([1, 2, 3].includes(prio) ? prio : 2) as 1 | 2 | 3, ...(b.engine ? { engine: String(b.engine) } : {}), ...(b.inbox === true ? { status: 'inbox' as const } : {}), ...(key ? { key } : {}) });
         void r.tick();
         json(res, 201, { id: t?.id });
       },

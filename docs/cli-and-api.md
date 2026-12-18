@@ -30,7 +30,7 @@ Run commands from the autobots folder with `node src/cli.ts <command>`, or throu
 | `status [--json]` | Is autobots alive, what runs, and every problem now (stalled agents, a stuck scheduler, failing CI, failed deploys, blocked or waiting work). Reads the state from disk when the server is down. Exits with 2 on a critical problem. See [Command center](command-center.md). |
 | `watch [--every <s>]` | `status`, refreshed, with a desktop notification for each new critical problem. |
 | `queue` | The execution queue in the order it runs, and why each task waits. |
-| `insights [--days <n>] [--json]` | Recurring inefficiencies: engine delivery rates, checks failing across tasks, churn, slow stages, escalation suggestions. |
+| `insights [--days <n>] [--json] [--propose]` | Recurring inefficiencies: engine delivery rates, checks failing across tasks, churn, slow stages, escalation suggestions. `--propose` puts a root-cause fix for each recurring failure in the inbox, once. |
 | `escalate <id> [engine]` | Retry a blocked task with another engine (the best untried one when none is named). |
 | `pause`, `resume` | Stop starting new tasks, or start again. |
 | `ops-mcp` | Serve the command center as MCP tools on stdio, for Claude Code or another agent. |
