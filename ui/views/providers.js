@@ -22,6 +22,16 @@ export const probeExpectMs = (hl) => (hl?.latencyMs ? Math.min(PROBE_TIMEOUT_MS,
 // The last test of each provider this page session, so "Make them better" can keep saying what it found.
 // A test does not touch the call history those rows are judged on, so without this a test looks like it did nothing.
 export const probeSeen = new Map(); // provider id -> { ok, at, text }
+/** Turn a provider on or off for every call. Off offers Undo instead of asking first. @param {any} p @param {boolean} on */
+export async function setProviderOn(p, on) {
+  try {
+    await api(`/api/providers/${encodeURIComponent(p.id)}/enabled`, { on });
+    if (on) toast(`${p.name} is on again`);
+    else toast(`${p.name} is off. Nothing is sent to it.`, false, { label: 'Undo', icon: 'undo', run: () => void setProviderOn(p, true) });
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
 export async function testProvider(p) {
   const t0 = Date.now();
   const { health: hl } = await api(`/api/providers/${p.id}/probe`, {});
@@ -477,6 +487,9 @@ function providerRow(p) {
       p.missing.length ? providerKeyForm(p) : null,
       !p.missing.length && hl.lastError?.kind === 'auth' && p.vars?.length ? rejectedKeyBox(p) : null,
       p.limits ? h('div', { class: 'meta' }, p.limits) : null,
+      S.hosted ? null : h('div', { style: 'margin-top:8px' }, hl.status === 'disabled'
+        ? h('button', { type: 'button', class: 'btn sm', onclick: () => setProviderOn(p, true) }, 'Turn on')
+        : h('button', { type: 'button', class: 'btn sm', title: 'Stop sending anything to this provider. Its key stays saved.', onclick: () => setProviderOn(p, false) }, 'Turn off')),
       hl.calls ? h('div', { class: 'meta' }, explainable(`pcalls:${p.id}`, `${hl.calls.toLocaleString()} calls since start`, `Calls this provider has handled since autobots started (not saved across restarts). ${hl.failures.toLocaleString()} of them failed, which is ${Math.round((100 * hl.failures) / hl.calls)}%.`)) : null,
       providerStatsView(p.stats, p.id),
     ),

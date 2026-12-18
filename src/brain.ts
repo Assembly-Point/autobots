@@ -107,7 +107,7 @@ async function planIn(r: Runner, goal: Goal, queue: Goal['items'], total: number
     op.step(`${total - left} of ${total} project${total === 1 ? '' : 's'} decided`);
   };
   const worker = async (i: number) => {
-    for (let item = queue.shift(); item; item = queue.shift()) {
+    for (let item = queue.shift(); item && !signal.aborted; item = queue.shift()) {
       const repo = r.repos.find((x) => x.name === item!.repo);
       const upd = (f: (it: Goal['items'][number]) => void) => r.store.mutate(() => f(item!));
       if (!repo) {
@@ -141,19 +141,36 @@ async function planIn(r: Runner, goal: Goal, queue: Goal['items'], total: number
           });
         });
       } catch (e) {
-        upd((it) => ((it.state = 'error'), (it.reason = oneLine(String((e as Error).message), 160))));
+        // Stopped by you: that project was not planned, which is not an error.
+        if (signal.aborted) upd((it) => ((it.state = 'skipped'), (it.reason = GOAL_STOPPED)));
+        else upd((it) => ((it.state = 'error'), (it.reason = oneLine(String((e as Error).message), 160))));
       }
       progress();
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, Math.min(r.cfg.planners, queue.length)) }, (_, i) => worker(i)));
-  r.store.mutate(() => void (goal.status = 'active'));
+  r.store.mutate(() => {
+    goal.status = 'active';
+    for (const it of goal.items) if (it.state === 'planning') Object.assign(it, { state: 'skipped', reason: GOAL_STOPPED });
+  });
   const n = goal.items.filter((i) => i.state === 'task').length;
+  if (signal.aborted) return void r.log.add('info', `goal planning stopped: ${n} change(s) planned before the stop: "${oneLine(goal.text, 60)}"`);
   r.log.add('ok', `goal planned: ${n} change(s) across ${goal.items.length} repos — "${oneLine(goal.text, 60)}"`);
 }
 
 /** Why a goal skipped a project whose goals switch is off. */
 export const GOALS_OFF = 'goals are turned off for this project';
+/** Why a goal skipped a project it had not reached when you stopped planning. */
+export const GOAL_STOPPED = 'planning was stopped before this project';
+/** Goals being planned now, so Stop can reach them. */
+const planning = new Map<string, AbortController>();
+/** Stop planning a goal: projects not decided yet are skipped; tasks already made stay. Returns false when it is not planning. */
+export function stopGoal(id: string): boolean {
+  const ac = planning.get(id);
+  if (!ac) return false;
+  ac.abort(new Error('stopped'));
+  return true;
+}
 
 export function createGoal(r: Runner, text: string): Goal {
   if (!text.trim()) throw new Error('say what you want done');
@@ -164,7 +181,8 @@ export function createGoal(r: Runner, text: string): Goal {
   const goal: Goal = { id: newId(), text: text.trim(), created: now(), status: 'planning', items };
   r.store.mutate((s) => void s.goals.unshift(goal));
   const ac = new AbortController();
-  void planGoal(r, goal, ac.signal).catch((e) => {
+  planning.set(goal.id, ac);
+  void planGoal(r, goal, ac.signal).finally(() => planning.delete(goal.id)).catch((e) => {
     r.store.mutate(() => {
       goal.status = 'failed';
       goal.error = oneLine(String(e.message), 200);

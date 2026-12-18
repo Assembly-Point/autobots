@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request, type IncomingHttpHeaders } from 'node:http';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -195,6 +195,25 @@ describe('autobots server', () => {
       const cleared = await post(h.url, '/api/providers/groq/model', { model: '' });
       assert.equal(cleared.status, 200);
       assert.equal((await getState(h.url)).providers.find((p: Json) => p.id === 'groq').modelOverridden, undefined);
+    });
+
+    it('answers 404 when stopping a goal that does not exist', async () => {
+      const r = await post(h.url, '/api/goals/nope/stop', {});
+      assert.equal(r.status, 404);
+      assert.equal((await r.json()).error.code, 'no_goal');
+    });
+
+    it('turns a provider off and on again, at once and in config.json', async () => {
+      const status = async () => (await getState(h.url)).providers.find((p: Json) => p.id === 'groq').health.status;
+      const saved = () => JSON.parse(readFileSync(join(h.cfg.home, 'config.json'), 'utf8')).disabledProviders as string[];
+      assert.equal((await post(h.url, '/api/providers/groq/enabled', { on: false })).status, 200);
+      assert.equal(await status(), 'disabled');
+      assert.ok(saved().includes('groq'));
+      assert.equal((await post(h.url, '/api/providers/groq/enabled', { on: true })).status, 200);
+      assert.notEqual(await status(), 'disabled');
+      assert.ok(!saved().includes('groq'));
+      assert.equal((await post(h.url, '/api/providers/nope/enabled', { on: true })).status, 404);
+      assert.equal((await post(h.url, '/api/providers/groq/enabled', { on: 'yes' })).status, 400);
     });
 
     it('rejects a non-string model and an unknown provider', async () => {

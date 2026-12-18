@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { askAssistant, type ChatTurn } from '../assistant.ts';
-import { createGoal, intakeTask, type IntakeAnswer } from '../brain.ts';
+import { createGoal, stopGoal, intakeTask, type IntakeAnswer } from '../brain.ts';
 import { HttpError, json, type Route } from '../http.ts';
 import { noPrReason, openPr } from '../openpr.ts';
 import { draftPrText } from '../prtext.ts';
@@ -134,6 +134,16 @@ export function taskRoutes(s: ServerCtx): Route[] {
       handle: ({ res, body: b }) => {
         const g = createGoal(r, String(b.text ?? ''));
         json(res, 201, { id: g.id });
+      },
+    },
+    {
+      method: 'POST',
+      path: /^\/api\/goals\/([^/]+)\/stop$/,
+      // Stop planning a goal that fans out to many projects: the ones not decided yet are skipped.
+      handle: ({ res, params: [id] }) => {
+        if (!r.store.state.goals.some((g) => g.id === id)) throw new HttpError(404, 'no_goal', `no goal "${id}"`);
+        if (!stopGoal(id!)) throw new HttpError(409, 'not_planning', 'this goal is not being planned any more');
+        json(res, 200, { ok: true });
       },
     },
     {

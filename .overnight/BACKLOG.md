@@ -302,12 +302,12 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Goal "Done" with a cancelled or merge-failed task; failed goal spinning forever with "No task was needed."
 - [x] Automation "N of 6 on" counted switches locked off.
 - [x] Projects table hid tasks that need you (blocked): "N need you" in Open tasks, filter word "blocked".
-- [ ] Goals cannot target one project and cannot be cancelled (planning fans out to every project) (medium, new API).
+- [x] Goal planning can be stopped (iteration 58). A goal for one project: not done, a task from the Home box covers it.
 - [ ] Renamed default branch is never picked up (origin/HEAD trusted) (medium, needs network on a read path).
 - [x] Projects sort and filter in the link (iteration 55).
 
 ## Iteration 56 story round (Haiku: first run, stop spending, new computer, notification)
 - [x] Pause looked like it stopped running work; spend caps with no figure looked enforced; import gave no restart path; export hid that folders are left out; notification copy; Windows PATH restart hint.
-- [ ] No dashboard switch for a provider's on/off (disabledProviders is config-only) (medium, new endpoint).
+- [x] Provider on/off from the dashboard (iteration 57).
 - [ ] Notifications cannot work on Android (needs a service worker showNotification) (medium).
 - [ ] Spend caps need a hand-edited spendUsd; no automatic spend source for Claude/Codex/Antigravity (large).
