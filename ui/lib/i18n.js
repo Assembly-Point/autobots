@@ -34,7 +34,7 @@ export function setLang(id) {
 /** @type {Record<string, string>} */ let exact = {};
 /** Every whole translation: the page observer sees translated text again, and "Voir la file" must not become "Voir la fichier". */
 let outputs = new Set();
-/** @type {{ re: RegExp, out: string, weak: boolean }[]} */ let patterns = [];
+/** @type {{ re: RegExp, out: string, weak: boolean, lit: number, lead: boolean }[]} */ let patterns = [];
 let lang = 'en';
 
 const esc = (s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
@@ -50,10 +50,11 @@ function compile(cat) {
     // matches far more than it was written for: it would turn "planned for this project." into "planned for this projet.".
     const fixed = k.replace(/\{\d+\}/g, ' ');
     const weak = (fixed.match(/\p{L}/gu) || []).length < 6 || (fixed.match(/\p{L}+/gu) || []).length < 2;
-    patterns.push({ re, out: v, weak });
+    patterns.push({ re, out: v, weak, lit: k.replace(/\{\d+\}/g, '').length, lead: !/^\{\d+\}/.test(k) });
   }
-  // Patterns with real words in them first, then longer (more specific) ones first.
-  patterns.sort((a, b) => Number(a.weak) - Number(b.weak) || b.re.source.length - a.re.source.length);
+  // Patterns with real words in them first, then those that start with fixed text ("engine-error: {0} ({1})" is more
+  // telling than "{0} could not answer: {1}" inside it), then longer (more specific) ones first.
+  patterns.sort((a, b) => Number(a.weak) - Number(b.weak) || Number(b.lead) - Number(a.lead) || b.lit - a.lit);
 }
 
 /**

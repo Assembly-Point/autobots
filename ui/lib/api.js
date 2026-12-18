@@ -17,6 +17,8 @@ function busyBar() {
 export let hosted = false;
 /** Mark the page as the read-only hosted copy. */
 export function setHosted() { hosted = true; }
+// Set once the runner has accepted a request, so a later 401 means the token stopped working, not that none was given.
+let answered = false;
 /**
  * Call the runner. GET without a body, POST with one. Throws an Error carrying the server's message on a failed answer.
  * @param {string} path
@@ -55,6 +57,7 @@ export async function api(path, body, progress) {
       }
       j = readJson(await new Blob(parts).text(), r);
     } else j = readJson(await r.text().catch(() => ''), r);
+    if (r.ok) answered = true;
     if (!r.ok) {
       const e = Object.assign(new Error(j.error?.message || `HTTP ${r.status}`), { report: { status: r.status, method: body !== undefined ? 'POST' : 'GET', url: path, body: JSON.stringify(j).slice(0, 2000), code: j.error?.code } });
       noteApiError(e);
@@ -77,8 +80,11 @@ export async function api(path, body, progress) {
 }
 
 export function showLogin() {
+  // Say why the form is here: a token that worked a moment ago changed or the session ended, or this copy is shared
+  // on the network and asks for the token from its config file.
+  const why = answered ? 'The token stopped working. It may have changed in the config file; enter the new one.' : 'This autobots is shared on your network, so it asks for its token: "token" in its config file, or AUTOBOTS_TOKEN.';
   $('#app').replaceChildren(
-    h('div', { class: 'box', style: 'max-width:420px;margin:60px auto;padding:20px' }, h('h2', null, 'Enter the access token'),       h('form', { onsubmit: async (e) => { e.preventDefault(); try { await api('/api/login', { token: e.target.t.value }); location.reload(); } catch (x) { toast(x.message, true); } } },
+    h('div', { class: 'box', style: 'max-width:420px;margin:60px auto;padding:20px' }, h('h2', null, 'Enter the access token'), h('p', { class: 'muted' }, why), h('form', { onsubmit: async (e) => { e.preventDefault(); try { await api('/api/login', { token: e.target.t.value }); location.reload(); } catch (x) { toast(x.message, true); } } },
         h('input', { name: 't', type: 'password', autocomplete: 'current-password', required: true, autofocus: true, 'aria-label': 'Token' }), h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary' }, 'Continue')))),
   );
 }

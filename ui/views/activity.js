@@ -4,6 +4,7 @@ import { kpi, repoTag } from '../components.js';
 import { h, ico, pressable } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { fmtDur, when } from '../lib/format.js';
+import { t, tr } from '../lib/i18n.js';
 import { openTask, syncUrl } from '../panels/drawer.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
@@ -41,7 +42,7 @@ const opKind = (k) => OP_KIND[k] || [k, k, `${k}s`];
 function opCounts(ops) {
   const n = {};
   for (const o of ops) n[o.kind] = (n[o.kind] || 0) + 1;
-  return Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `${c} ${opKind(k)[c === 1 ? 1 : 2]}`);
+  return Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `${c} ${tr(opKind(k)[c === 1 ? 1 : 2])}`); // the count is built here, so translate the word here
 }
 /** The operations that count as work on the tab: everything but the always-on runner loop. */
 export const busyOps = () => (S.ops || []).filter((o) => o.kind !== 'runner');
@@ -56,7 +57,7 @@ function opRow(o) {
     h('div', { class: 'grow' },
       h('div', { class: 'op-t' }, projectOf(o), ' ', h('span', { class: 'op-title' }, o.title), ' ', h('span', { class: 'label' }, opKind(o.kind)[0])),
       h('div', { class: 'meta' }, h('span', { class: 'op-step' }, o.step), o.stepAt > o.startedAt + 1500 ? h('span', null, 'for ', when(o.stepAt, 'elapsed')) : null, o.detail ? h('span', null, o.detail) : null)),
-    h('div', { class: 'op-when muted sm', title: `Started ${new Date(o.startedAt).toLocaleString()}` }, h('div', null, when(o.startedAt, 'elapsed')), h('div', null, 'started ', clock(o.startedAt))));
+    h('div', { class: 'op-when muted sm', title: `Started ${new Date(o.startedAt).toLocaleString()}` }, h('div', null, when(o.startedAt, 'elapsed')), h('div', null, t('started {0}', clock(o.startedAt)))));
 }
 
 const OP_END = { ok: ['check', 's-ok', 'Finished'], failed: ['error', 's-failed', 'Failed'], cancelled: ['cancelled', 'muted', 'Cancelled'] };

@@ -411,7 +411,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 96) Garbled first /api/state no longer hangs the loader; it errors and recovers from the stream.
 - [x] (iter 97) Projects status failure: cells already show "–" with the message; the malformed case now shows its message too (iter 96 readJson). Checked with the QA script.
 - [x] (iter 98) MEDIUM: hanging writes showed no progress: the header busy bar element was missing (restored), and a write unanswered after 3 s now says it is still waiting.
-- [ ] LOW: a 401 swaps the app for the token form with no reason given.
+- [x] (iter 101) A 401 now says why: the token stopped working (after a good answer) or this copy is shared and where the token lives. Empty Pause button hidden.
 - Verified OK: 20 s offline on Home and Tasks shows the lost screen in ~3 s and recovers without a reload.
 
 ## Iteration 99 (own look: French UI scan, every page, desktop and phone, details opened)
@@ -420,5 +420,11 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Known sentences with a "." added, multi-line tooltips, comma lists of names now translate.
 - [x] "1.75 hours" on the reliability chart: now "105 minutes".
 - [x] ~45 fr/es keys: project status tips, provider limit tips, Activity labels, onboarding, switches.
-- [ ] LOW: Activity log lines built on the server stay English (in handoffs/OPEN.md).
+- [x] (iter 100) Activity log lines: 18 patterns for the common lines (new task, attempt, retry, queue wait, scouts, merge, deploy, ideas).
 - Measured: flagged English lines in French 91 to about 25 (rest: provider errors, task titles, starter prompts by design).
+
+## Iteration 102 (own look: Activity in French, before emailing; not proud of the first screenshot)
+- [x] Activity page headings, tiles, operation kinds and counts untranslated: ~55 fr/es keys; counts translated in code.
+- [x] "no tâche en cours": patterns now sort by fixed text, so "no task running, {0} queued" beats "{0} task running, {1} queued".
+- [x] Attempt outcome lines ("engine-error: … (title)") half translated: a pattern that starts with fixed text now wins over one matching inside it. Checked: no other catalog sample changes.
+- [ ] LOW: watchdog "N queued but every engine is out (…)" line stays English (long, built from engine reasons).

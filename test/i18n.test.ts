@@ -36,6 +36,16 @@ describe('translation', () => {
     assert.equal(tr('Queued tasks start.'), 'Les tâches démarrent.');
     assert.equal(tr('Project: demo\nClick to open'), 'Projet : demo\nCliquez pour ouvrir');
     assert.equal(tr('Ready: Claude Code, Bionic, Built-in agent'), 'Prêts : Claude Code, Bionic, Built-in agent');
+    // The real catalog: an Activity line from the server translates around the task title, which stays as typed.
+    const real = (await import(fr)).default;
+    useCatalog('fr', real);
+    assert.equal(tr('new manual task in web: Seeded task 9 for list paging'), 'nouvelle tâche (manuelle) dans web\u00a0: Seeded task 9 for list paging');
+    // A line that starts with fixed text wins over a pattern that matches inside it, and the inner one still applies.
+    assert.equal(tr('engine-error: api could not answer: HTTP 429, and it has stopped 9 times in a row (Fix it)'),
+      'erreur du moteur\u00a0: api n’a pas pu répondre : HTTP 429, et il s’est arrêté 9 fois de suite (Fix it)');
+    // The most specific count line wins: "no task running" is not "{0} task running" with {0} = "no".
+    assert.equal(tr('no task running, 4 queued'), 'aucune tâche en cours, 4 en file');
+    useCatalog('fr', { 'Ready: {0}': 'Prêts : {0}' });
     // A list that is really a sentence still stays whole.
     assert.equal(tr('Ready: we checked it, and it works fine now'), 'Ready: we checked it, and it works fine now');
   });
