@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- On a long Tasks list, the selection bar says how many tasks match in all and offers "Select all N", so Retry or Cancel can cover more than the rows on screen.
+  fr: Dans une longue liste de Tâches, la barre de sélection indique combien de tâches correspondent en tout et propose « Tout sélectionner (N) », pour que Réessayer ou Annuler couvre plus que les lignes affichées.
 - "Delivered in 24h" no longer counts work whose merge failed (it is listed under "could not merge" instead), and the task log window stays light on long finished tasks.
   fr: « Livrées en 24 h » ne compte plus le travail dont la fusion a échoué (il apparaît plutôt sous « fusion impossible »), et la fenêtre du journal d’une tâche reste légère pour les longues tâches terminées.
 - A task whose project was removed no longer offers Retry in its panel or menu (it could never work), bulk Retry on Tasks skips those tasks and says so, and a task panel that closes because the task left the history now says why.
