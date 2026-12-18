@@ -398,8 +398,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Tasks and Ideas sort was only in localStorage: now `sort=` in the link.
 - [x] Home and project "N more" was plain text: now opens the matching Tasks list.
 - [ ] Rejected: a bare `#tasks` link resets remembered filters (remembered choices are a design rule; any filter in a link wins).
-- [ ] MEDIUM: Projects table shows about 7 of 22 columns at 1440 px (scrollWidth 1588 vs 1118); default columns should fit, Project column sticky.
-- [ ] MEDIUM: Tasks "Show 100 more" only; no "Show all", and the count is not in the link.
+- [x] (iter 91) Projects table: Project column sticky, Version and Pushed hidden by default (1588 to 1454 px).
+- [ ] Rejected (iter 91): Tasks "Show all". 1500 rows is about 54,000 nodes rebuilt per update and keystroke; search and filters are the way in.
 - [ ] LOW: "/" focuses the filter only on Tasks; elsewhere it does nothing.
 - [ ] LOW: Tasks search rebuilds the whole view per keystroke (40 ms median at 1500 tasks, under budget).
 - Measured: render(true) at 1500 tasks: home 6.7 ms, tasks 40 ms, done 26.5 ms, activity 12.9 ms, projects 6.2 ms. No cropping found.

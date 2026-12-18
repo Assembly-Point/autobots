@@ -123,7 +123,8 @@ const SCOL = {
   deploy: (x) => -(x.repo.view?.deploy?.at || 0),
 };
 /** Columns you can hide, remembered in this browser. 'sw:' keys are the switches. Everything not listed here (#, project) always shows. */
-const COL_DEFAULT_OFF = ['last', 'order'];
+// Off until asked for, so the default table fits a laptop: the switches on the right are what people come here to change.
+const COL_DEFAULT_OFF = ['last', 'order', 'version', 'pushed'];
 const colsHidden = (() => { try { const s = localStorage.getItem('projcols'); return new Set(s ? JSON.parse(s) : COL_DEFAULT_OFF); } catch { return new Set(COL_DEFAULT_OFF); } })();
 const colOn = (k) => !colsHidden.has(k);
 const saveCols = () => { try { localStorage.setItem('projcols', JSON.stringify([...colsHidden])); } catch { /* private mode: the choice lasts until reload */ } };
@@ -318,7 +319,7 @@ function buildStatus() {
     ro ? null : h('th', { class: 'p-chk' }, all),
     ro ? null : h('th', { class: 'p-grip' }),
     sortTh('rank', '#', 'p-rank', 'Priority: projects higher up run first when tasks have the same priority, and are scouted first'),
-    sortTh('name', 'Project'),
+    sortTh('name', 'Project', 'p-name'),
     REPO_COLS.filter(([k]) => on(k)).map(([k, label]) => h('th', null, label)),
     PS_FACTS.filter(([k]) => on(k)).map(([k, label, tip]) => sortTh(k, label, '', tip)),
     ro ? null : PS_STATUS.filter(([k]) => on(k)).map(([k, label]) => sortTh(k, label)),
