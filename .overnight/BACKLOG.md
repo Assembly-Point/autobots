@@ -282,7 +282,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Team "need you" capped at 5 in Reports; Computers "delivered in 24h" link unbounded; Paused shown in the running colour.
 - [x] Ideas with no project said "Resume scouts"; Request log app filter not in the link.
 - [ ] Carte shows "Free" for a provider whose model has no price (needs a `priced` flag from the server) (medium).
-- [ ] Ideas list capped at the newest 40 with no note; "Highest score" sorts only those (medium, payload).
+- [x] Ideas list capped at the newest 40 with no note: says "Showing the newest 40 of N" (iteration 48).
+- [ ] Ideas "Highest score" sorts only the newest 40 (server would need to send the top-scored too) (low).
 - [ ] Request log has no sign that the server stopped answering (Carte has one) (low).
-- [ ] Ideas tab chosen automatically is not in the link (low).
+- [x] Ideas tab chosen automatically is now in the link (iteration 48).
 - [ ] Team: blocked work on an offline computer drops out of the headline (check peer data retention first) (medium).

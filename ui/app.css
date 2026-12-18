@@ -1604,6 +1604,7 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .popcaret { transform: rotate(90deg); }
 /* Ideas: state tabs, a limit banner that stands out, and readable rows. */
 .ideas-view .ideas-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.ideas-view .ideas-cap { margin: -4px 0 10px; }
 .ideas-view .scouts .box-h.scout-limit { color: var(--attn); background: var(--attn-bg); }
 .ideas-view details.box > summary .grow { font-size: var(--fs-lg); }
 .ideas-view details.box > summary .st, .ideas-view details.box > summary .score { font-size: var(--fs-sm); }

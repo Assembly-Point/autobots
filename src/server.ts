@@ -73,6 +73,8 @@ function makeView(r: Runner, summary: () => Summary, peers: Peers) {
       goals: store.state.goals.slice(0, 30).map((g) => rollup(g, tasks)),
       // The newest 40 ideas, plus every idea you vetoed (however old), so each one can be restored.
       ideas: visibleIdeas(store.state.ideas),
+      /** How many ideas are open in all, so the page can say when it shows only the newest 40. */
+      ideasOpen: store.state.ideas.filter((i) => !i.vetoed).length,
       scouts: r.council.live(),
       /** true once you set a project order by hand; `repos` is listed in that order (A to Z otherwise). */
       manualOrder: !!store.state.repoOrder?.length,

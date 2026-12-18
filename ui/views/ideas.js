@@ -85,12 +85,14 @@ function ideasOffNote() {
   return h('p', { class: 'muted sm ideas-off' }, `Idea generation is off for ${names}. `, h('a', { href: '#projects' }, 'Change it in Projects'), '.');
 }
 export function ideasView() {
-  if (view.name === 'ideas') syncUrl();
   const all = S.ideas.filter((i) => !i.vetoed);
   const mine = (i) => !view.repo || i.repo === view.repo;
   const list = all.filter(mine).sort(sortFn('ideas'));
   const byState = Object.fromEntries(IDEA_TABS.map(([k]) => [k, list.filter((i) => i.status === k)]));
   const cur = view.ideaTab || IDEA_TABS.find(([k]) => byState[k].length)?.[0] || 'debating';
+  // Name the tab shown in the link even when it was picked for you, so a copied link opens the same tab.
+  if (list.length) view.ideaTab = cur;
+  if (view.name === 'ideas') syncUrl();
   const shown = byState[cur] || [];
   const tabs = list.length ? h('div', { class: 'ideas-tabs', role: 'tablist', 'aria-label': 'Ideas by state' }, IDEA_TABS.map(([k, label]) => h('button', { type: 'button', role: 'tab', class: `btn${cur === k ? ' primary' : ''}`, 'aria-selected': String(cur === k), onclick: () => { view.ideaTab = k; render(true); } }, label, ' ', h('span', { class: 'cnt' }, byState[k].length)))) : null;
   const vetoed = S.ideas.filter((i) => i.vetoed && mine(i)).sort((a, b) => b.vetoed.at - a.vetoed.at);
@@ -101,6 +103,7 @@ export function ideasView() {
     h('div', { class: 'ideas-toolbar-top' }, scoutsNow(), h('button', { class: 'btn', onclick: () => act('/api/scout', { on: !S.computer.scouting }, S.computer.scouting ? 'Scouts paused' : 'Scouts resumed') }, S.computer.scouting ? 'Pause scouts' : 'Resume scouts')),
     S.ideas.length ? h('div', { class: 'ideas-toolbar' }, repoPicker(S.ideas), sortPicker('ideas')) : null,
     ideasOffNote(),
+    (S.ideasOpen || 0) > all.length ? h('div', { class: 'muted sm ideas-cap' }, `Showing the newest ${all.length} of ${S.ideasOpen} open ideas.`) : null,
     tabs,
     list.length && !shown.length ? h('div', { class: 'box' }, h('div', { class: 'empty' }, 'Nothing in this state.')) : null,
     shown.length

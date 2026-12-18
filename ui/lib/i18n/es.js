@@ -1311,6 +1311,7 @@ export default {
  "Still answering. Your message is kept: send it when the answer ends.": "Todavía respondiendo. Tu mensaje se conserva: envíalo cuando termine la respuesta.",
  "No traffic today": "Sin tráfico hoy",
  "Tasks and tools that call autobots show up here with their first request.": "Las tareas y herramientas que llaman a autobots aparecen aquí con su primera solicitud.",
+ "Showing the newest {0} of {1} open ideas.": "Se muestran las {0} ideas más recientes de {1} abiertas.",
  "{0} need you": "{0} pendientes de ti",
  "{0} needs a commit message.": "{0} necesita un mensaje de commit.",
  "{0} need{1} you": "{0} pendiente{1} de ti",
