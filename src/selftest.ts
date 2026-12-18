@@ -169,8 +169,13 @@ export async function selftest(o: { log?: (c: Check) => void; keep?: boolean; ti
         if (c.exitCode !== null) throw new Error(`it had already exited (code ${c.exitCode})`);
         const gone = new Promise<number | null>((r) => c.once('exit', (code) => r(code)));
         // SIGTERM runs the same shutdown as Ctrl+C (finish the state write). Windows has no signals and kill is hard,
-        // so give the debounced state write time to land first.
-        if (process.platform === 'win32') await sleep(1500);
+        // so wait for the debounced state write to land first. A fixed wait was flaky on CI: a save that hits a locked
+        // file retries a second later, so watch the file itself (up to 10 s).
+        if (process.platform === 'win32') {
+          for (let end = Date.now() + 10_000; Date.now() < end; await sleep(200)) {
+            if (fromDisk(sb.home, Date.now(), 5000).tasks.find((x) => x.repo === 'selftest-project')?.status === 'cancelled') break;
+          }
+        }
         c.kill('SIGTERM');
         const code = await Promise.race([gone, sleep(15_000).then(() => 'timeout' as const)]);
         if (code === 'timeout') {
