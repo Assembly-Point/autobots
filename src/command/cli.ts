@@ -21,7 +21,7 @@ export interface CommandContext {
 }
 
 export function defaultDir(env: NodeJS.ProcessEnv = process.env): string {
-  return env.AUTOBOTS_COMMAND_DIR || join(PROJECT_ROOT, 'data', 'command');
+  return env.AUTOBOTS_COMMAND_DIR || join(env.AUTOBOTS_HOME || join(PROJECT_ROOT, 'data'), 'command');
 }
 
 export function defaultContext(env: NodeJS.ProcessEnv = process.env): CommandContext {

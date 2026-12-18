@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, test } from 'node:test';
-import { runCommand, type CommandContext } from '../src/command/cli.ts';
+import { defaultDir, runCommand, type CommandContext } from '../src/command/cli.ts';
 import { ExecutionQueue } from '../src/command/queue.ts';
 import { findBuild, readBuilds } from '../src/command/builds.ts';
 
@@ -30,6 +30,11 @@ function setup(over: Partial<CommandContext> = {}) {
 }
 
 describe('command center CLI', () => {
+  test('the folder follows AUTOBOTS_HOME, and AUTOBOTS_COMMAND_DIR overrides it', () => {
+    assert.equal(defaultDir({ AUTOBOTS_HOME: '/srv/ab' }), join('/srv/ab', 'command'));
+    assert.equal(defaultDir({ AUTOBOTS_HOME: '/srv/ab', AUTOBOTS_COMMAND_DIR: '/tmp/x' }), '/tmp/x');
+  });
+
   test('help lists the commands and unknown commands exit 2', async () => {
     const { ctx, out, err } = setup();
     assert.equal(await runCommand(['help'], ctx), 0);
