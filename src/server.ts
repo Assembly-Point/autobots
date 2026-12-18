@@ -4,6 +4,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { join, normalize, sep } from 'node:path';
 import { PROJECT_ROOT } from './config.ts';
 import { postNews, statusWatcher, webhookUrl } from './webhook.ts';
+import { startWatchLoop } from './watchloop.ts';
 import { HttpError, json, matchRoute, readBody, readRaw, sendFile, type Route } from './http.ts';
 import { isNonce, proofFor } from './lan.ts';
 import { onboardingStatus, Scans } from './onboarding.ts';
@@ -142,6 +143,8 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
   // ── optional webhook: told when a task finishes, fails or needs you (off unless notifyWebhook is set) ──
   const hook = webhookUrl(cfg.notifyWebhook);
   const watch = statusWatcher();
+  // Stalled agents, a stuck loop, failing CI and failed deploys, noticed while nobody looks (src/watchloop.ts).
+  const stopWatch = startWatchLoop(r, { hook });
   watch(store.state.tasks); // learn where things stand, so a restart announces nothing
   const tell = () => {
     if (hook) for (const n of watch(store.state.tasks)) void postNews(hook, n, (m) => r.log.add('warn', m));
@@ -278,6 +281,7 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
         close: () =>
           new Promise<void>((done) => {
             clearInterval(beat);
+            stopWatch();
             peers.stop();
             status.stop();
             r.facts.off('change', changed);
