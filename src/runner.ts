@@ -719,7 +719,7 @@ export class Runner {
         if (t.source === 'scout' && !this.store.state.scouting) continue;
         if (t.status === 'blocked' && t.retryAt && t.retryAt <= now()) {
           this.set(t, (x) => ((x.status = 'queued'), delete x.retryAt));
-          this.log.add('info', 'retrying a blocked task automatically', t.id);
+          this.log.add('info', `retrying "${t.title}" automatically`, t.id);
         }
       }
       this.deployTick();

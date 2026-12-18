@@ -71,3 +71,8 @@
 ## Iteration 14
 - `test/server.test.ts` 56/56 (new: approve and cancel answer 409 on a task that moved on).
 - Playwright `qa23.mjs` (requests intercepted, nothing queued): three Enters in the top box send 1 intake request; two clicks on the panel's Retry send 1 request; with the event stream and state answering 401, the lost-connection screen shows "Sign in again", which opens the token form. 0 page errors.
+
+## Iteration 15
+- `test/merge-fail.test.ts` 1/1 (a throwing merge writes "Merge failed: …", clears the phase, logs, frees the task); `test/listurl.test.ts` 4/4.
+- Playwright `qa24.mjs`: Branches link on `#project/notes-api` opens `#branches?repo=notes-api` with notes-api picked (before: demo-web); picking demo-web rewrites the link; `#activity?level=warn` selects Warnings; Info rewrites to `?level=info`. 0 page errors.
+- Header at 360 and 390 px (paused): "Tasks" and "Subscriptions" in full, Ask AI on one line, Resume visible; 1400 px unchanged. Providers chart key wraps "LM Studio (this computer)". `scan.mjs`: 0 stray texts, 0 cropped texts, 0 horizontal scroll on 16 pages at 1400 and 390 px.

@@ -4,7 +4,7 @@ import { kpi, repoTag } from '../components.js';
 import { h, ico, pressable } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { fmtDur, when } from '../lib/format.js';
-import { openTask } from '../panels/drawer.js';
+import { openTask, syncUrl } from '../panels/drawer.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S, task } from '../state.js';
@@ -92,6 +92,7 @@ function opsPanel() {
 }
 
 export function activityView() {
+  if (view.name === 'activity') syncUrl();
   const f = view.level || 'all';
   const st = activityStats();
   const all = [...S.activity].reverse();
