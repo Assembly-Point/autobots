@@ -370,6 +370,7 @@ export function judge(reviews: Pick<Opinion, 'value' | 'risk' | 'effort'>[]): { 
   const avg = (k: 'value' | 'risk' | 'effort') => v.reduce((a, o) => a + (o[k] ?? 0), 0) / v.length;
   const maxRisk = Math.max(...v.map((o) => o.risk ?? 10));
   const score = Math.round((avg('value') - 1.2 * avg('risk') - 0.3 * avg('effort')) * 10) / 10;
+  // ui/views/ideas.js (SCORE_RULE) explains these weights to the user: keep both in step.
   return { score, ok: score >= 2.5 && avg('value') >= 6 && avg('risk') <= 3 && maxRisk <= 5 && avg('effort') <= 7 };
 }
 
