@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- New command center in the terminal: `autobots status` says whether autobots is alive and lists every problem (stalled agents, a stuck scheduler, failing CI, failed deploys, forgotten work) with the command that fixes it; `watch`, `queue`, `insights` (recurring failures, engine delivery rates, slow stages) and `escalate` (retry a stuck task with the engine that delivers best) go with it, and `autobots ops-mcp` gives the same tools to Claude Code.
+  fr: Nouveau centre de commande dans le terminal : `autobots status` dit si autobots fonctionne et liste chaque problème (agents figés, planificateur bloqué, CI en échec, déploiements ratés, travail oublié) avec la commande qui le règle; `watch`, `queue`, `insights` (échecs récurrents, taux de livraison par moteur, étapes lentes) et `escalate` (relancer une tâche bloquée avec le moteur qui livre le mieux) l’accompagnent, et `autobots ops-mcp` donne les mêmes outils à Claude Code.
 - Provider rows no longer crop their model and spending lines on a phone, and the new Home, Projects, Settings and Add a provider labels are in French and Spanish.
   fr: Les lignes de fournisseurs ne coupent plus leur modèle ni leurs dépenses sur un téléphone, et les nouveaux libellés Accueil, Projets, Paramètres et Ajouter un fournisseur sont en français et en espagnol.
 ## 2026-12-17
