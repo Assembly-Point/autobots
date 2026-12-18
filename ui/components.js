@@ -53,6 +53,8 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
   if (t.computer && t.status === 'running') meta.push(h('span', { class: 'mono' }, `autobots/${t.id}`));
   if (t.status === 'running' && a) meta.push(h('span', null, `attempt ${a.n} · `, when(a.startedAt, 'elapsed')));
   else if (t.attempts.length) meta.push(h('span', null, `${t.attempts.length} attempt${t.attempts.length > 1 ? 's' : ''}`));
+  // Work with a picture is the quickest to review: say so in lists, where Home's screenshot cards do not reach.
+  if (t.status === 'delivered' && t.evidence?.length) meta.push(h('span', { title: 'Open the task to see it' }, t.evidence.length > 1 ? `${t.evidence.length} screenshots` : 'screenshot'));
   // A provider's "retry in 60 seconds", quoted hours later, reads as live: say when that try was.
   if (retryingTask(t) && a?.endedAt) meta.push(h('span', null, h('span', null, 'last try'), ' ', when(a.endedAt)));
   // The watchdog's view (src/watchdog.ts): a spinner for days, or a queue slot for a week, is not progress.

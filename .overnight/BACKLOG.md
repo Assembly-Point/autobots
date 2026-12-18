@@ -467,3 +467,14 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] French catalog typography: 150 straight apostrophes, 145 plain spaces before ":", 56 spaces before ; ? !, 15 « » pairs (values only, keys untouched).
 - [ ] LOW: the Home placeholder example names a real project ("vvd"); maybe make it generic (ask Alex, it may be on purpose).
 - [x] (iter 111) Undo a merged task: "Undo this change" in the panel menu opens New task prefilled with a revert request (ui/lib/revert.js, test/revert.test.ts). Chosen over a copyable git command because merges are squash, fast-forward or merge commits.
+- [x] (iter 112) Delivered rows say "N screenshots".
+- [ ] Rejected (iter 112): a "Follow-up:" prefix on Edit as a new task. The old request asks for the change again; a prefix does not tell the agent which part to keep, and the user edits the text anyway.
+
+## Iteration 113 (Haiku journey: engines out of quota overnight)
+- [x] HIGH: the task first in line collected every hit of a real usage cap (30-minute holds) and was blocked after about 3.5 h as "stopped 7 times in a row"; the counter also never reset. Now a hit counts only when the engine worked for something else since the task's last hit, any normal outcome clears it, and a day of hits blocks anyway (src/limithits.ts, test/limithits.test.ts).
+- [ ] HIGH: header pill never says engines are out of quota or when they return (ui/shell/render.js:111).
+- [ ] MEDIUM: no bulk "move N to engine" in the Tasks selection bar (per task only).
+- [ ] MEDIUM: the away card does not say engines were out and came back.
+- [ ] MEDIUM: the 30-minute hold ignores the reset time the CLI prints (parse "resets at"; risk of holding too long if misparsed).
+- [ ] Unverified: an account whose usage poll fails keeps reading as available (accounts.ts:578). Needs a closer look before acting.
+- [ ] Rejected: dropping the paid api engine from the default order. It is a cost choice for Alex, not a bug; it only runs when a key is set.

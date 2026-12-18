@@ -1,5 +1,9 @@
 # Changelog
 ## 2026-12-18
+- Usage limits: when an engine runs out of quota for the night, the task first in line now waits with the others instead of being blocked after a few hours as if it were broken. A task is only blocked for limits when the engine keeps working for other tasks, or after a full day.
+  fr: Limites d’utilisation : quand un moteur épuise son quota pour la nuit, la tâche en tête de file attend maintenant avec les autres au lieu d’être bloquée après quelques heures comme si elle était défectueuse. Une tâche n’est bloquée pour des limites que si le moteur continue de fonctionner pour d’autres tâches, ou après une journée entière.
+- Task lists: a delivered task that has screenshots says so on its row ("2 screenshots"), so the quickest work to review stands out.
+  fr: Listes de tâches : une tâche livrée qui a des captures d’écran l’indique sur sa ligne (« 2 captures d’écran »), pour repérer d’un coup d’œil le travail le plus rapide à vérifier.
 - Task panel: a merged task has Undo this change in its ⋯ menu. It opens a new task already asking an agent to revert that commit safely, so you can check the request before it is queued.
   fr: Panneau de la tâche : une tâche fusionnée offre Défaire cette modification dans son menu ⋯. Elle ouvre une nouvelle tâche qui demande déjà à un agent d’annuler ce commit proprement, pour que vous vérifiiez la demande avant de la mettre en file.
 - Task panel: Open pull request is offered as soon as you look at the changes, no need to draft the text first. Without a draft, the pull request takes the task title and no description, so your request is never sent to GitHub unless you read the drafted text.

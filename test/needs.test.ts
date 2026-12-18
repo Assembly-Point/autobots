@@ -55,6 +55,13 @@ describe('what a blocked task needs from you', () => {
     assert.match(ask.why, /Retry with/);
   });
 
+  it('says the same for a task that kept hitting a limit for a day', () => {
+    const reason = 'claude is at its usage limit, and it has kept hitting a limit for over a day';
+    const ask = askFor(blocked([at({ outcome: 'engine-error', engine: 'claude', reason })], reason))!;
+    assert.equal(ask.to, 'retry on another engine, or fix claude');
+    assert.match(ask.why, /Retry with/);
+  });
+
   it('asks nothing of a task that is not blocked', () => {
     assert.equal(askFor({ ...blocked([]), status: 'queued' }), null);
   });
