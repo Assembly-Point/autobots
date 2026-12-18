@@ -304,7 +304,8 @@ function engineReadyDetail(e) {
   return null;
 }
 
-export function engineHead(e) {
+/** @param {any} e @param {{ install?: boolean }} [o] install: false when the caller shows the install button itself (a button may not sit inside a <summary>). */
+export function engineHead(e, { install = true } = {}) {
   const info = engineInfo(e.name);
   // Server reasons name the engine by id ("claude is at its limit"): use its label, but leave `command` names alone.
   const id = new RegExp(`(?<![\\w\`])${e.name.replace(/[.*+?^$|()[\]{}\\]/g, '\\$&')}(?![\\w\`])`, 'g');
@@ -324,7 +325,7 @@ export function engineHead(e) {
         : h('div', { class: 'meta' }, h('span', { class: e.ready ? 's-ok' : 's-failed', style: 'font-weight:600' }, e.ready ? 'Ready' : 'Not available', detail ? [' · ', detail] : null)),
     ),
     e.fails ? h('span', { class: 'label' }, `${e.fails} recent failure${e.fails === 1 ? '' : 's'}`) : null,
-    installBtn(e),
+    install ? installBtn(e) : null,
   );
 }
 
@@ -383,7 +384,7 @@ function engineRow(e) {
   const live = runs.filter((x) => !x.a.outcome).length;
   const repos = (S.repos || []).filter((r) => r.engines?.includes?.(e.name)).map((r) => r.name);
   const d = h('details', { class: 'box prow', 'data-k': key, 'data-engine': e.name, open: openKeys.has(key) },
-    h('summary', { class: 'box-h prow-h', style: 'flex-wrap:nowrap' }, ico('chev', 'chev'), engineHead(e),
+    h('summary', { class: 'box-h prow-h', style: 'flex-wrap:nowrap' }, ico('chev', 'chev'), engineHead(e, { install: false }),
       live ? h('span', { class: 'label' }, `${live} running`) : null,
       week.length ? h('span', { class: 'muted sm', style: 'font-weight:400;white-space:nowrap' }, `${ok}/${week.length} delivered this week`) : null),
     h('div', { class: 'prow-b' },
@@ -399,7 +400,8 @@ function engineRow(e) {
         h('span', { class: 'muted sm' }, when(a.startedAt))))) : h('div', { class: 'meta' }, 'Not used yet.'),
     ));
   d.addEventListener('toggle', () => (d.open ? openKeys.add(key) : openKeys.delete(key)));
-  return d;
+  const inst = installBtn(e);
+  return inst ? h('div', { class: 'prow-wrap' }, d, h('span', { class: 'prow-test' }, inst)) : d;
 }
 
 // Provider errors arrive as "HTTP 402 CODE: message". Turn them into a headline, the message, a link, and the raw body on click.
@@ -451,8 +453,6 @@ const stateOf = (hl) => PSTATE[hl.status] || 'Not checked yet';
 function providerRow(p) {
   const hl = p.health;
   const key = `prov:${p.id}`;
-  // Clicks on controls inside the summary must not toggle the row.
-  const noToggle = (el) => h('span', { onclick: (e) => { e.stopPropagation(); if (e.target !== e.currentTarget) e.preventDefault(); } }, el);
   const failing = hl.lastError && hl.status === 'error';
   const d = h('details', { class: 'box prow', 'data-k': key, 'data-provider': p.id, 'data-pname': p.name, 'data-signup': p.signup || null, open: openKeys.has(key) },
     h('summary', { class: 'box-h prow-h' },
@@ -466,7 +466,6 @@ function providerRow(p) {
       h('span', { class: 'grow' }),
       hl.latencyMs ? h('span', { class: 'muted sm mono' }, `${hl.latencyMs} ms`) : null,
       hl.checkedAt ? h('span', { class: 'muted sm' }, 'checked ', when(hl.checkedAt)) : null,
-      noToggle(jobButton({ key: `probe:${p.id}`, label: 'Test now', cls: 'btn sm test-now', disabled: hl.status === 'no-key' || hl.status === 'disabled', expectMs: probeExpectMs(hl), run: () => testProvider(p) })),
       spendBar(p),
     ),
     h('div', { class: 'prow-b' },
@@ -483,7 +482,9 @@ function providerRow(p) {
     ),
   );
   d.addEventListener('toggle', () => (d.open ? openKeys.add(key) : openKeys.delete(key)));
-  return d;
+  // Test now sits over the header, not inside it: a button inside <summary> is a control inside a control for screen readers.
+  return h('div', { class: 'prow-wrap' }, d,
+    h('span', { class: 'prow-test' }, jobButton({ key: `probe:${p.id}`, label: 'Test now', cls: 'btn sm test-now', disabled: hl.status === 'no-key' || hl.status === 'disabled', expectMs: probeExpectMs(hl), run: () => testProvider(p) })));
 }
 
 /** Which provider the "Add a provider" card has open for a key. */
