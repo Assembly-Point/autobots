@@ -1,5 +1,4 @@
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
 import type { UsageMail } from './usagemail.ts';
 import { ENGINE_ACCOUNTS, engineQuota, type Accounts, type Quota } from './accounts.ts';
 import { attempt, type AttemptResult } from './attempt.ts';
@@ -26,6 +25,9 @@ import type { Deliver, DeployConfig, Idea, OutsideFix, ProjectSwitch, Repo, Sour
 import { PROJECT_SWITCHES, hash, newId, now, oneLine, projectOn, runOrder, sortByOrder } from './util.ts';
 import { unlinkModules } from './verify.ts';
 import { writeBeat } from './command/liveness.ts';
+import { ExecutionQueue } from './command/queue.ts';
+import { queueRunnerOn, takeNextJob } from './queue-intake.ts';
+import { join } from 'node:path';
 import { budgetFor, buildSpendReport, nextMonthUtc, readLimits } from './spend.ts';
 
 /** Shown on a queued task while its project has "Run tasks" off. */
@@ -720,6 +722,25 @@ export class Runner {
     this.loopOp.step(this.store.state.paused ? `paused: no new work starts (${busy})` : `${busy}, ${q} queued`);
   }
 
+  /** With AUTOBOTS_QUEUE_RUNNER=1, starts the task a queued job names. One job per tick; a bad queue never stops the loop. */
+  private takeQueueJob() {
+    if (!queueRunnerOn()) return;
+    try {
+      const file = join(process.env.AUTOBOTS_COMMAND_DIR || join(this.cfg.home, 'command'), 'queue.json');
+      const r = takeNextJob(
+        new ExecutionQueue(file, now),
+        (id) => this.store.state.tasks.find((t) => t.id === id),
+        (id) => {
+          const t = this.store.state.tasks.find((x) => x.id === id);
+          if (t) this.approve(t);
+        },
+      );
+      if (r) this.log.add(r.outcome === 'failed' ? 'warn' : 'info', `queue job ${r.job.id}: ${r.note}`, r.job.taskId ?? undefined);
+    } catch (e) {
+      this.log.add('warn', `queue intake failed: ${oneLine(String((e as Error)?.message ?? e), 120)}`);
+    }
+  }
+
   private async tickIn() {
     if (this.busy || this.stopping) return;
     this.busy = true;
@@ -753,6 +774,7 @@ export class Runner {
         void this.ops.run({ kind: 'outside', title: 'Look for fixes made outside autobots', step: 'reading recent commits on the default branches', root: true }, () => this.scanOutside()).catch(() => {});
       }
       if (this.store.state.paused) return;
+      this.takeQueueJob();
       // Not while paused: nothing would run the tasks it keeps or suggests, and it reads every repo.
       if (this.cfg.orchestrator && this.lastScanAt && !this.orchestrating && now() - this.lastOrchestrateAt > 30 * MIN) {
         this.orchestrating = this.ops.run({ kind: 'orchestrator', title: 'Orchestrator pass', step: 'triaging open tasks and notes in the code', root: true }, () => this.orchestrate())
