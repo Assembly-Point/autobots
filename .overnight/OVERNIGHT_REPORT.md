@@ -2,23 +2,22 @@
 
 Run started 2026-12-18 01:32 Québec time at commit `f38cec0`. This report is rewritten as the run goes; the latest numbers are at the top.
 
-## Where it stands (iteration 53, 07:00)
+## Where it stands (iteration 67, 08:00)
 
-Merged on main: #87 to #134 (48 pull requests). Open: #135 (iterations 51 and 52) and iteration 53 (Undo on a running cancel).
+Merged on main: #87 to #140 (55 pull requests). Open: #141 (iterations 63 and 64, CI almost done), then iterations 65 to 67 on their branches.
 Nothing was deployed, no folder was renamed or moved, and no test was skipped or disabled.
 
 ## Against the baseline and the previous report (measured)
 
-| | Baseline (`f38cec0`) | Iteration 39 | Now (iteration 53) |
+| | Baseline (`f38cec0`) | Iteration 53 | Now (iteration 67) |
 |---|---|---|---|
-| Tests | 855 (854 pass, 1 todo, 0 fail) | 927 (926 pass) | 933 (932 pass, 1 todo, 0 fail) |
-| Lint | 461 files, 0 errors | 579 files | 609 files, 0 errors |
+| Tests | 855 (854 pass, 1 todo, 0 fail) | 933 (932 pass) | 1005 (1004 pass, 1 todo, 0 fail; includes another thread's command center tests) |
+| Lint | 461 files, 0 errors | 609 files | 654 files, 0 errors |
 | Typecheck | clean | clean | clean |
 | Pages with stray "null" text (16 pages x 2 widths) | 32 of 32 | 0 | 0 |
-| axe-core wcag2a/aa violations, all pages | not measured | 38 light / 25 dark nodes (iteration 42) | 0 light / 0 dark (iteration 46) |
-| Views that lose focus while you type during a live update (16 scanned) | not measured | 2 (iteration 45) | 0 |
-| DOM nodes added in 6 s idle, Activity page | not measured | 820 (iteration 41) | 63 |
-| `/api/state` time (5 calls, sandbox) | 3.7 ms avg | 5.5 ms | 7.3 ms avg (6.1 to 8.3, noisy; 139 KB) |
+| axe-core wcag2a/aa violations, all pages | not measured | 0 light / 0 dark | not re-run (no contrast or structure change since) |
+| Rebuilds of the open view in 16 s idle (Tasks, Projects) | not measured | not measured | 3 before iteration 66, 0 after (Home, Team, Carte also 0) |
+| `/api/state` time (5 calls, sandbox) | 3.7 ms avg | 7.3 ms (139 KB) | 5.6 ms avg (5.1 to 6.8; 143 KB) |
 
 ## What changed for the user (qualitative)
 
@@ -44,6 +43,14 @@ Nothing was deployed, no folder was renamed or moved, and no test was skipped or
 - **Readable for everyone** (iterations 42, 46): contrast fixed on status chips, tags and counts in light and dark; Test now and Install now are real buttons outside the row header; every page passes axe.
 - **Numbers that agree** (iterations 47 to 51): Carte counts the whole day (it stopped at 300 requests), "No price" instead of "Free" for unpriced models, Agents shows every task that needs you, "delivered in 24h" opens only those 24 h and leaves out failed merges, Ideas says when it shows only the newest 40.
 - **No dead buttons** (iterations 47, 50, 53): Ask AI gives back a message it could not send; no Retry where the project is gone; a closing task panel says why; Undo after cancelling a running task; "Select all N" on long lists.
+
+- **Nothing typed is lost** (iterations 45, 59): a half-typed Ask AI message stays with its own chat; "Edit in a new chat" really edits; the Home box queues your edited text when it asked questions first.
+- **Control from the dashboard** (iterations 57, 58): turn a provider off or on with Undo; stop a goal that is still planning.
+- **Ask AI at scale** (iterations 60, 61): search a project's chats, jump to a chat from Ctrl K, two chats can answer at once with their own Stop.
+- **Settings files are safe** (iteration 62): a hand-edited keys.json or subscriptions.json with a typo is no longer wiped by the next save; files saved by Windows PowerShell (with a BOM) are read; API checks tightened (duplicate git jobs, `.GIT` paths, negative budgets, 500s).
+- **One click, one task** (iteration 63): a double click or two tabs no longer queue a task or plan a goal twice.
+- **Local models told honestly** (iterations 64, 65): with only Ollama or LM Studio, Setup and Ask AI no longer call a stopped server ready, and the Home box says no model answered.
+- **Quieter pages** (iterations 66, 67): the open page no longer redraws every 5 s while nothing changed; vetoed ideas no longer grow every state frame.
 
 ## How it was checked
 

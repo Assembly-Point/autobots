@@ -110,7 +110,7 @@ export function buildCmd() {
   };
 
   // Name the project: a project named in the text wins over the one picked above, and a wrong guess must be visible.
-  const queued = (r, repo) => toast(r.unprepared === 'no-model' ? `Queued as written in ${repo}: no model is connected, so it was not prepared` : r.unprepared === 'failed' ? `Queued as written in ${repo}: the model could not prepare it` : `Queued in ${repo}: ${r.title}`, false, { label: 'Open', run: () => openTask(r.id) });
+  const queued = (r, repo) => toast(r.unprepared === 'no-model' ? `Queued as written in ${repo}: no model is connected, so it was not prepared` : r.unprepared === 'unreachable' ? `Queued as written in ${repo}: no model answered (is your local model server running? Keys are in Providers)` : r.unprepared === 'failed' ? `Queued as written in ${repo}: the model could not prepare it` : `Queued in ${repo}: ${r.title}`, false, { label: 'Open', run: () => openTask(r.id) });
   const failed = (x) => toast(x.report?.code === 'too_long' || x.report?.status === 413 ? 'This description is too long. Shorten it or split it into several tasks.' : x.message, true);
   function drawQuestions() {
     const inputs = pending.qs.map((q) => h('label', { class: 'cmd-qi' }, h('span', null, q), h('input', { type: 'text', placeholder: 'Your answer' })));

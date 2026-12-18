@@ -37,12 +37,7 @@ export function repoPicker(items) {
     names.map((r) => h('option', { value: r, selected: view.repo === r }, `${r} (${n(r)})`)));
 }
 
-export function sigOf(s, view) {
-  const { now, ...r } = s;
-  r.computer = { ...r.computer, tickAt: 0 };
-  r.computers = r.computers.map((c) => ({ ...c, seenAt: 0, data: c.data && { ...c.data, tickAt: 0 } }));
-  return view + JSON.stringify(r);
-}
+export { sigOf } from './lib/sig.js';
 
 // ───────── components ─────────
 /**

@@ -195,7 +195,11 @@ export function trimTask(t: Task) {
   return { ...t, ...(t.status === 'blocked' ? { ask: askFor(t) } : {}), prompt: t.prompt.slice(0, 2500), attempts: t.attempts.map((a) => ({ ...a, detail: a.detail?.slice(0, 900) })) };
 }
 
-/** The newest 40 ideas, plus every idea you vetoed (however old), so each one can be restored. */
+/** How many vetoed ideas ride in each state frame: the most recently vetoed, each restorable from the Ideas page. */
+export const VETOED_SHOWN = 100;
+/** The newest 40 ideas, plus the most recently vetoed ones (vetoes pile up over months and every frame carried them all). */
 export function visibleIdeas<I extends { vetoed?: unknown }>(ideas: readonly I[]): I[] {
-  return [...ideas.filter((i) => !i.vetoed).slice(0, 40), ...ideas.filter((i) => i.vetoed)];
+  const at = (i: I) => (i.vetoed as { at?: number } | undefined)?.at ?? 0;
+  const vetoed = ideas.filter((i) => i.vetoed).sort((a, b) => at(b) - at(a)).slice(0, VETOED_SHOWN);
+  return [...ideas.filter((i) => !i.vetoed).slice(0, 40), ...vetoed];
 }

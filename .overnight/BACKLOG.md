@@ -22,17 +22,17 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 3) Cancel from the drawer has no Undo, unlike rows (`ui/panels/drawer.js:159`, `ui/components.js:99-113`).
 - [-] (iter 3, by design: "a blocked task has one main action" in components.js) Blocked task in the drawer: Cancel hidden in the menu (`ui/panels/drawer.js:161,169`).
 - [x] (iter 2) New task dialog loses the typed prompt on Esc or Cancel (`ui/lib/drafts.js:18`).
-- [ ] Saved prompts not offered in the New task dialog (`ui/dialogs/new-task.js`, `ui/lib/templates.js`).
+- [x] (already done: the dialog lists saved prompts) Saved prompts not offered in the New task dialog (`ui/dialogs/new-task.js`, `ui/lib/templates.js`).
 - [x] (iter 3) Projects filter placeholder cropped (`ui/views/projects/table.js:383`).
 - [ ] Ideas can only be vetoed, never started (`ui/views/ideas.js:107`, `src/routes/tasks.ts:171`).
 - [x] (iter 3) Home: "since you last looked" summary for returning users (`ui/views/home.js`).
-- [ ] Phone tab bar has no Tasks entry (`ui/shell/tabbar.js:6`).
-- [ ] Carte empty state has no next step (`ui/views/carte.js:266`).
+- [-] (by design: the tab bar mirrors the Claude app; Tasks is one tap away from Home) Phone tab bar has no Tasks entry (`ui/shell/tabbar.js:6`).
+- [x] (already done: "Point a tool here" link) Carte empty state has no next step (`ui/views/carte.js:266`).
 - [x] (iter 3) Settings attention dot is colour only, no accessible name (`ui/views/settings-frame.js:13`).
-- [ ] Engine error summary cut at 160 chars loses the task title (`src/attempt.ts:158`).
+- [x] (iter 5) Engine error summary cut at 160 chars loses the task title (`src/attempt.ts:158`).
 - [-] (iter 25) Header and sidebar repaint on every SSE frame before the change check (`ui/shell/render.js:72-113`): measured under 10 ms of script per frame; not worth the risk (PERFORMANCE_AUDIT.md).
-- [ ] Server: history.json read twice and `summary()` computed twice per state frame (`src/server.ts:64,90-100`).
-- [ ] SSE clients have no backpressure (`src/server.ts:123,167`).
+- [x] (iter 69: history is read once now; summary() once per frame) Server: history.json read twice and `summary()` computed twice per state frame (`src/server.ts:64,90-100`).
+- [x] (iter 69: frames skipped past 4 MB unsent) SSE clients have no backpressure (`src/server.ts:123,167`).
 
 ## Iteration 4 (second audit round: secondary pages, 6 new personas)
 - [x] Setup "Skip for now" said "Setup finished" and then hid Setup from Settings (`ui/views/setup.js:219`, `ui/shell/nav.js:15`).
@@ -65,8 +65,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] "Pick a project folder in step 2" when folders are step 1 (`ui/views/setup.js:163`).
 - [x] Touch targets: small buttons, chips, menu items and drawer actions grow to 36-44 px on touch screens only.
 - [-] Dialog max height: Chrome's modal dialog already caps height and scrolls.
-- [ ] Hover-only info on touch (setup Remove reason, status dot titles).
-- [ ] Raw engine ids in onboarding text ("Ready: api").
+- [x] (iter 69) Hover-only info on touch: the last folder gets no disabled Remove (its reason was hover-only); status dots already have a text pill beside them.
+- [x] (iter 64) Raw engine ids in onboarding text ("Ready: api"): readable names.
 
 ## Iteration 8 (fifth audit round: returning power user)
 - [x] New task could be queued twice by a double click or two Ctrl+Enter (`ui/dialogs/new-task.js:27`): busy flag, button disabled while sending.
@@ -323,5 +323,15 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 
 ## Iteration 64 story round (Haiku: Priya, local model only)
 - [x] Setup called a stopped Ollama ready; Ask AI offered it; Providers silent on what local servers need; raw engine names.
-- [ ] "Queued" toast when intake failed because the local server is down: say "start your local model server" with a Providers link (low).
+- [x] Home box says no model answered when the provider was unreachable (iteration 65).
 - [ ] LM Studio auto-load uses the placeholder model id when none is picked, so nothing loads (medium, load path).
+
+## Iteration 66 audit (Haiku: performance of the state push)
+- [x] Idle view rebuilds every 5 s (measured 3 in 16 s, now 0): clock, machine load, ops and log, provider buckets left out of the rebuild signature.
+- [ ] LM Studio auto-load uses the placeholder model id when none is picked (needs a real LM Studio to verify; left).
+- [ ] Heartbeat sends the full state every 5 s (about 140 KB in the sandbox): send it only when it changed or every 30 s (medium: polled data like git status rides on it).
+- [x] Vetoed ideas capped at the 100 most recent per frame (iteration 67).
+- [x] Goals capped at the newest 100 plus any planning (iteration 68).
+- [ ] Attempts per task are not capped (low; capping changes the task history).
+- [-] Rejected: module timers in a hidden tab (browsers throttle them already).
+- [ ] state.json rewritten with fsync up to ~6 times a second while busy (medium).

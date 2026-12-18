@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { after, describe, it, test } from 'node:test';
 import { GOAL_STOPPED, REPLIES_DIR, askJson, createGoal, intakeTask, stopGoal } from '../src/brain.ts';
 import { Ops } from '../src/ops.ts';
+import { ProviderError } from '../src/providers/types.ts';
 import { ReplyError, extractJson, extractList, extractObject } from '../src/reply.ts';
 import type { Runner } from '../src/runner.ts';
 import type { Repo, State } from '../src/types.ts';
@@ -252,6 +253,15 @@ describe('intakeTask: one project, with questions back', () => {
     const out = await intakeTask(r, { repo: 'VVD', text: 'Fix the footer' }, sig());
     assert.equal('id' in out && out.unprepared, 'no-model');
     assert.equal(asked.length, 0);
+  });
+
+  it('says no model answered when the provider could not be reached (a stopped local server)', async () => {
+    const { r, home, added } = fakeRunner([]);
+    homes.push(home);
+    (r.registry as unknown as { chat: () => Promise<never> }).chat = async () => { throw new ProviderError('network', 'ollama', 'connection refused at localhost:11434'); };
+    const out = await intakeTask(r, { repo: 'VVD', text: 'Fix the footer' }, sig());
+    assert.equal('id' in out && out.unprepared, 'unreachable');
+    assert.match(added[0]!.prompt, /Fix the footer/);
   });
 
   it('"skip" queues exactly what was written without asking a model', async () => {
