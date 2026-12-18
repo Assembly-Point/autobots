@@ -23,8 +23,10 @@ autobots est un programme que vous laissez tourner. Vous lui dites ce que vous v
 | **[Hosting](../hosting.md)** | Publier une copie en lecture seule du tableau de bord sur le web, avec un Worker Cloudflare et une connexion Google. |
 | **[Reference](../reference.md)** | Tout sur une seule longue page : chaque fonction, onglet, interrupteur et route. |
 | **[CLI and HTTP API](../cli-and-api.md)** | Toutes les commandes et toutes les routes. |
+| **[Command center](../command-center.md)** | `status`, `watch`, `queue`, `insights` et `escalate` : agents figés, builds en échec, problèmes récurrents, et des outils MCP pour un agent qui gère autobots pour vous (en anglais). |
 | **[Troubleshooting](../troubleshooting.md)** | Ce que veut dire une erreur et comment la corriger. |
 | **[Development](../development.md)** | Pour contribuer : installation en une commande, organisation du code, tests et CI. |
+| **[Design system](../design-system.md)** | L’apparence et le comportement du tableau de bord : chargement, états vides, annulation, choix mémorisés, téléphone et ordinateur. |
 
 ## La version en dix secondes
 

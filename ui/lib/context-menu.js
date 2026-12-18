@@ -9,7 +9,7 @@ import { openTask } from '../panels/drawer.js';
 import { navTabs, view } from '../shell/nav.js';
 import { S, task } from '../state.js';
 import { testProvider } from '../views/providers.js';
-import { THEMES, applyTheme, currentTheme } from '../views/settings.js';
+import { THEMES, applyTheme, currentTheme, toggleTheme } from '../views/settings.js';
 
 // ───────── global context menu (self-contained) ─────────
 // Items: { label, icon, run, hint, danger, checked, current, sub: [items] } or { sep: true }.
@@ -98,7 +98,7 @@ import { THEMES, applyTheme, currentTheme } from '../views/settings.js';
         label: 'Theme',
         icon: 'theme',
         sub: [
-          { label: 'Switch light / dark', icon: 'contrast', run: () => $('#theme')?.click() },
+          { label: 'Switch light / dark', icon: 'contrast', run: toggleTheme },
           { sep: true },
           ...THEMES.map((th) => ({ label: th.name, icon: th.colors ? 'swatch' : 'computers', swatch: th.colors?.[1], checked: cur === th.id, run: () => applyTheme(th.id) })),
         ],

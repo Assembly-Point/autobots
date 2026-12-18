@@ -2,15 +2,16 @@
 // Building blocks shared by several views: task rows, goal cards, KPI tiles, project tags and pickers, sorting.
 import { copyBtn, copyText } from './lib/clipboard.js';
 import { openTaskDetail } from './dialogs/task-detail.js';
+import { api } from './lib/api.js';
 import { act, toast } from './lib/dialog.js';
 import { h, ico } from './lib/dom.js';
-import { when } from './lib/format.js';
+import { fmtDur, when } from './lib/format.js';
 import { tr } from './lib/i18n.js';
 import { menuButton } from './lib/popmenu.js';
 import { closeDrawer, drawerId, openTask } from './panels/drawer.js';
 import { view } from './shell/nav.js';
 import { render } from './shell/render.js';
-import { S, askLine, badge, openKeys, task, taskBadge } from './state.js';
+import { S, askLine, badge, mergeFailed, openKeys, task, taskBadge } from './state.js';
 
 // Which project a task, idea or goal item is about. Always shown first so a card is never ambiguous.
 // Clicking it lists every task for that project.
@@ -57,8 +58,15 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
   if (t.computer && t.status === 'running') meta.push(h('span', { class: 'mono' }, `autobots/${t.id}`));
   if (t.status === 'running' && a) meta.push(h('span', null, `attempt ${a.n} · `, when(a.startedAt, 'elapsed')));
   else if (t.attempts.length) meta.push(h('span', null, `${t.attempts.length} attempt${t.attempts.length > 1 ? 's' : ''}`));
+  // The watchdog's view (src/watchdog.ts): a spinner for days, or a queue slot for a week, is not progress.
+  const stuck = ['running', 'queued'].includes(t.status) ? S?.stuck?.[t.id] : null;
+  if (stuck) meta.push(h('span', { class: 's-blocked', title: stuck.kind === 'queued-long' ? 'Queued for a long time: check that an engine is free and the project is not paused.' : 'Nothing has moved for a while: open it to look at the log, or cancel and retry.' },
+    stuck.kind === 'running-no-attempt' ? 'Nothing in progress' : [h('span', null, stuck.kind === 'stalled' ? 'No progress for' : 'Waiting for'), ' ', h('span', null, fmtDur(stuck.for ?? 0))]));
   const gone = S?.repos && ['inbox', 'queued', 'blocked'].includes(t.status) && !S.repos.some((r) => r.name === t.repo);
-  const line = gone ? 'Project not found on disk or ignored. This task will be cancelled.' : t.status === 'running' ? t.phase : t.status === 'blocked' && t.ask ? [askLine(t), '. ', t.ask.why] : t.note || t.phase || a?.reason;
+  let line = gone ? 'Project not found on disk or ignored. This task will be cancelled.' : t.status === 'running' ? t.phase : t.status === 'blocked' && t.ask ? [askLine(t), '. ', t.ask.why] : t.note || t.phase || a?.reason;
+  // Every queued row carried the same long list of engines and why each is unavailable. Say it short; the full text stays in the tooltip.
+  const full = typeof line === 'string' && /^waiting for an engine \(/.test(line) ? line : null;
+  if (full) line = 'Waiting for an engine';
   return h(
     'div',
     {
@@ -73,14 +81,14 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
       } : null,
     },
     pick ? pickBox(t, pick) : null,
-    h('span', { class: `row-ico s-${t.status}`, 'aria-hidden': 'true' }, ico(t.status, t.status === 'running' ? 'spin' : '')),
+    h('span', { class: `row-ico s-${t.status}`, 'aria-hidden': 'true' }, ico(t.status, t.status === 'running' && !stuck ? 'spin' : '')),
     h(
       'div',
       { class: 'grow' },
       h('div', { class: 'title' }, repoTag(t.repo), ' ', h('span', { 'data-notr': '' }, t.title), ' ', t.status === 'blocked' && !calm ? taskBadge(t) : null, ' ', t.priority === 1 ? h('span', { class: 'label p1' }, 'p1') : null, ' ', t.source !== 'manual' ? h('span', { class: 'label' }, t.source) : null),
       h('div', { class: 'meta' }, ...meta),
-      line ? h('div', { class: `meta row-note ${t.status === 'blocked' ? 's-blocked' : ''}`, title: [line].flat().map((x) => tr(String(x))).join('') }, line) : null,
-      t.status === 'running' ? h('div', { class: 'shimmer' }) : null,
+      line ? h('div', { class: `meta row-note ${t.status === 'blocked' || mergeFailed(t) ? 's-blocked' : ''}`, title: full || [line].flat().map((x) => tr(String(x))).join('') }, line) : null,
+      t.status === 'running' && !stuck ? h('div', { class: 'shimmer' }) : null,
     ),
     h('div', { class: 'row-acts' }, rowActions(t), t.status === 'blocked' ? null : taskBadge(t)),
   );
@@ -94,8 +102,37 @@ function pickBox(t, pick) {
 }
 
 // Inline per-row actions, mirroring the drawer and context menu. Clicks never open the drawer.
+// What a task becomes the moment you click, before the runner confirms. The next state push has the real status.
+const AFTER = { approve: 'queued', retry: 'queued', cancel: 'cancelled' };
+/** Show the result of a task action at once, then ask the runner; put the old status back if it refuses. */
+export async function taskAction(t, path, ok) {
+  const was = t.status;
+  if (AFTER[path]) { t.status = AFTER[path]; render(true); }
+  try {
+    await api(`/api/tasks/${t.id}/${path}`, {});
+    // A queued task that you cancel goes back exactly where it was with Retry, so offer that instead of asking first.
+    if (path === 'cancel' && was === 'queued') toast(ok || 'Cancelled', false, { label: 'Undo', icon: 'undo', run: () => taskAction(t, 'retry', 'Back in the queue') });
+    // A running task stops a moment after the click; Undo queues it again (it starts over), once the runner has let go of it.
+    else if (path === 'cancel' && was === 'running') toast('Cancelled. The work in progress was stopped.', false, { label: 'Undo', icon: 'undo', run: () => void requeue(t) });
+    else if (ok) toast(ok);
+  } catch (e) {
+    t.status = was;
+    render(true);
+    toast(e.message, true);
+  }
+}
+/** Retry a task that is still winding down after a cancel: the runner refuses until the attempt has ended. */
+async function requeue(t, tries = 8) {
+  try {
+    await api(`/api/tasks/${t.id}/retry`, {});
+    toast('Queued again. It starts over.');
+  } catch (e) {
+    if (tries > 1 && /cannot be retried|not_retryable|running/i.test(e.message)) return void setTimeout(() => void requeue(t, tries - 1), 750);
+    toast(e.message, true);
+  }
+}
 function rowActions(t) {
-  const btn = (label, cls, path, ok) => h('button', { class: `btn sm ${cls}`, type: 'button', onclick: async (e) => { e.stopPropagation(); e.currentTarget.disabled = true; await act(`/api/tasks/${t.id}/${path}`, {}, ok); } }, label);
+  const btn = (label, cls, path, ok) => h('button', { class: `btn sm ${cls}`, type: 'button', onclick: async (e) => { e.stopPropagation(); e.currentTarget.disabled = true; e.currentTarget.setAttribute('aria-busy', 'true'); await taskAction(t, path, ok); } }, label);
   const out = [];
   if (S?.hosted) return [copyBtn(() => t.id)]; // the read-only copy refuses every change
   if (t.status === 'inbox') out.push(btn('Approve', 'primary', 'approve', 'Approved'));
@@ -104,11 +141,13 @@ function rowActions(t) {
     // Retrying a task whose project is gone can never work, so Cancel is the main action and Retry moves into the menu.
     const gone = S?.repos && !S.repos.some((r) => r.name === t.repo);
     return [gone ? btn('Cancel', 'danger', 'cancel', 'Cancelled') : btn('Retry', 'primary', 'retry', 'Queued again'), menuButton({ icon: 'more', title: 'More actions', caret: false, cls: 'btn sm icon', items: [
-      gone ? { label: 'Retry', icon: 'undo', run: () => act(`/api/tasks/${t.id}/retry`, {}, 'Queued again') } : { label: 'Cancel the task', icon: 'cancelled', danger: true, run: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') },
+      gone ? null : { label: 'Cancel the task', icon: 'cancelled', danger: true, run: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') },
       { label: 'Copy the ID', icon: 'copy', run: async () => { await copyText(t.id); toast('Copied', false); } },
       { label: 'Open the log', icon: 'external', run: () => openTaskDetail(t) },
     ] })];
   }
+  // A merge that failed is the one thing left to do on a delivered task: offer it on the row, not only in the panel.
+  if (mergeFailed(t) && S?.repos?.some((r) => r.name === t.repo)) out.push(btn('Merge again', 'primary', 'merge', 'Merging…'));
   if (t.status === 'blocked' || t.status === 'cancelled') out.push(btn('Retry', 'primary', 'retry', 'Queued again'));
   if (['inbox', 'queued', 'running', 'blocked'].includes(t.status)) out.push(btn('Cancel', 'danger', 'cancel', 'Cancelled'));
   out.push(copyBtn(() => t.id));
@@ -119,7 +158,8 @@ export function goalCard(g) {
   const key = `goal:${g.id}`;
   const items = g.items.map((it) => {
     const t = it.taskId ? task(it.taskId) : null;
-    const st = it.state === 'task' ? t?.status || 'queued' : it.state;
+    // Goals saved before a failed plan marked its projects: never spin under a failed goal.
+    const st = it.state === 'task' ? t?.status || 'queued' : g.status === 'failed' && it.state === 'planning' ? 'error' : it.state;
     const text = t ? (t.status === 'blocked' && t.ask ? askLine(t) : null) || t.note || t.phase || t.attempts.at(-1)?.reason || it.reason : it.reason;
     return h(
       'li',
@@ -141,7 +181,13 @@ export function goalCard(g) {
       g.planned ? h('span', { class: 'muted sm' }, `${g.done}/${g.planned}`) : null,
       badge(g.status),
     ),
-    h('div', { class: 'row', style: 'align-items:center;padding:8px 16px' }, h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })), h('span', { class: 'muted sm' }, 'requested ', when(g.created))),
+    // No bar when nothing was planned: a full green bar over "nothing done" read as a finished goal.
+    h('div', { class: 'row', style: 'align-items:center;padding:8px 16px' }, g.planned || g.status === 'planning' ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : g.status === 'failed' ? h('span', { class: 'grow' }) : h('span', { class: 'muted sm grow' }, 'No task was needed.'), h('span', { class: 'muted sm' }, h('span', null, 'requested'), ' ', when(g.created)),
+      // A goal plans every project in turn: let it be stopped; projects not reached yet are skipped, tasks already made stay.
+      g.status === 'planning' && !S.hosted ? h('button', { type: 'button', class: 'btn sm', style: 'margin-left:8px', title: 'Stop planning. Projects not reached yet are skipped; tasks already made stay.', onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        try { await api(`/api/goals/${encodeURIComponent(g.id)}/stop`, {}); toast('Planning stopped'); } catch (x) { toast(x.message, true); }
+      } }, 'Stop planning') : null),
     g.error ? h('div', { class: 'row s-failed' }, g.error) : null,
     h('ul', { class: 'tree' }, items),
   );
@@ -150,10 +196,11 @@ export function goalCard(g) {
 }
 
 // Jump to the Tasks tab with a filter applied. Every count in the UI should lead somewhere through this.
-export function showTasks(filter) {
+export function showTasks(filter, repo = '', since = 0) {
   view.filter = filter;
   view.q = '';
-  view.repo = '';
+  view.repo = repo;
+  view.since = since ? String(since) : '';
   if (location.hash === '#tasks') render(true);
   else location.hash = '#tasks';
 }

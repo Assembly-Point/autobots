@@ -13,9 +13,11 @@ export interface ProviderPlugin {
   /** Other env var names accepted in place of `vars[0]` (e.g. GOOGLE_API_KEY for Gemini). The first one set is used as the key. */
   keyAliases?: string[];
   keyless?: boolean;
-  /** Wire format. Default: OpenAI chat completions. `anthropic`: Anthropic's own Messages API (x-api-key, /messages). */
-  protocol?: 'anthropic';
-  /** OpenAI-compatible base URL (the Messages API root for `anthropic`). `{VAR}` placeholders are filled from vars. */
+  /** Runs on this computer: tried first, and the only providers a gateway request may use below the urgency threshold. */
+  local?: boolean;
+  /** Native API shape: 'openai' (OpenAI-compatible, the default) or 'anthropic' (Messages API, translated). */
+  wire?: 'openai' | 'anthropic';
+  /** OpenAI-compatible base URL. `{VAR}` placeholders are filled from vars. */
   baseUrl: string;
   /** Optional env / keys.json var that overrides `baseUrl` when set (e.g. a custom host or port). With a list, the first one set wins. */
   urlVar?: string | string[];
@@ -46,11 +48,12 @@ export interface Resolved {
   id: string;
   name: string;
   baseUrl: string;
-  protocol?: 'anthropic';
   model: string;
   autoModel?: boolean;
   fallbackModels?: string[];
   key: string;
+  local?: boolean;
+  wire?: 'openai' | 'anthropic';
   priority: number;
   limits?: string;
   signup?: string;

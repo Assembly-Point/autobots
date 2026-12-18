@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import { stageChanges } from '../src/attempt.ts';
 import { CodeIndex, chunkText, words } from '../src/codeindex.ts';
@@ -105,7 +105,8 @@ test('the MCP server speaks the protocol over stdio and answers a search', async
   const home = mkdtempSync(join(tmpdir(), 'ab-home-'));
   writeFileSync(join(home, 'config.json'), JSON.stringify({ roots: [parent] }));
   const idx = new CodeIndex(join(home, 'index.db'));
-  await idx.indexRepo({ name: 'r', path: dir });
+  // Discovery names a repo by its folder, so index it under that name or the cold-start index drops it.
+  await idx.indexRepo({ name: basename(dir), path: dir });
   idx.close();
   const child = spawn(process.execPath, [join(import.meta.dirname, '..', 'src', 'cli.ts'), 'mcp', '--home', home], { stdio: ['pipe', 'pipe', 'ignore'] });
   const lines: Record<string, any>[] = [];
@@ -137,10 +138,16 @@ test('the MCP server speaks the protocol over stdio and answers a search', async
     const bad = await ask(4, 'tools/call', { name: 'read_repo_file', arguments: { repo: 'zzz', path: 'x' } });
     assert.equal(bad.result.isError, true);
   } finally {
-    child.kill();
-    await new Promise((r) => setTimeout(r, 200));
-    rmSync(parent, { recursive: true, force: true });
-    rmSync(home, { recursive: true, force: true });
+    // Windows keeps index.db locked until the server process has really exited, so wait for that before cleaning up.
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((r) => child.once('exit', r));
+      child.kill();
+      await exited;
+    }
+    // Windows can hold a folder for a moment after its last process exits (a git child, the indexer), so retry the delete.
+    const retry = { recursive: true, force: true, maxRetries: 10, retryDelay: 200 };
+    rmSync(parent, retry);
+    rmSync(home, retry);
   }
 });
 

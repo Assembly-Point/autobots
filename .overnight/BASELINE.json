@@ -1,0 +1,15 @@
+{
+  "takenAt": "2026-12-18T06:35:00Z",
+  "commit": "f38cec0",
+  "measured": {
+    "tests": { "total": 855, "pass": 854, "fail": 0, "todo": 1, "durationSec": 39.5, "note": "2 failures seen only when AUTOBOTS_ROOTS is set in the shell; 0 with a clean env" },
+    "lint": { "files": 461, "errors": 0, "warnings": 0, "durationSec": 2.2 },
+    "typecheck": { "errors": 0, "durationSec": 7.3 },
+    "pages": { "checked": 16, "widths": [1400, 390], "consoleErrors": 0, "http4xx5xx": 0 },
+    "strayText": { "pagesWithNullText": 32, "where": "sidebar 'null' on every page at both widths" },
+    "croppedText": ["Settings tabs on phone (Subscriptions, Request log)", "Providers: LM Studio (this computer) at 1400"],
+    "apiStateBytes": 91900,
+    "apiStateMs": { "avg": 3.7, "max": 6.3 },
+    "sseIdleBytesPerSec": 19000
+  }
+}

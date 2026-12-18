@@ -7,7 +7,7 @@ import { render } from '../../shell/render.js';
 import { S, SWITCHES, SWITCH_SAID, switchOn } from '../../state.js';
 
 /** Flip one switch: show it at once, then tell the runner; put it back if the runner says no. */
-async function setSwitch(name, key, on) {
+export async function setSwitch(name, key, on) {
   const r = S.repos.find((x) => x.name === name);
   if (!r) return;
   const prev = r.switches;

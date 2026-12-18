@@ -2,6 +2,7 @@
 // The Stats tab.
 import { kpi } from '../components.js';
 import { h, sv } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { compact, fmtMs, when } from '../lib/format.js';
 import { S } from '../state.js';
 
@@ -78,7 +79,7 @@ function tokenChart(days) {
 }
 export function statsView() {
   const st = S.charts;
-  if (!st) return h('div', { class: 'empty' }, 'No statistics yet.');
+  if (!st) return emptyState({ icon: 'stats', title: 'No statistics yet', text: 'Charts fill in once tasks have run.' });
   const t = st.totals;
   const pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`);
   const days = st.days;
@@ -87,7 +88,7 @@ export function statsView() {
       kpi('attempts with a result', t.runs),
       kpi('delivered', pct(t.rate), t.rate == null ? '' : t.rate >= 0.8 ? 's-delivered' : t.rate >= 0.5 ? 's-active' : 's-failed'),
       kpi('delivered with checks passing', pct(t.quality)),
-      kpi('tokens (built-in agent)', compact(t.tokensIn + t.tokensOut)),
+      t.tokensEst ? kpi('tokens (built-in agent, partly estimated)', `~${compact(t.tokensIn + t.tokensOut)}`) : kpi('tokens (built-in agent)', compact(t.tokensIn + t.tokensOut)),
       kpi('model calls on record', t.calls)),
     h('h2', null, 'Quality over 7-day windows', h('span', { class: 'muted sm' }, 'each point covers that day and the 6 before it')),
     h('div', { class: 'box', style: 'padding:12px' },

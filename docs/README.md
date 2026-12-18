@@ -24,6 +24,7 @@ autobots is a runner you leave on. You tell it what you want changed in your git
 | **[Hosting a read-only dashboard](hosting.md)** | Publish a read-only copy of your dashboard to the web with a Cloudflare Worker, behind Google sign-in. |
 | **[Full reference](reference.md)** | Everything on one long page: every feature, tab, switch and route. |
 | **[CLI and HTTP API](cli-and-api.md)** | Every command and every route, with examples. |
+| **[Command center](command-center.md)** | `status`, `watch`, `queue`, `insights` and `escalate`: stalled agents, failing builds, recurring problems, and MCP tools for an agent that runs autobots for you. |
 | **[Chat API](chat-api.md)** | The routes behind the IDE view: project chats, backends, streaming answers. |
 | **[OpenAI-compatible endpoint](openai-endpoint.md)** | Point OpenAI-compatible tools at autobots (`/v1`), pick models, and watch every request in the Requests tab. |
 | **[Troubleshooting](troubleshooting.md)** | What an error means and how to fix it. |
@@ -33,6 +34,7 @@ autobots is a runner you leave on. You tell it what you want changed in your git
 | | |
 | --- | --- |
 | **[Development](development.md)** | Set up a dev copy in one command, the project layout, tests, lint and CI. |
+| **[Design system](design-system.md)** | How the dashboard should look and behave: loading, empty states, undo, remembered choices, phone and desktop. |
 | **[Releasing](releasing.md)** | Versioning and how a release is cut. |
 
 ## The ten-second version

@@ -105,6 +105,7 @@ I paste each command into a fresh PowerShell window, so every command:
 - **Run:** `cd "C:\Users\demersa\Documents\GitHub\autobots"; node src/cli.ts up` (port 4790; preview config `autobots` in `.claude/launch.json`). `npm start` also opens an external browser.
 - **Check:** `cd "C:\Users\demersa\Documents\GitHub\autobots"; npm run typecheck; npm test` (`npm run check` runs both plus lint).
 - **Read first:** `ARCHITECTURE.md`, `docs/development.md`.
+- **UI work:** follow `docs/design-system.md` (skeletons, empty states, undo over confirm, remembered choices).
 - Handoffs go in `handoffs/done/` (or `pending/`, `working/`) with a `status:` front matter, never loose in `handoffs/`: `npm test` fails otherwise.
 - Bind to `127.0.0.1` by default; no feature may weaken that.
 - Handoffs from before the standard are named `handoffs/YYYY-MM-DD-<slug>.md`; leave them, new ones use the standard name.

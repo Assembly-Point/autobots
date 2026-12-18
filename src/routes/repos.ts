@@ -53,7 +53,7 @@ The ${commits} commit${commits === 1 ? '' : 's'} on the local branch "${branch}"
   };
   /** `repos` in a body: 1 to 100 names, each a known project. */
   const pickRepos = (b: Record<string, unknown>): { names: string[]; picked: Repo[] } => {
-    const names = Array.isArray(b.repos) ? b.repos.map(String) : [];
+    const names = Array.isArray(b.repos) ? [...new Set(b.repos.map(String))] : []; // the same project twice would run two jobs on one clone
     if (!names.length || names.length > 100) throw new HttpError(400, 'bad_repos', 'repos must be a list of 1 to 100 project names');
     return { names, picked: names.map(repoNamed) };
   };
@@ -93,7 +93,7 @@ The ${commits} commit${commits === 1 ? '' : 's'} on the local branch "${branch}"
       handle: remote(({ res, body: b }) => {
         const op = String(b.op ?? '') as GitOp;
         if (!GIT_OPS.includes(op)) throw new HttpError(400, 'bad_op', `op must be one of ${GIT_OPS.join(', ')}`);
-        const names = Array.isArray(b.repos) ? b.repos.map(String) : [];
+        const names = Array.isArray(b.repos) ? [...new Set(b.repos.map(String))] : [];
         // One message for every project, or `messages`: each project's own (a project with none is committed only if it has nothing to commit).
         const each = b.messages && typeof b.messages === 'object' && !Array.isArray(b.messages) ? (b.messages as Record<string, unknown>) : null;
         const message: string | Record<string, string> = each ? Object.fromEntries(names.map((n) => [n, String(each[n] ?? b.message ?? '')])) : String(b.message ?? '');
