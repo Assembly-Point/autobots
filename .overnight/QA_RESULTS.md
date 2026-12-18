@@ -10,3 +10,15 @@
 - API: unknown engine → 400 `unknown_engine` (no task created), unknown repo → 400 `unknown_repo`, empty prompt → 400 `empty_prompt`. `test/server.test.ts` 55/55 (1 new test).
 - Screenshots: Home (queued row now one short line), Agents card (new wording), empty project page.
 - DOM scan: 0 stray text on 16 pages x 2 widths.
+
+## Iteration 3
+- `test/away.test.ts` 3/3 (new): counts only changes after the last visit, quiet when nothing changed or never visited, quiet after dismiss.
+- Playwright `qa3.mjs`: card shows with a last visit 3 h ago (desktop, phone, French), disappears on reload (just seen) and on dismiss.
+- Playwright `qa4.mjs`: Cancel in the task panel → task cancelled, notice has Undo → task queued again.
+- DOM scan: no stray text; the only "cropped" hits are the new screen-reader-only text (expected; scanner now skips `.sr-only`).
+
+## Iteration 4
+- `test/taskdiff.test.ts` 9/9 (1 new: merged commit diff, and fallback when the commit is unknown). i18n catalog tests 9/9.
+- Playwright `qa5.mjs`: 12 keyboard rows on Activity, Enter opens the task panel (URL `#activity/<id>`), 0 rows styled clickable without a handler; the Errors filter survives a reload; Settings lists Setup while steps remain, and the Providers tab reads "Providers, a provider is failing" to a screen reader.
+- Screenshots: Ideas (agents read "Paused"), Branches phone ("1 newest commit").
+- Before merging PR #91: merged main locally, full suite 888/888, lint 491 files 0 errors, typecheck 0.

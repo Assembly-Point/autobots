@@ -2,9 +2,10 @@
 // The Overview tab.
 import { goalCard, repoTag, showTasks, taskRow } from '../components.js';
 import { api } from '../lib/api.js';
+import { awaySummary, dismissAway } from '../lib/away.js';
 import { copyText } from '../lib/clipboard.js';
 import { askDialog, toast } from '../lib/dialog.js';
-import { h, ico } from '../lib/dom.js';
+import { h, ico, pressable } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
@@ -44,6 +45,8 @@ export function homeView() {
   const shots = delivered.filter((t) => t.evidence?.length).slice(0, 4);
   const rest = delivered.filter((t) => !shots.includes(t));
   const frag = h('div', { class: 'feed' });
+  const away = awayCard(); // coming back after a while: what changed comes first
+  if (away) frag.append(away);
   frag.append(statusLine(run, queued));
   if (blocked.length) frag.append(...attention(blocked.sort(byNew)));
   frag.append(...(feedSection('Working now', 'running', 's-running', run) || []));
@@ -52,11 +55,23 @@ export function homeView() {
   if (delivered.length) {
     frag.append(h('h2', { class: 's-delivered' }, ico('delivered', 's-delivered'), 'Delivered', h('a', { class: 'sm feed-all', href: '#tasks', onclick: () => showTasks('done') }, 'All delivered')));
     if (shots.length)
-      frag.append(h('div', { class: 'shots' }, shots.map((t) => h('div', { class: 'card', 'data-task': t.id, onclick: () => openTask(t.id) }, h('img', { src: `evidence/${t.evidence.at(-1)}`, alt: `Screenshot for ${t.title}`, loading: 'lazy' }), h('div', { class: 'cb' }, h('div', { class: 'title' }, repoTag(t.repo), ' ', t.title), h('div', { class: 'meta' }, when(t.updated), ' · ', t.note || ''))))));
+      frag.append(h('div', { class: 'shots' }, shots.map((t) => h('div', { class: 'card', 'data-task': t.id, ...pressable(() => openTask(t.id)) }, h('img', { src: `evidence/${t.evidence.at(-1)}`, alt: `Screenshot for ${t.title}`, loading: 'lazy' }), h('div', { class: 'cb' }, h('div', { class: 'title' }, repoTag(t.repo), ' ', t.title), h('div', { class: 'meta' }, when(t.updated), ' · ', t.note || ''))))));
     if (rest.length) frag.append(h('div', { class: 'box', style: shots.length ? 'margin-top:12px' : '' }, rest.map((t) => taskRow(t))));
   } else if (!run.length && !queued.length && !blocked.length) frag.append(emptyState({ icon: 'delivered', title: 'Nothing yet', text: 'Finished changes appear here, with screenshots when there are any.', boxed: true }));
   frag.append(h('div', { class: 'feed-links' }, h('a', { href: '#activity' }, 'Activity'), h('a', { href: '#tasks' }, 'All tasks'), h('a', { href: '#ideas' }, `Ideas (${S.ideas.filter((i) => !i.vetoed).length})`), h('a', { href: '#team' }, 'Agents')));
   return frag;
+}
+
+/** The first thing you see when you come back after a while: what landed and what got stuck while you were away. */
+function awayCard() {
+  const a = awaySummary(S.tasks);
+  if (!a) return null;
+  return h('div', { class: 'away', role: 'status' },
+    ico('history', '', 16),
+    h('span', { class: 'grow' }, h('span', null, 'Since you last looked'), ' ', when(a.at)),
+    a.delivered ? h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done') }, `${a.delivered} delivered`) : null,
+    a.blocked ? h('button', { type: 'button', class: 'kchip attn', onclick: () => showTasks('blocked') }, `${a.blocked} waiting for you`) : null,
+    h('button', { type: 'button', class: 'btn sm icon', title: 'Dismiss', 'aria-label': 'Dismiss', onclick: () => { dismissAway(); render(true); } }, ico('close', '', 14)));
 }
 
 // ───────── Needs your attention: batch selection ─────────

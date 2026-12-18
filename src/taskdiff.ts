@@ -97,7 +97,15 @@ export async function branchDiffText(repo: Repo, task: Task): Promise<{ ok: true
   const branch = taskBranchName(task);
   const local = (await gitRaw(repo.path, ['rev-parse', '--verify', '-q', `refs/heads/${branch}`])).code === 0;
   const remote = !local && (await gitRaw(repo.path, ['rev-parse', '--verify', '-q', `refs/remotes/origin/${branch}`])).code === 0;
-  if (!local && !remote) return { ok: false, branch: null, reason: `the branch ${branch} is gone, so there is no change to show (it was merged, or never made)` };
+  if (!local && !remote) {
+    // A merge deletes the branch, but the merged commit is kept: show that, so merged work can still be reviewed.
+    const commit = task.merged?.commit;
+    if (commit && /^[0-9a-f]{7,40}$/i.test(commit) && (await gitRaw(repo.path, ['cat-file', '-e', `${commit}^{commit}`])).code === 0) {
+      const r = await gitRaw(repo.path, ['diff', `${commit}^1`, commit, '--no-color', '--no-ext-diff', '--no-renames'], 60_000);
+      if (r.code === 0) return { ok: true, branch: `${task.merged!.branch} @ ${commit.slice(0, 7)}`, base: `${commit.slice(0, 7)}^`, text: r.stdout };
+    }
+    return { ok: false, branch: null, reason: `the branch ${branch} is gone, so there is no change to show (it was merged, or never made)` };
+  }
   const headRef = local ? `refs/heads/${branch}` : `refs/remotes/origin/${branch}`;
   const originRef = `refs/remotes/origin/${repo.defaultBranch}`;
   const baseRef = repo.hasOrigin && (await gitRaw(repo.path, ['rev-parse', '--verify', '-q', originRef])).code === 0 ? originRef : `refs/heads/${repo.defaultBranch}`;

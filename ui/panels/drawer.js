@@ -1,6 +1,6 @@
 // @ts-check
 // The task panel (drawer), and the address bar state for views and tasks.
-import { repoTag } from '../components.js';
+import { repoTag, taskAction } from '../components.js';
 import { api } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
 import { makeConsole } from '../lib/console.js';
@@ -156,7 +156,8 @@ export function renderDrawer() {
   if (t.status === 'blocked' || t.status === 'cancelled') acts.push(h('button', { class: 'btn primary', onclick: () => act(`/api/tasks/${t.id}/retry`, {}, 'Queued again') }, 'Retry'));
   if (t.status === 'delivered' && !t.merged && last && (last.delivered === 'branch' || last.delivered === 'pr')) acts.push(h('button', { class: 'btn primary', title: 'Rebase on the newest default branch, run the checks again and merge', onclick: () => act(`/api/tasks/${t.id}/merge`, {}, 'Merging…') }, `Merge to ${base}`));
   if (t.merged && S.repos.find((r) => r.name === t.repo)?.deploy && !['pending', 'running'].includes(t.deploy?.state)) acts.push(h('button', { class: 'btn', onclick: () => act(`/api/tasks/${t.id}/deploy`, {}, 'Deploy queued') }, t.deploy ? 'Deploy again' : 'Deploy'));
-  const cancel = h('button', { class: 'btn danger', onclick: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') }, 'Cancel');
+  // Same path as the row's Cancel, so cancelling a queued task here can be undone from the notice too.
+  const cancel = h('button', { class: 'btn danger', onclick: () => taskAction(t, 'cancel', 'Cancelled') }, 'Cancel');
   const canCancel = ['inbox', 'queued', 'running', 'blocked'].includes(t.status);
   if (canCancel && t.status !== 'blocked') acts.push(cancel);
   if (S.hosted) acts.length = 0; // the read-only copy refuses every change, so offer none

@@ -10,6 +10,7 @@ import { fmtKB } from '../lib/format.js';
 import { loadView, startRoute } from '../lib/prefs.js';
 import { spinner } from '../lib/progress.js';
 import { watchTasks } from '../lib/task-notify.js';
+import { watchAway } from '../lib/away.js';
 import { openPalette } from './palette.js';
 import { ideStartBlank } from '../views/ide.js';
 import { ASK, askToggle } from '../panels/ask.js';
@@ -123,6 +124,7 @@ export function boot() {
     if (e.key === 'g') { location.hash = '#home'; setTimeout(() => $('#goal')?.focus(), 0); e.preventDefault(); }
   });
   const apply = (s) => { setS(s); watchTasks(s.tasks); render(); };
+  watchAway(() => S && render(true)); // a summary of what happened while the tab was hidden
   const loader = bootLoader();
   $('#cmd').hidden = true; // render() shows it again, for the pages that have it, once the state is in
   $('#view').replaceChildren(loader.el);

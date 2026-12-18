@@ -15,24 +15,41 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 2) Blank submit in the command box does nothing (`ui/shell/command.js:180`); New task accepts whitespace-only text (`ui/dialogs/new-task.js:17-22`).
 - [x] (iter 2) Queued rows repeat the whole engine-wait sentence (`ui/components.js:62`): short line, full text in the title, detail once in the Home banner.
 - [x] (iter 2) `POST /api/tasks` returns code `error` for an unknown repo or empty prompt, and accepts any engine (`src/routes/tasks.ts:83-91`).
-- [ ] SSE heartbeat re-sends the full ~96 KB state every 5 s with no change (`src/server.ts:154-157`); keep the stall check (`ui/shell/render.js:90`) working.
+- [-] (iter 3, deferred: machine CPU/memory numbers change every beat, so a no-change check saves nothing without splitting them out; localhost only) SSE heartbeat re-sends the full ~96 KB state every 5 s with no change (`src/server.ts:154-157`); keep the stall check (`ui/shell/render.js:90`) working.
 
 ## Open, medium
 - [x] (iter 2) Waiting banner showed on a project page with nothing queued there: now only when something is queued.
-- [ ] Cancel from the drawer has no Undo, unlike rows (`ui/panels/drawer.js:159`, `ui/components.js:99-113`).
-- [ ] Blocked task in the drawer: Cancel hidden in the menu (`ui/panels/drawer.js:161,169`).
+- [x] (iter 3) Cancel from the drawer has no Undo, unlike rows (`ui/panels/drawer.js:159`, `ui/components.js:99-113`).
+- [-] (iter 3, by design: "a blocked task has one main action" in components.js) Blocked task in the drawer: Cancel hidden in the menu (`ui/panels/drawer.js:161,169`).
 - [x] (iter 2) New task dialog loses the typed prompt on Esc or Cancel (`ui/lib/drafts.js:18`).
 - [ ] Saved prompts not offered in the New task dialog (`ui/dialogs/new-task.js`, `ui/lib/templates.js`).
-- [ ] Projects filter placeholder cropped (`ui/views/projects/table.js:383`).
+- [x] (iter 3) Projects filter placeholder cropped (`ui/views/projects/table.js:383`).
 - [ ] Ideas can only be vetoed, never started (`ui/views/ideas.js:107`, `src/routes/tasks.ts:171`).
-- [ ] Home: "since you last looked" summary for returning users (`ui/views/home.js`).
+- [x] (iter 3) Home: "since you last looked" summary for returning users (`ui/views/home.js`).
 - [ ] Phone tab bar has no Tasks entry (`ui/shell/tabbar.js:6`).
 - [ ] Carte empty state has no next step (`ui/views/carte.js:266`).
-- [ ] Settings attention dot is colour only, no accessible name (`ui/views/settings-frame.js:13`).
+- [x] (iter 3) Settings attention dot is colour only, no accessible name (`ui/views/settings-frame.js:13`).
 - [ ] Engine error summary cut at 160 chars loses the task title (`src/attempt.ts:158`).
 - [ ] Header and sidebar repaint on every SSE frame before the change check (`ui/shell/render.js:72-113`).
 - [ ] Server: history.json read twice and `summary()` computed twice per state frame (`src/server.ts:64,90-100`).
 - [ ] SSE clients have no backpressure (`src/server.ts:123,167`).
+
+## Iteration 4 (second audit round: secondary pages, 6 new personas)
+- [x] Setup "Skip for now" said "Setup finished" and then hid Setup from Settings (`ui/views/setup.js:219`, `ui/shell/nav.js:15`).
+- [x] Merged tasks showed "the branch is gone, no change to show" (`src/taskdiff.ts:100`): diff the merged commit instead.
+- [x] Ideas: paused scouts each said "waiting for the next pass" (`ui/views/ideas.js:27`).
+- [x] Ask AI: deleting a chat had no Undo (`ui/panels/ask.js:182`).
+- [x] Branches: refresh errors hidden once data is shown; "1 newest commits" (`ui/views/branches.js:82`).
+- [x] Activity/Branches/Computers/Home cards: clickable rows not reachable by keyboard; Activity filter not kept on reload; filter buttons without aria-pressed.
+- [x] French: 10 missing keys (models list, PR text drafting, diff states, project tag label).
+- [ ] Task panel does not move focus on open or restore it on close (`ui/panels/drawer.js`).
+- [ ] One-click "Pause project" for the night (switches exist one by one, `ui/views/project.js:14`).
+- [ ] Ask AI fallback: when the automatic "why is this blocked" answer fails, show the attempt's own reason (`ui/panels/task-chat.js`).
+- [ ] Peer task actions: button stays disabled after an error (`ui/views/peer-tasks.js`, `actOn`).
+- [ ] Providers on phone: 17 "add a provider" chips before any connected provider (`ui/views/providers.js:512`).
+- [ ] Engine error summary cut at 160 chars (`src/attempt.ts:158`).
+- [ ] Ask AI: Enter during a running answer does nothing silently (`ui/panels/ask.js:170`).
+- [ ] Global delivery mode (merge / PR / branch) has no UI; config.json only.
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
