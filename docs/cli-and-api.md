@@ -34,6 +34,7 @@ Run commands from the autobots folder with `node src/cli.ts <command>`, or throu
 | `escalate <id> [engine]` | Retry a blocked task with another engine (the best untried one when none is named). |
 | `pause`, `resume` | Stop starting new tasks, or start again. |
 | `ops-mcp` | Serve the command center as MCP tools on stdio, for Claude Code or another agent. |
+| `selftest [--keep]` | Start a throwaway, paused autobots on a free port, drive its API, stop it and check its saved state. Never touches your data. |
 | `--version`, `--help` | Print the version or the help. |
 
 Task ids can be shortened to any unique prefix. Commands other than `start`, `up`, `onboard`, `doctor`, `search`, `signin`, `mcp` and `agents` talk to the running server, so start it first (`status`, `queue` and `insights` fall back to the state on disk).
