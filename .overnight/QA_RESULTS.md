@@ -118,3 +118,7 @@
 - Providers at 390 px: empty "Save and test" → "Paste the key first."; key typed, page left and reopened → new input holds the key; save request aborted → "Cannot reach autobots. Check that it is still running, then try again."
 - Subscriptions Edit list (request held 1.2 s): button "Saving…" and disabled, second click and Enter send nothing (1 request), dialog closes after.
 - Not exercised live: the chart tip on a real touch device (logic follows pointerType).
+
+## Iteration 25
+- Subscriptions: 4 tile labels are buttons; "Used" opens its definition under the tile grid and stays open across rebuilds (1400 and 390 px screenshots).
+- Render cost per state frame measured (PERFORMANCE_AUDIT.md).

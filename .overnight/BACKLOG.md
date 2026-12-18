@@ -30,7 +30,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Carte empty state has no next step (`ui/views/carte.js:266`).
 - [x] (iter 3) Settings attention dot is colour only, no accessible name (`ui/views/settings-frame.js:13`).
 - [ ] Engine error summary cut at 160 chars loses the task title (`src/attempt.ts:158`).
-- [ ] Header and sidebar repaint on every SSE frame before the change check (`ui/shell/render.js:72-113`).
+- [-] (iter 25) Header and sidebar repaint on every SSE frame before the change check (`ui/shell/render.js:72-113`): measured under 10 ms of script per frame; not worth the risk (PERFORMANCE_AUDIT.md).
 - [ ] Server: history.json read twice and `summary()` computed twice per state frame (`src/server.ts:64,90-100`).
 - [ ] SSE clients have no backpressure (`src/server.ts:123,167`).
 
@@ -162,8 +162,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] "Send test email" explained why it is off only on hover: the reason is shown beside it.
 - [x] "needs GROQ_API_KEY in data/keys.json or env" under a provider: "Needs a key: paste it below." (the names stay in the hover text).
 - [x] Recent attempt rows on a provider were mouse-only: `pressable`.
-- [ ] Claude sign-in from a phone: the dialog says a page opens "on this computer" with no hint for a phone (copy).
-- [ ] More hover-only definitions on Subscriptions tiles (Used, Using, First runs out).
+- [x] (iter 25) Claude sign-in from a phone: the dialog now says the page opens "on the computer that runs autobots".
+- [x] (iter 25) Hover-only definitions on Subscriptions tiles (Used, Using, First runs out, All run out): open on tap below the tiles (`ui/lib/explain.js`, shared with Providers).
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.

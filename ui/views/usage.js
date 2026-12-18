@@ -6,6 +6,7 @@
 import { api } from '../lib/api.js';
 import { toast } from '../lib/dialog.js';
 import { $, h, ico, relabel, sv } from '../lib/dom.js';
+import { explainable } from '../lib/explain.js';
 import { when } from '../lib/format.js';
 import { S } from '../state.js';
 import { ACCOUNT_ICONS, addAccount } from './accounts.js';
@@ -61,8 +62,17 @@ function ring(f) {
       tick),
     h('div', { class: 'sub-ring-c' }, h('b', null, f.leftPercent == null ? '–' : pct(left)), h('span', null, 'left')));
 }
+/** The tiles in a grid, and the opened definitions under the whole grid: inside a tile they would stretch the row. */
+function statGrid(...tiles) {
+  const grid = h('div', { class: 'sub-stats' }, ...tiles);
+  const why = [...grid.querySelectorAll('.explain')];
+  for (const x of why) x.remove();
+  return [grid, ...why];
+}
 function stat(label, value, sub, cls = '', title = '') {
-  return h('div', { class: 'sub-stat', title: title || null }, h('span', { class: 'sub-stat-l' }, label), h('b', { class: cls }, value), sub ? h('span', { class: 'sub-stat-s' }, sub) : null);
+  // A definition opens on tap (a hover title never shows on a phone).
+  const [lab, why] = title ? explainable(`sub-stat:${label}`, label, title) : [label, null];
+  return h('div', { class: 'sub-stat' }, h('span', { class: 'sub-stat-l' }, lab), h('b', { class: cls }, value), sub ? h('span', { class: 'sub-stat-s' }, sub) : null, why);
 }
 /** One chip per provider when there is more than one: what is left of it, coloured by its own level. */
 function providerChips(v) {
@@ -90,7 +100,7 @@ function hero(v) {
         h('span', { class: 'muted sm' }, n ? (Math.max(n, f.expected || n) === 1 ? '1 subscription counted · this cycle' : `${n} of ${Math.max(n, f.expected || n)} subscriptions counted · this cycle`) : 'this cycle')),
       h('p', { class: 'sub-headline' }, f.headline),
       providerChips(v),
-      h('div', { class: 'sub-stats' },
+      statGrid(
         stat('Used', pct(f.usedPercent), f.pacePercent == null ? null : `even pace: ${pct(f.pacePercent)}`, f.pacePercent != null && f.usedPercent - f.pacePercent >= 10 ? 's-failed' : '', 'Average use of every subscription that reports a number, each over its own cycle (the week, or Cursor\'s month)'),
         stat('Using', f.ratePerHour == null ? '–' : `${perDay(f.ratePerHour)}/day`, 'of the total, est.', '', 'Combined rate: how much of all subscriptions together goes per day, at the current pace (an estimate)'),
         // With no reading there is no pace to project, so say so instead of a reassuring green "not soon".

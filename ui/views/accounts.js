@@ -138,7 +138,7 @@ export function addAccount(kind = 'claude') {
     } else {
       const go = h('button', { class: 'btn primary', type: 'submit' }, 'Sign in…');
       body = [
-        h('div', { class: 'meta' }, `A browser page opens on this computer. Sign in there; ${info.name} then shares only its usage numbers, and autobots keeps a refresh token in data/tokens.json. Add one account at a time.`),
+        h('div', { class: 'meta' }, `A sign-in page opens in a browser on the computer that runs autobots. Sign in there; ${info.name} then shares only its usage numbers, and autobots keeps a refresh token on that computer. Add one account at a time.`),
         err,
         h('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, close, go),
       ];
