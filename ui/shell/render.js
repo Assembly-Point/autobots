@@ -9,8 +9,10 @@ import { loadView, saveView } from '../lib/prefs.js';
 import { when } from '../lib/format.js';
 import { closeDrawer, drawerId, openTask, paintCrumbs, parseUrl, renderDrawer, setUrl } from '../panels/drawer.js';
 import { CMD } from './command.js';
-import { TABS, navTabs, setupHidden, tabIcon, view } from './nav.js';
+import { TABS, inSettings, view } from './nav.js';
+import { paintSidebar } from './sidebar.js';
 import { paintTabbar } from './tabbar.js';
+import { settingsFrame } from '../views/settings-frame.js';
 import { HOSTED_STALE_MS, S, isOpen, lastOkAt, live, lostAt, pageStart, task } from '../state.js';
 import { activityView, busyOps } from '../views/activity.js';
 import { branchesView, watchBranches } from '../views/branches.js';
@@ -72,20 +74,14 @@ export function render(force) {
   lastSig = sig;
   $('#cmd').hidden = (view.name !== 'home' && view.name !== 'project') || !!S.hosted; // the hosted copy cannot plan goals
   $('#app').classList.toggle('wide', view.name === 'projects'); // the Projects table needs the room
+  $('#app').classList.toggle('narrow', view.name === 'home' || view.name === 'project'); // a feed reads best in one column
   CMD.paint?.();
   restoreDrafts($('#cmd')); // the command box keeps its text across a reload
   // header
   const open = S.tasks.filter(isOpen).length;
   const blocked = S.tasks.filter((t) => t.status === 'blocked').length;
-  const okP = S.providers.filter((p) => p.health.status === 'ok').length;
-  const counts = { tasks: blocked || open, projects: (S.repos || []).length, ideas: S.ideas.filter((i) => !i.vetoed).length, providers: `${okP}/${S.providers.filter((p) => p.health.status !== 'no-key' && p.health.status !== 'disabled').length}`, computers: S.computers.filter((c) => c.online).length, activity: busyOps().length || '', usage: S.subscriptions?.fleet?.leftPercent != null ? `${Math.round(S.subscriptions.fleet.leftPercent)}%` : '', home: blocked || '', team: allAgents().length, onboarding: (S.onboarding?.steps || []).filter((s) => s.status === 'todo').length || '' };
-  // The finished Setup page lives under Settings, so Settings is the tab that lights up while it is open.
-  const navCur = view.name === 'project' ? 'projects' : view.name === 'onboarding' && setupHidden() ? 'settings' : view.name;
-  paintTabbar(counts);
-  $('#nav').replaceChildren(...navTabs().flatMap(([k, label]) => [
-    k === 'providers' ? h('div', { class: 'nav-sep', role: 'separator' }) : null,
-    h('a', { href: `#${k}`, 'aria-current': navCur === k ? 'page' : null }, tabIcon(k), label, counts[k] || counts[k] === 0 ? h('span', { class: `cnt${((k === 'home' || k === 'tasks') && blocked) || (k === 'usage' && ['slow-down', 'out'].includes(S.subscriptions?.fleet?.level)) ? ' attn' : ''}`, ...(k === 'usage' ? { title: 'Left across all subscriptions this cycle' } : k === 'providers' ? { title: 'Providers answering, out of those set up' } : {}) }, counts[k]) : null),
-  ]).filter(Boolean));
+  paintTabbar({ home: blocked || '', tasks: blocked || open });
+  paintSidebar();
   paintCrumbs();
   sizeHeader();
   const pause = $('#pause');
@@ -111,7 +107,7 @@ export function render(force) {
   else if (S.hosted) b.push(h('div', { class: `bn${stalled ? ' warn' : ''}` }, 'Read-only copy of ', h('b', null, S.computer.name), ', updated ', when(S.pushedAt), '. ', stalled ? 'Autobots may be off or not publishing. ' : '', 'Make changes from the dashboard on the computer itself.'));
   else if (stalled) b.push(h('div', { class: 'bn' }, 'The runner loop has not ticked for over 30 s. It may be stuck: check the terminal running autobots.'));
   if (live && !S.hosted && S.onboarding?.needs && view.name !== 'onboarding') b.push(h('div', { class: 'bn warn' }, 'Welcome to Autobots. A few things are left before it can work: ', h('a', { href: '#onboarding' }, 'finish setup'), '.'));
-  else if (live && !S.providers.some((p) => p.health.status !== 'no-key' && p.health.status !== 'disabled') && !S.engines.some((e) => e.ready)) b.push(h('div', { class: 'bn warn' }, 'No engine or AI provider is ready, so nothing can run. See the Providers tab.'));
+  else if (live && !S.providers.some((p) => p.health.status !== 'no-key' && p.health.status !== 'disabled') && !S.engines.some((e) => e.ready)) b.push(h('div', { class: 'bn warn' }, 'No engine or AI provider is ready, so nothing can run. ', h('a', { href: '#providers' }, 'Add a provider'), '.'));
   $('#banner').replaceChildren(...b);
   if (force) saveView(view, location.hash, scrollY); // a forced render follows a click: a filter, a project, a tab
   if (!changed || dragging) return; // a drag in progress re-renders when it ends
@@ -124,7 +120,7 @@ export function render(force) {
   const fe = document.activeElement?.closest?.('.proj-row') && /** @type {HTMLElement} */ (document.activeElement);
   const keep = fe && { name: /** @type {HTMLElement} */ (fe.closest('.proj-row')).dataset.name, title: fe.classList.contains('grip') ? null : fe.title };
   const selectedTask = ae.matches('.row[data-task][tabindex]') ? ae.dataset.task : null;
-  root.replaceChildren(VIEWS[view.name]());
+  root.replaceChildren(inSettings(view.name) ? settingsFrame(VIEWS[view.name]()) : VIEWS[view.name]());
   restoreDrafts(root);
   if (selectedTask) $(`.row[data-task="${CSS.escape(selectedTask)}"][tabindex]`, root)?.focus({ preventScroll: true });
   if (typing) {

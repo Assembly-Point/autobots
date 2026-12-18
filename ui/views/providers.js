@@ -447,55 +447,78 @@ function spendBar(p) {
     h('span', { class: 'muted sm spend-t' }, text));
 }
 
-export function providersView() {
-  const frag = h('div', null);
-  for (const e of S.pluginErrors) frag.append(h('div', { class: 'bn', style: 'border-radius:6px;margin-bottom:8px' }, `Plugin ${e.file} failed to load: ${e.message}`));
-  frag.append(providersOverview());
-  frag.append(improvementSection());
-  frag.append(accountsSection());
-  frag.append(h('h2', null, 'Engines'));
-  frag.append(h('div', { class: 'stack' }, S.engines.map(engineRow)));
-  const PSTATE = { ok: 'Working', error: 'Failing', 'no-key': 'No key', disabled: 'Disabled' };
-  const stateOf = (hl) => PSTATE[hl.status] || 'Not checked yet';
-  frag.append(h('h2', null, 'Model providers'));
-  frag.append(
-    h('div', { class: 'stack' }, S.providers.map((p) => {
-      const hl = p.health;
-      const key = `prov:${p.id}`;
-      // Clicks on controls inside the summary must not toggle the row.
-      const noToggle = (el) => h('span', { onclick: (e) => { e.stopPropagation(); if (e.target !== e.currentTarget) e.preventDefault(); } }, el);
-      const failing = hl.lastError && hl.status === 'error';
-      const d = h('details', { class: 'box prow', 'data-k': key, 'data-provider': p.id, 'data-pname': p.name, 'data-signup': p.signup || null, open: openKeys.has(key) },
-        h('summary', { class: 'box-h prow-h' },
-          ico('chev', 'chev'),
-          h('span', { class: `dot ${hl.status}`, style: 'margin:0' }),
-          ico(PROVIDER_ICONS[p.id] || 'plug'),
-          h('b', { class: 'prow-name' }, p.name),
-          p.source === 'plugin' ? h('span', { class: 'label' }, 'plugin') : null,
-          h('span', { class: `prow-state${failing ? ' s-failed' : ''}`, title: failing ? hl.lastError.message : null }, failing ? ERR_HEAD[hl.lastError.kind] || stateOf(hl) : stateOf(hl)),
-          h('span', { class: 'muted sm prow-model mono', title: 'Model in use' }, p.model || p.models?.[0] || ''),
-          h('span', { class: 'grow' }),
-          hl.latencyMs ? h('span', { class: 'muted sm mono' }, `${hl.latencyMs} ms`) : null,
-          hl.checkedAt ? h('span', { class: 'muted sm' }, 'checked ', when(hl.checkedAt)) : null,
-          noToggle(jobButton({ key: `probe:${p.id}`, label: 'Test now', cls: 'btn sm test-now', disabled: hl.status === 'no-key' || hl.status === 'disabled', expectMs: probeExpectMs(hl), run: () => testProvider(p) })),
-          spendBar(p),
-        ),
-        h('div', { class: 'prow-b' },
-          modelPicker(p),
-          providerBadge(hl),
-          hl.lastError ? prettyError(hl.lastError, hl.holdUntil) : null,
-          p.missing.length ? h('div', { class: 'meta' }, `needs ${p.missing.join(', ')} in data/keys.json or env`) : null,
-          p.missing.length && p.signup ? h('div', { style: 'margin-top:6px' }, h('a', { class: 'btn sm', href: p.signup, target: '_blank', rel: 'noopener noreferrer' }, ico('key'), ' Open API key page')) : null,
-          p.missing.length ? providerKeyForm(p) : null,
-          !p.missing.length && hl.lastError?.kind === 'auth' && p.vars?.length ? rejectedKeyBox(p) : null,
-          p.limits ? h('div', { class: 'meta' }, p.limits) : null,
-          hl.calls ? h('div', { class: 'meta' }, explainable(`pcalls:${p.id}`, `${hl.calls.toLocaleString()} calls since start`, `Calls this provider has handled since autobots started (not saved across restarts). ${hl.failures.toLocaleString()} of them failed, which is ${Math.round((100 * hl.failures) / hl.calls)}%.`)) : null,
-          providerStatsView(p.stats, p.id),
-        ),
-      );
-      d.addEventListener('toggle', () => (d.open ? openKeys.add(key) : openKeys.delete(key)));
-      return d;
-    })),
+const PSTATE = { ok: 'Working', error: 'Failing', 'no-key': 'No key', disabled: 'Disabled' };
+const stateOf = (hl) => PSTATE[hl.status] || 'Not checked yet';
+
+/** One connected provider as a collapsible row: state in the header, model, key, errors and stats inside. */
+function providerRow(p) {
+  const hl = p.health;
+  const key = `prov:${p.id}`;
+  // Clicks on controls inside the summary must not toggle the row.
+  const noToggle = (el) => h('span', { onclick: (e) => { e.stopPropagation(); if (e.target !== e.currentTarget) e.preventDefault(); } }, el);
+  const failing = hl.lastError && hl.status === 'error';
+  const d = h('details', { class: 'box prow', 'data-k': key, 'data-provider': p.id, 'data-pname': p.name, 'data-signup': p.signup || null, open: openKeys.has(key) },
+    h('summary', { class: 'box-h prow-h' },
+      ico('chev', 'chev'),
+      h('span', { class: `dot ${hl.status}`, style: 'margin:0' }),
+      ico(PROVIDER_ICONS[p.id] || 'plug'),
+      h('b', { class: 'prow-name' }, p.name),
+      p.source === 'plugin' ? h('span', { class: 'label' }, 'plugin') : null,
+      h('span', { class: `prow-state${failing ? ' s-failed' : ''}`, title: failing ? hl.lastError.message : null }, failing ? ERR_HEAD[hl.lastError.kind] || stateOf(hl) : stateOf(hl)),
+      h('span', { class: 'muted sm prow-model mono', title: 'Model in use' }, p.model || p.models?.[0] || ''),
+      h('span', { class: 'grow' }),
+      hl.latencyMs ? h('span', { class: 'muted sm mono' }, `${hl.latencyMs} ms`) : null,
+      hl.checkedAt ? h('span', { class: 'muted sm' }, 'checked ', when(hl.checkedAt)) : null,
+      noToggle(jobButton({ key: `probe:${p.id}`, label: 'Test now', cls: 'btn sm test-now', disabled: hl.status === 'no-key' || hl.status === 'disabled', expectMs: probeExpectMs(hl), run: () => testProvider(p) })),
+      spendBar(p),
+    ),
+    h('div', { class: 'prow-b' },
+      modelPicker(p),
+      providerBadge(hl),
+      hl.lastError ? prettyError(hl.lastError, hl.holdUntil) : null,
+      p.missing.length ? h('div', { class: 'meta' }, `needs ${p.missing.join(', ')} in data/keys.json or env`) : null,
+      p.missing.length && p.signup ? h('div', { style: 'margin-top:6px' }, h('a', { class: 'btn sm', href: p.signup, target: '_blank', rel: 'noopener noreferrer' }, ico('key'), ' Open API key page')) : null,
+      p.missing.length ? providerKeyForm(p) : null,
+      !p.missing.length && hl.lastError?.kind === 'auth' && p.vars?.length ? rejectedKeyBox(p) : null,
+      p.limits ? h('div', { class: 'meta' }, p.limits) : null,
+      hl.calls ? h('div', { class: 'meta' }, explainable(`pcalls:${p.id}`, `${hl.calls.toLocaleString()} calls since start`, `Calls this provider has handled since autobots started (not saved across restarts). ${hl.failures.toLocaleString()} of them failed, which is ${Math.round((100 * hl.failures) / hl.calls)}%.`)) : null,
+      providerStatsView(p.stats, p.id),
+    ),
   );
+  d.addEventListener('toggle', () => (d.open ? openKeys.add(key) : openKeys.delete(key)));
+  return d;
+}
+
+/** Which provider the "Add a provider" card has open for a key. */
+let adding = '';
+/** Providers with no key yet: pick one, open its key page, paste the key. The server tests it on save. */
+function addProviderCard() {
+  const todo = S.providers.filter((p) => p.health.status === 'no-key');
+  if (!todo.length || S.hosted) return null;
+  const pick = todo.find((p) => p.id === adding);
+  return h('div', { class: 'box add-prov' },
+    h('div', { class: 'box-h' }, h('b', null, 'Add a provider'), h('span', { class: 'muted sm' }, 'Pick one, paste its key. Free tiers work too.')),
+    h('div', { class: 'add-grid', role: 'group', 'aria-label': 'Providers you can add' }, todo.map((p) =>
+      h('button', { type: 'button', class: 'add-chip', 'aria-pressed': pick === p ? 'true' : 'false', onclick: () => { adding = adding === p.id ? '' : p.id; render(true); } }, ico(PROVIDER_ICONS[p.id] || 'plug', '', 16), p.name))),
+    pick ? h('div', { class: 'add-form' },
+      pick.signup ? h('a', { class: 'btn sm', href: pick.signup, target: '_blank', rel: 'noopener noreferrer' }, ico('key', '', 14), `Get a ${pick.name} key`) : null,
+      pick.limits ? h('div', { class: 'meta' }, pick.limits) : null,
+      providerKeyForm(pick)) : null);
+}
+
+export function providersView() {
+  const frag = h('div', { class: 'set-page' }, h('h2', null, 'Providers'));
+  for (const e of S.pluginErrors) frag.append(h('div', { class: 'bn', style: 'border-radius:6px;margin-bottom:8px' }, `Plugin ${e.file} failed to load: ${e.message}`));
+  frag.append(addProviderCard());
+  const connected = S.providers.filter((p) => p.health.status !== 'no-key');
+  frag.append(h('h3', null, 'Connected', h('span', { class: 'cnt' }, connected.length)));
+  frag.append(connected.length ? h('div', { class: 'stack' }, connected.map(providerRow)) : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'No provider connected yet. Add one above.')));
+  frag.append(h('h3', null, 'Engines'), h('div', { class: 'stack' }, S.engines.map(engineRow)));
+  frag.append(accountsSection());
+  const stats = h('details', { class: 'box', 'data-k': 'prov-stats', open: openKeys.has('prov-stats') },
+    h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('b', null, 'Reliability and usage'), h('span', { class: 'muted sm' }, 'charts, savings and how to improve them')),
+    h('div', { class: 'prow-b' }, providersOverview(), improvementSection()));
+  stats.addEventListener('toggle', () => (stats.open ? openKeys.add('prov-stats') : openKeys.delete('prov-stats')));
+  frag.append(stats);
   return frag;
 }
