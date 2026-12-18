@@ -25,7 +25,7 @@ completed: 2026-12-01T04:06:12Z
 
 ## Next steps (maintainer)
 1. Decide whether `handoffs/` should be committed (internal notes, mention the deploy flow) or gitignored.
-2. Git history contains the author email alderoberge@gmail.com in commit metadata; accept, or rewrite history before going public.
+2. Git history contains the author email in commit metadata; accept, or rewrite history before going public.
 3. Commit or stash the IDE-view WIP, run `npm run check`, then flip visibility; enable private vulnerability reporting (SECURITY.md links to it), Discussions if wanted, branch protection.
 4. Consider github-self-hosted-runner-tools (private) staying private; start-runner.bat is useless to others.
 
