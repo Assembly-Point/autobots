@@ -312,6 +312,12 @@ describe('autobots server', () => {
       assert.match(body.error.message, /description/);
     });
 
+    it('rejects a description over the cap with its own code', async () => {
+      const r = await post(h.url, '/api/tasks', { repo: 'demo', prompt: 'x'.repeat(20001) });
+      assert.equal(r.status, 400);
+      assert.equal((await r.json()).error.code, 'too_long');
+    });
+
     it('rejects an unknown engine instead of queueing a task that can never run', async () => {
       const before = (await getState(h.url)).tasks.length;
       const r = await post(h.url, '/api/tasks', { repo: 'demo', prompt: 'add a header', engine: 'nope' });

@@ -9,6 +9,9 @@ import { taskDiff } from '../taskdiff.ts';
 import { oneLine, which } from '../util.ts';
 import type { ServerCtx } from './context.ts';
 
+// Longest task description accepted; the dialog's textarea uses the same number (ui/dialogs/new-task.js).
+const MAX_PROMPT = 20000;
+
 // Tasks, goals, ideas and the inbox.
 /** Tasks whose pull request is being opened right now (push + gh pr create take seconds). */
 const openingPr = new Set<string>();
@@ -95,6 +98,8 @@ export function taskRoutes(s: ServerCtx): Route[] {
         // User mistakes get their own codes, so a client can tell them from a server fault (they all came back as "error").
         if (!r.repos.some((x) => x.name === String(b.repo ?? ''))) throw new HttpError(400, 'unknown_repo', `unknown repo "${String(b.repo ?? '')}"`);
         if (!String(b.prompt ?? '').trim()) throw new HttpError(400, 'empty_prompt', 'the task needs a description');
+        // Same cap as the dialog's textarea (ui/dialogs/new-task.js MAX_PROMPT): a pasted log is not a task.
+        if (String(b.prompt ?? '').length > MAX_PROMPT) throw new HttpError(400, 'too_long', `the description is longer than ${MAX_PROMPT} characters`);
         if (b.engine && !r.engines.has(String(b.engine))) throw new HttpError(400, 'unknown_engine', `unknown engine "${String(b.engine)}"`);
         // `inbox` waits for your approval; an `insight:` key (autobots insights --propose) is never proposed twice.
         const key = typeof b.key === 'string' && /^insight:/.test(b.key) ? b.key.slice(0, 200) : undefined;
