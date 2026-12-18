@@ -5,6 +5,7 @@ import { toast } from '../lib/dialog.js';
 import { $, h } from '../lib/dom.js';
 import { tr } from '../lib/i18n.js';
 import { S } from '../state.js';
+import { templates } from '../lib/templates.js';
 
 // ───────── dialog: new task ─────────
 // What you typed survives Esc, Cancel and a reload: closing the dialog by accident should not cost a long prompt.
@@ -54,7 +55,18 @@ export function newTask(repo, computer, prompt) {
     }
   };
   const submit = h('button', { class: 'btn primary', type: 'submit', title: 'Ctrl+Enter' }, 'Queue task');
-  d.replaceChildren(h('form', { onsubmit: go }, h('b', { style: 'font-size:16px' }, computer ? `New task on ${computer.name}` : 'New task'), h('label', null, 'Repository', sel), h('label', null, 'What should be done', ta), h('label', null, 'Priority', pr), h('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'), submit)));
+  // Saved prompts from the command box, offered here too. Picking one over typed text can be undone; the Undo sits in
+  // the dialog because a toast under a modal dialog cannot be clicked.
+  const saved = templates();
+  const undo = h('span', { class: 'meta', role: 'status', style: 'margin:0' });
+  const set = (v) => { ta.value = v; keep(v); ta.setCustomValidity(''); ta.focus(); };
+  const tpl = saved.length ? h('select', { 'aria-label': 'Saved prompts', onchange: () => {
+    const was = ta.value;
+    if (tpl.value) set(saved[Number(tpl.value)]);
+    tpl.value = '';
+    undo.replaceChildren(...(was.trim() && was.trim() !== ta.value.trim() ? [tr('Replaced what you typed'), ' ', h('button', { type: 'button', class: 'btn sm', onclick: () => (set(was), undo.replaceChildren()) }, 'Undo')] : []));
+  } }, h('option', { value: '' }, 'Saved prompts'), saved.map((x, i) => h('option', { value: String(i), 'data-notr': true, title: x }, x.length > 60 ? x.slice(0, 60) + '…' : x))) : null;
+  d.replaceChildren(h('form', { onsubmit: go }, h('b', { style: 'font-size:16px' }, computer ? `New task on ${computer.name}` : 'New task'), h('label', null, 'Repository', sel), h('label', null, 'What should be done', ta), tpl ? h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, tpl, undo) : null, h('label', null, 'Priority', pr), h('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'), submit)));
   ta.addEventListener('keydown', (e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && go(e));
   d.showModal();
   ta.focus();

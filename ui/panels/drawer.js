@@ -15,6 +15,7 @@ import { S, STATUS, askLine, engineName, task, taskBadge } from '../state.js';
 import { branchChip } from '../views/team.js';
 import { diffBody, diffMeta, prTextBox } from '../views/task-diff.js';
 import { newTask } from '../dialogs/new-task.js';
+import { splitHash, tasksQuery } from '../lib/listurl.js';
 
 // ───────── drawer ─────────
 export let drawerId = null;
@@ -23,15 +24,25 @@ let logEl = null;
 // The address names the open view and, while a task drawer is open, that task: #tasks/<id>.
 // Opening or closing the drawer adds a history entry, so Back undoes it; reopening the link restores both.
 // A project page keeps its project in the address too: #project/<name>[/<task id>].
-export function setUrl(name, id) {
+// The Tasks list adds its filters after "?" (see ui/lib/listurl.js).
+function urlFor(name, id) {
   const at = name === 'project' && view.project ? `project/${encodeURIComponent(view.project)}` : name;
-  const want = `#${at}${id ? '/' + encodeURIComponent(id) : ''}`;
+  return `#${at}${id ? '/' + encodeURIComponent(id) : ''}${name === 'tasks' ? tasksQuery(view) : ''}`;
+}
+export function setUrl(name, id) {
+  const want = urlFor(name, id);
   if (location.hash !== want) history.pushState(null, '', want);
 }
+/** A filter change rewrites the address in place: Back should leave the page, not step through every keystroke. */
+export function syncUrl() {
+  const want = urlFor(view.name, drawerId);
+  if (location.hash !== want) history.replaceState(null, '', want);
+}
 export function parseUrl() {
-  const [n, ...rest] = location.hash.slice(1).split('/');
-  if (n === 'project') return rest[0] ? { name: n, project: decodeURIComponent(rest[0]), id: rest[1] ? decodeURIComponent(rest.slice(1).join('/')) : null } : { name: 'projects', id: null };
-  return { name: VIEWS[n === 'stats' ? 'activity' : n] ? (n === 'stats' ? 'activity' : n) : n ? 'notfound' : 'home', id: rest.length ? decodeURIComponent(rest.join('/')) : null };
+  const { path, query } = splitHash(location.hash);
+  const [n, ...rest] = path.split('/');
+  if (n === 'project') return rest[0] ? { name: n, project: decodeURIComponent(rest[0]), id: rest[1] ? decodeURIComponent(rest.slice(1).join('/')) : null, query } : { name: 'projects', id: null, query };
+  return { name: VIEWS[n === 'stats' ? 'activity' : n] ? (n === 'stats' ? 'activity' : n) : n ? 'notfound' : 'home', id: rest.length ? decodeURIComponent(rest.join('/')) : null, query };
 }
 /** The breadcrumb trail in the header, like GitHub's "owner / repo": autobots / Projects / <project> / <task>. The last crumb is the page you are on. */
 export function paintCrumbs() {

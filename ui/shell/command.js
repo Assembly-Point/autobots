@@ -42,13 +42,19 @@ export function buildCmd() {
     const text = ta.value.trim();
     tplWrap.hidden = !list.length && !text;
     tpl.replaceChildren(h('option', { value: '' }, 'Saved prompts'),
-      ...list.map((x, i) => h('option', { value: String(i), 'data-notr': true }, x.length > 60 ? x.slice(0, 60) + '…' : x)),
+      ...list.map((x, i) => h('option', { value: String(i), 'data-notr': true, title: x }, x.length > 60 ? x.slice(0, 60) + '…' : x)),
       ...(text && !list.includes(text) ? [h('option', { value: 'save' }, 'Save this prompt')] : []));
     tpl.value = '';
   };
   tpl.onchange = () => {
     if (tpl.value === 'save') (addTemplate(ta.value), toast('Prompt saved'));
-    else if (tpl.value) (ta.value = templates()[Number(tpl.value)] || '', ta.dispatchEvent(new Event('input', { bubbles: true })), ta.focus());
+    else if (tpl.value) {
+      // Picking a saved prompt over something typed must not lose the typed text.
+      const was = ta.value;
+      const set = (v) => (ta.value = v, ta.dispatchEvent(new Event('input', { bubbles: true })), ta.focus());
+      set(templates()[Number(tpl.value)] || '');
+      if (was.trim() && was.trim() !== ta.value.trim()) toast('Replaced what you typed', false, { label: 'Undo', icon: 'undo', run: () => set(was) });
+    }
     paintTpl();
   };
   const fit = () => ((ta.style.height = 'auto'), (ta.style.height = Math.min(180, ta.scrollHeight) + 'px'));

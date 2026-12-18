@@ -1590,7 +1590,8 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .side { padding: 12px 10px 16px; }
 .nav { min-height: calc(100vh - var(--hdr-h) - 28px); }
 .sb-new { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; min-height: 34px; margin-bottom: 6px; border-radius: var(--r-lg); font-weight: var(--fw-med); }
-.sb-new kbd { margin-left: auto; font: inherit; font-size: var(--fs-xs); color: var(--muted); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0 5px; }
+.nav .sb-go { color: var(--muted); }
+.sb-go kbd, .sb-new kbd { margin-left: auto; font: inherit; font-size: var(--fs-xs); color: var(--muted); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0 5px; }
 .sb-h { display: flex; align-items: center; justify-content: space-between; padding: 16px 8px 4px 12px; font-size: var(--fs-xs); font-weight: var(--fw-semi); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .nav .sb-h a { min-height: 0; padding: 0 4px; font-size: var(--fs-xs); text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 400; display: inline; }
 .nav .sb-h a:hover { color: var(--fg); background: none; text-decoration: underline; }
