@@ -76,7 +76,8 @@ function povModel() {
 
 /** How long a chart column is: "day", "hour", "5 minutes"... The charts zoom in while there is little history. */
 const stepName = (ms) => {
-  const [n, unit] = ms >= 86400000 ? [ms / 86400000, 'day'] : ms >= 3600000 ? [ms / 3600000, 'hour'] : ms >= 60000 ? [ms / 60000, 'minute'] : [ms / 1000, 'second'];
+  // The largest unit that divides evenly: 105 minutes, not "1.75 hours".
+  const [n, unit] = ms % 86400000 === 0 ? [ms / 86400000, 'day'] : ms % 3600000 === 0 ? [ms / 3600000, 'hour'] : ms % 60000 === 0 ? [ms / 60000, 'minute'] : [Math.round(ms / 1000), 'second'];
   return n === 1 ? unit : `${n} ${unit}s`;
 };
 /** Label for column i: a UTC date for day columns, otherwise local time, with the date once the span passes midnight. */

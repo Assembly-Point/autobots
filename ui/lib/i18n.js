@@ -46,8 +46,11 @@ function compile(cat) {
     if (!v) continue;
     if (!/\{\d+\}/.test(k)) { exact[k] = v; if (v !== k) outputs.add(v); continue; }
     const re = new RegExp('^' + k.split(/\{\d+\}/).map(esc).join('([\\s\\S]*?)') + '$');
-    // A key whose fixed text is a word or two ("{0} of {1}", "on {0}") matches far more than it was written for.
-    patterns.push({ re, out: v, weak: (k.replace(/\{\d+\}/g, '').match(/\p{L}/gu) || []).length < 6 });
+    // A key whose fixed text is short ("{0} of {1}", "on {0}") or a single word ("{0} project{1}", "{0} {1} for {2}")
+    // matches far more than it was written for: it would turn "planned for this project." into "planned for this projet.".
+    const fixed = k.replace(/\{\d+\}/g, ' ');
+    const weak = (fixed.match(/\p{L}/gu) || []).length < 6 || (fixed.match(/\p{L}+/gu) || []).length < 2;
+    patterns.push({ re, out: v, weak });
   }
   // Patterns with real words in them first, then longer (more specific) ones first.
   patterns.sort((a, b) => Number(a.weak) - Number(b.weak) || b.re.source.length - a.re.source.length);
@@ -61,6 +64,8 @@ function compile(cat) {
  */
 function valueLike(c) {
   if (!c || tr(c) !== c) return true;
+  // A list of names ("Claude Code, Bionic, Built-in agent") is a value when each item is.
+  if (c.includes(', ')) return c.split(', ').every(valueLike);
   if (c.split(/\s+/).length > 3) return false;
   return !/(^|\s)\p{Ll}{2,}\s+\p{Ll}{2,}(\s|$)/u.test(c);
 }
@@ -73,6 +78,13 @@ export function tr(s) {
   const core = m[2];
   let out = exact[core];
   if (out === undefined && outputs.has(core)) return s;
+  // A known sentence shown with a full stop added ("…become tasks" + ".") keeps its translation.
+  if (out === undefined && core.endsWith('.') && exact[core.slice(0, -1)] !== undefined) out = exact[core.slice(0, -1)].replace(/[^.!?…]$/, (c) => c + '.');
+  // A tooltip of several lines ("Project: x\nno origin\nClick to…") is translated line by line.
+  if (out === undefined && core.includes('\n')) {
+    const lines = core.split('\n').map((l) => tr(l));
+    if (lines.join('\n') !== core) out = lines.join('\n');
+  }
   if (out === undefined) {
     for (const p of patterns) {
       const g = p.re.exec(core);
@@ -104,12 +116,16 @@ function walk(root) {
     if (!skipped(root)) { const v = root.nodeValue || ''; const o = tr(v); if (o !== v) root.nodeValue = o; }
     return;
   }
-  if (root.nodeType !== 1 || SKIP.has(/** @type {Element} */ (root).tagName) || skipped(root)) return;
+  if (root.nodeType !== 1) return;
   const el = /** @type {Element} */ (root);
+  // A text box's own words are yours and stay as typed, but its label and placeholder are ours.
+  const box = el.tagName === 'TEXTAREA' && !el.parentElement?.closest('[data-notr]');
+  if (!box && (SKIP.has(el.tagName) || skipped(el))) return;
   for (const a of ATTRS) {
     const v = el.getAttribute(a);
     if (v) { const o = tr(v); if (o !== v) el.setAttribute(a, o); }
   }
+  if (box) return;
   for (const c of el.childNodes) walk(c);
 }
 

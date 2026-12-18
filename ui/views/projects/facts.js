@@ -27,8 +27,8 @@ export function factCell(r, key, label, c) {
   const badgeKids = [mark, c.label];
   const tip = c.tip;
   const badge = c.url
-    ? h('a', { class: `tb t-${c.tone}`, href: c.url, target: '_blank', rel: 'noopener', title: tip, 'aria-label': `${label} for ${r.name}: ${c.label}. ${c.tip}` }, badgeKids)
-    : h('span', { class: `tb t-${c.tone}`, title: tip, tabindex: '0', 'aria-label': `${label} for ${r.name}: ${c.label}. ${c.tip}` }, badgeKids);
+    ? h('a', { class: `tb t-${c.tone}`, href: c.url, target: '_blank', rel: 'noopener', title: tip, 'aria-label': `${label} for ${r.name}: ${c.label}` }, badgeKids)
+    : h('span', { class: `tb t-${c.tone}`, title: tip, tabindex: '0', 'aria-label': `${label} for ${r.name}: ${c.label}` }, badgeKids);
   const det = c.detail || c.at ? h('div', { class: `f-det${key === 'ci' && c.tone === 'bad' ? ' err' : ''}`, title: c.detail || null }, c.detail ? h('span', { class: 'f-txt' }, c.detail) : null, c.detail && c.at ? h('span', { class: 'f-sep', 'aria-hidden': 'true' }, '·') : null, c.at ? when(c.at) : null) : null;
   return h('div', { class: 'fact', 'data-col': key }, h('span', { class: 'cell-lab', 'aria-hidden': 'true' }, label), h('div', { class: 'f-top' }, badge), det);
 }
