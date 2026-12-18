@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Providers: the list is called "Your providers" and its count says how many answer right now (was "Connected" while none could be reached).
+  fr: Fournisseurs : la liste s’appelle « Vos fournisseurs » et son compteur indique combien répondent en ce moment (elle disait « Connectés » alors qu’aucun ne répondait).
 - An open page no longer redraws itself every few seconds while nothing on it changed, so lists keep your place and the browser does less work.
   fr: Une page ouverte ne se redessine plus toutes les quelques secondes quand rien n’y a changé : les listes gardent votre position et le navigateur travaille moins.
 - When no model answers (a stopped local model server), the Home box says so instead of "the model could not prepare it".

@@ -335,3 +335,6 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Attempts per task are not capped (low; capping changes the task history).
 - [-] Rejected: module timers in a hidden tab (browsers throttle them already).
 - [ ] state.json rewritten with fsync up to ~6 times a second while busy (medium).
+
+## Iteration 70
+- [x] Providers: "Connected 3" while all three rows said "Can't reach the server" (seen in my own screenshot): heading "Your providers", count "answering/listed".

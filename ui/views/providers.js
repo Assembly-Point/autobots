@@ -525,8 +525,11 @@ export function providersView() {
   // (the built-in local servers count as connected even when nothing answers on them).
   const working = connected.some((p) => p.health.status === 'ok');
   if (!working) frag.append(addProviderCard());
-  frag.append(h('h3', null, 'Connected', h('span', { class: 'cnt' }, connected.length)));
-  // The local servers are listed here without a key: say what they need, or "Connected" reads as working.
+  // "Connected" read as working while every row said it could not reach its server, so the heading names the list
+  // and the count says how many answer.
+  const okCount = connected.filter((p) => p.health.status === 'ok').length;
+  frag.append(h('h3', null, 'Your providers', h('span', { class: 'cnt', title: 'Answering now, out of all listed' }, `${okCount}/${connected.length}`)));
+  // The local servers are listed here without a key: say what they need.
   if (!working && !S.hosted && connected.some((p) => p.local)) frag.append(h('p', { class: 'muted sm' }, 'Ollama and LM Studio need no key: start one on this computer, then press Test now on its row.'));
   frag.append(connected.length ? h('div', { class: 'stack' }, connected.map(providerRow)) : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'No provider connected yet. Add one above.')));
   if (working) {

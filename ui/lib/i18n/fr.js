@@ -2021,6 +2021,8 @@ export default {
  "Providers you can add": "Fournisseurs à ajouter",
  "Get a {0} key": "Obtenir une clé {0}",
  "Connected": "Connectés",
+ "Your providers": "Vos fournisseurs",
+ "Answering now, out of all listed": "Répondent maintenant, sur le total",
  "No provider connected yet. Add one above.": "Aucun fournisseur connecté. Ajoutez-en un ci-dessus.",
  "Reliability and usage": "Fiabilité et utilisation",
  "charts, savings and how to improve them": "graphiques, économies et pistes d’amélioration",

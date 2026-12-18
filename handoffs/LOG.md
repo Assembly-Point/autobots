@@ -16,3 +16,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-18 claude: files test made `.GIT` with a plain mkdir, which fails on Windows where it is the `.git` folder just made (`test/files.test.ts`).
 - 2026-12-18 claude: Setup shows no Remove on the only project folder instead of a disabled button whose reason was hover-only (ui/views/setup.js, i18n).
 - 2026-12-18 claude: state frame reads the machine summary once instead of twice (src/server.ts).
+- 2026-12-18 claude: Providers list heading says "Your providers" with an answering/listed count (ui/views/providers.js, i18n, CHANGELOG).
