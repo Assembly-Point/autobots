@@ -31,7 +31,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 3) Settings attention dot is colour only, no accessible name (`ui/views/settings-frame.js:13`).
 - [x] (iter 5) Engine error summary cut at 160 chars loses the task title (`src/attempt.ts:158`).
 - [-] (iter 25) Header and sidebar repaint on every SSE frame before the change check (`ui/shell/render.js:72-113`): measured under 10 ms of script per frame; not worth the risk (PERFORMANCE_AUDIT.md).
-- [ ] Server: history.json read twice and `summary()` computed twice per state frame (`src/server.ts:64,90-100`).
+- [x] (iter 69: history is read once now; summary() once per frame) Server: history.json read twice and `summary()` computed twice per state frame (`src/server.ts:64,90-100`).
 - [ ] SSE clients have no backpressure (`src/server.ts:123,167`).
 
 ## Iteration 4 (second audit round: secondary pages, 6 new personas)

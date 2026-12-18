@@ -59,11 +59,13 @@ function makeView(r: Runner, summary: () => Summary, peers: Peers) {
   return () => {
     const t0 = now();
     const tasks = store.state.tasks;
+    // One reading per frame: summary() walks the machine stats, and both cards below show the same one.
+    const self = summary();
     return {
       now: t0,
       /** Where autobots runs from, so the connection help can show the exact command that starts it again. */
       launch: { dir: PROJECT_ROOT, os: process.platform },
-      computer: { ...summary(), waiting: r.queueStatus(), scouting: store.state.scouting, concurrency: cfg.concurrency, ci: r.ciGh, scanAt: r.lastScanAt, home: undefined },
+      computer: { ...self, waiting: r.queueStatus(), scouting: store.state.scouting, concurrency: cfg.concurrency, ci: r.ciGh, scanAt: r.lastScanAt, home: undefined },
       stats: deliveryStats(tasks, t0),
       tasks: tasks.map(trimTask),
       /** Tasks that look alive but are not moving (the watchdog's stalled and long-queued findings), by id. */
@@ -104,7 +106,7 @@ function makeView(r: Runner, summary: () => Summary, peers: Peers) {
       /** Every operation in flight right now (nested ones follow their parent), and the last ones that finished. */
       ops: r.ops.list(),
       opsDone: r.ops.recent(),
-      computers: [{ name: cfg.name, self: true, online: true, seenAt: t0, data: summary() }, ...peers.list()],
+      computers: [{ name: cfg.name, self: true, online: true, seenAt: t0, data: self }, ...peers.list()],
       /** Computers heard on the network that could not be added by themselves (still announcing in the last minute). */
       nearby: peers.nearbyList(t0),
       /** Whether this computer announces itself and looks for others; false says why in `why`. */

@@ -15,3 +15,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-18 claude: selftest waited a fixed 1.5 s on Windows for the state write; now waits for the file to show the cancel (src/selftest.ts).
 - 2026-12-18 claude: files test made `.GIT` with a plain mkdir, which fails on Windows where it is the `.git` folder just made (`test/files.test.ts`).
 - 2026-12-18 claude: Setup shows no Remove on the only project folder instead of a disabled button whose reason was hover-only (ui/views/setup.js, i18n).
+- 2026-12-18 claude: state frame reads the machine summary once instead of twice (src/server.ts).
