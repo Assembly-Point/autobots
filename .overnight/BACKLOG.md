@@ -75,7 +75,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Tasks filter jumped the caret to the end on every key (`ui/views/tasks.js:53`).
 - [x] Single-key shortcuts (c, a, g) fired behind an open dialog (`ui/shell/boot.js:104`).
 - [ ] Bulk select on the Tasks tab (exists only for blocked tasks on Home); medium risk, move `PICK` into a shared module.
-- [ ] Saved prompts: choosing one overwrites typed text with no undo (`ui/shell/command.js:51`); not offered in New task.
+- [x] (iter 9) Saved prompts: choosing one overwrote typed text with no undo (`ui/shell/command.js:51`); now Undo, and offered in New task too (Undo inside the dialog: a toast under a modal cannot be clicked).
+- [ ] Toasts with an action are unclickable while any modal dialog is open (top layer); seen with New task. Check other dialogs that toast an Undo.
 - [x] (iter 9) Tasks filter, project and search not in the URL (AGENTS.md rule): `#tasks?f=&repo=&q=`, rewritten in place (`ui/lib/listurl.js`).
 - [x] (iter 9) Ctrl+K not shown anywhere in the UI: sidebar "Go to… Ctrl K" opens the palette.
 - [ ] Task-detail dialog (row click) is not in the URL; the drawer is.

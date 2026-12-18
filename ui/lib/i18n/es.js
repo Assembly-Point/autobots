@@ -556,6 +556,7 @@ export default {
  "Approved 1 task": "1 tarea aprobada",
  "Approved {0} tasks": "{0} tareas aprobadas",
  "Go to…": "Ir a…",
+ "Replaced what you typed": "Se reemplazó lo que escribiste",
  "Open Providers": "Abrir proveedores",
  "Open Setup": "Abrir configuración inicial",
  "Open billing page": "Abrir la página de facturación",

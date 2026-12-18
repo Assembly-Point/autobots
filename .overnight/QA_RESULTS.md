@@ -48,3 +48,4 @@
 - `test/listurl.test.ts` 3/3, `test/ui-prefs.test.ts` 6/6.
 - Playwright `qa13.mjs`/`qa14.mjs`: Blocked gives `#tasks?f=blocked`; typing "dark" gives `#tasks?f=blocked&q=dark` with no new history entries, and Back returns to `#home`; `#tasks/<id>?f=blocked&q=dark` opens the drawer and closing keeps the filters; a fresh browser on `#tasks?f=done&repo=notes-api` selects Done and notes-api; `#home`, `#project/demo-web`, `#projects`, `#settings`, `#nope` unchanged; 0 page errors.
 - `qa15.mjs`: sidebar "Go to… Ctrl K" looked at in light and dark; a click opens the palette.
+- `qa16.mjs` (1400 and 390 px): New task with typed text, pick a saved prompt: text replaced, "Replaced what you typed  Undo" in the dialog, Undo restores it. Same on the Home command box with the toast Undo. 0 page errors. Found on the way: a toast's button cannot be clicked under an open modal dialog (backlog).
