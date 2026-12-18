@@ -682,7 +682,7 @@ body.ask-on .drawer:not(.on) { visibility: hidden; } /* slid off its right edge,
 .th-btn { all: unset; cursor: pointer; font: inherit; color: inherit; }
 .th-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pills { display: inline-flex; gap: 4px; }
-.pill { display: inline-block; padding: 1px 8px; border-radius: var(--r-pill); font-size: var(--fs-xs); line-height: 18px; background: var(--subtle); color: var(--muted); border: 1px solid var(--border); text-decoration: none; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; border-radius: var(--r-pill); font-size: var(--fs-xs); line-height: 18px; background: var(--subtle); color: var(--muted); border: 1px solid var(--border); text-decoration: none; }
 .pill.ok { color: var(--success); border-color: currentColor; background: transparent; }
 .pill.warn { color: var(--attn); border-color: currentColor; background: transparent; }
 .pill.bad { color: var(--danger); border-color: currentColor; background: transparent; }
@@ -989,6 +989,8 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
   .phone-only { display: block; margin-bottom: 24px; }
   .side, .sidebtn { display: none; }
   .hdr-in { flex-wrap: nowrap; }
+  /* The header is tight on a phone: the status word is enough, so the dot goes and Ask AI stays on one line. */
+  #live::before { display: none; }
   #theme { display: none; }
   .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: color-mix(in srgb, var(--subtle) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--border); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
   .tabbar > a, .tabbar > button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 4px; color: var(--muted); font-size: var(--fs-xs); font-weight: 500; background: none; border: 0; cursor: pointer; position: relative; border-radius: var(--r-xl); min-height: 50px; }
@@ -1629,9 +1631,9 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .set-page .box + .box { margin-top: 12px; }
 @media (max-width: 860px) {
   .set { grid-template-columns: 1fr; gap: 12px; }
-  .set-nav { position: static; flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 4px; scrollbar-width: none; }
+  .set-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; padding-bottom: 4px; }
   .set-nav h2 { display: none; }
-  .set-nav a { flex: none; white-space: nowrap; border: 1px solid var(--border-m); border-radius: var(--r-pill); }
+  .set-nav a { flex: none; border: 1px solid var(--border-m); border-radius: var(--r-pill); }
 }
 
 .add-prov { margin-bottom: 8px; }
