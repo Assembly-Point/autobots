@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Statistics: tap a day on a chart, or use the arrow keys, to read that day's numbers under it (they were only in a hover tooltip).
+  fr: Statistiques : touchez un jour sur un graphique, ou utilisez les flèches, pour lire ses chiffres juste en dessous (ils n’étaient que dans une infobulle au survol).
 - On a phone, a section heading's note sits on its own line, so titles and their buttons no longer squeeze into narrow columns. AI accounts shows Refresh only once there is an account.
   fr: Sur téléphone, la note d’un titre de section passe sur sa propre ligne : les titres et leurs boutons ne sont plus tassés en colonnes étroites. Comptes IA n’affiche Actualiser qu’une fois un compte présent.
 - Statistics on a phone: charts keep readable labels and scroll sideways, and the Engines table scrolls instead of cutting off its last column.

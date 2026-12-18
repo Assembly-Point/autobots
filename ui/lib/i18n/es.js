@@ -2024,6 +2024,7 @@ export default {
  "Connected": "Conectados",
  "Engines table": "Tabla de motores",
  "Quality chart": "Gráfico de calidad",
+ "Arrow keys step through the days": "Las flechas recorren los días",
  "Tokens chart": "Gráfico de tokens",
  "Your providers": "Tus proveedores",
  "Answering now, out of all listed": "Responden ahora, del total",

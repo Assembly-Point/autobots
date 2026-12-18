@@ -2023,6 +2023,7 @@ export default {
  "Connected": "Connectés",
  "Engines table": "Tableau des moteurs",
  "Quality chart": "Graphique de qualité",
+ "Arrow keys step through the days": "Les flèches passent d’un jour à l’autre",
  "Tokens chart": "Graphique des jetons",
  "Your providers": "Vos fournisseurs",
  "Answering now, out of all listed": "Répondent maintenant, sur le total",
