@@ -29,6 +29,7 @@ import { ExecutionQueue } from './command/queue.ts';
 import { queueRunnerOn, takeNextJob } from './queue-intake.ts';
 import { join } from 'node:path';
 import { budgetFor, buildSpendReport, nextMonthUtc, readLimits } from './spend.ts';
+import { LIMIT_HITS, clearLimit, limitHit } from './limithits.ts';
 
 /** Shown on a queued task while its project has "Run tasks" off. */
 export const PROJECT_PAUSED = 'waiting: this project is paused';
@@ -562,6 +563,7 @@ export class Runner {
       delete x.recovery;
       delete x.retryAt;
       delete x.note;
+      clearLimit(x); // a person asked again: earlier limit hits no longer count
     });
     void this.tick();
   }
@@ -588,7 +590,7 @@ export class Runner {
     if (!this.engines.has(engine)) throw new Error(`unknown engine "${engine}"`);
     this.set(t, (x) => {
       x.engine = engine;
-      delete x.limitHits;
+      clearLimit(x);
     });
   }
   private set(t: Task, f: (t: Task) => void) {
@@ -1005,9 +1007,21 @@ export class Runner {
       const a = t.attempts.at(-1)!;
       delete t.phase;
       const counted = () => t.attempts.length - (t.epoch ?? 0);
-      if (r.limitUntil && !r.loginNeeded && (t.limitHits = (t.limitHits ?? 0) + 1) > 6) {
-        delete r.limitUntil; // a task that keeps hitting "limits" is the problem, not the engine
-        r.reason = `${r.reason ?? `${engine.name} failed`}, and it has stopped ${t.limitHits} times in a row`;
+      if (r.limitUntil && !r.loginNeeded) {
+        // A real usage cap stops every task on the engine, so only hits while the engine works for others count
+        // against this task (src/limithits.ts): a night-long cap no longer blocks the first task in line.
+        const hit = limitHit(t, st.engineWorkedAt?.[engine.name], now());
+        const { block, ...track } = hit;
+        Object.assign(t, track);
+        if (block) {
+          delete r.limitUntil; // a task that keeps hitting "limits" is the problem, not the engine
+          const why = hit.limitHits > LIMIT_HITS ? `it has stopped ${t.limitHits} times in a row` : 'it has kept hitting a limit for over a day';
+          r.reason = `${r.reason ?? `${engine.name} failed`}, and ${why}`;
+        }
+      } else if (r.outcome !== 'interrupted') {
+        // The engine answered without a limit: it works, and this task's run of hits (if any) is over.
+        (st.engineWorkedAt ??= {})[engine.name] = now();
+        clearLimit(t);
       }
       if (r.outcome === 'interrupted' || r.limitUntil) {
         t.attempts.pop(); // does not count against the task

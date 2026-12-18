@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Usage limits: when an engine runs out of quota for the night, the task first in line now waits with the others instead of being blocked after a few hours as if it were broken. A task is only blocked for limits when the engine keeps working for other tasks, or after a full day.
+  fr: Limites d’utilisation : quand un moteur épuise son quota pour la nuit, la tâche en tête de file attend maintenant avec les autres au lieu d’être bloquée après quelques heures comme si elle était défectueuse. Une tâche n’est bloquée pour des limites que si le moteur continue de fonctionner pour d’autres tâches, ou après une journée entière.
 - Task lists: a delivered task that has screenshots says so on its row ("2 screenshots"), so the quickest work to review stands out.
   fr: Listes de tâches : une tâche livrée qui a des captures d’écran l’indique sur sa ligne (« 2 captures d’écran »), pour repérer d’un coup d’œil le travail le plus rapide à vérifier.
 - Task panel: a merged task has Undo this change in its ⋯ menu. It opens a new task already asking an agent to revert that commit safely, so you can check the request before it is queued.

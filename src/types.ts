@@ -127,6 +127,9 @@ export interface Task {
   /** Set once the one extra recovery attempt for failing checks was granted in the current round. */
   recovery?: boolean;
   limitHits?: number;
+  /** When the current run of limit hits started, and when the last one happened (src/limithits.ts). */
+  limitSince?: number;
+  limitAt?: number;
   goal?: string;
   ideaId?: string;
   /** Screenshot file names under data/evidence, captured from the finished change. */
@@ -206,6 +209,8 @@ export interface State {
   seen: Record<string, number>;
   engineHold: Record<string, { until: number; reason: string }>;
   engineFails: Record<string, number>;
+  /** Last time each engine finished an attempt without hitting a limit: proof it is not out of quota. */
+  engineWorkedAt?: Record<string, number>;
   /**
    * Project names in the priority order you set by hand, top first. Unset or empty = A to Z.
    * Higher projects are scheduled first among tasks of the same priority, and scouted first.

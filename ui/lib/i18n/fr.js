@@ -804,6 +804,7 @@ export default {
  "screenshot": "capture d’écran",
  "{0} screenshots": "{0} captures d’écran",
  "Open the task to see it": "Ouvrez la tâche pour la voir",
+ "{0}, and it has kept hitting a limit for over a day": "{0}, et elle atteint une limite depuis plus d’une journée",
  "Result screenshot": "Capture d’écran du résultat",
  "Resume": "Reprendre",
  "Resume all work": "Reprendre tout le travail",
