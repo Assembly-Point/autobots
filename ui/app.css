@@ -1365,6 +1365,7 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .pick-all { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; color: var(--muted); font-weight: 600; }
 .pick-bar.on .pick-all { color: var(--fg); }
 .pick-n { font-variant-numeric: tabular-nums; }
+.pick-n .linkish { margin-left: 10px; color: var(--accent); font-weight: 400; }
 .pick-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
 .pick-acts .btn.sm { padding: 2px 8px; }
 .pick-hint { font-weight: 400; }

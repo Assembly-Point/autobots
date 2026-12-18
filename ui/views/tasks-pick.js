@@ -50,12 +50,14 @@ async function act(op, list) {
 /**
  * The rows of a Queued or Blocked list with tick boxes, and a bar above them. Shift-click ticks a range.
  * @param {any[]} shown the rows on screen, in order @param {string} f the filter
+ * @param {any[]} [every] every task the filter matches, when more than the rows on screen
  */
-export function pickRows(shown, f) {
+export function pickRows(shown, f, every = shown) {
   if (PICK.filter !== f) (PICK.ids.clear(), (PICK.last = ''), (PICK.filter = f));
   const ids = shown.map((t) => t.id);
-  for (const id of PICK.ids) if (!ids.includes(id)) PICK.ids.delete(id); // started, finished or filtered out since
-  const picked = () => shown.filter((t) => PICK.ids.has(t.id));
+  const allIds = every.map((t) => t.id);
+  for (const id of PICK.ids) if (!allIds.includes(id)) PICK.ids.delete(id); // started, finished or filtered out since
+  const picked = () => every.filter((t) => PICK.ids.has(t.id));
   const toggle = (/** @type {string} */ id) => (/** @type {MouseEvent} */ e) => {
     const on = !PICK.ids.has(id);
     const range = e.shiftKey && PICK.last && PICK.last !== id && ids.includes(PICK.last) ? ids.slice(Math.min(ids.indexOf(PICK.last), ids.indexOf(id)), Math.max(ids.indexOf(PICK.last), ids.indexOf(id)) + 1) : [id];
@@ -73,9 +75,12 @@ export function pickRows(shown, f) {
   function paint() {
     const n = PICK.ids.size;
     rows.forEach((r, i) => { const on = PICK.ids.has(ids[i]); r.classList.toggle('picked', on); const b = r.querySelector('.row-pick input'); if (b) /** @type {HTMLInputElement} */ (b).checked = on; });
-    all.checked = n > 0 && n === ids.length;
-    all.indeterminate = n > 0 && n < ids.length;
-    allLabel.textContent = n ? `${n} of ${ids.length} selected` : 'Select all';
+    const onScreen = ids.filter((x) => PICK.ids.has(x)).length;
+    all.checked = n > 0 && onScreen === ids.length;
+    all.indeterminate = n > 0 && onScreen < ids.length;
+    // The list shows the first rows only: say how many match in all, and offer to take every one of them.
+    allLabel.replaceChildren(...[n ? `${n} of ${allIds.length} selected` : 'Select all',
+      n && onScreen === ids.length && n < allIds.length ? h('button', { type: 'button', class: 'linkish sm', onclick: (/** @type {MouseEvent} */ e) => { e.preventDefault(); e.stopPropagation(); allIds.forEach((x) => PICK.ids.add(x)); paint(); } }, `Select all ${allIds.length}`) : null].filter(Boolean));
     bar.classList.toggle('on', n > 0);
     const dis = PICK.busy || null;
     acts.replaceChildren(...(n

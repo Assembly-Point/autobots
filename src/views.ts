@@ -112,7 +112,9 @@ export function scoutsOf(sc: ScoutLive): Pick<Summary, 'scouts'> {
 }
 
 /** How many tasks were delivered after `since`. */
-export const deliveredSince = (tasks: readonly Task[], since: number) => tasks.filter((t) => t.status === 'delivered' && t.updated > since).length;
+/** Delivered, but its merge failed: the work is on a branch, not in the default branch. Not counted as delivered anywhere. */
+export const mergeFailedTask = (t: Task) => t.status === 'delivered' && !t.merged && /^Merge failed/.test(t.note || '');
+export const deliveredSince = (tasks: readonly Task[], since: number) => tasks.filter((t) => t.status === 'delivered' && !mergeFailedTask(t) && t.updated > since).length;
 
 export interface SummaryInput {
   name: string;

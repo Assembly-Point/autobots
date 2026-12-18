@@ -3,6 +3,7 @@ import { appendFileSync, closeSync, existsSync, fstatSync, fsyncSync, mkdirSync,
 import { join } from 'node:path';
 import { backfill, rollStat } from './providerhistory.ts';
 import type { Activity, ProviderStat, State, Task } from './types.ts';
+import { mergeFailedTask } from './views.ts';
 
 /** Max request-log entries kept per provider. */
 export const STATS_CAP = 500;
@@ -44,7 +45,7 @@ export function summarizeStats(log: ProviderStat[] = [], now = Date.now(), bucke
 const empty = (): State => ({ v: 1, tasks: [], goals: [], ideas: [], paused: false, scouting: false, scoutedAt: {}, seen: {}, engineHold: {}, engineFails: {} });
 const KEEP_CLOSED = 300;
 /** Same test as `mergeFailed` in ui/state.js. */
-export const mergeFailedTask = (t: Task) => t.status === 'delivered' && !t.merged && /^Merge failed/.test(t.note || '');
+export { mergeFailedTask };
 
 /** The one place state lives: an in-memory object, saved atomically and debounced. */
 export class Store extends EventEmitter {

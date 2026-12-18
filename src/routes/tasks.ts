@@ -32,7 +32,8 @@ export function taskRoutes(s: ServerCtx): Route[] {
         if (url.searchParams.get('full') === '1') {
           const { id, repo, title, prompt, status, attempts, updated, note, merged } = t;
           const task = { id, repo, title, prompt, status, attempts, updated, note, merged, retryable: r.retryable(t) };
-          const logs = (attempts.length ? attempts.map((a) => a.n) : [n]).map((attempt) => ({ attempt, text: readLog(attempt) }));
+          // The newest 200 kB of each attempt: enough to read, and a runaway log cannot make every poll megabytes.
+          const logs = (attempts.length ? attempts.map((a) => a.n) : [n]).map((attempt) => ({ attempt, text: readLog(attempt).slice(-200_000) }));
           return json(res, 200, { task, logs });
         }
         json(res, 200, { attempt: n, text: readLog(n).slice(-30_000) });
