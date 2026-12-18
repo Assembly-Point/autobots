@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { stageChanges } from '../src/attempt.ts';
 import { CodeIndex, chunkText, words } from '../src/codeindex.ts';
 import { localTools } from '../src/tools.ts';
+import { removeTemp } from './teardown.ts';
 
 const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@l', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@l' } }).trim();
 
@@ -138,25 +139,19 @@ test('the MCP server speaks the protocol over stdio and answers a search', async
     const bad = await ask(4, 'tools/call', { name: 'read_repo_file', arguments: { repo: 'zzz', path: 'x' } });
     assert.equal(bad.result.isError, true);
   } finally {
-    // Windows keeps index.db locked until the server process has really exited, so wait for that before cleaning up.
-    // Closing stdin lets the server finish its pending work and close the index itself; kill only if it hangs.
+    // Shut the server down the way an engine does, by closing stdin, and wait for it to exit. Killing it instead left its
+    // background indexer's git children running inside the repo (Windows does not kill grandchildren), and a folder that
+    // is some process's working directory cannot be deleted there (EBUSY). Kill only if it ignores the close.
     if (child.exitCode === null && child.signalCode === null) {
       const exited = new Promise((r) => child.once('exit', r));
       child.stdin.end();
-      const timer = setTimeout(() => child.kill(), 5000);
+      const slow = setTimeout(() => child.kill(), 15_000);
       await exited;
-      clearTimeout(timer);
+      clearTimeout(slow);
     }
-    // Windows can hold a folder for a while after its last process exits (antivirus, the search indexer), so retry,
-    // and leave a still-locked temp folder behind on Windows rather than fail a test whose checks all passed.
-    const retry = { recursive: true, force: true, maxRetries: 10, retryDelay: 200 };
-    for (const d of [parent, home]) {
-      try {
-        rmSync(d, retry);
-      } catch (e) {
-        if (process.platform !== 'win32' || (e as NodeJS.ErrnoException).code !== 'EBUSY') throw e;
-      }
-    }
+    // rmSync's own maxRetries does not retry EBUSY on a nested folder, so use the helper that retries the whole delete.
+    removeTemp(parent);
+    removeTemp(home);
   }
 });
 
