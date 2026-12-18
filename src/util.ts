@@ -14,7 +14,10 @@ export const hash = (s: string) => createHash('sha1').update(s).digest('hex').sl
 export const tail = (s: string, n: number) => (s.length > n ? '…' + s.slice(-n) : s);
 export const oneLine = (s: string, n = 120) => {
   const t = s.replace(/\s+/g, ' ').trim();
-  return t.length > n ? t.slice(0, n - 1) + '…' : t;
+  if (t.length <= n) return t;
+  // Never cut an emoji (a UTF-16 pair) in half: a lone surrogate shows as a broken glyph.
+  const cut = /[\uD800-\uDBFF]/.test(t[n - 2] ?? '') ? n - 2 : n - 1;
+  return t.slice(0, cut) + '…';
 };
 
 /** `~` and `~/x` (or `~\\x`) as the home folder, the way a shell reads them; other paths are returned as they are. */

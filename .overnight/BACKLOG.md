@@ -216,6 +216,16 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Ideas: no approve step before a picked idea becomes a task (needs a new endpoint and a decision on autoQueue: Alex's call).
 - [ ] Branches: raw git error text on a failed read (low).
 
+## Iteration 35 (thirteenth audit round, Haiku: Settings and onboarding, creating a task)
+- [x] Esc while the New task request was out, then a resubmit from the kept draft, queued the task twice: in-flight flag at module level, text read-only while out (seen: 1 request for 2 submits).
+- [x] Ctrl+Enter skipped the disabled button with no project; server refusals showed English server text: plain translated reasons by code, the project list refreshes on `unknown_repo`.
+- [x] No cap on a task description (a pasted log reached a raw 413): 20,000 characters, `too_long` (test).
+- [x] "Edit as a new task" overwrote the kept draft silently: Undo gives it back.
+- [x] Task titles could end on half an emoji (test).
+- [x] Settings import: a non-settings file showed a JSON parser error; a second import doubled saved prompts; counts of 0 were reported as applied then ignored at restart (test).
+- [x] Settings About stayed on its skeleton when /api/health failed: error with Try again.
+- [-] Skipping setup clears the Settings dot while Setup stays listed: that is what "Skip for now" means.
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

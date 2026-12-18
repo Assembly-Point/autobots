@@ -7,6 +7,8 @@ import { saveConfigKeys } from './config.ts';
 
 type Check = (v: unknown) => boolean;
 const num: Check = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+// The config reader (src/config.ts) falls back to the default under 1 for these, so an import must not report them as applied.
+const count: Check = (v) => num(v) && (v as number) >= 1;
 const bool: Check = (v) => typeof v === 'boolean';
 const strings: Check = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
 const nums = (v: unknown, keys: string[], flags: string[] = []) =>
@@ -14,12 +16,12 @@ const nums = (v: unknown, keys: string[], flags: string[] = []) =>
 
 const SAFE: Record<string, Check> = {
   deliver: (v) => v === 'merge' || v === 'pr' || v === 'branch',
-  concurrency: num,
-  perRepo: num,
-  planners: num,
-  maxAttempts: num,
-  engineTimeoutMinutes: num,
-  verifyTimeoutMinutes: num,
+  concurrency: count,
+  perRepo: count,
+  planners: count,
+  maxAttempts: count,
+  engineTimeoutMinutes: count,
+  verifyTimeoutMinutes: count,
   retryBlockedMin: num,
   autoqueue: bool,
   ci: bool,

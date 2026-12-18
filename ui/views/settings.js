@@ -44,9 +44,20 @@ async function importAll(input) {
   const picked = input.files?.[0];
   if (!picked) return;
   try {
-    const file = JSON.parse(await picked.text());
+    let file;
+    // A parser message ("Unexpected token…") tells nobody what went wrong: the file is simply not one of ours.
+    try { file = JSON.parse(await picked.text()); } catch { file = null; }
+    if (!file || typeof file !== 'object' || Array.isArray(file) || !('config' in file || 'templates' in file || 'theme' in file)) {
+      toast('That is not an autobots settings file. Pick the .json file that Export settings saved.', true);
+      input.value = '';
+      return;
+    }
     const r = file.config ? await api('/api/settings/import', { settings: file.config }) : { applied: [], ignored: [] };
-    if (Array.isArray(file.templates)) setTemplates([...templates(), ...file.templates.filter((x) => typeof x === 'string')]);
+    // Importing the same file twice must not list each saved prompt twice.
+    if (Array.isArray(file.templates)) {
+      const have = new Set(templates());
+      setTemplates([...have, ...new Set(file.templates.filter((x) => typeof x === 'string' && x.trim() && !have.has(x)))]);
+    }
     if (THEMES.some((x) => x.id === file.theme)) applyTheme(file.theme);
     const skipped = r.ignored?.length ? `${r.ignored.slice(0, 5).join(', ')}${r.ignored.length > 5 ? '…' : ''}` : '';
     if (skipped) toast(r.applied.length ? `Settings imported. Restart autobots to apply them. Skipped ${r.ignored.length} unknown settings: ${skipped}.` : `No settings imported. Skipped ${r.ignored.length} unknown settings: ${skipped}.`, !r.applied.length);
@@ -80,12 +91,16 @@ function displaySection() {
 /** @type {{ version: string, commit: string, builtAt: string, startedAt: string } | null} */
 let about = null;
 let aboutAsked = false;
+let aboutFailed = false;
 /** Version and build stamp of the running server (GET /api/health), read once when Settings first opens. */
 function aboutSection() {
   if (!aboutAsked) {
     aboutAsked = true;
-    api('/api/health').then((i) => { about = i; if (view.name === 'settings') render(true); }, () => { aboutAsked = false; });
+    aboutFailed = false;
+    api('/api/health').then((i) => { about = i; if (view.name === 'settings') render(true); }, () => { aboutFailed = true; if (view.name === 'settings') render(true); });
   }
+  if (!about && aboutFailed) return [h('h3', null, 'About'), h('div', { class: 'box empty' }, h('span', { class: 's-failed' }, 'Could not read the version.'), ' ',
+    h('button', { type: 'button', class: 'btn sm', onclick: () => { aboutAsked = false; render(true); } }, 'Try again'))];
   if (!about) return [h('h3', null, 'About'), skeleton('list', { label: 'Reading the version…', count: 4, boxed: true })];
   const repo = 'https://github.com/AldeRoberge/autobots';
   const rows = [
