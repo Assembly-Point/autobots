@@ -79,7 +79,7 @@ export function render(force) {
   if (!S) return;
   launchInfo(); // remember where autobots runs from, for the connection help
   // The IDE tab keeps its own chat state, so runner updates must not rebuild it.
-  const sig = view.name === 'ide' ? 'ide' : sigOf(S, view.name + (view.filter || '') + (view.q || '') + '|' + (view.repo || '') + '|' + (view.name === 'project' ? view.project : ''));
+  const sig = view.name === 'ide' ? 'ide' : sigOf(S, view.name + (view.filter || '') + (view.q || '') + '|' + (view.repo || '') + '|' + (view.name === 'project' ? view.project : ''), view.name);
   const changed = force || sig !== lastSig;
   lastSig = sig;
   $('#cmd').hidden = (view.name !== 'home' && view.name !== 'project') || !!S.hosted; // the hosted copy cannot plan goals

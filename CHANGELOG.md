@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- An open page no longer redraws itself every few seconds while nothing on it changed, so lists keep your place and the browser does less work.
+  fr: Une page ouverte ne se redessine plus toutes les quelques secondes quand rien n’y a changé : les listes gardent votre position et le navigateur travaille moins.
 - When no model answers (a stopped local model server), the Home box says so instead of "the model could not prepare it".
   fr: Quand aucun modèle ne répond (un serveur de modèles local arrêté), la boîte d’accueil le dit au lieu de « le modèle n’a pas pu la préparer ».
 - With only a local model (Ollama or LM Studio), Setup and Ask AI no longer call a stopped server ready, and say to start it; Providers explains that local servers need no key.
