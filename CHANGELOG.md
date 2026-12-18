@@ -4,6 +4,8 @@
   fr: Avec seulement un modèle local (Ollama ou LM Studio), la Configuration et Demander à l’IA ne disent plus qu’un serveur arrêté est prêt, et indiquent de le démarrer; Fournisseurs explique que les serveurs locaux n’ont pas besoin de clé.
 - A task or goal sent twice by accident (double click, two tabs) is created only once.
   fr: Une tâche ou un objectif envoyé deux fois par accident (double clic, deux onglets) n’est créé qu’une seule fois.
+- The headings and hints of the account, usage, connection and new-task dialogs follow the text size in Settings > Display too.
+  fr: Les titres et les indications des dialogues de comptes, d’usage, de connexion et de nouvelle tâche suivent aussi la taille du texte dans Réglages > Affichage.
 - Ask AI and the project picker no longer show the word "null" when there is nothing to list yet.
   fr: Ask AI et le choix de projet n’affichent plus le mot « null » quand il n’y a rien à afficher.
 - On a phone, the Projects page shows one "Projects" heading instead of two.

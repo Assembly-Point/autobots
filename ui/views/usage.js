@@ -352,7 +352,7 @@ function editList() {
       toast('Subscription list saved');
     } catch (x) { err.textContent = x.message; } finally { done(); }
   } },
-  h('b', { style: 'font-size:16px' }, 'Your AI subscriptions'),
+  h('b', { style: 'font-size:var(--fs-lg)' }, 'Your AI subscriptions'),
   h('div', { class: 'meta' }, 'List every account you pay for, one email address per line, under its service.'),
   h('div', { class: 'meta' }, 'An account you list but have not connected shows as missing, so it never silently drops out of the totals. Connected accounts you leave out are still shown.'),
   PROVIDERS.map((p) => h('label', null, h('span', null, ACCOUNT_ICONS[p] ? [ico(ACCOUNT_ICONS[p], '', 14), ' '] : '', NAME[p],
@@ -396,7 +396,7 @@ function editEmail() {
       toast('Email settings saved');
     } catch (x) { err.textContent = x.message; } finally { done(); }
   } },
-  h('b', { style: 'font-size:16px' }, 'Usage emails'),
+  h('b', { style: 'font-size:var(--fs-lg)' }, 'Usage emails'),
   check(f.enabled, 'Send usage emails'),
   lab('Send to', f.to, 'One address. Usage emails never go anywhere else.'),
   lab('Warn when all subscriptions together pass (%)', f.thresholds, 'Each one is sent once, and again only after use drops back below it.'),
