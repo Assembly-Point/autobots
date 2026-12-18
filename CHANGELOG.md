@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Double-clicking Cancel on a task row no longer cancels the next task too (the row moves away after the first click, so the second click landed on its neighbour). Double clicks on Pause and Approve all send one request.
+  fr: Un double-clic sur Annuler dans une rangée de tâche n’annule plus aussi la tâche suivante (la rangée disparaît au premier clic, et le second tombait sur sa voisine). Un double-clic sur Pause ou Tout approuver n’envoie qu’une demande.
 - A picked idea now shows what became of its task: queued with its place in line ("next in line", "#3 in line"), running, merged, blocked or cancelled, instead of always "Picked".
   fr: Une idée retenue montre maintenant ce qu’il est advenu de sa tâche : en file avec sa place (« prochaine », « nº 3 dans la file »), en cours, fusionnée, bloquée ou annulée, au lieu de toujours « Choisie ».
 - Pressing / now works on every page: it focuses the page's own search box, or opens Tasks with its filter ready to type.

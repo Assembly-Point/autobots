@@ -129,8 +129,19 @@ async function requeue(t, tries = 8) {
     toast(e.message, true);
   }
 }
+// A row leaves its list the moment its action is clicked, so the second click of a double-click would land on the
+// next row's button and act on another task. Ignore it, and any row click right after one, and a task already in flight.
+const ROW = { at: 0, busy: /** @type {Set<string>} */ (new Set()) };
 function rowActions(t) {
-  const btn = (label, cls, path, ok) => h('button', { class: `btn sm ${cls}`, type: 'button', onclick: async (e) => { e.stopPropagation(); e.currentTarget.disabled = true; e.currentTarget.setAttribute('aria-busy', 'true'); await taskAction(t, path, ok); } }, label);
+  const btn = (label, cls, path, ok) => h('button', { class: `btn sm ${cls}`, type: 'button', onclick: async (e) => {
+    e.stopPropagation();
+    if (e.detail > 1 || Date.now() - ROW.at < 600 || ROW.busy.has(t.id)) return;
+    ROW.at = Date.now();
+    ROW.busy.add(t.id);
+    e.currentTarget.disabled = true;
+    e.currentTarget.setAttribute('aria-busy', 'true');
+    try { await taskAction(t, path, ok); } finally { ROW.busy.delete(t.id); }
+  } }, label);
   const out = [];
   if (S?.hosted) return [copyBtn(() => t.id)]; // the read-only copy refuses every change
   if (t.status === 'inbox') out.push(btn('Approve', 'primary', 'approve', 'Approved'));

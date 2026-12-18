@@ -404,3 +404,12 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 92) "/" focuses the page search, or opens Tasks with the filter focused.
 - [ ] LOW: Tasks search rebuilds the whole view per keystroke (40 ms median at 1500 tasks, under budget).
 - Measured: render(true) at 1500 tasks: home 6.7 ms, tasks 40 ms, done 26.5 ms, activity 12.9 ms, projects 6.2 ms. No cropping found.
+
+## Iteration 94 (Haiku adversarial QA: offline, failing stream, failing or hanging writes, double clicks; writes faked in the browser)
+- [x] HIGH: double click on a row Cancel cancelled two tasks (row moved, second click hit the neighbour). Fixed; Pause and Approve all deduped too.
+- [ ] MEDIUM-HIGH: /api/events failing while /api/state works flaps between "Lost connection" and "Reconnected" every ~10 s (ui/dialogs/connection.js retryConnection marks live on a state fetch).
+- [ ] MEDIUM: malformed JSON on the first /api/state leaves the loader at 95% forever (api() turns a parse error into {}; listen() only on success).
+- [ ] MEDIUM: Projects status failure leaves "..." in every cell; malformed reply shows no message.
+- [ ] MEDIUM: hanging writes (Pause, row Cancel) show no progress for 10 s.
+- [ ] LOW: a 401 swaps the app for the token form with no reason given.
+- Verified OK: 20 s offline on Home and Tasks shows the lost screen in ~3 s and recovers without a reload.

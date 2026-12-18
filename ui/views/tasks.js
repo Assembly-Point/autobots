@@ -15,11 +15,14 @@ import { syncUrl } from '../panels/drawer.js';
 import { pickRows, pickable } from './tasks-pick.js';
 
 /** Approves what the list shows: one project when the list is narrowed to it, and says how many. */
+let approving = false; // a double click sent the approval twice
 async function approveAll(repo) {
+  if (approving) return;
+  approving = true;
   try {
     const { approved } = await api('/api/inbox/approve', repo ? { repo } : {});
     toast(approved === 1 ? 'Approved 1 task' : `Approved ${approved} tasks`);
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(e.message, true); } finally { approving = false; }
 }
 
 // Empty-state text per filter: say what the list is for and what to do next.

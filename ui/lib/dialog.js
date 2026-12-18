@@ -148,5 +148,14 @@ export function toast(msg, err = false, action) {
   t.addEventListener('focusin', arm);
   arm();
 }
+// The same request while one is still out (a double click on Pause) joins it instead of sending it twice.
+/** @type {Map<string, Promise<unknown>>} */
+const inFlight = new Map();
 /** POST and report: a toast with `okMsg` on success, the error otherwise. @type {(p: string, body?: unknown, okMsg?: string) => Promise<unknown>} */
-export const act = (p, body, okMsg) => api(p, body ?? {}).then(() => okMsg && toast(okMsg)).catch((e) => toast(e.message, true));
+export const act =(p, body, okMsg) => {
+  const key = `${p} ${JSON.stringify(body ?? {})}`;
+  if (inFlight.has(key)) return inFlight.get(key);
+  const run = api(p, body ?? {}).then(() => okMsg && toast(okMsg)).catch((e) => toast(e.message, true)).finally(() => inFlight.delete(key));
+  inFlight.set(key, run);
+  return run;
+};
