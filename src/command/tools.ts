@@ -83,6 +83,13 @@ export function commandTools(base: CommandContext): LocalTool[] {
       run: call((a) => ['build', str(a.name)]),
     },
     {
+      name: 'command_insights',
+      description: 'Recurring problems found from the queue and build history: repeated failures, stalled agents, slow builds, with what to change.',
+      props: {},
+      required: [],
+      run: call(() => ['insights']),
+    },
+    {
       name: 'builds_recent',
       description: 'The latest build results, pass or fail.',
       props: { n: { type: 'number', description: 'How many results, 1 to 1000 (default 10)' } },
