@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A "Retrying" task can be moved to another engine from its menu ("Retry with…"), without cancelling it first.
+  fr: Une tâche en « Nouvel essai » peut passer à un autre moteur depuis son menu (« Réessayer avec… »), sans l’annuler d’abord.
 - A queued task whose engine keeps failing now says "Retrying" in amber instead of a calm green "Queued", and its details show why. The details no longer show a stray "null" under the status.
   fr: Une tâche en file dont le moteur échoue sans cesse affiche maintenant « Nouvel essai » en ambre plutôt qu’un « En file d’attente » vert rassurant, et ses détails disent pourquoi. Les détails n’affichent plus de « null » égaré sous le statut.
 - Statistics: tap a day on a chart, or use the arrow keys, to read that day's numbers under it (they were only in a hover tooltip).

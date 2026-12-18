@@ -577,6 +577,18 @@ export class Runner {
     });
     this.retry(t);
   }
+  /**
+   * Moves a queued task to another engine for its next turn, without a retry: it is still waiting, and its failed tries
+   * on the old engine (it was "Retrying") should not count against the new one.
+   */
+  useEngine(t: Task, engine: string) {
+    if (t.status !== 'queued') return;
+    if (!this.engines.has(engine)) throw new Error(`unknown engine "${engine}"`);
+    this.set(t, (x) => {
+      x.engine = engine;
+      delete x.limitHits;
+    });
+  }
   private set(t: Task, f: (t: Task) => void) {
     this.store.mutate(() => {
       f(t);

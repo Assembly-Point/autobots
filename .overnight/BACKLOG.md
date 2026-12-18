@@ -348,9 +348,9 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 ## Iteration 75 (Haiku morning-review journey, phone and laptop)
 - [x] Task details showed "Queued null" (replaceChildren wrote a null child as text) (`ui/dialogs/task-detail.js:98`).
 - [x] Queued tasks whose engine keeps failing wore a calm green "Queued": amber "Retrying" badge, and the details show the last reason.
-- [ ] Retry with another engine is only offered for blocked or cancelled tasks; a "Retrying" task can only be cancelled (medium: server `retryable` and `retryWith` semantics).
+- [x] (iter 76) A "Retrying" task can move to another engine from its menu (useEngine, no retry).
 - [ ] "Stopped N times" differs between the row (task count) and the attempt line (count at that attempt) (low).
 - [ ] Provider "retry in 3600 seconds" quoted hours later reads as live (low: needs the attempt time beside it).
-- [ ] Long provider errors are cut at the end, losing the action hint ("add funds to your account an…") (medium: `src/attempt.ts` cap).
+- [-] (iter 76: old sandbox data from before the 400-char cap; current code keeps the cause) Long provider errors cut at the end.
 - [ ] Phone Projects: a 17-column table as the main content (medium; large change).
 - [-] "Approve all" on phone: unverified scope; left until checked.

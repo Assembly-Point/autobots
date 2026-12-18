@@ -281,7 +281,11 @@ export function taskRoutes(s: ServerCtx): Route[] {
         const type = String(b.type ?? '');
         const value = String(b.value ?? '');
         const retryable = r.retryable(t);
-        if (type === 'retry_with_prompt' || type === 'retry_with_engine' || type === 'retry') {
+        if (type === 'retry_with_engine' && t.status === 'queued') {
+          // A queued task whose engine keeps failing ("Retrying") moves to another engine for its next turn.
+          if (!r.engines.has(value)) throw new HttpError(400, 'bad_action', `unknown engine "${value}"`);
+          r.useEngine(t, value);
+        } else if (type === 'retry_with_prompt' || type === 'retry_with_engine' || type === 'retry') {
           if (!retryable) throw new HttpError(409, 'not_retryable', `this task is ${t.status}, so it cannot be retried`);
           if (type === 'retry_with_prompt' && !String(b.prompt ?? '').trim()) throw new HttpError(400, 'bad_action', 'the new request is empty');
           if (type === 'retry_with_prompt' && String(b.prompt).length > MAX_PROMPT) throw new HttpError(400, 'too_long', `the new request is longer than ${MAX_PROMPT} characters`);
