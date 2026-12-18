@@ -375,3 +375,10 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Ideas page: header Resume (runner) next to "Resume scouts" (low).
 - [x] (iter 81) Empty Ideas tab links to the tab that has ideas.
 - [x] (iter 82) Home "Up next" was sorted by last change, not by run order: server sends `upNext` from the shared `runOrder` comparator.
+
+## Iteration 83 (Haiku keyboard-only audit, every page)
+- [x] HIGH: Tab was trapped on the header status pill on every page (`pill.onkeydown` expression body returned false).
+- [x] KPI tiles had the same handler bug; now Enter and Space open them.
+- [x] Providers leaderboard rows: focusable, Enter pins the provider across every chart.
+- [x] Selected Appearance option had no visible focus ring.
+- [ ] New task dialog: check that focus cannot escape to the page behind (unverified).

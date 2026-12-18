@@ -301,7 +301,7 @@ function povBoard(title, sub, rows, empty, cols) {
     rows.length
       ? h('table', { class: 'tbl board' },
         h('thead', null, h('tr', null, h('th', { class: 'rk' }, '#'), h('th', null, cols[0]), h('th', { class: 'val' }, cols[1]), h('th', { class: 'val' }, cols[2]))),
-        h('tbody', null, rows.map((r, i) => h('tr', { title: r.tip || null, 'data-s': r.id || null },
+        h('tbody', null, rows.map((r, i) => h('tr', { title: r.tip || null, 'data-s': r.id || null, ...(r.id ? { tabindex: '0', role: 'button', 'aria-pressed': 'false' } : {}) },
           h('td', { class: 'rk' }, String(i + 1)),
           h('td', { class: 'nm' }, h('span', { class: 'sw', style: `background:${r.color || 'var(--s-other)'}` }), r.name),
           h('td', { class: 'val' }, r.value),
