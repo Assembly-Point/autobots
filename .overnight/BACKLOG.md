@@ -505,3 +505,10 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] MEDIUM: a done goal has no summary of what changed.
 - [x] (iter 122) The "goal" label on a task row names its goal in its tooltip.
 - [ ] LOW: only the newest 30 goals are sent, with no "30 of N".
+
+## Iteration 123 (Haiku audit: Ask AI)
+- [x] HIGH: a failed question was lost (the box is cleared on send) with no retry: Ask again on a turn with no answer drops it and asks the same question.
+- [x] MEDIUM: an error after some answers arrived was hidden; it now always shows.
+- [x] MEDIUM: why each model failed was only in a tooltip; listed under the card when nothing answered.
+- [x] MEDIUM: no path from an answer to work: New task in the answer footer prefills the question and the answer.
+- [x] LOW: "1 modèles sur 1 ont répondu": reworded fr and es to "Modèles ayant répondu : 1 sur 1".

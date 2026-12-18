@@ -7,6 +7,7 @@ import { ago, fmtMs } from '../lib/format.js';
 import { showOnScreen, uiLabel } from '../lib/highlight.js';
 import { md } from '../lib/markdown.js';
 import { spinner } from '../lib/progress.js';
+import { newTask } from '../dialogs/new-task.js';
 import { drawerId } from './drawer.js';
 import { view } from '../shell/nav.js';
 import { PROVIDER_ICONS, S } from '../state.js';
@@ -113,13 +114,21 @@ export async function askSend(text) {
 function askStop() {
   ASK.ctl?.abort();
 }
-function answerCard(t) {
+// A failed turn is dropped and asked again, so the question is never lost to a network blip.
+function askRetry(c, t, q) {
+  if (ASK.ctl) return void toast('Still answering. Press Stop to cancel, or wait for the answer.');
+  const i = c.turns.indexOf(t);
+  if (i > 0) c.turns.splice(i - 1, 2);
+  void askSend(q);
+}
+function answerCard(t, q, c) {
   const asking = t.status !== 'done';
   const pick = t.pick || (t.merged ? 'merged' : t.answers[0]?.provider);
   const tabs = [];
   if (t.merged || t.status === 'merging') tabs.push(h('button', { type: 'button', class: 'at', 'aria-pressed': pick === 'merged' ? 'true' : 'false', disabled: !t.merged || null, title: t.merged ? `All answers merged into one by ${t.merged.provider}` : 'Merging the answers…', onclick: () => ((t.pick = 'merged'), drawAsk(true)) }, t.merged ? [ico('done', '', 14), ' Merged'] : [spinner(10), ' Merging']));
   for (const a of t.answers) tabs.push(h('button', { type: 'button', class: 'at', 'aria-pressed': pick === a.provider ? 'true' : 'false', title: `${a.name} · ${a.model}`, onclick: () => ((t.pick = a.provider), drawAsk(true)) }, PROVIDER_ICONS[a.provider] ? [ico(PROVIDER_ICONS[a.provider], '', 14), ' '] : '', a.name, h('span', { class: 'muted' }, ` ${fmtMs(a.ms)}`)));
-  for (const f of t.fails) tabs.push(h('span', { class: 'at bad', title: f.message }, ico('close', '', 14), ' ', S?.providers?.find((p) => p.id === f.provider)?.name || f.provider));
+  const failName = (f) => S?.providers?.find((p) => p.id === f.provider)?.name || f.provider;
+  for (const f of t.fails) tabs.push(h('span', { class: 'at bad', title: f.message }, ico('close', '', 14), ' ', failName(f)));
   const pending = asking ? (t.providers || []).filter((p) => !t.answers.some((a) => a.provider === p.id) && !t.fails.some((f) => f.provider === p.id)) : [];
   for (const p of pending) tabs.push(h('span', { class: 'at wait', title: `${p.name} · ${p.model}` }, spinner(10), ' ', p.name));
   const shown = pick === 'merged' ? t.merged : t.answers.find((a) => a.provider === pick);
@@ -132,10 +141,15 @@ function answerCard(t) {
     tabs.length ? h('div', { class: 'ask-tabs', role: 'group', 'aria-label': 'Answers' }, tabs) : null,
     status,
     shown ? md(shown.text) : null,
-    t.error && !t.answers.length ? h('div', { class: 'cm-t err' }, t.error) : null,
+    t.error ? h('div', { class: 'cm-t err' }, t.error) : null,
+    // Reasons used to sit in a tooltip only; with no answer at all they are the whole story.
+    !asking && !t.answers.length && t.fails.length ? h('ul', { class: 'ask-fails muted sm' }, t.fails.map((f) => h('li', null, h('b', null, failName(f)), ': ', f.message || 'No answer.'))) : null,
     t.stopped && !t.answers.length ? h('div', { class: 'muted sm' }, 'Stopped.') : null,
+    !asking && !t.answers.length && q && (t.error || t.fails.length || t.stopped) ? h('div', { class: 'cm-a' }, h('button', { type: 'button', class: 'btn sm', onclick: () => askRetry(c, t, q) }, ico('retry'), ' Ask again')) : null,
     ui.length ? h('div', { class: 'cm-a' }, ui.map((u) => h('button', { type: 'button', class: 'btn sm', title: u.note || 'Show it on screen', onclick: () => showOnScreen(u) }, ico('pin'), ' ', uiLabel(u) || 'Show'))) : null,
-    shown && !asking ? h('div', { class: 'ask-foot' }, copyBtn(() => shown.text), h('span', { class: 'muted sm' }, pick === 'merged' ? `merged by ${t.merged.provider}` : `${shown.name} · ${shown.model}`)) : null);
+    shown && !asking ? h('div', { class: 'ask-foot' }, copyBtn(() => shown.text),
+      h('button', { type: 'button', class: 'btn sm', title: 'Hand this to an agent as a new task', onclick: () => newTask(view.name === 'project' ? view.project : undefined, undefined, q ? `${q}\n\nFrom Ask AI:\n${shown.text}` : shown.text) }, 'New task'),
+      h('span', { class: 'muted sm' }, pick === 'merged' ? `merged by ${t.merged.provider}` : `${shown.name} · ${shown.model}`)) : null);
 }
 let askDrawn = 0;
 function drawAsk(full) {
@@ -159,7 +173,7 @@ function drawAsk(full) {
       h('b', null, 'Ask anything about your code, projects, tasks and computers'),
       h('div', { class: 'ask-sugg' }, ASK_SUGGEST.map((s) => h('button', { type: 'button', class: 'chip', onclick: () => askSend(s) }, s)))));
   } else {
-    for (const t of c.turns) msgs.append(t.role === 'user' ? h('div', { class: 'cm user' }, h('div', { class: 'cm-t' }, t.content)) : answerCard(t));
+    c.turns.forEach((t, i) => msgs.append(t.role === 'user' ? h('div', { class: 'cm user' }, h('div', { class: 'cm-t' }, t.content)) : answerCard(t, c.turns[i - 1]?.content, c)));
   }
   const ta = h('textarea', { rows: 1, placeholder: c ? 'Ask a follow-up…' : 'Ask about your code, projects, computers…', 'aria-label': 'Ask AI' });
   ta.value = draft;
