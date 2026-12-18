@@ -1,5 +1,6 @@
 // @ts-check
 // The Changes part of the task panel: the diff of a delivered task's branch, per file and folded, and a drafted pull request text.
+import { busy } from '../lib/progress.js';
 import { api } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
 import { act } from '../lib/dialog.js';
@@ -76,7 +77,7 @@ async function draftPr(t, refresh) {
 function openPrBtn(t, title, body) {
   const last = t.attempts.at(-1);
   if (S.hosted || t.merged || t.status !== 'delivered' || !last?.branch || last.prUrl) return null;
-  return h('button', { class: 'btn primary', type: 'button', title: 'Push the branch and open a pull request on GitHub with this text (needs gh)', onclick: () => act(`/api/tasks/${encodeURIComponent(t.id)}/open-pr`, { title, body }, 'Pull request opened') }, 'Open pull request');
+  return h('button', { class: 'btn primary', type: 'button', title: 'Push the branch and open a pull request on GitHub with this text (needs gh)', onclick: (e) => busy(e.currentTarget, () => act(`/api/tasks/${encodeURIComponent(t.id)}/open-pr`, { title, body }, 'Pull request opened')) }, 'Open pull request');
 }
 
 /** The Draft PR text button and, once drafted, the title and description with copy buttons. */

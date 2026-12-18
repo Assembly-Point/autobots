@@ -10,6 +10,9 @@ import { oneLine, which } from '../util.ts';
 import type { ServerCtx } from './context.ts';
 
 // Tasks, goals, ideas and the inbox.
+/** Tasks whose pull request is being opened right now (push + gh pr create take seconds). */
+const openingPr = new Set<string>();
+
 export function taskRoutes(s: ServerCtx): Route[] {
   const { r, cfg, store, need, push } = s;
   return [
@@ -63,12 +66,17 @@ export function taskRoutes(s: ServerCtx): Route[] {
         const repo = r.repos.find((x) => x.name === t.repo);
         const why = noPrReason(repo, t, !!which('gh'));
         if (why) throw new HttpError(409, 'no_pr', why);
+        // A second click while gh is still pushing would try to open the same pull request again and fail.
+        if (openingPr.has(t.id)) throw new HttpError(409, 'pr_in_progress', 'the pull request is already being opened');
         const title = String(b.title ?? '').trim() || t.title;
         let url: string;
+        openingPr.add(t.id);
         try {
           ({ url } = await openPr(repo!, t, title, String(b.body ?? '')));
         } catch (e) {
           throw new HttpError(502, 'pr_failed', oneLine(String((e as Error).message), 300));
+        } finally {
+          openingPr.delete(t.id);
         }
         store.mutate(() => {
           const a = t.attempts.at(-1)!;
@@ -125,8 +133,14 @@ export function taskRoutes(s: ServerCtx): Route[] {
       path: /^\/api\/tasks\/([^/]+)\/(approve|cancel|retry)$/,
       handle: ({ res, params: [id, action] }) => {
         const t = need(id!);
-        if (action === 'approve') r.approve(t);
-        else if (action === 'cancel') r.cancel(t);
+        // A click on a button the page has not repainted yet must not get a green "Approved" or "Cancelled" for nothing.
+        if (action === 'approve') {
+          if (t.status !== 'inbox') throw new HttpError(409, 'not_approvable', `this task is ${t.status}; only tasks waiting for approval can be approved`);
+          r.approve(t);
+        } else if (action === 'cancel') {
+          if (!['inbox', 'queued', 'running', 'blocked'].includes(t.status)) throw new HttpError(409, 'not_cancellable', `this task is already ${t.status}`);
+          r.cancel(t);
+        }
         else {
           if (!r.retryable(t)) throw new HttpError(409, 'not_retryable', r.ideaOf(t)?.vetoed ? 'you vetoed the idea this task came from; restore the idea on the Ideas tab first' : r.repos.some((x) => x.name === t.repo) ? `this task is ${t.status}; only blocked or cancelled tasks can be retried` : `${t.repo} is no longer on disk or is ignored, so its tasks cannot be retried`);
           r.retry(t);

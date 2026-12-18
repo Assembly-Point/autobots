@@ -67,3 +67,7 @@
 ## Iteration 13
 - `test/cmdmode.test.ts` 3/3 (questions, polite change requests, plain instructions).
 - Playwright `qa22.mjs`: "Can you add a dark mode?" -> Queue task; "How does the queue work?" -> Ask question; "Fix the flaky test" -> Queue task. 0 page errors.
+
+## Iteration 14
+- `test/server.test.ts` 56/56 (new: approve and cancel answer 409 on a task that moved on).
+- Playwright `qa23.mjs` (requests intercepted, nothing queued): three Enters in the top box send 1 intake request; two clicks on the panel's Retry send 1 request; with the event stream and state answering 401, the lost-connection screen shows "Sign in again", which opens the token form. 0 page errors.

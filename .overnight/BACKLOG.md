@@ -93,6 +93,16 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Ideas score formula only on hover (`ui/views/ideas.js:108`).
 - [ ] Phone Projects page shows two "Projects" headings (cards, then the table).
 
+## Iteration 14 (seventh audit round: error recovery)
+- [x] Top box: a second Enter while the first was out could queue the task twice (`ui/shell/command.js:201`); the questions form too.
+- [x] Approve and Cancel on a task that already moved on answered 200 and a green toast (`src/routes/tasks.ts:128`): 409 with the reason now.
+- [x] Approve, Retry, Merge, Deploy and Open pull request in the task panel had no busy state; Open pull request is also refused (409) while one is being opened.
+- [x] Lost connection with an expired sign-in only said "Retrying…": "Sign in again" button.
+- [ ] Merge that throws is silent (`src/merge.ts:110`): add a catch that writes "Merge failed" (unverified how often it throws).
+- [ ] No client timeout feedback on long requests ("Still working…" after 15 s).
+- [ ] Unknown provider ids answer 200 on probe (`src/routes/accounts.ts:244`).
+- [ ] Server error classification by message text (`src/server.ts:266`), already listed.
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.
