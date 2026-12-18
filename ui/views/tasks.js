@@ -10,6 +10,7 @@ import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S, isOpen } from '../state.js';
 import { peerTasks } from './peer-tasks.js';
+import { syncUrl } from '../panels/drawer.js';
 
 /** Approves what the list shows: one project when the list is narrowed to it, and says how many. */
 async function approveAll(repo) {
@@ -49,6 +50,7 @@ function limitFor(key) {
 }
 
 export function tasksView() {
+  if (view.name === 'tasks') syncUrl();
   // With nothing open but tasks waiting on you, open on those instead of an empty list.
   const f = view.filter || (!S.tasks.some(isOpen) && S.tasks.some((t) => t.status === 'blocked') ? 'blocked' : 'open');
   const q = (view.q || '').toLowerCase();

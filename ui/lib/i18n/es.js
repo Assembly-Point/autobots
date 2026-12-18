@@ -555,6 +555,7 @@ export default {
  "Approve all in {0}": "Aprobar todo en {0}",
  "Approved 1 task": "1 tarea aprobada",
  "Approved {0} tasks": "{0} tareas aprobadas",
+ "Go to…": "Ir a…",
  "Open Providers": "Abrir proveedores",
  "Open Setup": "Abrir configuración inicial",
  "Open billing page": "Abrir la página de facturación",

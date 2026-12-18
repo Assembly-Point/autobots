@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- The Tasks list keeps its filter, project and search in the address, so a copied link opens the same list, and a "Go to…" entry in the sidebar opens the quick finder (Ctrl+K).
+  fr: La liste des tâches garde son filtre, son projet et sa recherche dans l’adresse, donc un lien copié ouvre la même liste, et une entrée « Aller à… » dans la barre latérale ouvre la recherche rapide (Ctrl+K).
 - A task can be started again from an earlier one with "Edit as a new task", New task can no longer be queued twice by a double click, "Approve all" approves only the project you are looking at and says how many, and the Tasks filter keeps the cursor where you type.
   fr: Une tâche peut repartir d’une ancienne avec « Modifier comme nouvelle tâche », Nouvelle tâche ne peut plus être ajoutée deux fois par un double clic, « Tout approuver » approuve seulement le projet affiché et dit combien, et le filtre des tâches garde le curseur là où vous tapez.
 - Setup's Copy buttons copy only the command (two commands get two buttons), and small buttons, chips and menus are easier to tap on a phone.
