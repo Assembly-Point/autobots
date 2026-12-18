@@ -97,7 +97,7 @@ export function ideasView() {
   return h(
     'div',
     { class: 'ideas-view' },
-    h('h2', null, 'Ideas', h('span', { class: 'cnt' }, all.length)),
+    h('h2', null, 'Ideas', h('span', { class: 'cnt' }, list.length)), // the same set the tabs below count
     h('div', { class: 'ideas-toolbar-top' }, scoutsNow(), h('button', { class: 'btn', onclick: () => act('/api/scout', { on: !S.computer.scouting }, S.computer.scouting ? 'Scouts paused' : 'Scouts resumed') }, S.computer.scouting ? 'Pause scouts' : 'Resume scouts')),
     S.ideas.length ? h('div', { class: 'ideas-toolbar' }, repoPicker(S.ideas), sortPicker('ideas')) : null,
     ideasOffNote(),
@@ -108,9 +108,10 @@ export function ideasView() {
           const key = `idea:${i.id}`;
           const d = h('details', { class: 'box', 'data-k': key, open: openKeys.has(key) },
             h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('span', { class: 'grow' }, repoTag(i.repo), ' ', h('span', { 'data-notr': '' }, i.title)), i.score != null ? h('span', { class: 'score', title: SCORE_RULE }, `score ${i.score}`) : null, h('span', { class: `st s-${(IDEA_STATUS[i.status] || [])[0] || 'active'}` }, (IDEA_STATUS[i.status] || [])[1] || i.status),
-              cur === 'rejected' ? null : h('button', { type: 'button', class: 'btn sm idea-veto', title: 'Veto: never turn this idea into a task, and stop scouts proposing it again', 'aria-label': `Veto idea: ${i.title}`, onclick: (e) => (e.preventDefault(), e.stopPropagation(), vetoIdea(i)) }, ico('veto', '', 12), 'Veto')),
+              // Dropped ideas can be vetoed too: scouts only remember the latest ideas, so a dropped one can come back; a veto is remembered for good.
+              h('button', { type: 'button', class: 'btn sm idea-veto', title: 'Veto: never turn this idea into a task, and stop scouts proposing it again', 'aria-label': `Veto idea: ${i.title}`, onclick: (e) => (e.preventDefault(), e.stopPropagation(), vetoIdea(i)) }, ico('veto', '', 12), 'Veto')),
             h('div', { class: 'row idea-body' }, h('div', { class: 'idea-prompt', 'data-notr': '' }, i.prompt), i.score != null ? h('div', { class: 'muted sm' }, SCORE_RULE) : null, h('div', { class: 'meta idea-meta' }, 'proposed by ', h('b', null, i.proposedBy), ' for ', h('b', null, i.repo), ' · ', when(i.created), i.taskId && task(i.taskId) ? [' · ', h('a', { href: '#', onclick: (e) => (e.preventDefault(), openTask(i.taskId)) }, 'view task')] : null),
-              i.opinions.map((o) => h('div', { class: 'op idea-op' }, h('b', null, o.agent), o.provider ? h('span', { class: 'label', style: 'margin-left:6px' }, o.provider) : null, o.value != null ? h('span', { class: 'score', style: 'margin-left:8px' }, `value ${o.value} · risk ${o.risk} · effort ${o.effort}`) : null, h('div', null, o.text)))),
+              i.opinions.map((o) => h('div', { class: 'op idea-op' }, h('b', null, o.agent), o.provider ? h('span', { class: 'label', style: 'margin-left:6px' }, o.provider) : null, o.value != null ? h('span', { class: 'score', style: 'margin-left:8px' }, `value ${o.value}/10 · risk ${o.risk}/10 · effort ${o.effort}/10`) : null, o.text && o.text !== 'proposed' ? h('div', null, o.text) : h('div', { class: 'muted' }, 'No reason given.')))),
           );
           d.addEventListener('toggle', () => (d.open ? openKeys.add(key) : openKeys.delete(key)));
           return d;

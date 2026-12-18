@@ -58,3 +58,11 @@
 ## Iteration 32
 - feat: a failed merge is listed on Home under "Could not merge" with a Merge again button.
 - fix: the task dialog says why a task is blocked; full reasons on a phone; sign-in and timeout advice you can act on.
+
+## Iteration 33
+- fix: Activity keeps its events across a restart.
+- fix: Home "delivered in 24h" opens those tasks; Retry all names the task that could not be retried.
+
+## Iteration 34
+- fix: a branch git could not check says "Could not check" instead of "Merged".
+- feat: Branches filter by state (Not merged, Merged); Dropped ideas can be vetoed; reviewer scores out of 10.

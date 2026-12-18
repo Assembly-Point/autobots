@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { appendFileSync, closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, fstatSync, fsyncSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { backfill, rollStat } from './providerhistory.ts';
 import type { Activity, ProviderStat, State, Task } from './types.ts';
@@ -119,6 +119,39 @@ export class Store extends EventEmitter {
   }
 }
 
+const RING = 200;
+/**
+ * The newest events of the JSONL file, oldest first, so a restart (an update, a reboot overnight) does not empty Activity.
+ * Reads only the end of the file: it grows forever.
+ */
+export function lastEvents(file: string, max: number): Activity[] {
+  let fd = -1;
+  try {
+    fd = openSync(file, 'r');
+    const size = fstatSync(fd).size;
+    const len = Math.min(size, 256 * 1024);
+    const buf = Buffer.alloc(len);
+    readSync(fd, buf, 0, len, size - len);
+    const lines = buf.toString('utf8').split('\n');
+    if (len < size) lines.shift(); // the first line is probably cut
+    const out: Activity[] = [];
+    for (const l of lines) {
+      if (!l.trim()) continue;
+      try {
+        const a = JSON.parse(l);
+        if (typeof a?.t === 'number' && typeof a?.msg === 'string') out.push(a);
+      } catch {
+        /* a torn line from a crash */
+      }
+    }
+    return out.slice(-max);
+  } catch {
+    return []; // no file yet
+  } finally {
+    if (fd >= 0) closeSync(fd);
+  }
+}
+
 /** Human-readable runner story: ring buffer in memory plus append-only JSONL on disk. */
 export class Log extends EventEmitter {
   ring: Activity[] = [];
@@ -128,12 +161,13 @@ export class Log extends EventEmitter {
     if (home) {
       mkdirSync(home, { recursive: true });
       this.file = join(home, 'events.jsonl');
+      this.ring = lastEvents(this.file, RING);
     }
   }
   add(level: Activity['level'], msg: string, task?: string) {
     const a: Activity = { t: Date.now(), level, msg, ...(task ? { task } : {}) };
     this.ring.push(a);
-    if (this.ring.length > 200) this.ring.shift();
+    if (this.ring.length > RING) this.ring.shift();
     if (this.file) {
       try {
         appendFileSync(this.file, JSON.stringify(a) + '\n');
