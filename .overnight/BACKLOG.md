@@ -331,6 +331,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] LM Studio auto-load uses the placeholder model id when none is picked (needs a real LM Studio to verify; left).
 - [ ] Heartbeat sends the full state every 5 s (about 140 KB in the sandbox): send it only when it changed or every 30 s (medium: polled data like git status rides on it).
 - [x] Vetoed ideas capped at the 100 most recent per frame (iteration 67).
-- [ ] Unbounded: attempts per task, goals in state.json (low, caps).
+- [x] Goals capped at the newest 100 plus any planning (iteration 68).
+- [ ] Attempts per task are not capped (low; capping changes the task history).
 - [-] Rejected: module timers in a hidden tab (browsers throttle them already).
 - [ ] state.json rewritten with fsync up to ~6 times a second while busy (medium).

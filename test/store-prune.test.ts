@@ -26,3 +26,22 @@ test('old history is pruned, but a failed merge and a goal\'s tasks are kept', (
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test('only the newest 100 goals are kept (and any still planning), so old goals stop pinning their tasks', () => {
+  const home = mkdtempSync(join(tmpdir(), 'ab-prune-'));
+  try {
+    const store = new Store(home);
+    store.mutate((s) => {
+      s.goals.push({ id: 'oldplan', text: 'still planning', created: 0, status: 'planning', items: [] });
+      for (let i = 1; i <= 120; i++) s.goals.unshift({ id: `g${i}`, text: 'goal', created: i, status: 'done', items: [] });
+    });
+    const ids = store.state.goals.map((g) => g.id);
+    assert.equal(ids.length, 101);
+    assert.ok(ids.includes('oldplan'), 'a goal being planned is never dropped');
+    assert.ok(ids.includes('g120') && ids.includes('g21'));
+    assert.equal(ids.includes('g20'), false);
+    assert.equal(ids[0], 'g120', 'order is kept');
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});

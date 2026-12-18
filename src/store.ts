@@ -44,6 +44,8 @@ export function summarizeStats(log: ProviderStat[] = [], now = Date.now(), bucke
 
 const empty = (): State => ({ v: 1, tasks: [], goals: [], ideas: [], paused: false, scouting: false, scoutedAt: {}, seen: {}, engineHold: {}, engineFails: {} });
 const KEEP_CLOSED = 300;
+/** Goals kept (newest first), plus any still planning: each one also keeps its tasks out of the history prune above. */
+const KEEP_GOALS = 100;
 /** Same test as `mergeFailed` in ui/state.js. */
 export { mergeFailedTask };
 
@@ -115,6 +117,12 @@ export class Store extends EventEmitter {
   }
 
   private prune() {
+    // Goals were never pruned, and every goal pins its tasks: over months both grew without end.
+    if (this.state.goals.length > KEEP_GOALS) {
+      const newest = [...this.state.goals].sort((a, b) => b.created - a.created).slice(0, KEEP_GOALS);
+      const keep = new Set([...newest, ...this.state.goals.filter((g) => g.status === 'planning')]);
+      this.state.goals = this.state.goals.filter((g) => keep.has(g));
+    }
     // A delivery whose merge failed still needs you (Home lists it under "Could not merge"): it is never pruned as history.
     // A goal's tasks are its progress: pruning them would turn "3 of 3 delivered" into 0 of 3 with every row "queued".
     const ofGoals = new Set(this.state.goals.flatMap((g) => g.items.map((i) => i.taskId).filter(Boolean)));
