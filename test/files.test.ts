@@ -11,7 +11,7 @@ describe('files', () => {
   mkdirSync(join(root, 'src'));
   mkdirSync(join(root, '.git'));
   mkdirSync(join(root, 'node_modules'));
-  mkdirSync(join(root, '.GIT')); // on Windows and macOS this is the .git folder
+  mkdirSync(join(root, '.GIT'), { recursive: true }); // on Windows and macOS this is the .git folder made above, so it must not fail when it exists
   writeFileSync(join(root, '.GIT', 'config'), 'url = https://token@example.com/x.git');
   writeFileSync(join(root, 'src', 'a.ts'), 'one\ntwo\n');
   writeFileSync(join(root, 'README.md'), '# hi');
