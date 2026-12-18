@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A task whose project was removed no longer offers Retry in its panel or menu (it could never work), bulk Retry on Tasks skips those tasks and says so, and a task panel that closes because the task left the history now says why.
+  fr: Une tâche dont le projet a été retiré n’offre plus Réessayer dans son panneau ou son menu (cela ne pouvait pas marcher), Réessayer en lot dans Tâches saute ces tâches et le dit, et un panneau de tâche qui se ferme parce que la tâche a quitté l’historique dit maintenant pourquoi.
 - Carte and the Request log say "No price" for a model whose price is unknown, instead of calling it free.
   fr: La Carte et le Journal des requêtes indiquent « Sans prix » pour un modèle dont le prix est inconnu, au lieu de le dire gratuit.
 - Ideas says when it shows only the newest 40 of your open ideas, and a copied Ideas link opens the same tab.

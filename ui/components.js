@@ -129,7 +129,7 @@ function rowActions(t) {
     // Retrying a task whose project is gone can never work, so Cancel is the main action and Retry moves into the menu.
     const gone = S?.repos && !S.repos.some((r) => r.name === t.repo);
     return [gone ? btn('Cancel', 'danger', 'cancel', 'Cancelled') : btn('Retry', 'primary', 'retry', 'Queued again'), menuButton({ icon: 'more', title: 'More actions', caret: false, cls: 'btn sm icon', items: [
-      gone ? { label: 'Retry', icon: 'undo', run: () => act(`/api/tasks/${t.id}/retry`, {}, 'Queued again') } : { label: 'Cancel the task', icon: 'cancelled', danger: true, run: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') },
+      gone ? null : { label: 'Cancel the task', icon: 'cancelled', danger: true, run: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') },
       { label: 'Copy the ID', icon: 'copy', run: async () => { await copyText(t.id); toast('Copied', false); } },
       { label: 'Open the log', icon: 'external', run: () => openTaskDetail(t) },
     ] })];

@@ -1312,6 +1312,7 @@ export default {
  "No price": "Sans prix",
  "no price": "sans prix",
  "This model has no known price": "Ce modèle n’a pas de prix connu",
+ "That task left the history (only the newest finished tasks are kept), so its panel closed.": "Cette tâche a quitté l’historique (seules les tâches terminées les plus récentes sont gardées), donc son panneau s’est fermé.",
  "{0} need you": "{0} à traiter",
  "{0} needs a commit message.": "{0} a besoin d'un message de commit.",
  "{0} need{1} you": "{0} élément{1} à traiter",

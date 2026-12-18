@@ -287,3 +287,13 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [-] Request log offline marker: covered by the header's Reconnecting pill and the lost-connection banner (iteration 49).
 - [x] Ideas tab chosen automatically is now in the link (iteration 48).
 - [ ] Team: blocked work on an offline computer drops out of the headline (check peer data retention first) (medium).
+
+## Iteration 50 audit (Haiku: Home, Tasks, task panel)
+- [x] Task panel and row menu offered Retry for a task whose project is gone (server 409).
+- [x] Tasks bulk Retry did not skip gone-project tasks (Home did).
+- [x] Task panel closed silently when its task was pruned from history.
+- [x] Retry with a new request had no length limit.
+- [ ] Cancelling a running task has no undo (Undo exists only for queued) (medium, destructive path: offer Undo that retries).
+- [ ] Select all on Tasks selects only the rows shown ("100 of 100 selected" with 250 matching) (low).
+- [ ] "Delivered" means three things: Home chip counts merge-failed, the Done list adds cancelled, the away card excludes merge-failed (low).
+- [ ] Task log dialog reloads every attempt's full log every 2 s even for finished tasks (low, perf).
