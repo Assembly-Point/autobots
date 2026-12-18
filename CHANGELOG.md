@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- On a phone, the Projects page shows one "Projects" heading instead of two.
+  fr: Sur téléphone, la page Projets n’affiche plus deux titres « Projets ».
 - Text size in Settings > Display now also scales the small labels, badges and captions that had fixed sizes before.
   fr: La taille du texte dans Réglages > Affichage s’applique maintenant aussi aux petites étiquettes, badges et légendes qui avaient une taille fixe.
 - The sidebar no longer shows the word "null" under the project list when no project is found.

@@ -981,12 +981,14 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .btn.wide { width: 100%; justify-content: center; margin-top: 12px; min-height: 42px; }
 .proj-cards .li b { overflow-wrap: anywhere; }
 .phone-only { display: none; }
+.desk-only { display: inline; }
 
 /* phone tab bar and the More sheet */
 .tabbar { display: none; }
 .sheet { display: none; }
 @media (max-width: 760px) {
   .phone-only { display: block; margin-bottom: 24px; }
+  .desk-only { display: none; }
   .side, .sidebtn { display: none; }
   .hdr-in { flex-wrap: nowrap; }
   #theme { display: none; }
