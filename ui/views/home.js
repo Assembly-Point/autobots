@@ -64,7 +64,7 @@ export function homeView() {
   if (away) frag.append(away);
   frag.append(statusLine(run, queued, { blocked: blocked.length + unmerged.length }));
   if (blocked.length) frag.append(...attention(blocked.sort(byNew)));
-  if (unmerged.length) frag.append(h('h2', { class: 's-blocked' }, ico('blocked'), 'Could not merge', h('span', { class: 'cnt' }, unmerged.length)), h('div', { class: 'box' }, unmerged.map((t) => taskRow(t))));
+  if (unmerged.length) frag.append(h('h2', { class: 's-blocked', id: 'home-unmerged' }, ico('blocked'), 'Could not merge', h('span', { class: 'cnt' }, unmerged.length)), h('div', { class: 'box' }, unmerged.map((t) => taskRow(t))));
   frag.append(...(feedSection('Working now', 'running', 's-running', run) || []));
   frag.append(...(feedSection('Up next', 'queued', '', queued, { max: 5, more: h('a', { class: 'sm feed-all', href: '#tasks', onclick: () => showTasks('queued') }, 'All tasks') }) || []));
   if (S.goals.length) frag.append(h('h2', null, 'Goals', h('span', { class: 'cnt' }, S.goals.length)), h('div', { class: 'stack' }, S.goals.map(goalCard)));
@@ -87,6 +87,7 @@ function awayCard() {
     h('span', { class: 'grow' }, h('span', null, 'Since you last looked'), ' ', when(a.at)),
     a.delivered ? h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done', '', a.at) }, `${a.delivered} delivered`) : null,
     a.blocked ? h('button', { type: 'button', class: 'kchip attn', onclick: () => showTasks('blocked', '', a.at) }, `${a.blocked} waiting for you`) : null,
+    a.unmerged ? h('button', { type: 'button', class: 'kchip attn', onclick: () => document.getElementById('home-unmerged')?.scrollIntoView({ block: 'start' }) }, `${a.unmerged} could not merge`) : null,
     h('button', { type: 'button', class: 'btn sm icon', title: 'Dismiss', 'aria-label': 'Dismiss', onclick: () => { dismissAway(); render(true); } }, ico('close', '', 14)));
 }
 
