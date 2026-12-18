@@ -5,7 +5,7 @@ import { api } from '../lib/api.js';
 import { toast } from '../lib/dialog.js';
 import { h, ico } from '../lib/dom.js';
 import { when } from '../lib/format.js';
-import { S, badge } from '../state.js';
+import { S, STATUS, badge } from '../state.js';
 
 const LABEL = { approve: 'Approve', retry: 'Retry', cancel: 'Cancel', merge: 'Merge' };
 const DONE = { approve: 'Approved', retry: 'Queued again', cancel: 'Cancelled', merge: 'Merging…' };
@@ -36,11 +36,12 @@ export function peerTasks(match, repo) {
     const list = c.feed.tasks.filter((t) => (!repo || t.repo === repo) && match(t));
     if (!list.length) return null;
     return h('div', { class: 'box', style: 'margin-top:12px' },
-      h('div', { class: 'meta', style: 'padding:8px 12px;display:flex;gap:8px;align-items:center' }, h('span', { class: `dot ${c.online ? 'ok' : 'error'}`, style: 'margin:0' }), h('b', null, `On ${c.name}`), c.online ? null : h('span', null, 'offline, last known list')),
-      list.map((t) => h('div', { class: 'row', 'data-task': t.id },
-        h('span', { class: `row-ico s-${t.status}`, 'aria-hidden': 'true' }, ico(t.status, t.status === 'running' ? 'spin' : '')),
-        h('div', { class: 'grow' }, h('div', { 'data-notr': '' }, t.title), h('div', { class: 'meta' }, h('span', { class: 'mono' }, t.id), h('span', null, t.repo), h('span', null, 'updated ', when(t.updated)), t.note ? h('span', null, t.note) : null)),
-        badge(t.status),
+      h('div', { class: 'meta', style: 'padding:8px 12px;display:flex;gap:8px;align-items:center' }, h('span', { class: `dot ${c.online ? 'ok' : 'error'}`, style: 'margin:0' }), h('b', null, `On ${c.name}`), c.online ? null : [h('span', null, 'offline, last known list'), c.seenAt ? h('span', null, '· last seen ', when(c.seenAt)) : null]),
+      // An offline computer's list is a memory: no spinning icon, dimmed, so it never reads as live.
+      list.map((t) => h('div', { class: `row${c.online ? '' : ' muted'}`, 'data-task': t.id, title: `Task ${t.id} on ${c.name}` },
+        h('span', { class: `row-ico s-${t.status}`, 'aria-hidden': 'true' }, ico(t.status, t.status === 'running' && c.online ? 'spin' : '')),
+        h('div', { class: 'grow' }, h('div', { 'data-notr': '' }, t.title), h('div', { class: 'meta' }, h('span', null, t.repo), h('span', null, 'updated ', when(t.updated)), t.note ? h('span', null, t.note) : null)),
+        c.online ? badge(t.status) : h('span', { class: 'st' }, h('span', null, 'Last known:'), ' ', h('span', null, STATUS[t.status] || t.status)),
         c.online ? t.actions.map((a) => h('button', { class: `btn sm${a === 'cancel' ? ' danger' : ''}`, type: 'button', onclick: (e) => { const b = e.currentTarget; b.disabled = true; actOn(c.name, `/api/tasks/${t.id}/${a}`, {}, DONE[a], b); } }, LABEL[a])) : null)));
   }).filter(Boolean);
 }

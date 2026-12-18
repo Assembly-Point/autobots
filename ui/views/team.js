@@ -71,13 +71,14 @@ function reportRow(x, c) {
 /** One line an orchestrator would say to you about its computer. */
 function orchSentence(c) {
   const d = c.data;
-  if (!c.online || !d) return c.error ? `Offline: ${c.error}` : 'Offline';
+  // The raw network error ("connect ETIMEDOUT 192.168…") stays in the hover text; the sentence says what it means.
+  if (!c.online || !d) return [h('span', { title: c.error || null }, c.error ? 'Not reachable' : 'Offline'), c.seenAt ? [' · last seen ', when(c.seenAt)] : null];
   if (d.paused) return [h('span', { class: 's-attn' }, 'Paused'), ` · ${d.queued} queued`];
   const n = (d.running || []).length + (d.scouts?.agents?.filter((x) => x.state === 'working').length || 0);
   const parts = [n ? h('span', { class: 's-running' }, plural(n, 'agent') + ' working') : 'Idle'];
   if (d.blocked) parts.push(h('b', { class: 's-blocked' }, `${d.blocked} need${d.blocked === 1 ? 's' : ''} you`));
   if (d.queued) parts.push(`${d.queued} queued`);
-  parts.push(`${d.delivered24h} delivered today`);
+  parts.push(`${d.delivered24h} delivered in 24h`);
   return parts.flatMap((p, i) => (i ? [' · ', p] : [p]));
 }
 
@@ -125,7 +126,7 @@ function youCard() {
         h('span', { class: 'muted' }, `${ag.length ? `in ${projects.size.toLocaleString()} project${projects.size === 1 ? '' : 's'} ` : ''}on ${online.length}/${comps.length.toLocaleString()} computer${comps.length === 1 ? "" : "s"}`)),
       h('div', { class: 'you-k' },
         h('button', { type: 'button', class: `kchip${need ? ' attn' : ''}`, onclick: () => showTasks('blocked') }, h('b', null, need), ' need you'),
-        h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done') }, h('b', null, done), ' delivered today'))));
+        h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done', '', Date.now() - 864e5) }, h('b', null, done), ' delivered in 24h'))));
 }
 
 // A link's ?by= wins; otherwise the last choice on this browser.

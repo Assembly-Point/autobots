@@ -122,3 +122,7 @@
 ## Iteration 25
 - Subscriptions: 4 tile labels are buttons; "Used" opens its definition under the tile grid and stays open across rebuilds (1400 and 390 px screenshots).
 - Render cost per state frame measured (PERFORMANCE_AUDIT.md).
+
+## Iteration 26
+- Injected offline linked computer "laptop" (one running task, last seen 2 h ago): Tasks Open count 7 (6 local + 1); its row is dimmed, no spinner, badge "Last known: Running", header "offline, last known list · last seen 2h 0m ago".
+- Agents: "Not reachable"; Computers: "Not reachable · last seen 2h 0m ago", title holds "connect ETIMEDOUT 192.168.1.20:4790".

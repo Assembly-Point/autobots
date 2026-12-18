@@ -51,10 +51,10 @@ export function newTask(repo, computer, prompt) {
       toast(x.message, true);
     } finally {
       busy = false;
-      submit.disabled = false;
+      submit.disabled = !names.length;
     }
   };
-  const submit = h('button', { class: 'btn primary', type: 'submit', title: 'Ctrl+Enter' }, 'Queue task');
+  const submit = h('button', { class: 'btn primary', type: 'submit', title: 'Ctrl+Enter', disabled: !names.length || null }, 'Queue task');
   // Saved prompts from the command box, offered here too. Picking one over typed text can be undone; the Undo sits in
   // the dialog because a toast under a modal dialog cannot be clicked.
   const saved = templates();
@@ -66,7 +66,7 @@ export function newTask(repo, computer, prompt) {
     tpl.value = '';
     undo.replaceChildren(...(was.trim() && was.trim() !== ta.value.trim() ? [tr('Replaced what you typed'), ' ', h('button', { type: 'button', class: 'btn sm', onclick: () => (set(was), undo.replaceChildren()) }, 'Undo')] : []));
   } }, h('option', { value: '' }, 'Saved prompts'), saved.map((x, i) => h('option', { value: String(i), 'data-notr': true, title: x }, x.length > 60 ? x.slice(0, 60) + '…' : x))) : null;
-  d.replaceChildren(h('form', { onsubmit: go }, h('b', { style: 'font-size:16px' }, computer ? `New task on ${computer.name}` : 'New task'), h('label', null, 'Repository', sel), h('label', null, 'What should be done', ta), tpl ? h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, tpl, undo) : null, h('label', null, 'Priority', pr), h('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'), submit)));
+  d.replaceChildren(h('form', { onsubmit: go }, h('b', { style: 'font-size:16px' }, computer ? `New task on ${computer.name}` : 'New task'), h('label', null, 'Repository', sel), names.length ? null : h('div', { class: 'meta s-failed', role: 'alert' }, computer ? `${computer.name} has no project to pick from yet.` : 'No project to pick from yet. Add one on the Projects page.'), h('label', null, 'What should be done', ta), tpl ? h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, tpl, undo) : null, h('label', null, 'Priority', pr), h('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'), submit)));
   ta.addEventListener('keydown', (e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && go(e));
   d.showModal();
   ta.focus();

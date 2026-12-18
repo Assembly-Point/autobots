@@ -165,6 +165,16 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 25) Claude sign-in from a phone: the dialog now says the page opens "on the computer that runs autobots".
 - [x] (iter 25) Hover-only definitions on Subscriptions tiles (Used, Using, First runs out, All run out): open on tap below the tiles (`ui/lib/explain.js`, shared with Providers).
 
+## Iteration 26 (story round, Haiku: Karim with a desktop and a laptop linked)
+- [x] Tasks filter counts left out the linked computers' tasks listed under them: counted now.
+- [x] An offline computer's last known tasks looked live (spinning icon, "Running" badge, no time): dimmed, no spinner, "Last known: Running", and "last seen 2h ago".
+- [x] Offline computers showed raw socket errors ("connect ETIMEDOUT 192.168…"): "Not reachable" with the raw text on hover (Agents and Computers).
+- [x] "delivered today" (Agents) vs "delivered in 24h" (Computers) for the same number, and the link opened every finished task: "delivered in 24h", linking to the last 24 hours (the `since` filter, whose bar now names the date and time).
+- [x] Computers "· loop 3s ago": "· checked 3s ago". Peer task ids moved to the hover text.
+- [x] New task on a computer with no projects showed an empty required list: says so and disables Queue task.
+- [ ] Open a task that runs on another computer (needs the remote route checked; medium).
+- [ ] Server: a peer whose feed call fails keeps its old list and still counts as online (`src/peers.ts:156`; medium).
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.
