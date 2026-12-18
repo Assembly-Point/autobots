@@ -7,7 +7,7 @@
 5. **Files:** `ui/app.css`, `ui/views/settings.js`.
 6. **Tests:** full suite 928 (927 pass, 1 todo, 0 fail), lint 585 files 0 errors, typecheck clean.
 7. **Verification:** axe re-run: 0 contrast failures in light and dark; screenshots of Home in both themes look the same apart from slightly lighter chip tints.
-8. **Compared to baseline:** contrast failures 43 nodes (light) and 22 (dark) at the start of this iteration, 0 now.
+8. **Compared to baseline:** contrast failures 38 nodes (light) and 25 (dark) at the start of this iteration, 0 now.
 9. **Regressions:** none seen.
 10. **Remaining:** Providers nested button; Home attention caps; projection label; price list date; approve step for ideas (Alex's call).
 11. **Next:** a stray empty circle after task titles in rows (seen in screenshots), then the Providers summary.
