@@ -11,7 +11,7 @@ import { savedOf, usd } from '../views/providers-overview.js';
 import { chatSection, closeChat, openChat } from './task-chat.js';
 import { TABS, view } from '../shell/nav.js';
 import { VIEWS } from '../shell/render.js';
-import { S, STATUS, askLine, engineName, mergeFailed, task, taskBadge } from '../state.js';
+import { S, STATUS, askLine, engineName, mergeFailed, retryingTask, task, taskBadge } from '../state.js';
 import { branchChip } from '../views/team.js';
 import { diffBody, diffMeta, prTextBox } from '../views/task-diff.js';
 import { newTask } from '../dialogs/new-task.js';
@@ -234,7 +234,8 @@ export function renderDrawer(ifChanged = false) {
   menu.push(h('button', { class: 'dmenu-i', type: 'button', title: 'Copy the task id', onclick: async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(t.id); relabel(b, 'Copied!'); } catch { relabel(b, 'Copy failed'); } setTimeout(() => relabel(b, 'Copy task id'), 1500); } }, 'Copy task id'));
   if (canCancel && t.status === 'blocked' && !gone && !S.hosted) menu.push(h('button', { class: 'dmenu-i danger', type: 'button', onclick: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') }, 'Cancel task'));
   // A stuck task can be handed to a different engine than the one that failed it.
-  if (['blocked', 'cancelled'].includes(t.status) && !gone && !S.hosted) {
+  // A queued task whose engine keeps failing ("Retrying") can move to another one for its next turn.
+  if ((['blocked', 'cancelled'].includes(t.status) || retryingTask(t)) && !gone && !S.hosted) {
     for (const e of (S.engines || []).filter((x) => x.ready && x.name !== last?.engine)) {
       menu.push(h('button', { class: 'dmenu-i', type: 'button', onclick: () => act(`/api/tasks/${t.id}/apply`, { type: 'retry_with_engine', value: e.name }, 'Queued on the new engine') }, `Retry with ${engineName(e.name)}`));
     }

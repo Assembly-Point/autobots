@@ -479,6 +479,20 @@ describe('autobots server', () => {
       assert.equal((await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'retry_with_engine', value: 'nope' })).status, 400);
     });
 
+    it('apply retry_with_engine moves a queued task to the new engine without a retry and forgets the old failures', async () => {
+      const t = inbox();
+      await post(h.url, `/api/tasks/${t.id}/approve`);
+      h.runner.store.mutate(() => { h.runner.store.find(t.id)!.limitHits = 8; });
+      const engine = [...h.runner.engines.keys()][0]!;
+      const r = await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'retry_with_engine', value: engine });
+      assert.equal(r.status, 200);
+      const x = h.runner.store.find(t.id)!;
+      assert.equal(x.status, 'queued');
+      assert.equal(x.engine, engine);
+      assert.equal(x.limitHits, undefined);
+      assert.equal((await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'retry_with_engine', value: 'nope' })).status, 400);
+    });
+
     it('chat without a question answers 400, and with no provider answers a JSON error', async () => {
       const t = inbox();
       assert.equal((await post(h.url, `/api/tasks/${t.id}/chat`, { messages: [] })).status, 400);

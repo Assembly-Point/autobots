@@ -2027,7 +2027,7 @@ export default {
  "Arrow keys step through the days": "Las flechas recorren los días",
  "Model calls in the last 30 days, but none reported a token count.": "Llamadas a modelos en los últimos 30 días, pero ninguna indicó un número de tokens.",
  "Retrying": "Reintentando",
- "Its engine keeps failing, so autobots tries again later on its own. Providers shows why the engine fails.": "Su motor sigue fallando, así que autobots lo intentará de nuevo más tarde por sí solo. Proveedores muestra por qué falla el motor.",
+ "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Su motor sigue fallando, así que autobots lo intentará de nuevo más tarde por sí solo. Ábrela para pasarla a otro motor.",
  "Tokens chart": "Gráfico de tokens",
  "Your providers": "Tus proveedores",
  "Answering now, out of all listed": "Responden ahora, del total",
