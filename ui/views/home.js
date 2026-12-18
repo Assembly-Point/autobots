@@ -11,7 +11,7 @@ import { when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
 import { render } from '../shell/render.js';
 import { setSwitch } from './projects/switches.js';
-import { S, byNew, openKeys } from '../state.js';
+import { S, byNew, mergeFailed, openKeys } from '../state.js';
 
 // ───────── views ─────────
 /**
@@ -53,14 +53,17 @@ export function homeView() {
   const run = S.tasks.filter((t) => t.status === 'running');
   const blocked = S.tasks.filter((t) => t.status === 'blocked');
   const queued = S.tasks.filter((t) => t.status === 'queued' || t.status === 'inbox').sort(byNew);
-  const delivered = S.tasks.filter((t) => t.status === 'delivered').sort(byNew).slice(0, 10);
+  // Delivered to a branch or PR, but the merge you asked for failed: that still needs you, so it sits with the blocked ones.
+  const unmerged = S.tasks.filter(mergeFailed).sort(byNew);
+  const delivered = S.tasks.filter((t) => t.status === 'delivered' && !mergeFailed(t)).sort(byNew).slice(0, 10);
   const shots = delivered.filter((t) => t.evidence?.length).slice(0, 4);
   const rest = delivered.filter((t) => !shots.includes(t));
   const frag = h('div', { class: 'feed' });
   const away = awayCard(); // coming back after a while: what changed comes first
   if (away) frag.append(away);
-  frag.append(statusLine(run, queued, { blocked: blocked.length }));
+  frag.append(statusLine(run, queued, { blocked: blocked.length + unmerged.length }));
   if (blocked.length) frag.append(...attention(blocked.sort(byNew)));
+  if (unmerged.length) frag.append(h('h2', { class: 's-blocked' }, ico('blocked'), 'Could not merge', h('span', { class: 'cnt' }, unmerged.length)), h('div', { class: 'box' }, unmerged.map((t) => taskRow(t))));
   frag.append(...(feedSection('Working now', 'running', 's-running', run) || []));
   frag.append(...(feedSection('Up next', 'queued', '', queued, { max: 5, more: h('a', { class: 'sm feed-all', href: '#tasks', onclick: () => showTasks('queued') }, 'All tasks') }) || []));
   if (S.goals.length) frag.append(h('h2', null, 'Goals', h('span', { class: 'cnt' }, S.goals.length)), h('div', { class: 'stack' }, S.goals.map(goalCard)));
@@ -69,7 +72,7 @@ export function homeView() {
     if (shots.length)
       frag.append(h('div', { class: 'shots' }, shots.map((t) => h('div', { class: 'card', 'data-task': t.id, ...pressable(() => openTask(t.id)) }, h('img', { src: `evidence/${t.evidence.at(-1)}`, alt: `Screenshot for ${t.title}`, loading: 'lazy' }), h('div', { class: 'cb' }, h('div', { class: 'title' }, repoTag(t.repo), ' ', t.title), h('div', { class: 'meta' }, when(t.updated), ' · ', t.note || ''))))));
     if (rest.length) frag.append(h('div', { class: 'box', style: shots.length ? 'margin-top:12px' : '' }, rest.map((t) => taskRow(t))));
-  } else if (!run.length && !queued.length && !blocked.length) frag.append(emptyState({ icon: 'delivered', title: 'Nothing yet', text: 'Finished changes appear here, with screenshots when there are any.', boxed: true }));
+  } else if (!run.length && !queued.length && !blocked.length && !unmerged.length) frag.append(emptyState({ icon: 'delivered', title: 'Nothing yet', text: 'Finished changes appear here, with screenshots when there are any.', boxed: true }));
   frag.append(h('div', { class: 'feed-links' }, h('a', { href: '#activity' }, 'Activity'), h('a', { href: '#tasks' }, 'All tasks'), h('a', { href: '#ideas' }, `Ideas (${S.ideas.filter((i) => !i.vetoed && i.status === 'debating').length})`), h('a', { href: '#branches' }, 'Branches'), h('a', { href: '#team' }, 'Agents')));
   return frag;
 }

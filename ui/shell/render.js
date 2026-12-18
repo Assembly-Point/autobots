@@ -14,7 +14,7 @@ import { TABS, inSettings, view } from './nav.js';
 import { paintSidebar } from './sidebar.js';
 import { paintTabbar } from './tabbar.js';
 import { settingsFrame } from '../views/settings-frame.js';
-import { HOSTED_STALE_MS, S, isOpen, lastOkAt, live, lostAt, pageStart, task } from '../state.js';
+import { HOSTED_STALE_MS, S, isOpen, lastOkAt, live, lostAt, mergeFailed, pageStart, task } from '../state.js';
 import { activityView, busyOps } from '../views/activity.js';
 import { branchesView, watchBranches } from '../views/branches.js';
 import { computersView } from '../views/computers.js';
@@ -81,7 +81,8 @@ export function render(force) {
   // header
   const open = S.tasks.filter(isOpen).length;
   const blocked = S.tasks.filter((t) => t.status === 'blocked').length;
-  paintTabbar({ home: blocked || '', tasks: blocked || open });
+  const needYou = blocked + S.tasks.filter(mergeFailed).length; // what Home lists as needing you
+  paintTabbar({ home: needYou || '', tasks: blocked || open });
   paintSidebar();
   paintCrumbs();
   sizeHeader();

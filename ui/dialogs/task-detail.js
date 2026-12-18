@@ -4,7 +4,7 @@ import { copyText } from '../lib/clipboard.js';
 import { skeleton } from '../lib/skeleton.js';
 import { h, relabel } from '../lib/dom.js';
 import { openTask, setDetailUrl } from '../panels/drawer.js';
-import { S, STATUS } from '../state.js';
+import { S, STATUS, askLine, mergeFailed, task as taskOf } from '../state.js';
 
 function timeline(task) {
   const attempt = task.attempts.at(-1);
@@ -89,7 +89,10 @@ export function openTaskDetail(initial, row) {
 
   function showTask() {
     prompt.textContent = task.prompt || 'No prompt available.';
-    status.textContent = STATUS[task.status] || task.status;
+    // The status alone ("Blocked") does not say what to do: give the reason here too, as the row and the panel do.
+    const now = taskOf(id) || task;
+    const why = now.status === 'blocked' && now.ask ? [h('b', null, askLine(now)), '. ', h('span', null, now.ask.why)] : mergeFailed(now) || (now.status === 'blocked' && now.note) ? h('span', null, now.note) : null;
+    status.replaceChildren(h('span', null, STATUS[now.status] || now.status), why ? h('span', { class: 's-blocked task-detail-why' }, why) : null);
     steps.replaceChildren(...timeline(task));
   }
   showTask();

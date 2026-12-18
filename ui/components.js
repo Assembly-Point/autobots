@@ -11,7 +11,7 @@ import { menuButton } from './lib/popmenu.js';
 import { closeDrawer, drawerId, openTask } from './panels/drawer.js';
 import { view } from './shell/nav.js';
 import { render } from './shell/render.js';
-import { S, askLine, badge, openKeys, task, taskBadge } from './state.js';
+import { S, askLine, badge, mergeFailed, openKeys, task, taskBadge } from './state.js';
 
 // Which project a task, idea or goal item is about. Always shown first so a card is never ambiguous.
 // Clicking it lists every task for that project.
@@ -83,7 +83,7 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
       { class: 'grow' },
       h('div', { class: 'title' }, repoTag(t.repo), ' ', h('span', { 'data-notr': '' }, t.title), ' ', t.status === 'blocked' && !calm ? taskBadge(t) : null, ' ', t.priority === 1 ? h('span', { class: 'label p1' }, 'p1') : null, ' ', t.source !== 'manual' ? h('span', { class: 'label' }, t.source) : null),
       h('div', { class: 'meta' }, ...meta),
-      line ? h('div', { class: `meta row-note ${t.status === 'blocked' ? 's-blocked' : ''}`, title: full || [line].flat().map((x) => tr(String(x))).join('') }, line) : null,
+      line ? h('div', { class: `meta row-note ${t.status === 'blocked' || mergeFailed(t) ? 's-blocked' : ''}`, title: full || [line].flat().map((x) => tr(String(x))).join('') }, line) : null,
       t.status === 'running' ? h('div', { class: 'shimmer' }) : null,
     ),
     h('div', { class: 'row-acts' }, rowActions(t), t.status === 'blocked' ? null : taskBadge(t)),
@@ -130,6 +130,8 @@ function rowActions(t) {
       { label: 'Open the log', icon: 'external', run: () => openTaskDetail(t) },
     ] })];
   }
+  // A merge that failed is the one thing left to do on a delivered task: offer it on the row, not only in the panel.
+  if (mergeFailed(t) && S?.repos?.some((r) => r.name === t.repo)) out.push(btn('Merge again', 'primary', 'merge', 'Merging…'));
   if (t.status === 'blocked' || t.status === 'cancelled') out.push(btn('Retry', 'primary', 'retry', 'Queued again'));
   if (['inbox', 'queued', 'running', 'blocked'].includes(t.status)) out.push(btn('Cancel', 'danger', 'cancel', 'Cancelled'));
   out.push(copyBtn(() => t.id));

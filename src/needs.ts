@@ -69,7 +69,11 @@ function derive(t: Task): Ask | null {
     return { to: `check that this computer can push to ${t.repo}`, why: `pushing the branch failed ${tries(n)}. Git credentials or branch protection may be blocking it.` };
   }
   if (/ timed out$/.test(reason)) {
-    return { to: 'split this task or give it more time', why: `${reason} ${tries(n)}. The task may be too big for one run.` };
+    return { to: 'split this task or retry on another engine', why: `${reason} ${tries(n)}. The task may be too big for one run: split it into smaller tasks, or use "Retry with…" to try a faster engine.` };
+  }
+  if (/ is not signed in/.test(reason)) {
+    // attempt.ts adds the command to run, in backticks: keep it, it is the fix.
+    return { to: `sign in to ${engine} on this computer`, why: `${reason.replace(/[.!?]+$/, '')}. Then press Retry.` };
   }
   if (a?.outcome === 'engine-error' && / failed$/.test(reason)) {
     return { to: `check that ${engine} works on this computer`, why: `${reason} ${tries(n)}. Open the task to see its output.` };
