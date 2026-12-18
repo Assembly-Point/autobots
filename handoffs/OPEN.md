@@ -26,3 +26,6 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-17 claude: voice input in the command box: Chrome's speech recognition sends audio to Google. Decision for Alex: allow it (opt-in in Settings > Display) or skip it.
 2026-12-17 claude: 51 hardcoded `font-size: NNpx` in `ui/app.css` ignore Settings > Display > Text size. Replace each with the nearest `--fs-*` token.
 2026-12-18 claude: the new fr/es workspace strings (Add a provider, Automation, Manage...) were written by me, not a native speaker: have one read `ui/lib/i18n/fr.js` and `es.js` from the end of the file.
+2026-12-18 claude: command center (`npm run command -- help`): no MCP tools yet; add them to src/mcp.ts style so agents can claim, heartbeat and read status without a shell.
+2026-12-18 claude: command center: the runner does not call `beat` or use the queue. Wire the loop in src/runner.ts once Alex agrees the queue replaces or sits beside the task store.
+2026-12-18 claude: command center: `src/command/queue.ts` has no cross-process lock. Two writers at once can lose an update. Add a lock file (create-exclusive) before the runner shares it.
