@@ -2055,6 +2055,7 @@ export default {
  "Live updates are not getting through": "Las actualizaciones en directo no llegan",
  "Autobots answers, but live updates are not getting through. A proxy, antivirus or browser extension can block them. Each try refreshes the page meanwhile.": "Autobots responde, pero las actualizaciones en directo no llegan. Un proxy, un antivirus o una extensión del navegador puede bloquearlas. Mientras tanto, cada intento actualiza la página.",
  "Autobots sent a reply that could not be read (HTTP {0}). A proxy or browser extension may have changed it; reload to try again.": "Autobots envió una respuesta ilegible (HTTP {0}). Un proxy o una extensión del navegador puede haberla cambiado; recargue para intentarlo de nuevo.",
+ "Still waiting for Autobots to answer…": "Aún esperando la respuesta de Autobots…",
  "Retrying": "Reintentando",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Su motor sigue fallando, así que autobots lo intentará de nuevo más tarde por sí solo. Ábrela para pasarla a otro motor.",
  "Tokens chart": "Gráfico de tokens",

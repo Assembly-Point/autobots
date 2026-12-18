@@ -3,7 +3,7 @@
 import { copyBtn, copyText } from './lib/clipboard.js';
 import { openTaskDetail } from './dialogs/task-detail.js';
 import { api } from './lib/api.js';
-import { act, toast } from './lib/dialog.js';
+import { act, slowNotice, toast } from './lib/dialog.js';
 import { h, ico } from './lib/dom.js';
 import { fmtDur, when } from './lib/format.js';
 import { tr } from './lib/i18n.js';
@@ -106,14 +106,17 @@ const AFTER = { approve: 'queued', retry: 'queued', cancel: 'cancelled' };
 export async function taskAction(t, path, ok) {
   const was = t.status;
   if (AFTER[path]) { t.status = AFTER[path]; render(true); }
+  const answered = slowNotice();
   try {
     await api(`/api/tasks/${t.id}/${path}`, {});
+    answered();
     // A queued task that you cancel goes back exactly where it was with Retry, so offer that instead of asking first.
     if (path === 'cancel' && was === 'queued') toast(ok || 'Cancelled', false, { label: 'Undo', icon: 'undo', run: () => taskAction(t, 'retry', 'Back in the queue') });
     // A running task stops a moment after the click; Undo queues it again (it starts over), once the runner has let go of it.
     else if (path === 'cancel' && was === 'running') toast('Cancelled. The work in progress was stopped.', false, { label: 'Undo', icon: 'undo', run: () => void requeue(t) });
     else if (ok) toast(ok);
   } catch (e) {
+    answered();
     t.status = was;
     render(true);
     toast(e.message, true);

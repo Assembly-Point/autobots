@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A thin bar under the header shows again while autobots is answering, and a click it takes over 3 seconds to answer says "Still waiting for Autobots to answer…" instead of looking ignored.
+  fr: Une fine barre sous l’en-tête s’affiche de nouveau pendant qu’autobots répond, et un clic qui tarde plus de 3 secondes affiche « Toujours en attente de la réponse d’Autobots… » au lieu de sembler ignoré.
 - If the first answer from autobots arrives garbled (a proxy or extension changed it), the dashboard no longer hangs on "Building the dashboard": it says what happened and loads as soon as live updates arrive.
   fr: Si la première réponse d’autobots arrive brouillée (modifiée par un proxy ou une extension), le tableau de bord ne reste plus bloqué sur « Création du tableau de bord » : il explique ce qui s’est passé et se charge dès que les mises à jour en direct arrivent.
 - When autobots answers but live updates are blocked (a proxy, antivirus or extension), the connection screen now says so and stays put, instead of flashing "Reconnected" and "Lost connection" every few seconds.
