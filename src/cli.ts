@@ -17,6 +17,7 @@ import { describeRepos, describeRuns, describeSpend, describeProviders, describe
 import { discoverRepos } from './discover.ts';
 import { onboard } from './onboard-cli.ts';
 import { serveMcp } from './mcp.ts';
+import { CC_HELP, commandCenter } from './cc-cli.ts';
 import { Registry } from './providers/registry.ts';
 import { lmStudioGateFromEnv } from './lmstudio-gate.ts';
 import { Runner } from './runner.ts';
@@ -75,6 +76,7 @@ Commands:
                          queue a first task (--check only prints the checklist)
   doctor                 Check node, git, gh, the port, disk space, config, projects, AI CLIs and providers, then exit
 
+${CC_HELP}
 npm scripts (run from the autobots folder):
   npm start              Same as "start"
   npm run up             Same as "up"
@@ -453,7 +455,7 @@ async function main() {
       break;
     }
     default:
-      usageError(`unknown command "${cmd}".`);
+      if (!(await commandCenter(cmd, rest, loadConfig(flag('home'), flag('port') ? { port: Number(flag('port')) } : {})))) usageError(`unknown command "${cmd}".`);
   }
 }
 
