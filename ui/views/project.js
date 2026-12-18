@@ -49,7 +49,7 @@ export function projectView() {
       r.deploy ? h('span', { class: 'label' }, 'deploys') : null,
       isArchived(name) ? archivedLabel() : null,
       movedTo(name) ? movedLabel(name) : null) : null,
-    statusLine(run, queued),
+    statusLine(run, queued, { project: name, paused: !!paused }),
     blocked.length ? attention(blocked) : null,
     feedSection('Working now', 'running', 's-running', run),
     feedSection('Up next', 'queued', '', queued, { max: 6 }),
@@ -68,8 +68,9 @@ export function projectCards() {
     return h('a', { class: `li${isArchived(r.name) ? ' archived' : ''}`, href: `#project/${encodeURIComponent(r.name)}` },
       h('span', { class: 'li-i' }, ico('repo', '', 16)),
       h('span', { class: 'grow' }, h('b', null, r.name), isArchived(r.name) ? [' ', archivedLabel()] : null, movedTo(r.name) ? [' ', movedLabel(r.name)] : null, h('div', { class: 'meta' }, r.remote || (r.hasOrigin ? 'origin' : 'local only'))),
-      n ? h('span', { class: 'st s-running', title: `${n} agent${n > 1 ? 's' : ''} working` }, ico('running', 'spin', 12), n) : null,
-      b ? h('span', { class: 'cnt attn', title: `${b} need you` }, b) : r.open ? h('span', { class: 'cnt' }, r.open) : null,
+      // Phones have no hover, so the counts carry their words.
+      n ? h('span', { class: 'st s-running' }, ico('running', 'spin', 12), `${n} working`) : null,
+      b ? h('span', { class: 'cnt attn' }, `${b} need you`) : r.open ? h('span', { class: 'cnt' }, `${r.open} open`) : null,
       ico('chev', 'muted'));
   }));
 }

@@ -1,7 +1,7 @@
 // @ts-check
 // The full-screen lost-connection notice.
 import { connTries, retryConnection, showConnHelp } from './connection.js';
-import { hosted } from '../lib/api.js';
+import { hosted, showLogin } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
 import { toast } from '../lib/dialog.js';
 import { fill, h, ico } from '../lib/dom.js';
@@ -57,7 +57,9 @@ function paintLost() {
   const hst = hosted || !!S?.hosted;
   fill(lostEl.status,
     h('div', null, lostBusy ? [spinner(12, 'Trying'), ` Trying to reach ${hst ? 'the hosted copy' : 'the runner'}…`] : ['Retrying automatically in ', h('b', null, `${lostNext}s`), '…']),
-    last && !last.ok ? h('div', { class: 'muted sm' }, `Last try ${new Date(last.at).toLocaleTimeString()}: ${last.msg}.`) : null);
+    last && !last.ok ? h('div', { class: 'muted sm' }, `Last try ${new Date(last.at).toLocaleTimeString()}: ${last.msg}.`) : null,
+    // Retrying cannot fix a sign-in that expired; offer the way that does.
+    last?.kind === 'auth' ? h('div', null, h('button', { class: 'btn primary', type: 'button', onclick: () => { lostHidden = lostAt ?? pageStart; closeLost(true); showLogin(); } }, 'Sign in again')) : null);
   lostEl.retry.disabled = lostBusy;
 }
 function openLost(since) {

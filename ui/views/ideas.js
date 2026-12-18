@@ -6,7 +6,7 @@ import { act, toast } from '../lib/dialog.js';
 import { h, ico } from '../lib/dom.js';
 import { when } from '../lib/format.js';
 import { spinner } from '../lib/progress.js';
-import { openTask } from '../panels/drawer.js';
+import { openTask, syncUrl } from '../panels/drawer.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S, openKeys, switchOn, task } from '../state.js';
@@ -39,7 +39,6 @@ function limitResumes(text) {
 }
 /** The state tabs on the list, in the order people care about. */
 const IDEA_TABS = [['debating', 'Under review'], ['picked', 'Picked'], ['rejected', 'Dropped']];
-let ideaTab = '';
 const IDEA_STATUS = { debating: ['active', 'Under review'], picked: ['delivered', 'Picked'], rejected: ['cancelled', 'Dropped'] };
 const quoteTitle = (t) => `“${t.length > 60 ? t.slice(0, 59) + '…' : t}”`;
 /** Veto an idea: it never becomes a task and scouts never propose it again. The notice offers Undo. */
@@ -84,13 +83,14 @@ function ideasOffNote() {
   return h('p', { class: 'muted sm ideas-off' }, `Idea generation is off for ${names}. `, h('a', { href: '#projects' }, 'Change it in Projects'), '.');
 }
 export function ideasView() {
+  if (view.name === 'ideas') syncUrl();
   const all = S.ideas.filter((i) => !i.vetoed);
   const mine = (i) => !view.repo || i.repo === view.repo;
   const list = all.filter(mine).sort(sortFn('ideas'));
   const byState = Object.fromEntries(IDEA_TABS.map(([k]) => [k, list.filter((i) => i.status === k)]));
-  const cur = ideaTab || IDEA_TABS.find(([k]) => byState[k].length)?.[0] || 'debating';
+  const cur = view.ideaTab || IDEA_TABS.find(([k]) => byState[k].length)?.[0] || 'debating';
   const shown = byState[cur] || [];
-  const tabs = list.length ? h('div', { class: 'ideas-tabs', role: 'tablist', 'aria-label': 'Ideas by state' }, IDEA_TABS.map(([k, label]) => h('button', { type: 'button', role: 'tab', class: `btn${cur === k ? ' primary' : ''}`, 'aria-selected': String(cur === k), onclick: () => { ideaTab = k; render(true); } }, label, ' ', h('span', { class: 'cnt' }, byState[k].length)))) : null;
+  const tabs = list.length ? h('div', { class: 'ideas-tabs', role: 'tablist', 'aria-label': 'Ideas by state' }, IDEA_TABS.map(([k, label]) => h('button', { type: 'button', role: 'tab', class: `btn${cur === k ? ' primary' : ''}`, 'aria-selected': String(cur === k), onclick: () => { view.ideaTab = k; render(true); } }, label, ' ', h('span', { class: 'cnt' }, byState[k].length)))) : null;
   const vetoed = S.ideas.filter((i) => i.vetoed && mine(i)).sort((a, b) => b.vetoed.at - a.vetoed.at);
   return h(
     'div',
@@ -117,6 +117,8 @@ export function ideasView() {
           ? [h('b', null, 'No ideas yet'), h('div', { class: 'muted sm' }, vetoed.length ? `Nothing open for ${view.repo}. The ideas you vetoed are below.` : `No ideas for ${view.repo} yet.`)]
           : S.ideas.length
             ? [h('b', null, 'Nothing open'), h('div', { class: 'muted sm' }, 'You vetoed every idea so far. New ones show up after the next scout pass.')]
+          : (S.repos || []).length && S.repos.every((r) => !switchOn(r, 'ideas') || r.locked?.ideas)
+            ? [h('b', null, 'Idea generation is off for every project'), h('div', { class: 'muted sm' }, 'Scouts only propose ideas for projects that allow it. ', h('a', { href: '#projects' }, 'Change it in Projects'), '.')]
           : S.computer.scouting
             ? [h('b', null, 'Waiting for the first pass'), h('div', { class: 'muted sm' }, 'Scouts have not proposed anything yet. The first pass starts shortly after the runner boots.')]
             : [h('b', null, 'Scouts are paused'), h('div', { class: 'muted sm' }, 'Resume scouts to get new ideas.')])),

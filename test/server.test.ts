@@ -359,6 +359,18 @@ describe('autobots server', () => {
       assert.equal(h.runner.store.find(t.id)?.status, 'queued');
     });
 
+    it('approve and cancel refuse a task that already moved on, with 409', async () => {
+      const t = inbox();
+      await post(h.url, `/api/tasks/${t.id}/cancel`);
+      const a = await post(h.url, `/api/tasks/${t.id}/approve`);
+      assert.equal(a.status, 409);
+      assert.equal((await a.json()).error.code, 'not_approvable');
+      const c = await post(h.url, `/api/tasks/${t.id}/cancel`);
+      assert.equal(c.status, 409);
+      assert.equal((await c.json()).error.code, 'not_cancellable');
+      assert.equal(h.runner.store.find(t.id)?.status, 'cancelled');
+    });
+
     it('retry refuses an inbox task with 409 and leaves it alone', async () => {
       const t = inbox();
       const r = await post(h.url, `/api/tasks/${t.id}/retry`);

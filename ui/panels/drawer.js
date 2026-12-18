@@ -15,7 +15,8 @@ import { S, STATUS, askLine, engineName, task, taskBadge } from '../state.js';
 import { branchChip } from '../views/team.js';
 import { diffBody, diffMeta, prTextBox } from '../views/task-diff.js';
 import { newTask } from '../dialogs/new-task.js';
-import { splitHash, tasksQuery } from '../lib/listurl.js';
+import { busy } from '../lib/progress.js';
+import { pageQuery, splitHash } from '../lib/listurl.js';
 
 // ───────── drawer ─────────
 export let drawerId = null;
@@ -24,10 +25,10 @@ let logEl = null;
 // The address names the open view and, while a task drawer is open, that task: #tasks/<id>.
 // Opening or closing the drawer adds a history entry, so Back undoes it; reopening the link restores both.
 // A project page keeps its project in the address too: #project/<name>[/<task id>].
-// The Tasks list adds its filters after "?" (see ui/lib/listurl.js).
+// Lists add their filters after "?" (see ui/lib/listurl.js).
 function urlFor(name, id) {
   const at = name === 'project' && view.project ? `project/${encodeURIComponent(view.project)}` : name;
-  return `#${at}${id ? '/' + encodeURIComponent(id) : ''}${name === 'tasks' ? tasksQuery(view) : ''}`;
+  return `#${at}${id ? '/' + encodeURIComponent(id) : ''}${pageQuery(name, view)}`;
 }
 export function setUrl(name, id) {
   const want = urlFor(name, id);
@@ -178,10 +179,10 @@ export function renderDrawer() {
   // Actions: the one or two that move this task forward stay in view, the rest sit in the ⋯ menu.
   const acts = [];
   const menu = [];
-  if (t.status === 'inbox') acts.push(h('button', { class: 'btn primary', onclick: () => act(`/api/tasks/${t.id}/approve`, {}, 'Approved') }, 'Approve'));
-  if (t.status === 'blocked' || t.status === 'cancelled') acts.push(h('button', { class: 'btn primary', onclick: () => act(`/api/tasks/${t.id}/retry`, {}, 'Queued again') }, 'Retry'));
-  if (t.status === 'delivered' && !t.merged && last && (last.delivered === 'branch' || last.delivered === 'pr')) acts.push(h('button', { class: 'btn primary', title: 'Rebase on the newest default branch, run the checks again and merge', onclick: () => act(`/api/tasks/${t.id}/merge`, {}, 'Merging…') }, `Merge to ${base}`));
-  if (t.merged && S.repos.find((r) => r.name === t.repo)?.deploy && !['pending', 'running'].includes(t.deploy?.state)) acts.push(h('button', { class: 'btn', onclick: () => act(`/api/tasks/${t.id}/deploy`, {}, 'Deploy queued') }, t.deploy ? 'Deploy again' : 'Deploy'));
+  if (t.status === 'inbox') acts.push(h('button', { class: 'btn primary', onclick: (e) => busy(e.currentTarget, () => act(`/api/tasks/${t.id}/approve`, {}, 'Approved')) }, 'Approve'));
+  if (t.status === 'blocked' || t.status === 'cancelled') acts.push(h('button', { class: 'btn primary', onclick: (e) => busy(e.currentTarget, () => act(`/api/tasks/${t.id}/retry`, {}, 'Queued again')) }, 'Retry'));
+  if (t.status === 'delivered' && !t.merged && last && (last.delivered === 'branch' || last.delivered === 'pr')) acts.push(h('button', { class: 'btn primary', title: 'Rebase on the newest default branch, run the checks again and merge', onclick: (e) => busy(e.currentTarget, () => act(`/api/tasks/${t.id}/merge`, {}, 'Merging…')) }, `Merge to ${base}`));
+  if (t.merged && S.repos.find((r) => r.name === t.repo)?.deploy && !['pending', 'running'].includes(t.deploy?.state)) acts.push(h('button', { class: 'btn', onclick: (e) => busy(e.currentTarget, () => act(`/api/tasks/${t.id}/deploy`, {}, 'Deploy queued')) }, t.deploy ? 'Deploy again' : 'Deploy'));
   // Same path as the row's Cancel, so cancelling a queued task here can be undone from the notice too.
   const cancel = h('button', { class: 'btn danger', onclick: () => taskAction(t, 'cancel', 'Cancelled') }, 'Cancel');
   const canCancel = ['inbox', 'queued', 'running', 'blocked'].includes(t.status);

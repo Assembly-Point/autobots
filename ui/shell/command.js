@@ -1,5 +1,6 @@
 // @ts-check
 // The command box at the top of Overview and project pages.
+import { detectMode } from '../lib/cmdmode.js';
 import { api } from '../lib/api.js';
 import { toast } from '../lib/dialog.js';
 import { $, h, ico } from '../lib/dom.js';
@@ -18,9 +19,6 @@ let cmdBuilt = false;
 // AI first. Words like "all projects" plan a goal across every repo.
 export const CMD = { repo: '', last: '', mode: 'work', sig: '', set: null, paint: null };
 const CMD_ALL = '*';
-// A question reads like one: it ends in "?" or opens with a question word. Anything else is work for the bots.
-const QUESTION = /^(?:(?:in|for|on|about)\s+[\w.-]+[,:]?\s+)?(?:how|what|whats|what's|why|where|when|who|which|is|are|was|were|does|do|did|can|could|should|would|will|explain|describe|show me|tell me|list|summari[sz]e)\b/i;
-export const detectMode = (text) => { const t = text.trim(); return t && (t.endsWith('?') || QUESTION.test(t)) ? 'ask' : 'work'; };
 export function buildCmd() {
   if (cmdBuilt) return;
   cmdBuilt = true;
@@ -108,7 +106,10 @@ export function buildCmd() {
   const queued = (r) => toast(`Queued: ${r.title}`, false, { label: 'Open', run: () => openTask(r.id) });
   function drawQuestions() {
     const inputs = pending.qs.map((q) => h('label', { class: 'cmd-qi' }, h('span', null, q), h('input', { type: 'text', placeholder: 'Your answer' })));
+    let sent = false; // the answers' Enter and the buttons share one send
     const go = async (skip) => {
+      if (sent) return;
+      sent = true;
       const answers = pending.qs.map((q, i) => ({ q, a: inputs[i].querySelector('input').value.trim() })).filter((x) => x.a);
       qbox.querySelectorAll('button').forEach((b) => (b.disabled = true));
       try {
@@ -121,6 +122,7 @@ export function buildCmd() {
       } catch (x) {
         toast(x.message, true);
         qbox.querySelectorAll('button').forEach((b) => (b.disabled = false));
+        sent = false;
       }
     };
     qbox.replaceChildren(
@@ -180,6 +182,7 @@ export function buildCmd() {
     }
   }
 
+  let sending = false;
   const submit = async (e) => {
     e?.preventDefault();
     const text = ta.value.trim();
@@ -190,13 +193,20 @@ export function buildCmd() {
       toast('Describe the change first.');
       return;
     }
+    // Enter does not go through the disabled button, so a second Enter while the first is out would queue the task twice.
+    if (sending) return;
+    sending = true;
     btn.disabled = true;
-    let found = { repo: null, all: false, candidates: [] };
-    try { found = await api('/api/route', { text }); } catch { /* no answer: fall back to the picker below */ }
-    const repo = found.all ? CMD_ALL : found.repo || CMD.repo; // a project named in the text wins over the one selected above
-    if (repo) return go(repo, text);
-    pending = { pick: true, text, suggestions: suggest(found.candidates || []) };
-    paint();
+    try {
+      let found = { repo: null, all: false, candidates: [] };
+      try { found = await api('/api/route', { text }); } catch { /* no answer: fall back to the picker below */ }
+      const repo = found.all ? CMD_ALL : found.repo || CMD.repo; // a project named in the text wins over the one selected above
+      if (repo) return await go(repo, text);
+      pending = { pick: true, text, suggestions: suggest(found.candidates || []) };
+      paint();
+    } finally {
+      sending = false;
+    }
   };
   ta.addEventListener('input', () => (fit(), paintLabel(), paintTpl()));
   ta.addEventListener('focus', paintTpl); // picks up prompts added or removed in Settings
