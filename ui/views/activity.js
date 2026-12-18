@@ -2,6 +2,7 @@
 // The Activity tab: what just happened, then the statistics behind it.
 import { kpi, repoTag } from '../components.js';
 import { h, ico } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { fmtDur, when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
 import { view } from '../shell/nav.js';
@@ -129,5 +130,5 @@ export function activityView() {
 }
 
 export function activityList(ev, cls) {
-  return h('div', { class: 'box' }, ev.length ? ev.map((a) => h('div', { class: 'row click', onclick: a.task && task(a.task) ? () => openTask(a.task) : null }, h('span', { class: cls[a.level] || '', style: 'margin-top:2px' }, ico(a.level === 'ok' ? 'check' : a.level === 'err' ? 'error' : a.level === 'warn' ? 'attention' : 'skipped', '', 14)), h('div', { class: 'grow' }, a.msg), h('span', { class: 'muted sm' }, when(a.t)))) : h('div', { class: 'empty' }, 'No activity yet.'));
+  return h('div', { class: 'box' }, ev.length ? ev.map((a) => h('div', { class: 'row click', onclick: a.task && task(a.task) ? () => openTask(a.task) : null }, h('span', { class: cls[a.level] || '', style: 'margin-top:2px' }, ico(a.level === 'ok' ? 'check' : a.level === 'err' ? 'error' : a.level === 'warn' ? 'attention' : 'skipped', '', 14)), h('div', { class: 'grow' }, a.msg), h('span', { class: 'muted sm' }, when(a.t)))) : emptyState({ icon: 'activity', title: 'No activity yet', text: 'Scans, tasks and merges are listed here as they happen.' }));
 }

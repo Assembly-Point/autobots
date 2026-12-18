@@ -2,6 +2,7 @@
 // The Agents tab: you, one orchestrator per computer, and its agents.
 import { repoTag, showTasks } from '../components.js';
 import { h, ico } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { plural, when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
 import { render } from '../shell/render.js';
@@ -136,7 +137,7 @@ export function teamView() {
       names.length ? names.map((n) => h('section', { class: 'orch' },
         h('a', { class: 'orch-h', href: `#project/${encodeURIComponent(n)}` }, h('span', { class: 'av pc', 'aria-hidden': 'true' }, ico('repo', '', 18)), h('div', { class: 'grow' }, h('b', null, n), h('div', { class: 'meta' }, S.repos?.find((r) => r.name === n)?.remote || '')), h('span', { class: 'cnt' }, ag.filter((a) => a.repo === n).length), ico('chev', 'muted')),
         h('div', { class: 'tree-l' }, ag.filter((a) => a.repo === n).map((a) => agentRow(a, { showComputer: true, showRepo: false })))))
-        : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'No agent is working in any project right now.')));
+        : emptyState({ icon: 'team', title: 'No agent is working right now', text: 'Agents show up here, by project, while they work on a task.', actions: [{ label: 'See the queue', href: '#tasks' }], boxed: true }));
   }
   const comps = [...(S.computers || [])].sort((a, b) => Number(b.online) - Number(a.online));
   return h('div', { class: 'team' }, top, comps.map((c) => orchestratorCard(c)),

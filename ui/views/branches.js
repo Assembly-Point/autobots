@@ -2,6 +2,8 @@
 // The Branches tab: a commit graph of every branch, refreshed while open.
 import { api } from '../lib/api.js';
 import { h, ico, sv } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
+import { skeleton } from '../lib/skeleton.js';
 import { ago, when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
 import { view } from '../shell/nav.js';
@@ -10,7 +12,8 @@ import { S, task } from '../state.js';
 import { activityList } from './activity.js';
 
 // ───────── branches: a GitKraken-style graph, refreshed every 2 s while open ─────────
-const BR = { repo: null, data: null, error: null, timer: null, loading: false, limit: 200 };
+// `fresh` asks for a full read (more history) while the graph already on screen stays up until it lands.
+const BR = { repo: null, data: null, error: null, timer: null, loading: false, limit: 200, fresh: false };
 const BRANCH_STATE = {
   default: ['Default branch', ''],
   merging: ['Merging now', 's-running'],
@@ -21,11 +24,13 @@ const BRANCH_STATE = {
 async function loadBranches() {
   if (view.name !== 'branches' || !BR.repo || BR.loading || S?.hosted) return;
   BR.loading = true;
+  const fresh = BR.fresh;
   try {
-    const q = new URLSearchParams({ repo: BR.repo, limit: String(BR.limit), ...(BR.data?.repo.name === BR.repo ? { since: BR.data.sig } : {}) });
+    const q = new URLSearchParams({ repo: BR.repo, limit: String(BR.limit), ...(BR.data?.repo.name === BR.repo && !fresh ? { since: BR.data.sig } : {}) });
     const j = await api(`/api/branches?${q}`);
     BR.error = null;
-    if (!j.same) {
+    if (fresh) BR.fresh = false;
+    if (!j.same || fresh) {
       BR.data = j;
       render(true);
     }
@@ -64,7 +69,7 @@ function graphSvg(g, merging) {
 export function branchesView() {
   const repos = S.repos || [];
   if (S.hosted) return h('div', { class: 'box empty' }, 'The branch graph reads git on the computer, so it is only on the dashboard there.');
-  if (!repos.length) return h('div', { class: 'box empty' }, h('div', { class: 'empty-t' }, 'No projects yet'), h('a', { class: 'btn sm primary', href: '#onboarding', style: 'margin-top:10px' }, 'Find my projects'));
+  if (!repos.length) return emptyState({ icon: 'branches', title: 'No projects yet', text: 'The branch graph shows every branch of a project once autobots knows about it.', actions: [{ label: 'Find my projects', href: '#onboarding' }], boxed: true });
   if (!BR.repo || !repos.some((r) => r.name === BR.repo)) {
     BR.repo = (repos.find((r) => S.tasks.some((t) => t.repo === r.name && t.status === 'running')) || repos[0]).name;
     BR.data = null;
@@ -72,11 +77,11 @@ export function branchesView() {
   }
   const d = BR.data?.repo.name === BR.repo ? BR.data : null;
   const pick = h('select', { 'aria-label': 'Project', style: 'width:auto;min-width:200px', onchange: (e) => { BR.repo = e.target.value; BR.data = null; render(true); void loadBranches(); } }, repos.map((r) => h('option', { value: r.name, selected: r.name === BR.repo }, r.name)));
-  const more = d && d.graph.nodes.length >= BR.limit ? h('button', { class: 'btn sm', onclick: () => { BR.limit = Math.min(1000, BR.limit * 2); BR.data = null; void loadBranches(); } }, 'Show more history') : null;
+  const more = d && (d.graph.nodes.length >= BR.limit || BR.fresh) ? h('button', { class: 'btn sm', disabled: BR.fresh, 'aria-busy': BR.fresh ? 'true' : null, onclick: () => { BR.limit = Math.min(1000, BR.limit * 2); BR.fresh = true; render(true); void loadBranches(); } }, BR.fresh ? 'Reading more history…' : 'Show more history') : null;
   const top = h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 12px' }, pick,
     d ? h('span', { class: 'muted sm' }, `${d.graph.nodes.length} newest commits on every branch · updated `, when(d.generatedAt)) : h('span', { class: 'muted sm' }, BR.error ? '' : 'Reading git…'), h('span', { class: 'grow' }), more);
   if (BR.error && !d) return h('div', null, top, h('div', { class: 'box empty s-failed' }, BR.error));
-  if (!d) return h('div', null, top, h('div', { class: 'box empty' }, 'Reading the branches…'));
+  if (!d) return h('div', null, top, h('div', { class: 'br-wrap' }, skeleton('list', { label: 'Reading the branches…', count: 8, boxed: true }), skeleton('list', { label: 'Reading the branches…', count: 4, boxed: true })));
   const refChip = (r) => {
     const b = d.branches.find((x) => x.name === r);
     const st = b ? BRANCH_STATE[b.state] : null;
@@ -100,7 +105,7 @@ export function branchesView() {
       graph,
       h('div', null,
         h('h2', { style: 'margin-top:0' }, 'Branches', h('span', { class: 'muted sm' }, 'merged counts rebased copies too')),
-        h('div', { class: 'box' }, list.length ? list : h('div', { class: 'empty' }, 'No branches.')),
+        h('div', { class: 'box' }, list.length ? list : emptyState({ icon: 'branch', title: 'No branches yet', text: 'Branches that tasks open show up here, with whether they merged.' })),
         h('h2', null, 'Activity'),
         activityList(d.events, levelCls))));
 }

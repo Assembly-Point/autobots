@@ -7,6 +7,7 @@ import { act, toast } from '../lib/dialog.js';
 import { $, h } from '../lib/dom.js';
 import { copyForAiBtn } from '../lib/error-report.js';
 import { fmtKB } from '../lib/format.js';
+import { loadView, startRoute } from '../lib/prefs.js';
 import { spinner } from '../lib/progress.js';
 import { watchTasks } from '../lib/task-notify.js';
 import { openPalette } from './palette.js';
@@ -174,6 +175,8 @@ export function boot() {
     if (hosted) { setLive(true); setLastOkAt(Date.now()); }
     // A first-time user lands on Setup, once per browser session (the banner keeps pointing at it after that).
     try { if (!hosted && s.onboarding?.needs && !location.hash && !sessionStorage.getItem('ab-setup-seen')) { sessionStorage.setItem('ab-setup-seen', '1'); location.hash = '#onboarding'; } } catch { /* no sessionStorage: no redirect */ }
+    // Opened with no page in the address: go back to the page you were on last time.
+    if (!location.hash) { const back = startRoute(loadView().route); if (back) history.replaceState(null, '', back); }
     route();
     loader.stop();
     listen();

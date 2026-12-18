@@ -4,6 +4,7 @@ import { repoPicker, sortFn, sortPicker, taskRow } from '../components.js';
 import { newTask } from '../dialogs/new-task.js';
 import { act } from '../lib/dialog.js';
 import { $, h } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S, isOpen } from '../state.js';
@@ -11,12 +12,23 @@ import { peerTasks } from './peer-tasks.js';
 
 // Empty-state text per filter: say what the list is for and what to do next.
 const EMPTY_HINT = {
-  open: 'Nothing open right now. Describe a change above or click "New task".',
-  running: 'Nothing is running right now. Queued tasks start on their own.',
-  queued: 'The queue is empty. New tasks wait here until a bot picks them up.',
-  blocked: 'Nothing needs you. Blocked tasks appear here with the reason.',
-  done: 'No finished tasks yet. Delivered and cancelled tasks show up here.',
+  open: ['Nothing open right now', 'New tasks, and the ones bots are working on, show up here.'],
+  running: ['Nothing is running right now', 'Queued tasks start on their own.'],
+  queued: ['The queue is empty', 'New tasks wait here until a bot picks them up.'],
+  blocked: ['Nothing needs you', 'Blocked tasks appear here with the reason.'],
+  done: ['No finished tasks yet', 'Delivered and cancelled tasks show up here.'],
 };
+// An empty list says why it is empty and offers the way out: clear the filters you set (they are remembered), or add a task.
+function emptyTasks(f) {
+  const narrowed = !!(view.repo || view.q);
+  const clear = { label: 'Clear filters', run: () => { view.repo = ''; view.q = ''; render(true); } };
+  const add = { label: 'New task', run: () => newTask(view.repo || undefined), primary: !narrowed };
+  if (!S.tasks.length) return emptyState({ icon: 'tasks', title: 'No tasks yet', text: 'Describe a change and a bot picks it up, in any of your projects.', actions: [add] });
+  if (view.q) return emptyState({ icon: 'search', title: `No tasks match “${view.q}”`, text: view.repo ? `Only ${view.repo} is shown.` : null, actions: [clear, add] });
+  if (view.repo) return emptyState({ icon: 'tasks', title: `No ${f === 'all' ? '' : f + ' '}tasks for ${view.repo}`, actions: [clear, add] });
+  const [title, text] = EMPTY_HINT[f] || ['No tasks match this filter', null];
+  return emptyState({ icon: f === 'blocked' ? 'check' : 'tasks', title, text, actions: f === 'all' ? [add] : [{ label: 'Show all tasks', run: () => { view.filter = 'all'; render(true); }, primary: false }, add] });
+}
 export function tasksView() {
   // With nothing open but tasks waiting on you, open on those instead of an empty list.
   const f = view.filter || (!S.tasks.some(isOpen) && S.tasks.some((t) => t.status === 'blocked') ? 'blocked' : 'open');
@@ -29,7 +41,7 @@ export function tasksView() {
     'div',
     null,
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center' }, seg('open', 'Open'), seg('running', 'Running'), seg('queued', 'Queued'), seg('blocked', 'Blocked'), seg('done', 'Done'), seg('all', 'All'), repoPicker(S.tasks.filter(sets[f])), sortPicker('tasks'), h('input', { id: 'tq', placeholder: 'Filter… (press /)', title: 'Filter by title, project, id or source',value: view.q || '', style: 'flex:1;min-width:140px;width:auto', oninput: (e) => ((view.q = e.target.value), render(true), $('#tq')?.focus(), $('#tq')?.setSelectionRange(99, 99)) }), S.tasks.some((t) => t.status === 'inbox') ? h('button', { class: 'btn', title: 'Queue every task waiting for approval', onclick: () => act('/api/inbox/approve', {}, 'Approved all') }, 'Approve all') : null, h('button', { class: 'btn primary', onclick: () => newTask(view.repo || undefined) }, 'New task')),
-    h('div', { class: 'box' }, list.length ? list.map((t) => taskRow(t, true, null, f === 'blocked')) : h('div', { class: 'empty' }, S.tasks.length ? (view.repo ? `No ${f === 'all' ? '' : f + ' '}tasks for ${view.repo}.` : (view.q ? `No tasks match "${view.q}".` : EMPTY_HINT[f] || 'No tasks match this filter.')) : 'No tasks yet. Click "New task" above to queue one.')),
+    h('div', { class: 'box' }, list.length ? list.map((t) => taskRow(t, true, null, f === 'blocked')) : emptyTasks(f)),
     peerTasks((t) => sets[f](t) && (!q || `${t.title} ${t.repo} ${t.id} ${t.source}`.toLowerCase().includes(q)), view.repo),
   );
 }

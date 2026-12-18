@@ -2,6 +2,7 @@
 // The Stats tab.
 import { kpi } from '../components.js';
 import { h, sv } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { compact, fmtMs, when } from '../lib/format.js';
 import { S } from '../state.js';
 
@@ -78,7 +79,7 @@ function tokenChart(days) {
 }
 export function statsView() {
   const st = S.charts;
-  if (!st) return h('div', { class: 'empty' }, 'No statistics yet.');
+  if (!st) return emptyState({ icon: 'stats', title: 'No statistics yet', text: 'Charts fill in once tasks have run.' });
   const t = st.totals;
   const pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`);
   const days = st.days;

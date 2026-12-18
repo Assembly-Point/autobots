@@ -7,6 +7,8 @@ import { when } from '../lib/format.js';
 import { canNotify, notifyOn, setNotify } from '../lib/task-notify.js';
 import { addTemplate, setTemplates, templates } from '../lib/templates.js';
 import { LANGS, currentLang, setLang } from '../lib/i18n.js';
+import { PREF_CHOICES, loadPrefs, setPref } from '../lib/prefs.js';
+import { skeleton } from '../lib/skeleton.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S } from '../state.js';
@@ -64,6 +66,18 @@ function transferSection() {
       input),
   ];
 }
+/** Text size, density and motion. Each choice applies at once and is remembered in this browser. */
+function displaySection() {
+  const p = loadPrefs();
+  const LABEL = { text: 'Text size', density: 'Density', motion: 'Animations' };
+  return [
+    h('h3', null, 'Display'),
+    h('div', { class: 'box' }, Object.entries(PREF_CHOICES).map(([k, choices]) => h('div', { class: 'pref-row' },
+      h('b', { id: `pref-${k}` }, LABEL[k]),
+      h('div', { class: 'seg', role: 'group', 'aria-labelledby': `pref-${k}` }, choices.map(([id, label]) =>
+        h('button', { type: 'button', 'aria-pressed': p[k] === id ? 'true' : 'false', onclick: () => { setPref(/** @type {any} */ (k), id); render(true); } }, label)))))),
+  ];
+}
 /** @type {{ version: string, commit: string, builtAt: string, startedAt: string } | null} */
 let about = null;
 let aboutAsked = false;
@@ -73,7 +87,7 @@ function aboutSection() {
     aboutAsked = true;
     api('/api/health').then((i) => { about = i; if (view.name === 'settings') render(true); }, () => { aboutAsked = false; });
   }
-  if (!about) return [h('h3', null, 'About')];
+  if (!about) return [h('h3', null, 'About'), skeleton('list', { label: 'Reading the version…', count: 4, boxed: true })];
   const repo = 'https://github.com/AldeRoberge/autobots';
   const rows = [
     ['Version', about.version],
@@ -122,7 +136,12 @@ export function settingsView() {
     h('h3', null, 'Saved prompts'),
     saved.length ? h('div', { class: 'box' }, saved.map((x, i) => h('div', { class: 'row', style: 'padding:8px 16px;align-items:center;gap:8px' },
       h('span', { style: 'flex:1;min-width:0;overflow-wrap:anywhere', 'data-notr': true }, x),
-      h('button', { type: 'button', class: 'btn sm', onclick: () => (setTemplates(saved.filter((_, j) => j !== i)), redraw()) }, 'Remove')))) : null,
+      // Removing is one click and Undo puts it back, so there is nothing to confirm.
+      h('button', { type: 'button', class: 'btn sm', onclick: () => {
+        setTemplates(saved.filter((_, j) => j !== i));
+        redraw();
+        toast('Prompt removed', false, { label: 'Undo', icon: 'undo', run: () => { setTemplates([...templates().slice(0, i), x, ...templates().slice(i)]); redraw(); } });
+      } }, 'Remove')))) : null,
     h('form', { onsubmit: addDraft, style: 'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap' }, draft, h('button', { type: 'submit', class: 'btn' }, 'Save prompt')),
   ];
   return h('div', null,
@@ -131,6 +150,7 @@ export function settingsView() {
     langs,
     h('h3', null, 'Theme'),
     grid,
+    displaySection(),
     notify,
     prompts,
     S.hosted ? null : transferSection(),

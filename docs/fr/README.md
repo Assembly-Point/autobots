@@ -25,6 +25,7 @@ autobots est un programme que vous laissez tourner. Vous lui dites ce que vous v
 | **[CLI and HTTP API](../cli-and-api.md)** | Toutes les commandes et toutes les routes. |
 | **[Troubleshooting](../troubleshooting.md)** | Ce que veut dire une erreur et comment la corriger. |
 | **[Development](../development.md)** | Pour contribuer : installation en une commande, organisation du code, tests et CI. |
+| **[Design system](../design-system.md)** | L’apparence et le comportement du tableau de bord : chargement, états vides, annulation, choix mémorisés, téléphone et ordinateur. |
 
 ## La version en dix secondes
 

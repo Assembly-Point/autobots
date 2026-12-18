@@ -1,6 +1,7 @@
 // @ts-check
 import { api } from '../lib/api.js';
 import { copyText } from '../lib/clipboard.js';
+import { skeleton } from '../lib/skeleton.js';
 import { h, relabel } from '../lib/dom.js';
 import { openTask } from '../panels/drawer.js';
 import { S, STATUS } from '../state.js';
@@ -27,7 +28,8 @@ export function openTaskDetail(initial, row) {
   const status = h('p', { class: 'meta' });
   const steps = h('ol', { class: 'task-detail-steps' });
   const notice = h('p', { class: 'meta', role: 'status' }, 'Loading task details…');
-  const logs = h('pre', { class: 'log mono task-detail-logs', tabindex: '0', 'aria-label': 'Task logs' });
+  // The log area shows its shape until the first read lands, then the text replaces it in place.
+  const logs = h('pre', { class: 'log mono task-detail-logs', tabindex: '0', 'aria-label': 'Task logs' }, readOnly ? null : skeleton('log', { label: 'Loading task details…', count: 6 }));
   const follow = h('input', { type: 'checkbox', checked: true });
   follow.onchange = () => { if (follow.checked) logs.scrollTop = logs.scrollHeight; };
   let task = initial;
