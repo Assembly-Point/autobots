@@ -36,6 +36,8 @@ export function taskBadge(t) {
   // t.merged is recorded when a change reaches the default branch (by autobots or by the Merge button).
   if (t.merged) return h('span', { class: 'st s-delivered merged', title: `Merged into ${t.merged.branch || 'main'}${t.merged.commit ? ' as ' + t.merged.commit.slice(0, 7) : ''}${t.merged.by === 'you' ? ' by you' : ''}` }, ico('done', '', 12), 'Merged');
   // Queued again after its engine kept failing: a green "Queued" read as calm waiting, so it says it is retrying.
+  // While the runner is paused nothing retries, so "Retrying" would be untrue.
+  if (retryingTask(t) && S?.computer?.paused) return h('span', { class: 'st s-active', title: 'Its engine kept failing. It tries again once you press Resume, or open it to move it to another engine.' }, ico('queued', '', 12), 'Retry on resume');
   if (retryingTask(t)) return h('span', { class: 'st s-active', title: 'Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.' }, ico('queued', '', 12), 'Retrying');
   if (t.status !== 'delivered') return badge(t.status);
   const a = [...t.attempts].reverse().find((x) => x.outcome === 'delivered');

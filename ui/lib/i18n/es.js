@@ -2039,6 +2039,8 @@ export default {
  "Daily scout limit reached": "Límite diario de exploradores alcanzado",
  "Scouts start again": "Los exploradores vuelven a empezar",
  "Show {0} ({1})": "Mostrar {0} ({1})",
+ "Retry on resume": "Reintento al reanudar",
+ "Its engine kept failing. It tries again once you press Resume, or open it to move it to another engine.": "Su motor falló varias veces. Lo intentará de nuevo cuando pulse Reanudar, o ábrala para pasarla a otro motor.",
  "Retrying": "Reintentando",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Su motor sigue fallando, así que autobots lo intentará de nuevo más tarde por sí solo. Ábrela para pasarla a otro motor.",
  "Tokens chart": "Gráfico de tokens",

@@ -7,6 +7,8 @@
   fr: Le tableau des requêtes a maintenant une colonne « Local » : Oui quand la réponse vient d’un modèle sur cet ordinateur.
 
 ## 2026-12-18
+- While autobots is paused, tasks whose engine kept failing say "Retry on resume" instead of "Retrying", and no longer show a red "Waiting for" alarm. The time of the last try sits with the other details instead of breaking the error text.
+  fr: Pendant une pause, les tâches dont le moteur a échoué à répétition affichent « Réessai à la reprise » plutôt que « Nouvel essai », sans l’alerte rouge « En attente depuis ». L’heure du dernier essai rejoint les autres détails au lieu de couper le texte d’erreur.
 - Keyboard users are no longer stuck on the status pill at the top of every page: Tab moves on again. Providers leaderboard rows can be pinned with Enter, and the selected Appearance option shows a clear focus ring.
   fr: Au clavier, on ne reste plus coincé sur la pastille d’état en haut de chaque page : Tab avance de nouveau. Les rangées des classements des fournisseurs s’épinglent avec Entrée, et l’option d’apparence choisie montre un contour de focus net.
 - Home's "Up next" lists tasks in the order they will actually run (priority, then project order, then age) instead of the most recently changed first. Team has a "queued" chip that opens the queue.
