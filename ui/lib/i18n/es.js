@@ -806,7 +806,7 @@ export default {
  "screenshot": "captura de pantalla",
  "{0} screenshots": "{0} capturas de pantalla",
  "Open the task to see it": "Abre la tarea para verla",
- "{0}, and it has kept hitting a limit for over a day": "{0}, y lleva más de un día chocando con un límite",
+ "{0}, and it has kept hitting a limit for over a week": "{0}, y lleva más de una semana chocando con un límite",
  "Back at {0}.": "De vuelta a las {0}.",
  "Click to open Providers.": "Haz clic para abrir Proveedores.",
  "Tasks are waiting for an engine.": "Hay tareas esperando un motor.",

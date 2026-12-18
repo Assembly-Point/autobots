@@ -55,8 +55,8 @@ describe('what a blocked task needs from you', () => {
     assert.match(ask.why, /Retry with/);
   });
 
-  it('says the same for a task that kept hitting a limit for a day', () => {
-    const reason = 'claude is at its usage limit, and it has kept hitting a limit for over a day';
+  it('says the same for a task that kept hitting a limit for a week', () => {
+    const reason = 'claude is at its usage limit, and it has kept hitting a limit for over a week';
     const ask = askFor(blocked([at({ outcome: 'engine-error', engine: 'claude', reason })], reason))!;
     assert.equal(ask.to, 'retry on another engine, or fix claude');
     assert.match(ask.why, /Retry with/);
