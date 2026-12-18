@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Typing in the Tasks or Projects filter no longer loses the cursor when tasks update live.
+  fr: Taper dans le filtre des Tâches ou des Projets ne fait plus perdre le curseur quand les tâches se mettent à jour en direct.
 - When the box at the top of Home asks a question or which project you mean, what you type in the answer is no longer wiped by live updates, the cursor goes straight to it, Esc cancels it, and a project check that failed says so.
   fr: Quand la boîte en haut de l’Accueil pose une question ou demande de quel projet il s’agit, ce que vous tapez dans la réponse n’est plus effacé par les mises à jour en direct, le curseur y va directement, Échap l’annule, et une vérification de projet qui a échoué le dit.
 - The box at the top of Home says which project it queued in, and says so when no model was available and the request was queued exactly as typed. Very long text gets a clear message, Enter while typing accented or Asian characters no longer sends, and Go to says when there are more results than it shows.

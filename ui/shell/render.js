@@ -33,6 +33,15 @@ import { setupView } from '../views/setup.js';
 import { tasksView } from '../views/tasks.js';
 import { usageView } from '../views/usage.js';
 import { allAgents, teamView } from '../views/team.js';
+/** Names a text-like input (search, filter, number) so the same box can be found after a rebuild. */
+const fieldName = (el) => el.id || el.name || el.getAttribute('aria-label') || el.placeholder || el.className;
+function fieldKey(el) {
+  if (el?.tagName !== 'INPUT' || !['text', 'search', 'number', 'url', 'email'].includes(el.type)) return null;
+  const name = fieldName(el);
+  if (!name) return null;
+  const same = [...(el.closest('#view')?.querySelectorAll('input') || [])].filter((x) => fieldName(x) === name);
+  return `${name}|${same.indexOf(el)}`;
+}
 
 export const VIEWS = { home: homeView, team: teamView, project: projectView, tasks: tasksView, projects: projectsView, ide: ideView, branches: branchesView, ideas: ideasView, providers: providersView, usage: usageView, requests: requestsView, carte: carteView, computers: computersView, activity: activityView, onboarding: setupView, settings: settingsView, notfound: notFoundView };
 let lastSig = '';
@@ -118,6 +127,9 @@ export function render(force) {
   // Rebuilding the view empties every text box in it. Remember what was being typed and where the cursor was.
   const ae = /** @type {HTMLInputElement} */ (document.activeElement);
   const typing = root.contains(ae) && draftKey(ae) ? { key: draftKey(ae), from: ae.selectionStart, to: ae.selectionEnd } : null;
+  // Filter and search boxes keep no draft (their text lives in the URL), but they must keep focus and the cursor too.
+  const field = !typing && root.contains(ae) ? fieldKey(ae) : null;
+  const fieldAt = field && { from: ae.selectionStart, to: ae.selectionEnd };
   // Keep keyboard focus on the same control across a rebuild, so ↑ ↓ on a project keep working.
   const fe = document.activeElement?.closest?.('.proj-row') && /** @type {HTMLElement} */ (document.activeElement);
   const keep = fe && { name: /** @type {HTMLElement} */ (fe.closest('.proj-row')).dataset.name, title: fe.classList.contains('grip') ? null : fe.title };
@@ -129,8 +141,12 @@ export function render(force) {
   if (selectedTask) $(`.row[data-task="${CSS.escape(selectedTask)}"][tabindex]`, root)?.focus({ preventScroll: true });
   if (refocusKey) $(`[data-refocus="${CSS.escape(refocusKey)}"]`, root)?.focus({ preventScroll: true });
   if (typing) {
-    const el = [...root.querySelectorAll('textarea, input[type=text]')].find((x) => draftKey(x) === typing.key);
+    const el = [...root.querySelectorAll('textarea, input')].find((x) => draftKey(x) === typing.key);
     if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(typing.from, typing.to); } catch { /* not selectable */ } }
+  }
+  if (field) {
+    const el = [...root.querySelectorAll('input')].find((x) => fieldKey(x) === field);
+    if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(fieldAt.from, fieldAt.to); } catch { /* not selectable */ } }
   }
   scrollTo(0, y);
   if (keep) {
