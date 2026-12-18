@@ -14,8 +14,10 @@ export function chatHost(s: ServerCtx): ChatHost {
       run: (o) => r.engines.get(e.name)!.run({ cwd: o.cwd, repo: o.repo, prompt: o.prompt, ...(o.chat ? { chat: true } : {}),...(o.model ? { model: o.model } : {}), timeoutMs: 15 * 60_000, signal: o.signal, onData: o.onData }),
     })),
     providers: r.registry.list().map((p) => {
-      const ok = p.health.status !== 'no-key' && p.health.status !== 'disabled';
-      return { id: p.id, name: p.name, model: p.model, ready: ok, reason: ok ? null : p.health.status === 'no-key' ? 'no key yet' : 'turned off' };
+      // A local server that did not answer its last check is not offered as ready, or Auto would pick a dead Ollama first.
+      const down = !!p.local && p.health.status === 'error';
+      const ok = p.health.status !== 'no-key' && p.health.status !== 'disabled' && !down;
+      return { id: p.id, name: p.name, model: p.model, ready: ok, reason: ok ? null : down ? 'not running on this computer' : p.health.status === 'no-key' ? 'no key yet' : 'turned off' };
     }),
     chat: async (messages, signal, onNote, provider, model, hooks) => {
       const a = await r.registry.chat(messages, [], signal, onNote, undefined, provider, model, hooks);

@@ -6,7 +6,7 @@ import { askDialog, toast } from '../../lib/dialog.js';
 import { h, ico } from '../../lib/dom.js';
 import { fmtDur } from '../../lib/format.js';
 import { overDelay, spinner } from '../../lib/progress.js';
-import { PS, loadStatus, onComputer, paintStatus, statusBox, statusRows } from './table.js';
+import { PS, loadStatus, onComputer, paintStatus, statusBox, statusRows, statusRowsView } from './table.js';
 
 /**
  * The Commit dialog for several projects: a table with one row per project. Each row drafts its own message with AI
@@ -193,7 +193,8 @@ function commitDialog(names, many) {
 const NEEDS = { pull: 'behind', push: 'ahead', commit: 'changed' };
 /** `list` is the projects to act on (Update all); by default, the ticked ones. */
 export async function bulkOp(op, list) {
-  let names = list ? [...list] : [...PS.sel];
+  // By default the ticked projects the filter shows, the same ones the toolbar counts.
+  let names = list ? [...list] : statusRowsView().filter((x) => PS.sel.has(x.name)).map((x) => x.name);
   if (!names.length || PS.busy) return;
   const key = NEEDS[op];
   if (key) {
@@ -246,10 +247,21 @@ export async function pollJob() {
   clearTimeout(PS.jobTimer);
   let j;
   const cp = PS.computer;
-  try { j = await api('/api/repos/git/job' + onComputer('?')); } catch { PS.jobTimer = setTimeout(pollJob, 2000); return; }
+  try {
+    j = await api('/api/repos/git/job' + onComputer('?'));
+    PS.jobFails = 0;
+  } catch (e) {
+    // Keep trying through a short outage, but not forever: after ~30 s give the buttons back and say why.
+    PS.jobFails = (PS.jobFails || 0) + 1;
+    if (PS.jobFails < 15) PS.jobTimer = setTimeout(pollJob, 2000);
+    else if (PS.busy) (PS.busy = '', PS.job = null, PS.jobFails = 0, paintStatus(), toast(`Lost track of the Git job: ${e.message}. Refresh to see where the projects stand.`, true));
+    return;
+  }
   if (cp !== PS.computer) return; // switched computers while it was asking
   PS.skew = (j.now ?? Date.now()) - Date.now();
   const job = j.job;
+  // The runner forgot the job (it restarted): free the buttons that still say "Working…".
+  if (!job && PS.busy) return void ((PS.busy = ''), (PS.job = null), paintStatus());
   if (!job || (job.endedAt && !PS.busy)) return; // nothing running that this page started or picked up
   PS.job = job;
   if (job.endedAt) return finishJob(job);
@@ -260,7 +272,7 @@ export async function pollJob() {
 }
 function finishJob(job) {
   let bad = 0;
-  for (const r of job.rows) { PS.notes.set(r.name, { ok: !!r.ok, text: `${r.step}${r.startedAt && r.endedAt ? ` (${fmtDur(r.endedAt - r.startedAt)})` : ''}`, op: job.op }); if (!r.ok) bad++; }
+  for (const r of job.rows) { PS.notes.set(r.name, { ok: !!r.ok, text: r.step, took: r.startedAt && r.endedAt ? `(${fmtDur(r.endedAt - r.startedAt)})` : '', op: job.op, raw: r.raw || '' }); if (!r.ok) bad++; }
   toast(`${OP_LABEL[job.op]}: ${job.rows.length - bad} done${bad ? `, ${bad} could not (see the rows)` : ''}, took ${fmtDur(job.endedAt - job.startedAt)}`, !!bad);
   PS.job = null;
   PS.busy = '';

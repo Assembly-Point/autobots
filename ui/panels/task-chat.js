@@ -39,6 +39,10 @@ async function chatSend(id, text, hidden = false) {
   } catch (e) {
     const stopped = c.ctl?.signal.aborted;
     c.turns.push({ role: 'assistant', content: stopped ? 'Stopped.' : e.name === 'TimeoutError' ? 'No model answered within 75 seconds. Check the Providers tab, then try again.' : e.message, error: !stopped, note: stopped });
+    // The automatic "why is this blocked" opener failed: the runner's own record still answers most of the question.
+    const t = task(id);
+    const why = t && (t.ask?.why || t.note || t.attempts?.at(-1)?.reason);
+    if (!stopped && hidden && why) c.turns.push({ role: 'assistant', content: `What the runner recorded: ${why}`, note: true });
   }
   clearInterval(chatTimer);
   c.busy = false;
@@ -86,7 +90,7 @@ function drawChat() {
   chatEl.classList.toggle('open', c.open);
   chatEl.replaceChildren(
     h('button', { type: 'button', class: 'chat-h', 'aria-expanded': c.open ? 'true' : 'false', onclick: () => ((c.open = !c.open), drawChat()) }, h('b', { class: 'ico-l' }, ico('sparkle'), 'Ask AI about this task'), h('span', { class: 'grow' }), c.busy && !c.open ? spinner(12) : null, h('span', { class: 'sm muted' }, c.open ? '▾' : '▸')),
-    ...(c.open ? [c.turns.some((m) => !m.hidden) || c.busy ? msgs : null, h('div', { class: 'chips' }, quick), h('form', { class: 'chat-f', onsubmit: (e) => (e.preventDefault(), send()) }, ta, h('button', { class: 'btn primary sm', type: 'submit', disabled: c.busy || null }, 'Send'))].filter(Boolean) : []),
+    ...(c.open ? [c.turns.some((m) => !m.hidden) || c.busy ? msgs : '', h('div', { class: 'chips' }, quick), h('form', { class: 'chat-f', onsubmit: (e) => (e.preventDefault(), send()) }, ta, h('button', { class: 'btn primary sm', type: 'submit', disabled: c.busy || null }, 'Send'))].filter(Boolean) : []),
   );
   if (c.open) {
     msgs.scrollTop = msgs.scrollHeight;

@@ -34,7 +34,7 @@ export interface DayStat {
   calls: number;
 }
 export interface Stats {
-  totals: { runs: number; delivered: number; verified: number; rate: number | null; quality: number | null; tokensIn: number; tokensOut: number; calls: number };
+  totals: { runs: number; delivered: number; verified: number; rate: number | null; quality: number | null; tokensIn: number; tokensOut: number; tokensEst: boolean; calls: number };
   engines: EngineStat[];
   days: DayStat[];
   /** The call log is capped per provider, so older days may be missing calls. */
@@ -116,6 +116,8 @@ export function buildStats(tasks: readonly Task[], calls: Record<string, Provide
       quality: runs.length ? verified / runs.length : null,
       tokensIn: all.reduce((s, c) => s + (c.tokensIn ?? 0), 0),
       tokensOut: all.reduce((s, c) => s + (c.tokensOut ?? 0), 0),
+      // Some providers report no usage and the count was guessed from the text: the total is then an estimate too.
+      tokensEst: all.some((c) => c.tokensEst),
       calls: all.length,
     },
     engines,

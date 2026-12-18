@@ -23,15 +23,27 @@ function until(t) {
   if (s < 86400) return `in ${Math.floor(s / 3600)}h ${pad(Math.floor((s % 3600) / 60))}m`;
   return `in ${Math.floor(s / 86400)}d`;
 }
+/** Whole hours past a day: "9d 2h" (always both parts: a bare "9d" would need a catalog pattern that also matches words ending in d). */
+const days = (hours) => `${Math.floor(hours / 24)}d ${hours % 24}h`;
 function elapsed(t) {
   const s = Math.max(0, Math.round((Date.now() - t) / 1000));
-  return s < 3600 ? `${Math.floor(s / 60)}m ${pad(s % 60)}s` : `${Math.floor(s / 3600)}h ${pad(Math.floor((s % 3600) / 60))}m`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ${pad(s % 60)}s`;
+  // Past a day, "216h 12m" is hard to read: days and hours.
+  return s < 86400 ? `${Math.floor(s / 3600)}h ${pad(Math.floor((s % 3600) / 60))}m` : days(Math.floor(s / 3600));
 }
 export const fmtWhen = (t, mode) => (mode === 'ago' ? ago(t) : mode === 'in' ? until(t) : elapsed(t));
 /** A time that keeps itself current: "3m ago", "in 42m" or elapsed. @type {(t: number, mode?: 'ago' | 'in' | 'elapsed') => HTMLElement} */
-export const when = (t, mode = 'ago') => h('span', { 'data-t': t, 'data-m': mode, title: new Date(t).toLocaleString() }, fmtWhen(t, mode));
+export const when = (t, mode = 'ago') => {
+  const v = fmtWhen(t, mode);
+  return Object.assign(h('span', { 'data-t': t, 'data-m': mode, title: new Date(t).toLocaleString() }, v), { _t: v });
+};
 function tick() {
-  for (const e of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-t]'))) e.textContent = fmtWhen(+e.dataset.t, e.dataset.m);
+  // Compare with what was last written, not with textContent (the page may show it translated). Writing the same "3m ago"
+  // every second replaced hundreds of text nodes a second on Activity, each one then run through the translator.
+  for (const e of /** @type {NodeListOf<HTMLElement & { _t?: string }>} */ (document.querySelectorAll('[data-t]'))) {
+    const v = fmtWhen(+e.dataset.t, e.dataset.m);
+    if (e._t !== v) (e._t = v), (e.textContent = v);
+  }
 }
 setInterval(tick, 1000);
 /** 75s → "1m 15s", 3900000 → "1h 05m". */
@@ -40,7 +52,8 @@ export function fmtDur(ms) {
   const s = Math.max(0, Math.round(ms / 1000));
   if (s < 60) return `${s}s`;
   const m = Math.floor(s / 60);
-  return m < 60 ? `${m}m ${pad(s % 60)}s` : `${Math.floor(m / 60)}h ${pad(m % 60)}m`;
+  if (m < 60) return `${m}m ${pad(s % 60)}s`;
+  return m < 1440 ? `${Math.floor(m / 60)}h ${pad(m % 60)}m` : days(Math.floor(m / 60));
 }
 /** @param {number} ms */
 export const fmtMs = (ms) => (ms < 60000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.floor(ms / 60000)}m ${pad(Math.floor((ms % 60000) / 1000))}s`);

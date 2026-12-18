@@ -3,12 +3,14 @@
 import { setReopenStream, showConnHelp } from '../dialogs/connection.js';
 import { newTask } from '../dialogs/new-task.js';
 import { api, hosted } from '../lib/api.js';
-import { act, toast } from '../lib/dialog.js';
+import { act } from '../lib/dialog.js';
 import { $, h } from '../lib/dom.js';
 import { copyForAiBtn } from '../lib/error-report.js';
 import { fmtKB } from '../lib/format.js';
+import { loadView, startRoute } from '../lib/prefs.js';
 import { spinner } from '../lib/progress.js';
 import { watchTasks } from '../lib/task-notify.js';
+import { watchAway } from '../lib/away.js';
 import { openPalette } from './palette.js';
 import { ideStartBlank } from '../views/ide.js';
 import { ASK, askToggle } from '../panels/ask.js';
@@ -96,10 +98,6 @@ export function boot() {
   $('#pause').onclick = () => act('/api/runner', { paused: !S.computer.paused });
   $('#scrim').onclick = closeDrawer;
   $('#askbtn').onclick = () => { ideStartBlank(); if (location.hash === '#ide') render(true); else location.hash = '#ide'; };
-  $('#theme').onclick = () => {
-    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-    applyTheme(cur === 'dark' ? 'light' : 'dark');
-  };
   applyTheme(currentTheme());
   addEventListener('hashchange', route);
   addEventListener('keydown', (e) => {
@@ -116,6 +114,8 @@ export function boot() {
       return;
     }
     if (/** @type {Element} */ (e.target).matches('input,textarea,select') || e.metaKey || e.ctrlKey) return;
+    // Single-key shortcuts belong to the page, not to whatever dialog is open on top of it.
+    if (document.querySelector('dialog[open]')) return;
     if (e.key === '/') {
       const q = $('#tq');
       if (q && !$('#newtask').open) (e.preventDefault(), q.focus(), q.select());
@@ -126,20 +126,7 @@ export function boot() {
     if (e.key === 'g') { location.hash = '#home'; setTimeout(() => $('#goal')?.focus(), 0); e.preventDefault(); }
   });
   const apply = (s) => { setS(s); watchTasks(s.tasks); render(); };
-  const refresh = /** @type {HTMLButtonElement} */ ($('#refresh'));
-  refresh.onclick = async () => {
-    refresh.disabled = true;
-    try {
-      const previous = S;
-      const state = await api('/api/state');
-      // Preserve any live update that arrived while the request was in flight.
-      if (S === previous) apply(state);
-    } catch (e) {
-      toast(e.message, true);
-    } finally {
-      refresh.disabled = false;
-    }
-  };
+  watchAway(() => S && render(true)); // a summary of what happened while the tab was hidden
   const loader = bootLoader();
   $('#cmd').hidden = true; // render() shows it again, for the pages that have it, once the state is in
   $('#view').replaceChildren(loader.el);
@@ -150,7 +137,6 @@ export function boot() {
     if ($('#view') && !S) $('#view').replaceChildren(h('div', { class: 'box' }, h('div', { class: 'empty err' }, `Could not load the runner state (${e.message}). Retrying as the connection comes back… `, h('button', { class: 'btn sm', type: 'button', onclick: showConnHelp }, 'Why? How to fix'), copyForAiBtn(() => ({ message: e.message, doing: 'opening the dashboard', expected: 'the project list to load', file: 'src/routes (GET /api/state)' })))));
   };
   const listen = () => {
-    refresh.disabled = !$('#view');
     // The hosted copy has no live stream: it reloads the last pushed state every 30 s instead.
     if (hosted) {
       setLive(!!S);
@@ -174,6 +160,8 @@ export function boot() {
     if (hosted) { setLive(true); setLastOkAt(Date.now()); }
     // A first-time user lands on Setup, once per browser session (the banner keeps pointing at it after that).
     try { if (!hosted && s.onboarding?.needs && !location.hash && !sessionStorage.getItem('ab-setup-seen')) { sessionStorage.setItem('ab-setup-seen', '1'); location.hash = '#onboarding'; } } catch { /* no sessionStorage: no redirect */ }
+    // Opened with no page in the address: go back to the page you were on last time.
+    if (!location.hash) { const back = startRoute(loadView().route); if (back) history.replaceState(null, '', back); }
     route();
     loader.stop();
     listen();

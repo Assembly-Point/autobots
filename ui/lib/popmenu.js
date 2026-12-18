@@ -47,7 +47,7 @@ export function menuButton({ label = '', icon = '', title = '', disabled = false
     closeMenus();
     if (was) return;
     const list = typeof items === 'function' ? items() : items;
-    const m = h('div', { class: 'popmenu', role: 'menu' }, list.map((it) => it.sep
+    const m = h('div', { class: 'popmenu', role: 'menu' }, list.filter(Boolean).map((it) => it.sep
       ? h('hr', { role: 'separator' })
       : h('button', { type: 'button', role: it.checked === undefined ? 'menuitem' : 'menuitemcheckbox', 'aria-checked': it.checked === undefined ? null : String(!!it.checked), class: it.danger ? 'danger' : '', title: it.title || null, disabled: it.disabled || null,
         onclick: (ev) => { ev.stopPropagation(); closeMenus(); it.run?.(); } },

@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import { stageChanges } from '../src/attempt.ts';
 import { CodeIndex, chunkText, words } from '../src/codeindex.ts';
 import { localTools } from '../src/tools.ts';
+import { removeTemp } from './teardown.ts';
 
 const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@l', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@l' } }).trim();
 
@@ -105,7 +106,8 @@ test('the MCP server speaks the protocol over stdio and answers a search', async
   const home = mkdtempSync(join(tmpdir(), 'ab-home-'));
   writeFileSync(join(home, 'config.json'), JSON.stringify({ roots: [parent] }));
   const idx = new CodeIndex(join(home, 'index.db'));
-  await idx.indexRepo({ name: 'r', path: dir });
+  // Discovery names a repo by its folder, so index it under that name or the cold-start index drops it.
+  await idx.indexRepo({ name: basename(dir), path: dir });
   idx.close();
   const child = spawn(process.execPath, [join(import.meta.dirname, '..', 'src', 'cli.ts'), 'mcp', '--home', home], { stdio: ['pipe', 'pipe', 'ignore'] });
   const lines: Record<string, any>[] = [];
@@ -137,10 +139,19 @@ test('the MCP server speaks the protocol over stdio and answers a search', async
     const bad = await ask(4, 'tools/call', { name: 'read_repo_file', arguments: { repo: 'zzz', path: 'x' } });
     assert.equal(bad.result.isError, true);
   } finally {
-    child.kill();
-    await new Promise((r) => setTimeout(r, 200));
-    rmSync(parent, { recursive: true, force: true });
-    rmSync(home, { recursive: true, force: true });
+    // Shut the server down the way an engine does, by closing stdin, and wait for it to exit. Killing it instead left its
+    // background indexer's git children running inside the repo (Windows does not kill grandchildren), and a folder that
+    // is some process's working directory cannot be deleted there (EBUSY). Kill only if it ignores the close.
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((r) => child.once('exit', r));
+      child.stdin.end();
+      const slow = setTimeout(() => child.kill(), 15_000);
+      await exited;
+      clearTimeout(slow);
+    }
+    // rmSync's own maxRetries does not retry EBUSY on a nested folder, so use the helper that retries the whole delete.
+    removeTemp(parent);
+    removeTemp(home);
   }
 });
 

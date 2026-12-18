@@ -57,6 +57,8 @@ describe('settings export and import', () => {
       assert.equal(saved.token, 'TOKEN');
       assert.deepEqual(saved.engines, { order: ['codex'], custom: file.engines.custom });
       assert.throws(() => importSettings(home, 'nope'));
+      // A count the config reader would replace with its default is refused, not reported as applied.
+      assert.deepEqual(importSettings(home, { concurrency: 0, retryBlockedMin: 0 }), { applied: ['retryBlockedMin'], ignored: ['concurrency'] });
     } finally {
       rmSync(home, { recursive: true, force: true });
     }

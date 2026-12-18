@@ -4,8 +4,9 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it, test } from 'node:test';
-import { REPLIES_DIR, askJson, createGoal, intakeTask } from '../src/brain.ts';
+import { GOAL_STOPPED, REPLIES_DIR, askJson, createGoal, intakeTask, stopGoal } from '../src/brain.ts';
 import { Ops } from '../src/ops.ts';
+import { ProviderError } from '../src/providers/types.ts';
 import { ReplyError, extractJson, extractList, extractObject } from '../src/reply.ts';
 import type { Runner } from '../src/runner.ts';
 import type { Repo, State } from '../src/types.ts';
@@ -193,6 +194,18 @@ describe('askJson', () => {
     assert.equal(state.goals.length, 1);
   });
 
+  it('stops planning a goal on request: nothing left planning, and it cannot be stopped twice', async () => {
+    const { r, home } = fakeRunner([README_PLAN]);
+    homes.push(home);
+    const goal = createGoal(r, 'Add a README to every repo that lacks one');
+    assert.equal(stopGoal(goal.id), true);
+    for (let i = 0; i < 200 && goal.status === 'planning'; i++) await new Promise((res) => setTimeout(res, 10));
+    assert.equal(goal.status, 'active');
+    assert.equal(goal.items.some((it) => it.state === 'planning'), false);
+    assert.ok(goal.items.every((it) => it.state === 'task' || (it.state === 'skipped' && it.reason === GOAL_STOPPED)));
+    assert.equal(stopGoal(goal.id), false);
+  });
+
   it('reads "applies": "false" as false', async () => {
     const { r, home, added } = fakeRunner(['{"applies":"false","reason":"has one","prompt":"x"}']);
     homes.push(home);
@@ -233,6 +246,24 @@ describe('intakeTask: one project, with questions back', () => {
     assert.match(added[0]!.prompt, /^Add a LICENSE\n\nCreate LICENSE/);
   });
 
+  it('says it queued as written when no model is connected', async () => {
+    const { r, home, asked } = fakeRunner([]);
+    homes.push(home);
+    (r.registry as unknown as { unavailable: () => string }).unavailable = () => 'no provider has a key';
+    const out = await intakeTask(r, { repo: 'VVD', text: 'Fix the footer' }, sig());
+    assert.equal('id' in out && out.unprepared, 'no-model');
+    assert.equal(asked.length, 0);
+  });
+
+  it('says no model answered when the provider could not be reached (a stopped local server)', async () => {
+    const { r, home, added } = fakeRunner([]);
+    homes.push(home);
+    (r.registry as unknown as { chat: () => Promise<never> }).chat = async () => { throw new ProviderError('network', 'ollama', 'connection refused at localhost:11434'); };
+    const out = await intakeTask(r, { repo: 'VVD', text: 'Fix the footer' }, sig());
+    assert.equal('id' in out && out.unprepared, 'unreachable');
+    assert.match(added[0]!.prompt, /Fix the footer/);
+  });
+
   it('"skip" queues exactly what was written without asking a model', async () => {
     const { r, home, added, asked } = fakeRunner([]);
     homes.push(home);
@@ -246,6 +277,7 @@ describe('intakeTask: one project, with questions back', () => {
     homes.push(home);
     const out = await intakeTask(r, { repo: 'VVD', text: 'Fix the footer' }, sig());
     assert.ok('id' in out);
+    assert.equal('id' in out && out.unprepared, 'failed', 'the box can say it was not prepared');
     assert.match(added[0]!.prompt, /Fix the footer/);
     assert.ok(logs.some((l) => /queued it as written/.test(l)));
     await assert.rejects(intakeTask(r, { repo: 'nope', text: 'x' }, sig()), /unknown project/);

@@ -4,6 +4,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { join, normalize, sep } from 'node:path';
 import { PROJECT_ROOT } from './config.ts';
 import { postNews, statusWatcher, webhookUrl } from './webhook.ts';
+import { startWatchLoop, watchInput } from './watchloop.ts';
+import { diagnose, stuckTasks } from './watchdog.ts';
 import { HttpError, json, matchRoute, readBody, readRaw, sendFile, type Route } from './http.ts';
 import { isNonce, proofFor } from './lan.ts';
 import { onboardingStatus, Scans } from './onboarding.ts';
@@ -36,6 +38,7 @@ import { buildOpenApi } from './openapi.ts';
 import { appVersion } from './health.ts';
 import { coreRoutes } from './routes/core.ts';
 import { fileRoutes } from './routes/files.ts';
+import { sendState } from './sse.ts';
 import { taskRoutes } from './routes/tasks.ts';
 import { repoRoutes } from './routes/repos.ts';
 import { accountRoutes } from './routes/accounts.ts';
@@ -57,18 +60,25 @@ function makeView(r: Runner, summary: () => Summary, peers: Peers) {
   return () => {
     const t0 = now();
     const tasks = store.state.tasks;
+    // One reading per frame: summary() walks the machine stats, and both cards below show the same one.
+    const self = summary();
     return {
       now: t0,
       /** Where autobots runs from, so the connection help can show the exact command that starts it again. */
       launch: { dir: PROJECT_ROOT, os: process.platform },
-      computer: { ...summary(), waiting: r.queueStatus(), scouting: store.state.scouting, concurrency: cfg.concurrency, ci: r.ciGh, scanAt: r.lastScanAt, home: undefined },
+      computer: { ...self, waiting: r.queueStatus(), scouting: store.state.scouting, concurrency: cfg.concurrency, ci: r.ciGh, scanAt: r.lastScanAt, home: undefined },
       stats: deliveryStats(tasks, t0),
       tasks: tasks.map(trimTask),
+      /** Tasks that look alive but are not moving (the watchdog's stalled and long-queued findings), by id. */
+      stuck: stuckTasks(diagnose(watchInput(r, t0))),
       /** Average duration of each stage, from finished attempts on this computer (drives the ETAs). */
       timing: stageAverages(tasks.flatMap((t) => t.attempts)),
       goals: store.state.goals.slice(0, 30).map((g) => rollup(g, tasks)),
       // The newest 40 ideas, plus every idea you vetoed (however old), so each one can be restored.
       ideas: visibleIdeas(store.state.ideas),
+      /** How many ideas are open in all, so the page can say when it shows only the newest 40. */
+      ideasOpen: store.state.ideas.filter((i) => !i.vetoed).length,
+      ideasVetoed: store.state.ideas.filter((i) => i.vetoed).length,
       scouts: r.council.live(),
       /** true once you set a project order by hand; `repos` is listed in that order (A to Z otherwise). */
       manualOrder: !!store.state.repoOrder?.length,
@@ -97,7 +107,7 @@ function makeView(r: Runner, summary: () => Summary, peers: Peers) {
       /** Every operation in flight right now (nested ones follow their parent), and the last ones that finished. */
       ops: r.ops.list(),
       opsDone: r.ops.recent(),
-      computers: [{ name: cfg.name, self: true, online: true, seenAt: t0, data: summary() }, ...peers.list()],
+      computers: [{ name: cfg.name, self: true, online: true, seenAt: t0, data: self }, ...peers.list()],
       /** Computers heard on the network that could not be added by themselves (still announcing in the last minute). */
       nearby: peers.nearbyList(t0),
       /** Whether this computer announces itself and looks for others; false says why in `why`. */
@@ -120,7 +130,7 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
     setTimeout(() => {
       pending = false;
       const frame = `event: state\ndata: ${JSON.stringify(view())}\n\n`;
-      for (const c of clients) c.write(frame);
+      for (const c of clients) sendState(c, frame);
     }, 250);
   };
 
@@ -142,6 +152,8 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
   // ── optional webhook: told when a task finishes, fails or needs you (off unless notifyWebhook is set) ──
   const hook = webhookUrl(cfg.notifyWebhook);
   const watch = statusWatcher();
+  // Stalled agents, a stuck loop, failing CI and failed deploys, noticed while nobody looks (src/watchloop.ts).
+  const stopWatch = startWatchLoop(r, { hook });
   watch(store.state.tasks); // learn where things stand, so a restart announces nothing
   const tell = () => {
     if (hook) for (const n of watch(store.state.tasks)) void postNews(hook, n, (m) => r.log.add('warn', m));
@@ -153,7 +165,7 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
   r.ops.on('change', changed);
   const beat = setInterval(() => {
     push();
-    for (const c of clients) c.write(': keepalive\n\n');
+    for (const c of clients) sendState(c, ': keepalive\n\n');
   }, 5000);
 
   const need = (id: string): Task => {
@@ -278,6 +290,7 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
         close: () =>
           new Promise<void>((done) => {
             clearInterval(beat);
+            stopWatch();
             peers.stop();
             status.stop();
             r.facts.off('change', changed);

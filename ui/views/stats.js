@@ -2,6 +2,7 @@
 // The Stats tab.
 import { kpi } from '../components.js';
 import { h, sv } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { compact, fmtMs, when } from '../lib/format.js';
 import { S } from '../state.js';
 
@@ -16,6 +17,8 @@ function chartAxes(days, yTicks, fmtY) {
     [0, Math.floor((days.length - 1) / 2), days.length - 1].map((i) => sv('text', { x: PL + (iw * (i + 0.5)) / days.length, y: CH - 6, 'text-anchor': 'middle', class: 'ch-ax' }, dayLabel(days[i].day))),
   ];
 }
+// On a phone the 960-wide charts would shrink their labels to a few pixels, so they keep a readable width and scroll sideways.
+const scroller = (chart, label) => h('div', { class: 'st-scroll', tabindex: '0', role: 'region', 'aria-label': label }, chart);
 function legend(items) {
   return h('div', { class: 'ch-legend' }, items.map(([cls, label]) => h('span', null, h('i', { class: cls }), label)));
 }
@@ -78,7 +81,7 @@ function tokenChart(days) {
 }
 export function statsView() {
   const st = S.charts;
-  if (!st) return h('div', { class: 'empty' }, 'No statistics yet.');
+  if (!st) return emptyState({ icon: 'stats', title: 'No statistics yet', text: 'Charts fill in once tasks have run.' });
   const t = st.totals;
   const pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`);
   const days = st.days;
@@ -87,20 +90,20 @@ export function statsView() {
       kpi('attempts with a result', t.runs),
       kpi('delivered', pct(t.rate), t.rate == null ? '' : t.rate >= 0.8 ? 's-delivered' : t.rate >= 0.5 ? 's-active' : 's-failed'),
       kpi('delivered with checks passing', pct(t.quality)),
-      kpi('tokens (built-in agent)', compact(t.tokensIn + t.tokensOut)),
+      t.tokensEst ? kpi('tokens (built-in agent, partly estimated)', `~${compact(t.tokensIn + t.tokensOut)}`) : kpi('tokens (built-in agent)', compact(t.tokensIn + t.tokensOut)),
       kpi('model calls on record', t.calls)),
     h('h2', null, 'Quality over 7-day windows', h('span', { class: 'muted sm' }, 'each point covers that day and the 6 before it')),
     h('div', { class: 'box', style: 'padding:12px' },
       legend([['c1', 'Delivered: attempts that delivered a change'], ['c2', 'Checked: delivered with the repo\'s checks passing']]),
-      days.some((d) => d.rate7 != null) ? qualityChart(days) : h('div', { class: 'meta' }, 'No finished attempts in the last 30 days.')),
+      days.some((d) => d.rate7 != null) ? scroller(qualityChart(days), 'Quality chart') : h('div', { class: 'meta' }, 'No finished attempts in the last 30 days.')),
     h('h2', null, 'Tokens per day', h('span', { class: 'muted sm' }, 'the claude and codex CLIs report no tokens, so this covers the built-in agent\'s providers')),
     h('div', { class: 'box', style: 'padding:12px' },
       legend([['c1', 'Sent'], ['c2', 'Received']]),
-      days.some((d) => d.calls) ? tokenChart(days) : h('div', { class: 'meta' }, 'No model calls in the last 30 days.'),
+      days.some((d) => d.calls) ? scroller(tokenChart(days), 'Tokens chart') : h('div', { class: 'meta' }, 'No model calls in the last 30 days.'),
       st.callsSince ? h('div', { class: 'meta' }, 'The call log keeps the latest 500 calls per provider. Oldest call on record: ', when(st.callsSince)) : null),
     h('h2', null, 'Engines', h('span', { class: 'muted sm' }, 'ranked by the low end of a 95% interval, so 2 of 2 does not beat 90 of 100')),
     st.engines.length
-      ? h('div', { class: 'box' }, h('table', { class: 'tbl' },
+      ? h('div', { class: 'box st-scroll', tabindex: '0', role: 'region', 'aria-label': 'Engines table' }, h('table', { class: 'tbl' },
         h('thead', null, h('tr', null, ['Engine', 'Attempts', 'Delivered', 'With checks passing', 'Score', 'Average time'].map((c) => h('th', null, c)))),
         h('tbody', null, st.engines.map((e) => h('tr', null,
           h('td', null, h('b', null, e.engine)), h('td', null, e.runs), h('td', null, `${e.delivered} (${pct(e.rate)})`), h('td', null, e.verified), h('td', null, pct(e.score)), h('td', null, e.avgMs == null ? '–' : fmtMs(e.avgMs)))))))

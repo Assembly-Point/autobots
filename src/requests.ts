@@ -47,6 +47,8 @@ export interface RequestEntry {
   costUsd?: number;
   /** True when the answering provider runs on this computer. Absent on entries saved before this existed. */
   isLocal?: boolean;
+  /** The answering model has no known price: costUsd is 0 because it is unknown, not because it was free. */
+  unpriced?: boolean;
   /** Last failover note: "groq: rate_limit; trying next". */
   note?: string;
   /** Every provider tried, in order. More than one means the request was retried elsewhere. */

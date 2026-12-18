@@ -4,6 +4,7 @@ import { Readable } from 'node:stream';
 import { json } from './http.ts';
 import { freeBackends, type ImageOptions, type ImageRequest } from './images.ts';
 import type { Registry } from './providers/registry.ts';
+import { fromImagen, toImagen } from './providers/wire.ts';
 
 // Passthrough routes ported from vvd-ai-proxy (app/main.py: _forward, _with_key, the /openai, /gemini and /anthropic
 // routes, and /ai/v1/images): the request goes to the provider's own API unchanged (path, query, body), the response
@@ -20,7 +21,11 @@ const RESPONSE_DROP = new Set(HOP_BY_HOP);
 
 const ANTHROPIC_BASE = 'https://api.anthropic.com';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com';
+const OPENAI_BASE = 'https://api.openai.com';
 const ANTHROPIC_VERSION = '2023-06-01';
+/** Statuses that mean "try another provider": the caller's request is fine, this provider is not. As in vvd-ai-proxy. */
+const RETRY_STATUS = new Set([401, 402, 403, 404, 408, 409, 425, 429]);
+export const retryableStatus = (status: number): boolean => RETRY_STATUS.has(status) || status >= 500;
 
 /**
  * A request body the server has already read. The server reads every POST body before routing (src/server.ts), so the
@@ -35,10 +40,15 @@ export interface PassthroughOpts {
   headers?: Record<string, string>;
   /** The body, if the server already read it. Without it, the request stream is piped upstream. */
   body?: RequestBody;
+  /**
+   * When this says yes for the upstream status (or the upstream cannot be reached), nothing is written to the caller and
+   * 'retry' is returned, so the caller can try another provider. Needs `body`: a streamed request cannot be sent twice.
+   */
+  retryOn?: (status: number) => boolean;
 }
 
 /** Relays one request to `opts.upstream` and pipes the upstream status, headers and body (SSE included) back. */
-export async function passthrough(req: IncomingMessage, res: ServerResponse, opts: PassthroughOpts): Promise<void> {
+export async function passthrough(req: IncomingMessage, res: ServerResponse, opts: PassthroughOpts): Promise<'retry' | void> {
   const search = req.url?.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
   const headers = new Headers();
   for (const [name, value] of Object.entries(req.headers)) {
@@ -79,11 +89,16 @@ export async function passthrough(req: IncomingMessage, res: ServerResponse, opt
     } as RequestInit);
   } catch (e) {
     if (ac.signal.aborted) return void res.end();
+    if (opts.retryOn) return 'retry';
     const message = `upstream unreachable: ${(e as Error).message}`;
     if (res.headersSent) return void res.end();
     return json(res, 502, { error: { message } });
   }
 
+  if (opts.retryOn?.(upstream.status)) {
+    await upstream.body?.cancel().catch(() => {});
+    return 'retry';
+  }
   const out: Record<string, string | string[]> = {};
   upstream.headers.forEach((value, name) => {
     if (name !== 'set-cookie' && !RESPONSE_DROP.has(name)) out[name] = value;
@@ -159,6 +174,61 @@ function imageRequest(body: RequestBody | undefined): ImageRequest | undefined {
   }
 }
 
+const IMAGEN_URL = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict';
+
+/**
+ * Gemini's Imagen: an OpenAI images request in, the OpenAI images answer out. A limit or an outage returns 'retry' while
+ * another provider is left to try (the same rule as passthrough's retryOn).
+ */
+async function imagenRelay(res: ServerResponse, key: string, body: RequestBody | undefined, last: boolean): Promise<'retry' | void> {
+  const text = typeof body === 'string' ? body : body instanceof Uint8Array ? new TextDecoder().decode(body) : JSON.stringify(body ?? {});
+  let input: { prompt?: unknown; n?: unknown; size?: unknown };
+  try {
+    input = JSON.parse(text) as typeof input;
+  } catch {
+    return void json(res, 400, { error: { message: 'invalid JSON' } });
+  }
+  if (typeof input.prompt !== 'string' || !input.prompt) return void json(res, 400, { error: { message: 'prompt is required' } });
+  let upstream: Response;
+  try {
+    upstream = await fetch(IMAGEN_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(toImagen(input.prompt, Number(input.n) || 1, typeof input.size === 'string' ? input.size : undefined)),
+    });
+  } catch (e) {
+    if (!last) return 'retry';
+    return void json(res, 502, { error: { message: `upstream unreachable: ${(e as Error).message}` } });
+  }
+  if (!upstream.ok) {
+    if (!last && retryableStatus(upstream.status)) {
+      await upstream.body?.cancel().catch(() => {});
+      return 'retry';
+    }
+    res.writeHead(upstream.status, { 'content-type': upstream.headers.get('content-type') ?? 'application/json' });
+    return void res.end(await upstream.text());
+  }
+  try {
+    return void json(res, 200, fromImagen((await upstream.json()) as Parameters<typeof fromImagen>[0]));
+  } catch (e) {
+    if (!last) return 'retry';
+    return void json(res, 502, { error: { message: (e as Error).message } });
+  }
+}
+
+/** `/openai/...` -> https://api.openai.com/... (the path keeps its `v1/`, as in vvd-ai-proxy). The registry's key is added. */
+export async function openaiPassthrough(req: IncomingMessage, res: ServerResponse, registry?: Registry, body?: RequestBody): Promise<void> {
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  const rest = url.pathname.replace(/^\/openai\//, '');
+  const key = keyOf(registry, 'openai');
+  if (!key) return missingKey(res, 'OPENAI_API_KEY', 'OpenAI');
+  await passthrough(req, res, {
+    upstream: `${OPENAI_BASE}/${rest}`,
+    headers: { authorization: `Bearer ${key}` },
+    ...(body !== undefined ? { body } : {}),
+  });
+}
+
 /**
  * `/ai/v1/images/generations`: the free backends first (src/images.ts), each failure falling to the next, then the
  * first of OpenAI, xAI and Gemini that has a key. `/ai/v1/images/edits` only does the
@@ -166,8 +236,12 @@ function imageRequest(body: RequestBody | undefined): ImageRequest | undefined {
  */
 export async function imageRoute(req: IncomingMessage, res: ServerResponse, registry: Registry | undefined, kind: 'generations' | 'edits', body?: RequestBody, options: ImageOptions = {}): Promise<void> {
   const usable = registry?.usable() ?? [];
-  // Only these have OpenAI-style image routes, whatever else has a key.
-  const paid = ['openai', 'xai', 'gemini'].map((id) => usable.find((p) => p.id === id && p.key && /^https?:\/\//.test(p.baseUrl))).find(Boolean);
+  // Only these have OpenAI-style image routes, whatever else has a key. `usable()` is sorted by priority; a stable
+  // sort then moves OpenAI to the front. Imagen does generations only; edits are multipart.
+  const candidates = usable
+    .filter((p) => ['openai', 'xai', 'gemini'].includes(p.id) && p.key && /^https?:\/\//.test(p.baseUrl))
+    .filter((p) => kind === 'generations' || p.id !== 'gemini')
+    .sort((a, b) => Number(b.id === 'openai') - Number(a.id === 'openai'));
 
   const request = kind === 'generations' ? imageRequest(body) : undefined;
   const failed: string[] = [];
@@ -188,13 +262,21 @@ export async function imageRoute(req: IncomingMessage, res: ServerResponse, regi
     }
   }
 
-  if (!paid) {
+  if (!candidates.length) {
     if (failed.length) return json(res, 502, { error: { message: `no free image backend answered (${failed.join('; ')})`, type: 'autobots_error', code: 'image_failed' } });
     return json(res, 503, { error: { message: 'no provider can make images: add a Cloudflare or Pollinations key (free), or OPENAI_API_KEY', type: 'autobots_error', code: 'no_image_provider' } });
   }
-  await passthrough(req, res, {
-    upstream: `${paid.baseUrl.replace(/\/+$/, '')}/images/${kind}`,
-    headers: { authorization: `Bearer ${paid.key}` },
-    ...(body !== undefined ? { body } : {}),
-  });
+  // Each paid provider in turn: a limit, a bad key or an outage moves on to the next one. The last one's answer is final.
+  // Without a buffered body the request cannot be sent twice, so only the first provider is tried.
+  const chain = body === undefined ? candidates.slice(0, 1) : candidates;
+  for (const [i, p] of chain.entries()) {
+    const last = i === chain.length - 1;
+    const result = p.id === 'gemini' ? await imagenRelay(res, p.key, body, last) : await passthrough(req, res, {
+      upstream: `${p.baseUrl.replace(/\/+$/, '')}/images/${kind}`,
+      headers: { authorization: `Bearer ${p.key}` },
+      ...(body !== undefined ? { body } : {}),
+      ...(last ? {} : { retryOn: retryableStatus }),
+    });
+    if (result !== 'retry') return;
+  }
 }

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { ensureLmStudio } from './lmstudio.ts';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -8,10 +8,13 @@ import { builtin } from './builtin.ts';
 import { chat, listModels, ping, type QuotaWindow } from './client.ts';
 import type { ProviderStat } from '../types.ts';
 import { estimateCallTokens, type QuotaHint } from '../usage.ts';
+import { readForUpdate, readOrEmpty } from '../jsonfile.ts';
 import { DEFAULT_PRICES, priceFor, readOverrides } from '../pricing.ts';
 import { DEFAULT_LOCAL, LocalGate, isLocalUrl, type GateView, type LocalLimits } from './localgate.ts';
 import type { MachineStats } from '../machine.ts';
 import { ProviderError, type ChatMessage, type ErrorKind, type ProviderPlugin, type Resolved } from './types.ts';
+import { allowed, type Gate } from '../gating.ts';
+import type { LmStudioGate } from '../lmstudio-gate.ts';
 
 /** What a caller learns about each attempt of one chat call, as it happens: a start, then an end. */
 export type AttemptEvent =
@@ -24,7 +27,8 @@ interface Lane {
   max: number;
   /** Successful calls since the limit last changed. */
   ok: number;
-  waiters: (() => void)[];
+  /** Calls waiting for a slot, lowest X-VVD-Priority first. */
+  waiters: { priority: number; resolve: () => void }[];
 }
 
 export interface Health {
@@ -56,6 +60,8 @@ export interface ProviderView {
   modelOverridden?: boolean;
   /** The model is detected from the local server unless overridden. */
   autoModel?: boolean;
+  /** A model server on this computer (Ollama, LM Studio): no key, and only useful while it runs. */
+  local?: boolean;
   source: 'builtin' | 'plugin';
   health: Health;
   /** Which env/keys vars are missing, when status is no-key. */
@@ -104,6 +110,8 @@ export class Registry {
   /** Plugins that failed to load, shown in the UI instead of crashing the app. */
   readonly loadErrors: { file: string; message: string }[] = [];
   private keys: Record<string, { vars?: Record<string, string>; model?: string }> = {};
+  /** LM Studio's model manager, when its `lms` CLI is installed (set at boot; see lmstudio-gate.ts). */
+  lmGate: LmStudioGate | null = null;
 
   /** Sink for per-request stats (wired to Store.recordStat at boot). Never throws into the call path. */
   onStat?: (id: string, stat: ProviderStat) => void;
@@ -117,6 +125,13 @@ export class Registry {
     this.home = home;
     this.prices = readOverrides(home);
     this.disabled = disabled;
+  }
+
+  /** Turn a provider on or off for every call from now on. Returns the new off list, for config.json. */
+  setEnabled(id: string, on: boolean): string[] {
+    if (!this.entries.has(id)) throw new Error(`no provider "${id}"`);
+    this.disabled = on ? this.disabled.filter((x) => x !== id) : this.disabled.includes(id) ? this.disabled : [...this.disabled, id];
+    return [...this.disabled];
   }
 
   async load() {
@@ -146,11 +161,7 @@ export class Registry {
   }
 
   private readKeys() {
-    try {
-      this.keys = JSON.parse(readFileSync(join(this.home, 'keys.json'), 'utf8'));
-    } catch {
-      this.keys = {};
-    }
+    this.keys = readOrEmpty(join(this.home, 'keys.json')) as typeof this.keys; // a hand-saved file with a BOM still counts
   }
 
   /** A model the user picked: env var first, then keys.json (set from the UI). Empty means use the plugin default. */
@@ -163,12 +174,8 @@ export class Registry {
     if (!this.entries.has(id)) throw new Error(`no provider called "${id}"`);
     const m = model.trim();
     if (m.length > 200 || [...m].some((c) => c < ' ')) throw new Error('that is not a valid model id');
-    let file: Record<string, { vars?: Record<string, string>; model?: string }> = {};
-    try {
-      file = JSON.parse(readFileSync(join(this.home, 'keys.json'), 'utf8'));
-    } catch {
-      // no keys.json yet
-    }
+    // A broken keys.json stops the save: writing would replace every other provider's key with this one.
+    const file = readForUpdate(join(this.home, 'keys.json'), 'keys.json') as Record<string, { vars?: Record<string, string>; model?: string }>;
     const entry = (file[id] ??= {});
     if (m) entry.model = m;
     else delete entry.model;
@@ -189,12 +196,8 @@ export class Registry {
     if (!e.plugin.vars.includes(name)) throw new Error(`${e.plugin.name} has no setting called ${name}`);
     const v = value.trim();
     if (v.length > 4000 || [...v].some((c) => c < ' ')) throw new Error('that is not a valid key (no line breaks, at most 4000 characters)');
-    let file: Record<string, { vars?: Record<string, string>; model?: string }> = {};
-    try {
-      file = JSON.parse(readFileSync(join(this.home, 'keys.json'), 'utf8'));
-    } catch {
-      // no keys.json yet
-    }
+    // A broken keys.json stops the save: writing would replace every other provider's key with this one.
+    const file = readForUpdate(join(this.home, 'keys.json'), 'keys.json') as Record<string, { vars?: Record<string, string>; model?: string }>;
     const entry = (file[id] ??= {});
     if (v) (entry.vars ??= {})[name] = v;
     else if (entry.vars) {
@@ -264,6 +267,8 @@ export class Registry {
       ...(p.pingPath ? { pingPath: p.pingPath } : {}),
       ...(p.extraBody ? { extraBody: p.extraBody } : {}),
       ...(p.headers ? { headers: p.headers } : {}),
+      ...(p.local ? { local: true } : {}),
+      ...(p.wire ? { wire: p.wire } : {}),
     };
     return { r, missing: [] };
   }
@@ -284,6 +289,7 @@ export class Registry {
           model: this.modelOverride(e.plugin) || e.plugin.model,
           ...(this.modelOverride(e.plugin) ? { modelOverridden: true } : {}),
           ...(e.plugin.autoModel ? { autoModel: true } : {}),
+          ...(e.plugin.local ? { local: true } : {}),
           priority: e.plugin.priority ?? 50,
           ...(e.plugin.limits ? { limits: e.plugin.limits } : {}),
           ...(e.plugin.quota ? { quota: e.plugin.quota } : {}),
@@ -386,14 +392,21 @@ export class Registry {
   private pump(l: Lane) {
     while (l.waiters.length && l.inFlight < l.limit) {
       l.inFlight++;
-      l.waiters.shift()!();
+      l.waiters.shift()!.resolve();
     }
   }
   /** Takes a slot on a provider, waiting for one if it is full. Call the returned function to give it back. */
-  private async acquire(p: Resolved): Promise<() => void> {
+  private async acquire(p: Resolved, priority = 50): Promise<() => void> {
     const l = this.lane(p);
     if (!l.waiters.length && l.inFlight < l.limit) l.inFlight++;
-    else await new Promise<void>((resolve) => l.waiters.push(resolve));
+    else
+      await new Promise<void>((resolve) => {
+        // Equal priorities keep their arrival order: the new call goes after the last one that is not lower.
+        const at = l.waiters.findIndex((w) => w.priority > priority);
+        const waiter = { priority, resolve };
+        if (at < 0) l.waiters.push(waiter);
+        else l.waiters.splice(at, 0, waiter);
+      });
     let given = false;
     return () => {
       if (given) return;
@@ -442,8 +455,9 @@ export class Registry {
   }
 
   /** One completion with failover down the priority list. Only throws ProviderError('unknown'|last error) when all fail. */
-  async chat(messages: ChatMessage[], tools: unknown[], signal: AbortSignal, onNote: (s: string) => void = () => {}, prefer?: number, only?: string, model?: string, hooks?: { onDelta?: (s: string) => void; onReset?: () => void; onAttempt?: (ev: AttemptEvent) => void }): Promise<{ message: ChatMessage; provider: string; use?: { model: string; in: number; out: number } }> {
-    let order = only ? this.usable().filter((p) => p.id === only) : this.usable();
+  async chat(messages: ChatMessage[], tools: unknown[], signal: AbortSignal, onNote: (s: string) => void = () => {}, prefer?: number, only?: string, model?: string, hooks?: { onDelta?: (s: string) => void; onReset?: () => void; onAttempt?: (ev: AttemptEvent) => void }, gate?: Gate): Promise<{ message: ChatMessage; provider: string; use?: { model: string; in: number; out: number } }> {
+    // A gateway request under its urgency threshold only reaches local models (see gating.ts); a named provider is a choice, not an escalation.
+    let order = allowed(only ? this.usable().filter((p) => p.id === only) : this.usable(), messages, tools, only ? undefined : gate);
     // `prefer` rotates the start so different agents are served by different models when several are available.
     if (prefer !== undefined && order.length > 1) {
       const k = prefer % order.length;
@@ -465,7 +479,7 @@ export class Registry {
     const first = order[0];
     const op = this.ops?.start({ kind: 'provider', title: 'Ask a model', step: first ? `waiting for ${first.name} (${model ?? first.model})` : 'no provider available', ...(order.length > 1 ? { detail: `${order.length} providers to try in turn` } : {}) });
     try {
-      const res = await this.chatIn(order, messages, tools, signal, onNote, (s) => op?.step(s), model, hooks);
+      const res = await this.chatIn(order, messages, tools, signal, onNote, (s) => op?.step(s), model, hooks, gate);
       op?.end('ok', `answered by ${res.provider}`);
       return res;
     } catch (e) {
@@ -474,7 +488,7 @@ export class Registry {
     }
   }
 
-  private async chatIn(order: Resolved[], messages: ChatMessage[], tools: unknown[], signal: AbortSignal, note: (s: string) => void, step: (s: string) => void, model?: string, hooks?: { onDelta?: (s: string) => void; onReset?: () => void; onAttempt?: (ev: AttemptEvent) => void }): Promise<{ message: ChatMessage; provider: string; use?: { model: string; in: number; out: number } }> {
+  private async chatIn(order: Resolved[], messages: ChatMessage[], tools: unknown[], signal: AbortSignal, note: (s: string) => void, step: (s: string) => void, model?: string, hooks?: { onDelta?: (s: string) => void; onReset?: () => void; onAttempt?: (ev: AttemptEvent) => void }, gate?: Gate): Promise<{ message: ChatMessage; provider: string; use?: { model: string; in: number; out: number } }> {
     // Failover notes go to the caller's log and also become the live step.
     const onNote = (s: string) => {
       note(s);
@@ -517,7 +531,7 @@ export class Registry {
       }
       let releaseLane: () => void;
       try {
-        releaseLane = await this.acquire(p);
+        releaseLane = await this.acquire(p, gate?.priority);
       } catch (e) {
         releaseGate?.();
         throw e;
@@ -539,6 +553,8 @@ export class Registry {
         let looked = false;
         // Only autobots starts LM Studio and loads its model (see lmstudio.ts).
         if (local) await ensureLmStudio(p.baseUrl, models[0]!, this.local.limits);
+        // LM Studio: the requested model is loaded first (one switch at a time; the lane already runs one call).
+        if (p.id === 'lmstudio' && this.lmGate && model) await this.lmGate.prepare(model);
         for (let i = 0; i < models.length; i++) {
           try {
             message = await chat(i || model ? { ...p, model: models[i]! } : p, messages, tools, signal, usage, onDelta);
@@ -606,6 +622,7 @@ export class Registry {
         onNote(`${p.id}: ${err.kind} — ${oneLine(err.message, 100)}; trying next`);
         last = err;
       } finally {
+        if (p.id === 'lmstudio') this.lmGate?.touch();
         release();
       }
     }

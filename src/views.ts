@@ -112,7 +112,9 @@ export function scoutsOf(sc: ScoutLive): Pick<Summary, 'scouts'> {
 }
 
 /** How many tasks were delivered after `since`. */
-export const deliveredSince = (tasks: readonly Task[], since: number) => tasks.filter((t) => t.status === 'delivered' && t.updated > since).length;
+/** Delivered, but its merge failed: the work is on a branch, not in the default branch. Not counted as delivered anywhere. */
+export const mergeFailedTask = (t: Task) => t.status === 'delivered' && !t.merged && /^Merge failed/.test(t.note || '');
+export const deliveredSince = (tasks: readonly Task[], since: number) => tasks.filter((t) => t.status === 'delivered' && !mergeFailedTask(t) && t.updated > since).length;
 
 export interface SummaryInput {
   name: string;
@@ -151,9 +153,11 @@ export type GoalRollup = Omit<Goal, 'status'> & { status: Goal['status'] | 'atte
 export function rollup(g: Goal, tasks: readonly Task[]): GoalRollup {
   const mine = g.items.map((i) => (i.taskId ? tasks.find((t) => t.id === i.taskId) : undefined));
   const planned = g.items.filter((i) => i.state === 'task').length;
-  const done = mine.filter((t) => t?.status === 'delivered').length;
+  const done = mine.filter((t) => t?.status === 'delivered' && !mergeFailedTask(t)).length;
   const open = mine.some((t) => t && ['inbox', 'queued', 'running'].includes(t.status));
-  const stuck = mine.some((t) => t?.status === 'blocked');
+  // A project whose planning errored did nothing for this goal: that needs a look, it is not "done".
+  // So does a task that was cancelled or whose merge failed: the goal is not reached until its work lands.
+  const stuck = mine.some((t) => t && (t.status === 'blocked' || t.status === 'cancelled' || mergeFailedTask(t))) || g.items.some((i) => i.state === 'error');
   const status = g.status === 'failed' ? 'failed' : g.items.some((i) => i.state === 'planning') ? 'planning' : open ? 'active' : stuck ? 'attention' : 'done';
   return { ...g, status, planned, done };
 }
@@ -191,7 +195,11 @@ export function trimTask(t: Task) {
   return { ...t, ...(t.status === 'blocked' ? { ask: askFor(t) } : {}), prompt: t.prompt.slice(0, 2500), attempts: t.attempts.map((a) => ({ ...a, detail: a.detail?.slice(0, 900) })) };
 }
 
-/** The newest 40 ideas, plus every idea you vetoed (however old), so each one can be restored. */
+/** How many vetoed ideas ride in each state frame: the most recently vetoed, each restorable from the Ideas page. */
+export const VETOED_SHOWN = 100;
+/** The newest 40 ideas, plus the most recently vetoed ones (vetoes pile up over months and every frame carried them all). */
 export function visibleIdeas<I extends { vetoed?: unknown }>(ideas: readonly I[]): I[] {
-  return [...ideas.filter((i) => !i.vetoed).slice(0, 40), ...ideas.filter((i) => i.vetoed)];
+  const at = (i: I) => (i.vetoed as { at?: number } | undefined)?.at ?? 0;
+  const vetoed = ideas.filter((i) => i.vetoed).sort((a, b) => at(b) - at(a)).slice(0, VETOED_SHOWN);
+  return [...ideas.filter((i) => !i.vetoed).slice(0, 40), ...vetoed];
 }

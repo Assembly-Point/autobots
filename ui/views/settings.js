@@ -7,23 +7,17 @@ import { when } from '../lib/format.js';
 import { canNotify, notifyOn, setNotify } from '../lib/task-notify.js';
 import { addTemplate, setTemplates, templates } from '../lib/templates.js';
 import { LANGS, currentLang, setLang } from '../lib/i18n.js';
+import { PREF_CHOICES, loadPrefs, setPref } from '../lib/prefs.js';
+import { skeleton } from '../lib/skeleton.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S } from '../state.js';
-import { SU_DOT } from './setup.js';
 
 // Themes. 'system' follows the OS; 'dark'/'light' are built in; the rest are custom (CSS in app.css).
 export const THEMES = [
   { id: 'system', name: 'Match my computer', note: 'Light or dark, whichever your system uses' },
-  { id: 'dark', name: 'Midnight Coder', note: 'The classic dark look', colors: ['#0d1117', '#2f81f7', '#e6edf3'] },
-  { id: 'light', name: 'Daytime Paper', note: 'Plain white, easy on sunny days', colors: ['#ffffff', '#0969da', '#1f2328'] },
-  { id: 'brushed-toaster', name: 'Brushed Toaster', note: 'Grey metal, glossy blue buttons, very 2006', colors: ['#e6e6e6', '#1f5fbf', '#111111'] },
-  { id: 'frosted-phone-2027', name: 'Tomorrow Phone', note: 'Soft glass cards and rounded everything', colors: ['#f2f2f7', '#007aff', '#000000'] },
-  { id: 'beige-brick-box', name: 'Beige Brick Box', note: 'Grey window frames and a blue title bar, 1998 style', colors: ['#c0c0c0', '#000080', '#000000'] },
-  { id: 'frosted-gummy-bear', name: 'Frosted Gummy Bear', note: 'Sky-blue glass with a soft glow', colors: ['#cfe3f3', '#1e6fd0', '#0b2540'] },
-  { id: 'aero', name: 'Aero Splash', note: 'Glossy glass, sky blue and grass green', colors: ['#d9f0fb', '#1596e0', '#0a3550'] },
-  { id: 'solarpunk', name: 'Solarpunk Garden', note: 'Sunlit paper, leaf green and warm gold', colors: ['#f3efd9', '#2e8b3d', '#23361d'] },
-  { id: 'year-3000', name: 'Year 3000', note: 'Deep space with neon cyan glow', colors: ['#07041a', '#00f0ff', '#e8f6ff'] },
+  { id: 'dark', name: 'Dark', note: 'Easy on the eyes at night', colors: ['#0d1117', '#4493f8', '#e6edf3'] },
+  { id: 'light', name: 'Light', note: 'Plain white, easy on sunny days', colors: ['#ffffff', '#0967d6', '#1f2328'] },
 ];
 export const currentTheme = () => { try { const t = localStorage.getItem('theme'); return THEMES.some((x) => x.id === t) ? t : 'system'; } catch { return 'system'; } };
 export function applyTheme(id) {
@@ -31,6 +25,11 @@ export function applyTheme(id) {
   else document.documentElement.dataset.theme = id;
   try { localStorage.setItem('theme', id || 'system'); } catch {}
   if (view.name === 'settings') render(true);
+}
+/** Flip between light and dark, whatever the theme is now. */
+export function toggleTheme() {
+  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
 }
 /** Settings as one JSON file: the safe part of config.json, plus this browser's theme and saved prompts. No keys or tokens. */
 async function exportAll() {
@@ -45,11 +44,26 @@ async function importAll(input) {
   const picked = input.files?.[0];
   if (!picked) return;
   try {
-    const file = JSON.parse(await picked.text());
+    let file;
+    // A parser message ("Unexpected token…") tells nobody what went wrong: the file is simply not one of ours.
+    try { file = JSON.parse(await picked.text()); } catch { file = null; }
+    if (!file || typeof file !== 'object' || Array.isArray(file) || !('config' in file || 'templates' in file || 'theme' in file)) {
+      toast('That is not an autobots settings file. Pick the .json file that Export settings saved.', true);
+      input.value = '';
+      return;
+    }
     const r = file.config ? await api('/api/settings/import', { settings: file.config }) : { applied: [], ignored: [] };
-    if (Array.isArray(file.templates)) setTemplates([...templates(), ...file.templates.filter((x) => typeof x === 'string')]);
+    // Importing the same file twice must not list each saved prompt twice.
+    if (Array.isArray(file.templates)) {
+      const have = new Set(templates());
+      setTemplates([...have, ...new Set(file.templates.filter((x) => typeof x === 'string' && x.trim() && !have.has(x)))]);
+    }
     if (THEMES.some((x) => x.id === file.theme)) applyTheme(file.theme);
-    toast(r.applied.length ? 'Settings imported. Restart autobots to apply them.' : 'Settings imported');
+    const skipped = r.ignored?.length ? `${r.ignored.slice(0, 5).join(', ')}${r.ignored.length > 5 ? '…' : ''}` : '';
+    // Settings are read at start-up: say how to restart, and say when the file changed nothing.
+    const restart = 'Restart autobots to apply them: close its window, then start it again.';
+    if (skipped) toast(r.applied.length ? `Settings imported. ${restart} Skipped ${r.ignored.length} unknown settings: ${skipped}.` : `No settings imported. Skipped ${r.ignored.length} unknown settings: ${skipped}.`, !r.applied.length);
+    else toast(r.applied.length ? `Settings imported. ${restart}` : 'Nothing new to apply: the file had no settings.');
     render(true);
   } catch (e) { toast(`Could not import: ${e.message}`, true); }
   input.value = '';
@@ -59,21 +73,37 @@ function transferSection() {
   return [
     h('h3', null, 'Export and import'),
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
-      h('button', { type: 'button', class: 'btn', title: 'Keys, tokens and commands are left out', onclick: exportAll }, 'Export settings'),
+      h('button', { type: 'button', class: 'btn', title: 'Keys, tokens, commands and project folders are left out: add the folders again in Setup on the new computer', onclick: exportAll }, 'Export settings'),
       h('button', { type: 'button', class: 'btn', onclick: () => input.click() }, 'Import settings'),
       input),
+  ];
+}
+/** Text size, density and motion. Each choice applies at once and is remembered in this browser. */
+function displaySection() {
+  const p = loadPrefs();
+  const LABEL = { text: 'Text size', density: 'Density', motion: 'Animations' };
+  return [
+    h('h3', null, 'Display'),
+    h('div', { class: 'box' }, Object.entries(PREF_CHOICES).map(([k, choices]) => h('div', { class: 'pref-row' },
+      h('b', { id: `pref-${k}` }, LABEL[k]),
+      h('div', { class: 'seg', role: 'group', 'aria-labelledby': `pref-${k}` }, choices.map(([id, label]) =>
+        h('button', { type: 'button', 'aria-pressed': p[k] === id ? 'true' : 'false', onclick: () => { setPref(/** @type {any} */ (k), id); render(true); } }, label)))))),
   ];
 }
 /** @type {{ version: string, commit: string, builtAt: string, startedAt: string } | null} */
 let about = null;
 let aboutAsked = false;
+let aboutFailed = false;
 /** Version and build stamp of the running server (GET /api/health), read once when Settings first opens. */
 function aboutSection() {
   if (!aboutAsked) {
     aboutAsked = true;
-    api('/api/health').then((i) => { about = i; if (view.name === 'settings') render(true); }, () => { aboutAsked = false; });
+    aboutFailed = false;
+    api('/api/health').then((i) => { about = i; if (view.name === 'settings') render(true); }, () => { aboutFailed = true; if (view.name === 'settings') render(true); });
   }
-  if (!about) return [h('h3', null, 'About')];
+  if (!about && aboutFailed) return [h('h3', null, 'About'), h('div', { class: 'box empty' }, h('span', { class: 's-failed' }, 'Could not read the version.'), ' ',
+    h('button', { type: 'button', class: 'btn sm', onclick: () => { aboutAsked = false; render(true); } }, 'Try again'))];
+  if (!about) return [h('h3', null, 'About'), skeleton('list', { label: 'Reading the version…', count: 4, boxed: true })];
   const repo = 'https://github.com/AldeRoberge/autobots';
   const rows = [
     ['Version', about.version],
@@ -101,7 +131,6 @@ export function settingsView() {
     return h('button', { type: 'button', class: 'theme-opt', 'aria-pressed': cur === t.id ? 'true' : 'false', title: t.note, onclick: () => applyTheme(t.id) },
       sw, h('b', null, t.name), h('span', { class: 'muted sm' }, t.note));
   }));
-  const ob = S.onboarding;
   const lang = currentLang();
   const langs = h('div', { class: 'theme-grid', role: 'group', 'aria-label': 'Language' }, LANGS.map((l) =>
     h('button', { type: 'button', class: 'theme-opt', 'aria-pressed': lang === l.id ? 'true' : 'false', lang: l.id, 'data-notr': true, onclick: () => setLang(l.id) },
@@ -113,7 +142,7 @@ export function settingsView() {
       const want = !notifyOn();
       if ((await setNotify(want)) !== want) toast('The browser refused notifications for this page', true);
       redraw();
-    } }, notifyOn() ? 'Turn notifications off' : 'Notify me when tasks finish, fail or need me'),
+    } }, notifyOn() ? 'Turn notifications off' : 'Notify me when tasks finish, fail or need me (while this page is open)'),
   ] : null;
   const saved = templates();
   const draft = h('input', { type: 'text', placeholder: 'A prompt you use often', 'aria-label': 'New saved prompt', style: 'flex:1 1 240px' });
@@ -122,23 +151,23 @@ export function settingsView() {
     h('h3', null, 'Saved prompts'),
     saved.length ? h('div', { class: 'box' }, saved.map((x, i) => h('div', { class: 'row', style: 'padding:8px 16px;align-items:center;gap:8px' },
       h('span', { style: 'flex:1;min-width:0;overflow-wrap:anywhere', 'data-notr': true }, x),
-      h('button', { type: 'button', class: 'btn sm', onclick: () => (setTemplates(saved.filter((_, j) => j !== i)), redraw()) }, 'Remove')))) : null,
+      // Removing is one click and Undo puts it back, so there is nothing to confirm.
+      h('button', { type: 'button', class: 'btn sm', onclick: () => {
+        setTemplates(saved.filter((_, j) => j !== i));
+        redraw();
+        toast('Prompt removed', false, { label: 'Undo', icon: 'undo', run: () => { setTemplates([...templates().slice(0, i), x, ...templates().slice(i)]); redraw(); } });
+      } }, 'Remove')))) : null,
     h('form', { onsubmit: addDraft, style: 'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap' }, draft, h('button', { type: 'submit', class: 'btn' }, 'Save prompt')),
   ];
-  return h('div', null,
-    h('h2', null, 'Settings'),
+  return h('div', { class: 'set-page' },
+    h('h2', null, 'General'),
+    h('h3', null, 'Appearance'),
+    grid,
+    displaySection(),
     h('h3', null, 'Language'),
     langs,
-    h('h3', null, 'Theme'),
-    grid,
     notify,
     prompts,
     S.hosted ? null : transferSection(),
-    aboutSection(),
-    ob && !S.hosted ? [
-      h('h3', null, 'Setup'),
-      h('div', { class: 'box' }, ob.steps.map((s) => h('div', { class: 'row', style: 'padding:8px 16px;align-items:center;flex-wrap:wrap;row-gap:2px' },
-        h('span', { class: `dot ${SU_DOT[s.status]}`, style: 'margin-top:0' }), h('b', { style: 'min-width:110px' }, s.label), h('span', { class: 'meta', style: 'margin:0;flex:1 1 220px;min-width:0;overflow-wrap:anywhere' }, s.detail)))),
-      h('div', { style: 'margin-top:10px' }, h('a', { class: 'btn', href: '#onboarding' }, ob.done ? 'Open setup' : 'Continue setup')),
-    ] : null);
+    aboutSection());
 }

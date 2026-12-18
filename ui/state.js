@@ -26,6 +26,8 @@ export const openKeys = new Set();
 /** "Needs you to <action>" for a blocked task or report, with the reason under it; older runners send only a note. */
 export const askLine = (x) => (x.ask ? `Needs you to ${x.ask.to}` : 'Needs you');
 export const askWhy = (x) => x.ask?.why || x.note;
+/** A delivered task whose merge failed: it shipped to a branch or PR, but still needs you to merge it. */
+export const mergeFailed = (x) => x.status === 'delivered' && !x.merged && /^Merge failed/.test(x.note || '');
 export const STATUS = { inbox: 'Inbox', queued: 'Queued', running: 'Running', delivered: 'Delivered', blocked: 'Blocked', cancelled: 'Cancelled', planning: 'Planning', active: 'In progress', done: 'Done', attention: 'Needs you', failed: 'Failed', skipped: 'Skipped', error: 'Error' };
 export const badge = (s) => h('span', { class: `st s-${s}` }, ico(s, s === 'running' || s === 'planning' ? 'spin' : '', 12), STATUS[s] || s);
 export const task = (id) => S.tasks.find((t) => t.id === id);
@@ -72,6 +74,6 @@ export const engineInfo = (id) => ENGINES[id] || { icon: 'tool', name: id ? id[0
 export const engineName = (id) => engineInfo(id).name;
 
 /** vvd-icons names, drawn with ico(). */
-export const PROVIDER_ICONS = { bionic: 'monitor', groq: 'bolt', cerebras: 'brain', nvidia: 'square', gemini: 'sparkle', mistral: 'wind', zai: 'hexagon', openrouter: 'shuffle', cloudflare: 'cloud', deepseek: 'whale', ollama: 'llama', ollamacloud: 'llama', modelscope: 'telescope', siliconflow: 'rock', requesty: 'compass', meganova: 'star', pollinations: 'bee', github: 'octopus' };
+export const PROVIDER_ICONS = { bionic: 'monitor', groq: 'bolt', cerebras: 'brain', nvidia: 'square', gemini: 'sparkle', mistral: 'wind', zai: 'hexagon', openrouter: 'shuffle', cloudflare: 'cloud', deepseek: 'whale', anthropic: 'sparkle', ollama: 'llama', ollamacloud: 'llama', modelscope: 'telescope', siliconflow: 'rock', requesty: 'compass', meganova: 'star', pollinations: 'bee', github: 'octopus' };
 /** Seconds between the connection help's own tries to reach the runner. */
 export const RETRY_EVERY = 10;

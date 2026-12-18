@@ -239,6 +239,29 @@ describe('onboardingStatus', () => {
       await b.close();
     }
   });
+
+  it('counts a local model server only once it answered', async () => {
+    const a = await rig();
+    try {
+      const reg = a.runner.registry as any;
+      const locals = a.runner.registry.list().filter((p) => p.local);
+      assert.ok(locals.length, 'the built-in local servers are listed as local');
+      // Only the local servers are on (the fixture turns every provider off), and none of them answers.
+      reg.disabled = a.runner.registry.list().filter((p) => !p.local).map((p) => p.id);
+      for (const p of locals) reg.entries.get(p.id).health.status = 'error';
+      const down = onboardingStatus(a.runner);
+      const prov = down.steps.find((s) => s.id === 'providers')!;
+      assert.notEqual(prov.status, 'ok');
+      assert.match(prov.detail, /did not answer: start it on this computer/);
+      assert.doesNotMatch(down.steps.find((s) => s.id === 'engines')!.detail, /Built-in agent/);
+      reg.entries.get(locals[0]!.id).health.status = 'ok';
+      const up = onboardingStatus(a.runner);
+      assert.equal(up.steps.find((s) => s.id === 'providers')!.status, 'ok');
+      assert.match(up.steps.find((s) => s.id === 'engines')!.detail, /Built-in agent/);
+    } finally {
+      await a.close();
+    }
+  });
 });
 
 describe('onboarding routes', () => {
@@ -408,6 +431,26 @@ describe('Registry.setKey', () => {
       const again = new Registry(home, []);
       await again.load();
       assert.equal(again.list().find((x) => x.id === p.id)!.missing.length, 0);
+    } finally {
+      for (const [v, val] of saved) if (val !== undefined) process.env[v] = val;
+    }
+  });
+  it('reads a keys.json saved with a byte order mark, and refuses to overwrite a broken one', async () => {
+    const home = fresh();
+    const p = builtin.find((b) => !b.keyless && b.vars.length === 1)!;
+    const other = builtin.find((b) => !b.keyless && b.vars.length === 1 && b.id !== p.id)!;
+    const saved = [...p.vars, ...other.vars].map((v) => [v, process.env[v]] as const);
+    for (const [v] of saved) delete process.env[v];
+    try {
+      writeFileSync(join(home, 'keys.json'), '\uFEFF' + JSON.stringify({ [other.id]: { vars: { [other.vars[0]!]: 'kept' } } }));
+      const reg = new Registry(home, []);
+      await reg.load();
+      assert.equal(reg.list().find((x) => x.id === other.id)!.missing.length, 0);
+      const broken = '{ "oops": ';
+      writeFileSync(join(home, 'keys.json'), broken);
+      assert.throws(() => reg.setKey(p.id, p.vars[0]!, 'abc123'), /keys\.json could not be read/);
+      assert.throws(() => reg.setModel(p.id, 'm1'), /nothing was saved/);
+      assert.equal(readFileSync(join(home, 'keys.json'), 'utf8'), broken);
     } finally {
       for (const [v, val] of saved) if (val !== undefined) process.env[v] = val;
     }

@@ -7,9 +7,13 @@ import { appName, dayOf, preview } from '../requests.ts';
 import { buildGraph } from '../graph.ts';
 import { join } from 'node:path';
 import { CREDIT_PROVIDERS } from '../credits.ts';
-import { anthropicPassthrough, geminiPassthrough, imageRoute } from '../passthrough.ts';
+import { anthropicPassthrough, geminiPassthrough, imageRoute, openaiPassthrough } from '../passthrough.ts';
 import { appUsageReport, auditReport, costsReport, readJournalEntries, summaryReport } from '../reports.ts';
 import type { ServerCtx } from './context.ts';
+import { gateFrom } from '../gating.ts';
+import { openapiDocument, SCALAR_HTML } from '../openapi.ts';
+import { estimateMinutes, readSavings, summarizeSavings } from '../savings.ts';
+import { appendLog, DAY } from '../util.ts';
 
 // The OpenAI-compatible endpoint (what vvd-ai-proxy offered on /v1): any OpenAI SDK or curl can point at
 // http://127.0.0.1:4790/v1 and every call goes through autobots' provider registry, with failover, and shows up on the
@@ -88,6 +92,7 @@ function openAiError(res: Call['res'], status: number, message: string, type: st
 const newId = () => `chatcmpl-${randomBytes(9).toString('base64url')}`;
 
 export function gatewayRoutes(s: ServerCtx): Route[] {
+  const savingsFile = join(s.cfg.home, 'savings.jsonl');
   const { r, cfg, requests } = s;
   const overrides = readOverrides(cfg.home);
   // Previews of prompts and answers can be switched off for privacy: AUTOBOTS_LOG_PROMPTS=0.
@@ -138,6 +143,7 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
     const includeUsage = !!(body.stream_options as { include_usage?: unknown } | undefined)?.include_usage;
     const tools = Array.isArray(body.tools) ? body.tools : [];
     const want = routeModel(model, r.registry.list().map((p) => p.id));
+    const gate = gateFrom(req.headers, body);
     const entry = requests.begin({
       app: appName(req.headers),
       model,
@@ -151,7 +157,7 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
       if (!res.writableFinished) ac.abort();
     });
     try {
-      const out = await r.registry.chat(messages as ChatMessage[], tools, ac.signal, (text) => requests.note(entry.id, text), undefined, want.only, want.model, { onAttempt: (ev) => requests.attempt(entry.id, ev) });
+      const out = await r.registry.chat(messages as ChatMessage[], tools, ac.signal, (text) => requests.note(entry.id, text), undefined, want.only, want.model, { onAttempt: (ev) => requests.attempt(entry.id, ev) }, gate);
       const usedModel = out.use?.model ?? want.model ?? model;
       const tokensIn = out.use?.in;
       const tokensOut = out.use?.out;
@@ -160,8 +166,18 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
       const calls = out.message.tool_calls?.map((t) => t.function.name).join(', ');
       requests.finish(entry.id, {
         status: 'ok', provider: out.provider, usedModel, tokensIn, tokensOut, costUsd: cost,
+        ...(priceFor(out.provider, usedModel, overrides) ? {} : { unpriced: true }),
         ...(previews && (text || calls) ? { reply: preview(text ?? `[tool call: ${calls}]`) } : {}),
       });
+      // Time saved is estimated in the background by a fast model: it never delays the answer or fails it.
+      if (text && process.env.AUTOBOTS_ESTIMATE !== '0') {
+        const app = appName(req.headers);
+        void estimateMinutes((m) => r.registry.chat(m as ChatMessage[], [], AbortSignal.timeout(60_000)), lastUserText(messages) ?? '', text)
+          .then((minutes) => {
+            if (minutes !== null) appendLog(savingsFile, JSON.stringify({ atMs: Date.now(), app, minutes }) + '\n');
+          })
+          .catch(() => {});
+      }
       const payload = { id: newId(), created: Math.floor(Date.now() / 1000), model: usedModel, message: out.message, ...(tokensIn !== undefined ? { tokensIn } : {}), ...(tokensOut !== undefined ? { tokensOut } : {}) };
       const headers = { 'x-autobots-provider': out.provider, 'x-autobots-request-id': entry.id, ...(priceFor(out.provider, usedModel, overrides) ? { 'x-autobots-cost-usd': String(cost) } : {}) };
       if (!stream) return json(res, 200, completionBody(payload), headers);
@@ -181,7 +197,9 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
       const noProvider = err.provider === 'none';
       const status = noProvider ? 503 : err.kind === 'context' ? 400 : err.kind === 'rate_limit' || err.kind === 'quota' ? 429 : 502;
       const code = noProvider ? 'no_provider' : err.kind;
-      return openAiError(res, status, noProvider ? 'no AI provider is ready: add a key in Settings' : err.message, 'autobots_error', code);
+      // A refused escalation says why (urgency); a plain "nothing is ready" gets the key hint.
+      const text = noProvider && !/urgency/.test(err.message) ? 'no AI provider is ready: add a key in Settings' : err.message;
+      return openAiError(res, status, text, 'autobots_error', code);
     }
   }
 
@@ -249,6 +267,15 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
         }
       },
     },
+    { method: 'GET', path: '/api/savings', handle: ({ res, url }) => {
+      const days = clampDays(url.searchParams.get('days'), 30);
+      json(res, 200, summarizeSavings(readSavings(savingsFile), Date.now() - days * DAY, Number(process.env.AUTOBOTS_HUMAN_RATE_USD ?? 40)));
+    } },
+    { method: 'GET', path: '/openapi.json', handle: ({ res }) => json(res, 200, openapiDocument(process.env.npm_package_version ?? 'dev')) },
+    { method: 'GET', path: '/docs', handle: ({ res }) => {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(SCALAR_HTML);
+    } },
     {
       method: 'GET',
       path: '/v1/models',
@@ -266,6 +293,17 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
     // Images (free backends first, see src/images.ts) and the provider passthroughs of vvd-ai-proxy.
     { method: 'POST', path: '/ai/v1/images/generations', handle: ({ req, res, raw }) => imageRoute(req, res, r.registry, 'generations', raw) },
     { method: 'POST', path: '/ai/v1/images/edits', handle: ({ req, res, raw }) => imageRoute(req, res, r.registry, 'edits', raw) },
+    // The health check the VVD launcher and tools call on vvd-ai-proxy: which providers have a key. Never a secret.
+    {
+      method: 'GET',
+      path: '/health',
+      handle: ({ res }) => {
+        const checks = Object.fromEntries(r.registry.list().map((p) => [`${p.id}_key`, p.health.status !== 'no-key']));
+        json(res, 200, { ok: true, status: 'ok', service: 'autobots', checks });
+      },
+    },
+    { method: 'GET', path: /^\/openai\//, handle: ({ req, res, raw }) => openaiPassthrough(req, res, r.registry, raw) },
+    { method: 'POST', path: /^\/openai\//, handle: ({ req, res, raw }) => openaiPassthrough(req, res, r.registry, raw) },
     { method: 'GET', path: /^\/anthropic\//, handle: ({ req, res, raw }) => anthropicPassthrough(req, res, r.registry, raw) },
     { method: 'POST', path: /^\/anthropic\//, handle: ({ req, res, raw }) => anthropicPassthrough(req, res, r.registry, raw) },
     { method: 'GET', path: /^\/gemini\//, handle: ({ req, res, raw }) => geminiPassthrough(req, res, r.registry, raw) },
@@ -278,7 +316,11 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
       handle: ({ res, params, body }) => {
         const monthly = numOrNull(body.monthly_usd), daily = numOrNull(body.daily_usd);
         if (Number.isNaN(monthly) || Number.isNaN(daily)) return json(res, 400, { error: { message: 'Corps JSON attendu : {monthly_usd, daily_usd}' } });
-        s.budgets.set(decodeURIComponent(params[0]!), monthly, daily);
+        // A negative amount used to delete the budget without a word; 0 or null still means "no budget".
+        if ((monthly ?? 0) < 0 || (daily ?? 0) < 0) return json(res, 400, { error: { message: 'Un budget ne peut pas être négatif (0 ou null retire le budget).' } });
+        let app: string;
+        try { app = decodeURIComponent(params[0]!); } catch { return json(res, 400, { error: { message: 'Nom d’application invalide.' } }); }
+        s.budgets.set(app, monthly, daily);
         json(res, 200, { budgets: s.budgets.all(), status: budgetStates() });
       },
     },
@@ -308,7 +350,7 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
     { method: 'GET', path: '/api/audit', handle: ({ res }) => json(res, 200, auditReport(loadEntries(30), [])) },
     // Live state of the feed: the snapshot also carries each provider's slots (running, waiting, current limit).
     // The Carte: callers and providers as nodes, their traffic today as edges (ui/views/carte.js).
-    { method: 'GET', path: '/api/graph', handle: ({ res }) => json(res, 200, buildGraph({ now: Date.now(), entries: requests.recent, active: requests.activeList(), providers: r.registry.list().map((p) => ({ id: p.id, name: p.name, model: p.model, status: p.health.status })), lanes: r.registry.lanesView() })) },
+    { method: 'GET', path: '/api/graph', handle: ({ res }) => json(res, 200, buildGraph({ now: Date.now(), entries: requests.recent, day: requests.totalsFor().day, active: requests.activeList(), providers: r.registry.list().map((p) => ({ id: p.id, name: p.name, model: p.model, status: p.health.status })), lanes: r.registry.lanesView() })) },
     { method: 'GET', path: '/api/requests', handle: ({ res }) => json(res, 200, { ...requests.snapshot(), lanes: r.registry.lanesView(), local: r.registry.localView() }) },
     {
       // Live feed: `snapshot` once, then `start`, `note` and `done` for each request as it changes.

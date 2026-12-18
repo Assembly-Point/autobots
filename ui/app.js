@@ -1,6 +1,7 @@
 // @ts-check
 // Autobots UI: no framework, no build. All dynamic text goes through textContent (no innerHTML on data).
 // This is the entry point index.html loads; the page is split into ES modules under lib/, views/, panels/, dialogs/ and shell/.
+import './lib/prefs-boot.js'; // text size, density and motion, before anything is drawn
 import './lib/seasonal-boot.js';
 import { initI18n } from './lib/i18n.js';
 import { boot } from './shell/boot.js';

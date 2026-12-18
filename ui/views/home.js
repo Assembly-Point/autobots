@@ -1,57 +1,94 @@
 // @ts-check
 // The Overview tab.
-import { goalCard, kpi, repoTag, showTasks, taskRow } from '../components.js';
+import { goalCard, repoTag, showTasks, taskRow } from '../components.js';
 import { api } from '../lib/api.js';
+import { awaySummary, dismissAway } from '../lib/away.js';
 import { copyText } from '../lib/clipboard.js';
 import { askDialog, toast } from '../lib/dialog.js';
-import { h, ico } from '../lib/dom.js';
+import { h, ico, pressable } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
-import { tabIcon } from '../shell/nav.js';
 import { render } from '../shell/render.js';
-import { S, byNew, openKeys } from '../state.js';
-import { orchestratorCard } from './team.js';
+import { setSwitch } from './projects/switches.js';
+import { S, byNew, mergeFailed, openKeys } from '../state.js';
 
 // ───────── views ─────────
+/**
+ * One line saying what the runner is doing, so Home answers "is anything happening?" at a glance.
+ * Tasks waiting for approval never start on their own, so they are counted apart from the queue, with a way to approve.
+ * @param {any[]} run @param {any[]} queued queued and inbox tasks @param {{ project?: string, paused?: boolean, blocked?: number }} [opts]
+ */
+export function statusLine(run, queued, { project = '', paused = false, blocked = 0 } = {}) {
+  const ready = queued.filter((t) => t.status !== 'inbox');
+  const inbox = queued.length - ready.length;
+  const approve = inbox ? h('a', { href: '#tasks', onclick: () => showTasks('queued', project) }, inbox === 1 ? '1 waiting for your approval' : `${inbox} waiting for your approval`) : null;
+  const idle = !run.length;
+  const text = S.computer.paused ? 'Paused. Press Resume to continue.'
+    : paused ? ['Paused for this project. ', S.hosted ? null : h('button', { type: 'button', class: 'btn sm', onclick: () => setSwitch(project, 'run', true) }, 'Resume this project')]
+    : run.length ? [`${run.length} working${ready.length ? ` · ${ready.length} queued` : ''}`, approve ? [' · ', approve] : null]
+    : S.computer.waiting && ready.length ? [S.computer.waiting.text, S.computer.waiting.until ? [' Back ', when(S.computer.waiting.until, 'in'), '.'] : null, ' ', h('a', { href: '#providers' }, 'Open Providers')]
+    : ready.length ? [ready.length === 1 ? 'Starting the queued task…' : `Starting the next of ${ready.length} queued tasks…`, approve ? [' ', approve] : null]
+    : approve ? ['Nothing starts until you approve: ', approve]
+    : blocked ? (blocked === 1 ? 'Idle: 1 task needs you below.' : `Idle: ${blocked} tasks need you below.`)
+    : 'Idle. Describe a change above to get started.';
+  const today = S.stats.delivered24h;
+  return h('div', { class: 'feed-status' },
+    h('span', { class: `dot ${S.computer.paused || paused ? '' : idle ? '' : 'ok'}`, 'aria-hidden': 'true' }),
+    h('span', { class: 'grow' }, text),
+    // A rolling 24 hours (not since midnight): say so, and open exactly those.
+    today && !project ? h('a', { class: 'muted sm', href: '#tasks', onclick: (e) => { e.preventDefault(); showTasks('done', '', Date.now() - 864e5); } }, `${today} delivered in 24h`) : null);
+}
+
+/** A feed section: a heading with a count, then rows. Nothing is drawn for an empty section. */
+export function feedSection(title, icon, cls, list, { more = null, max = 8 } = {}) {
+  if (!list.length) return null;
+  return [
+    h('h2', { class: cls }, ico(icon, cls === 's-running' ? 'spin' : ''), title, h('span', { class: 'cnt' }, list.length), more),
+    h('div', { class: 'box' }, list.slice(0, max).map((t) => taskRow(t))),
+    list.length > max ? h('div', { class: 'feed-more muted sm' }, `${list.length - max} more`) : null,
+  ].filter(Boolean);
+}
+
 export function homeView() {
   const run = S.tasks.filter((t) => t.status === 'running');
   const blocked = S.tasks.filter((t) => t.status === 'blocked');
-  const queued = S.tasks.filter((t) => t.status === 'queued' || t.status === 'inbox');
-  const max = Math.max(1, ...S.stats.days);
-  const delivered = S.tasks.filter((t) => t.status === 'delivered').sort(byNew).slice(0, 12);
-  const shots = delivered.filter((t) => t.evidence?.length);
-  const rest = delivered.filter((t) => !t.evidence?.length);
-  const frag = h('div', null);
-  // Your orchestrators (one per computer) report up to you first: who is working, and what needs you.
-  frag.append(h('h2', { class: 'orch-title' }, tabIcon('team'), 'Reports from your computers', h('a', { href: '#team', class: 'sm', style: 'margin-left:auto;font-weight:400' }, 'All agents', ico('chevron', '', 14))), h('div', { class: 'orchs' }, (S.computers || []).map((c) => orchestratorCard(c, { compact: true }))));
-  frag.append(
-    h(
-      'div',
-      { class: 'kpis' },
-      kpi('delivered in 24h', S.stats.delivered24h, 's-delivered', () => showTasks('done')),
-      kpi('running now', run.length, run.length ? 's-running' : '', () => showTasks('running')),
-      kpi('queued', queued.length, '', () => showTasks('queued')),
-      kpi('need you', blocked.length, blocked.length ? 's-blocked' : '', () => showTasks('blocked')),
-      h('div', { class: 'kpi' }, h('div', { class: 'bars', title: 'Delivered per day, last 14 days' }, S.stats.days.map((n) => h('i', { class: n ? '' : 'z', style: `height:${Math.max(6, (n / max) * 100)}%` }))), h('span', null, `${S.stats.delivered7d} delivered in 7 days`)),
-    ),
-  );
+  const queued = S.tasks.filter((t) => t.status === 'queued' || t.status === 'inbox').sort(byNew);
+  // Delivered to a branch or PR, but the merge you asked for failed: that still needs you, so it sits with the blocked ones.
+  const unmerged = S.tasks.filter(mergeFailed).sort(byNew);
+  const delivered = S.tasks.filter((t) => t.status === 'delivered' && !mergeFailed(t)).sort(byNew).slice(0, 10);
+  const shots = delivered.filter((t) => t.evidence?.length).slice(0, 4);
+  const rest = delivered.filter((t) => !shots.includes(t));
+  const frag = h('div', { class: 'feed' });
+  const away = awayCard(); // coming back after a while: what changed comes first
+  if (away) frag.append(away);
+  frag.append(statusLine(run, queued, { blocked: blocked.length + unmerged.length }));
   if (blocked.length) frag.append(...attention(blocked.sort(byNew)));
-  frag.append(h('h2', null, ico('running', run.length ? 'spin s-running' : ''), 'Running now'));
-  frag.append(run.length ? h('div', { class: 'box' }, run.map((t) => taskRow(t))) : h('div', { class: 'box' }, h('div', { class: 'empty' }, S.computer.paused ? 'Paused. Press Resume to continue.' : S.computer.waiting ? [S.computer.waiting.text, S.computer.waiting.until ? [' The first one is back ', when(S.computer.waiting.until, 'in'), '.'] : null] : queued.length ? 'Starting the next task…' : 'Idle. Describe something above, or the scouts will find work.')));
-  frag.append(h('h2', null, 'Goals', h('span', { class: 'cnt' }, S.goals.length)));
-  frag.append(S.goals.length ? h('div', { class: 'stack' }, S.goals.map(goalCard)) : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'Nothing yet. Type a request in the box above and the bots will plan it across every repo.')));
-  frag.append(h('h2', null, ico('delivered', 's-delivered'), 'Delivered'));
-  if (!delivered.length) frag.append(h('div', { class: 'box' }, h('div', { class: 'empty' }, 'Nothing delivered yet. Finished changes appear here, with screenshots when there are any.')));
-  if (shots.length)
-    frag.append(
-      h(
-        'div',
-        { class: 'shots' },
-        shots.map((t) => h('div', { class: 'card', 'data-task': t.id, onclick: () => openTask(t.id) }, h('img', { src: `evidence/${t.evidence.at(-1)}`, alt: `Screenshot for ${t.title}`, loading: 'lazy' }), h('div', { class: 'cb' }, h('div', { class: 'title' }, repoTag(t.repo), ' ', t.title), h('div', { class: 'meta' }, when(t.updated), ' · ', t.note || '')))),
-      ),
-    );
-  if (rest.length) frag.append(h('div', { class: 'box', style: shots.length ? 'margin-top:12px' : '' }, rest.map((t) => taskRow(t))));
+  if (unmerged.length) frag.append(h('h2', { class: 's-blocked', id: 'home-unmerged' }, ico('blocked'), 'Could not merge', h('span', { class: 'cnt' }, unmerged.length)), h('div', { class: 'box' }, unmerged.map((t) => taskRow(t))));
+  frag.append(...(feedSection('Working now', 'running', 's-running', run) || []));
+  frag.append(...(feedSection('Up next', 'queued', '', queued, { max: 5, more: h('a', { class: 'sm feed-all', href: '#tasks', onclick: () => showTasks('queued') }, 'All tasks') }) || []));
+  if (S.goals.length) frag.append(h('h2', null, 'Goals', h('span', { class: 'cnt' }, S.goals.length)), h('div', { class: 'stack' }, S.goals.map(goalCard)));
+  if (delivered.length) {
+    frag.append(h('h2', { class: 's-delivered' }, ico('delivered', 's-delivered'), 'Delivered', h('a', { class: 'sm feed-all', href: '#tasks', onclick: () => showTasks('done') }, 'All done')));
+    if (shots.length)
+      frag.append(h('div', { class: 'shots' }, shots.map((t) => h('div', { class: 'card', 'data-task': t.id, ...pressable(() => openTask(t.id)) }, h('img', { src: `evidence/${t.evidence.at(-1)}`, alt: `Screenshot for ${t.title}`, loading: 'lazy' }), h('div', { class: 'cb' }, h('div', { class: 'title' }, repoTag(t.repo), ' ', t.title), h('div', { class: 'meta' }, when(t.updated), ' · ', t.note || ''))))));
+    if (rest.length) frag.append(h('div', { class: 'box', style: shots.length ? 'margin-top:12px' : '' }, rest.map((t) => taskRow(t))));
+  } else if (!run.length && !queued.length && !blocked.length && !unmerged.length) frag.append(emptyState({ icon: 'delivered', title: 'Nothing yet', text: 'Finished changes appear here, with screenshots when there are any.', boxed: true }));
+  frag.append(h('div', { class: 'feed-links' }, h('a', { href: '#activity' }, 'Activity'), h('a', { href: '#tasks' }, 'All tasks'), h('a', { href: '#ideas' }, `Ideas (${S.ideas.filter((i) => !i.vetoed && i.status === 'debating').length})`), h('a', { href: '#branches' }, 'Branches'), h('a', { href: '#team' }, 'Agents')));
   return frag;
+}
+
+/** The first thing you see when you come back after a while: what landed and what got stuck while you were away. */
+function awayCard() {
+  const a = awaySummary(S.tasks);
+  if (!a) return null;
+  return h('div', { class: 'away', role: 'status' },
+    ico('history', '', 16),
+    h('span', { class: 'grow' }, h('span', null, 'Since you last looked'), ' ', when(a.at)),
+    a.delivered ? h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done', '', a.at) }, `${a.delivered} delivered`) : null,
+    a.blocked ? h('button', { type: 'button', class: 'kchip attn', onclick: () => showTasks('blocked', '', a.at) }, `${a.blocked} waiting for you`) : null,
+    a.unmerged ? h('button', { type: 'button', class: 'kchip attn', onclick: () => document.getElementById('home-unmerged')?.scrollIntoView({ block: 'start' }) }, `${a.unmerged} could not merge`) : null,
+    h('button', { type: 'button', class: 'btn sm icon', title: 'Dismiss', 'aria-label': 'Dismiss', onclick: () => { dismissAway(); render(true); } }, ico('close', '', 14)));
 }
 
 // ───────── Needs your attention: batch selection ─────────
@@ -60,7 +97,7 @@ export function homeView() {
 const PICK = { ids: /** @type {Set<string>} */ (new Set()), last: '', busy: '' };
 
 /** The heading and the list of blocked tasks. With two or more, each row gets a tick box and the list a bar to act on the ticked ones. */
-function attention(blocked) {
+export function attention(blocked) {
   for (const id of PICK.ids) if (!blocked.some((t) => t.id === id)) PICK.ids.delete(id); // retried, cancelled or unblocked since
   if (!blocked.some((t) => t.id === PICK.last)) PICK.last = '';
   const many = blocked.length > 1;
@@ -140,6 +177,13 @@ function causeGroup(label, list, rowOf, only) {
 /** Retry or cancel a list of blocked tasks, one request at a time like Retry all, then say how it went. */
 async function run(op, list) {
   if (!list.length || PICK.busy) return;
+  // A task whose project is gone can never be retried: leave it out and say so, instead of a raw refusal per task.
+  const gone = op === 'retry' && S.repos ? list.filter((t) => !S.repos.some((r) => r.name === t.repo)) : [];
+  if (gone.length) {
+    list = list.filter((t) => !gone.includes(t));
+    toast(gone.length === 1 ? `Skipped 1 task: ${gone[0].repo} is no longer on disk. Cancel it instead.` : `Skipped ${gone.length} tasks whose project is no longer on disk. Cancel them instead.`);
+    if (!list.length) return;
+  }
   const n = list.length;
   if (op === 'cancel' && n > 1 && !(await askDialog({
     title: `Cancel ${n} tasks?`, icon: 'cancelled', tone: 'danger', items: list.map((t) => `${t.repo}: ${t.title}`), itemsLabel: `Applies to ${n} tasks`,
@@ -159,11 +203,11 @@ async function run(op, list) {
   render(true);
   const failed = [];
   for (const t of list) {
-    try { await api(`/api/tasks/${t.id}/${op}`, {}); PICK.ids.delete(t.id); } catch (e) { failed.push(`${t.id}: ${e.message}`); }
+    try { await api(`/api/tasks/${t.id}/${op}`, {}); PICK.ids.delete(t.id); } catch (e) { failed.push(`"${t.title}": ${e.message}`); }
   }
   PICK.busy = '';
   render(true);
   const ok = n - failed.length;
   if (ok) toast(op === 'retry' ? (ok === 1 ? 'Queued again' : `Queued ${ok} tasks again`) : ok === 1 ? 'Cancelled' : `Cancelled ${ok} tasks`);
-  if (failed.length) toast(`Failed for ${failed.length} of ${n}: ${failed[0]}`, true);
+  if (failed.length) toast(`${failed.length} of ${n} could not be ${op === 'retry' ? 'retried' : 'cancelled'}. ${failed[0]}`, true);
 }

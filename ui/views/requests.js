@@ -3,11 +3,15 @@
 // when a provider fails, the thread shows the retry on the next one. Under it, each provider's slots (running, waiting,
 // current limit) show how the work is spread and how far the concurrency has grown.
 import { kpi } from '../components.js';
+
+const COST_TIP = "Estimated from each model's list price per token. Free tiers and unknown models count as $0.";
 import { copyBtn } from '../lib/clipboard.js';
 import { h } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { compact, fmtMs, when } from '../lib/format.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
+import { syncUrl } from '../panels/drawer.js';
 
 /** Live state, kept outside the view so the feed keeps running while another tab is open. */
 const REQ = {
@@ -123,6 +127,13 @@ function thread(/** @type {any} */ x) {
   return h('div', { class: 'req-thread' }, steps.map((/** @type {any} */ a, /** @type {number} */ i) => step(a, i === steps.length - 1)));
 }
 
+/** @param {string} id */
+function toggleRow(id) {
+  if (REQ.open.has(id)) REQ.open.delete(id);
+  else REQ.open.add(id);
+  render(true);
+}
+
 /** One row of the table: the caller, what answered, the numbers, and the thread when it is opened. */
 function row(/** @type {any} */ x) {
   const status = x.status === 'ok' ? 'ok' : x.status === 'running' ? 'running' : x.status === 'aborted' ? 'muted' : 'err';
@@ -132,14 +143,16 @@ function row(/** @type {any} */ x) {
   const tries = (x.attempts ?? []).length;
   const tokens = x.tokensIn != null || x.tokensOut != null ? `${compact(x.tokensIn ?? 0)} → ${compact(x.tokensOut ?? 0)}` : '–';
   return [
-    h('tr', { class: 'click', onclick: () => { open ? REQ.open.delete(x.id) : REQ.open.add(x.id); render(true); } },
+    // A table row keeps its row role, so it opens with Enter or Space here rather than through pressable().
+    h('tr', { class: 'click', tabindex: '0', 'aria-expanded': String(open), 'data-refocus': `req-${x.id}`, onclick: () => toggleRow(x.id),
+      onkeydown: (/** @type {KeyboardEvent} */ e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ') && !e.repeat) (e.preventDefault(), toggleRow(x.id)); } },
       h('td', null, when(x.endedAt ?? x.startedAt)),
       h('td', null, h('b', null, x.app)),
       h('td', null, x.provider ?? '–', h('div', { class: 'muted sm' }, x.usedModel ?? x.model), tries > 1 ? h('div', { class: 'req-retry sm' }, `↺ retried, ${tries} providers`) : null),
       h('td', null, h('span', { class: cls }, label)),
       h('td', null, x.isLocal == null ? '–' : x.isLocal ? 'Yes' : 'No'),
       h('td', { class: 'num' }, tokens),
-      h('td', { class: 'num' }, x.costUsd != null ? money(x.costUsd) : '–'),
+      h('td', { class: 'num' }, x.unpriced ? h('span', { class: 'muted', title: 'This model has no known price' }, 'no price') : x.costUsd != null ? money(x.costUsd) : '–'),
       h('td', { class: 'num' }, x.durationMs != null ? fmtMs(x.durationMs) : '–')),
     open ? h('tr', { class: 'req-detail' }, h('td', { colspan: '8' },
       thread(x),
@@ -202,8 +215,8 @@ export function requestsView() {
       kpi('requests today', day.requests),
       kpi('errors today', day.errors, day.errors ? 's-failed' : ''),
       kpi('tokens today', compact(day.tokensIn + day.tokensOut)),
-      kpi('cost today', money(day.costUsd)),
-      kpi('cost this month', money(month.costUsd))),
+      Object.assign(kpi('est. cost today', money(day.costUsd)), { title: COST_TIP }),
+      Object.assign(kpi('est. cost this month', money(month.costUsd)), { title: COST_TIP })),
     lanesBox(),
     connectBox(),
     active.length ? h('h2', null, 'Running now') : null,
@@ -215,12 +228,12 @@ export function requestsView() {
       h('span', { class: 'muted sm', 'data-since': String(x.startedAt) }, fmtMs(Date.now() - x.startedAt))))) : null,
     h('div', { class: 'row', style: 'margin:12px 0 8px' },
       h('h2', { class: 'grow', style: 'margin:0' }, 'Recent requests'),
-      apps.length ? h('select', { class: 'repo-pick', 'aria-label': 'Filter by app', onchange: (/** @type {any} */ e) => { view.app = e.target.value; render(true); } },
+      apps.length ? h('select', { class: 'repo-pick', 'aria-label': 'Filter by app', onchange: (/** @type {any} */ e) => { view.app = e.target.value; syncUrl(); render(true); } },
         h('option', { value: '', selected: !app }, 'All apps'),
         apps.map((a) => h('option', { value: a, selected: a === app }, a))) : null),
     rows.length
       ? h('div', { class: 'box req-table' }, h('table', null,
         h('thead', null, h('tr', null, h('th', null, 'When'), h('th', null, 'App'), h('th', null, 'Answered by'), h('th', null, 'Status'), h('th', null, 'Is local'), h('th', { class: 'num' }, 'Tokens in → out'), h('th', { class: 'num' }, 'Cost'), h('th', { class: 'num' }, 'Time'))),
         h('tbody', null, rows.flatMap(row))))
-      : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'No requests yet. Point a tool at the address above and its calls will appear here as they happen.')));
+      : emptyState({ icon: 'requests', title: 'No requests yet', text: 'Point a tool at the address above and its calls will appear here as they happen.', boxed: true }));
 }

@@ -2,6 +2,7 @@
 // The Setup tab: first-run onboarding.
 import { api } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
+import { splitHint } from '../lib/cmdhint.js';
 import { toast } from '../lib/dialog.js';
 import { h } from '../lib/dom.js';
 import { spinner } from '../lib/progress.js';
@@ -83,7 +84,8 @@ function suFolders(ob) {
   const roots = ob.roots;
   const current = h('div', { class: 'stack' }, roots.map((d) => h('div', { class: 'row', style: 'align-items:center;border:0;padding:0' },
     h('span', { class: 'mono grow', style: 'overflow-wrap:anywhere' }, d),
-    h('button', { class: 'btn sm', type: 'button', disabled: roots.length < 2 || null, title: roots.length < 2 ? 'Keep at least one folder' : 'Stop looking for projects here', onclick: () => suSaveRoots(roots.filter((x) => x !== d), 'Folder removed') }, 'Remove'))));
+    // The last folder cannot go, so it gets no Remove button rather than a disabled one whose reason only shows on hover.
+    roots.length > 1 ? h('button', { class: 'btn sm', type: 'button', title: 'Stop looking for projects here', onclick: () => suSaveRoots(roots.filter((x) => x !== d), 'Folder removed') }, 'Remove') : null)));
   const path = h('input', { type: 'text', placeholder: ob.platform === 'win32' ? 'C:\\Users\\you\\code' : '/home/you/code', 'aria-label': 'Folder path', value: SU.path, style: 'flex:1;min-width:180px', oninput: (e) => { SU.path = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') suScan('folder', SU.path); } });
   const scanning = sc?.state === 'running';
   const sug = sc?.suggestions || [];
@@ -114,9 +116,11 @@ function suFolders(ob) {
   ];
 }
 
-/** A shell command the user can copy, with its button. */
+/** An install hint: each runnable command gets its own copy button; advice stays plain text. */
 function suCmd(text) {
-  return h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, h('code', { class: 'mono', style: 'overflow-wrap:anywhere;flex:1;min-width:0' }, text), copyBtn(() => text));
+  return splitHint(text).map((p) => p.cmd
+    ? h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, h('code', { class: 'mono', style: 'overflow-wrap:anywhere;flex:1;min-width:0' }, p.cmd), copyBtn(() => p.cmd))
+    : h('div', { class: 'meta', style: 'margin:0;overflow-wrap:anywhere' }, p.note));
 }
 
 function suBasics(ob) {
@@ -160,7 +164,7 @@ async function suQueue() {
 
 function suFirstTask(ob) {
   const repos = S.repos || [];
-  if (!repos.length) return [h('div', { class: 'meta' }, 'Pick a project folder in step 2 first; then give autobots something small to do here.')];
+  if (!repos.length) return [h('div', { class: 'meta' }, 'Pick a project folder in step 1 first; then give autobots something small to do here.')];
   if (!SU.repo || !repos.some((r) => r.name === SU.repo)) SU.repo = repos[0].name;
   return [
     h('div', { class: 'meta' }, 'Start small to see the whole loop: autobots works in its own branch, runs the project\'s checks, and shows every attempt. Nothing lands without passing.'),
@@ -216,6 +220,6 @@ export function setupView() {
     suCard(by.providers, '3. API keys', ...suKeys()),
     suCard(by.firstTask, '4. A first task', ...suFirstTask(ob)),
     h('div', { style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' },
-      h('button', { class: 'btn primary', type: 'button', onclick: async () => { try { if (!ob.done) { await api('/api/onboarding/done', {}); toast('Setup finished. You can find it again in Settings.'); } location.hash = ob.done ? '#settings' : '#home'; } catch (e) { toast(e.message, true); } } }, ob.done ? 'Back to settings' : todo ? 'Skip for now' : 'Finish setup'),
+      h('button', { class: 'btn primary', type: 'button', onclick: async () => { try { if (!ob.done) { await api('/api/onboarding/done', {}); toast(todo ? 'Skipped for now. Setup stays in Settings until every step is done.' : 'Setup finished.'); } location.hash = ob.done ? '#settings' : '#home'; } catch (e) { toast(e.message, true); } } }, ob.done ? 'Back to settings' : todo ? 'Skip for now' : 'Finish setup'),
       h('span', { class: 'muted sm' }, 'Prefer the terminal? Run "npm run onboard".')));
 }

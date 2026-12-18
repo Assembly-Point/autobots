@@ -6,7 +6,7 @@ import { act, toast } from '../lib/dialog.js';
 import { h, ico } from '../lib/dom.js';
 import { when } from '../lib/format.js';
 import { spinner } from '../lib/progress.js';
-import { openTask } from '../panels/drawer.js';
+import { openTask, syncUrl } from '../panels/drawer.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S, openKeys, switchOn, task } from '../state.js';
@@ -17,12 +17,14 @@ function scoutsNow() {
   const sc = S.scouts;
   if (!sc) return h('div', { class: 'grow' });
   const live = !!sc.repo;
+  // While scouts are paused every agent still said "waiting for the next pass", which reads as if one were coming.
+  const paused = !live && /paused/i.test(sc.waiting || '');
   return h('div', { class: 'box grow scouts' },
     h('div', { class: `box-h${!live && /^Daily limit/.test(sc.waiting || '') ? ' scout-limit' : ''}` }, live ? spinner(12, 'Scouting') : h('span', { class: 'dot', style: 'margin:0' }), live ? [SCOUT_STAGE[sc.stage] || sc.stage, ' ', repoTag(sc.repo), h('span', { class: 'muted sm', style: 'font-weight:400' }, 'for ', when(sc.since, 'elapsed'))] : h('span', { style: 'font-weight:400' }, sc.waiting || 'Idle', limitResumes(sc.waiting) ? [' Scouts resume ', when(limitResumes(sc.waiting), 'in'), '.'] : null), sc.repo ? null : sc.since ? h('span', { class: 'muted sm', style: 'margin-left:auto;font-weight:400' }, 'last pass ', when(sc.since)) : null),
     sc.agents.map((a) => h('div', { class: 'row', style: 'align-items:center;padding:6px 16px' },
       a.state === 'working' ? spinner(12, a.name + ' is working') : h('span', { class: `dot ${a.state === 'failed' ? 'error' : a.state === 'done' ? 'ok' : ''}`, style: 'margin:0' }),
       h('b', { style: 'min-width:130px' }, a.name),
-      h('span', { class: `grow${a.state === 'failed' ? ' s-failed' : a.state === 'working' ? '' : ' muted'}` }, a.doing),
+      h('span', { class: `grow${a.state === 'failed' ? ' s-failed' : a.state === 'working' ? '' : ' muted'}` }, paused && a.state !== 'working' && a.state !== 'failed' ? 'Paused' : a.doing),
       a.provider ? h('span', { class: 'label' }, a.provider) : null,
       h('span', { class: 'muted sm' }, when(a.since, a.state === 'working' ? 'elapsed' : 'ago')))));
 }
@@ -36,8 +38,9 @@ function limitResumes(text) {
   return at ? at + day : null;
 }
 /** The state tabs on the list, in the order people care about. */
+// Same weights as judge() in src/brain.ts; reviewers score each 1 to 10. Shown in the open card too, since touch has no hover.
+const SCORE_RULE = 'Score = average value − 1.2 × average risk − 0.3 × average effort, each rated 1 to 10 by the reviewers';
 const IDEA_TABS = [['debating', 'Under review'], ['picked', 'Picked'], ['rejected', 'Dropped']];
-let ideaTab = '';
 const IDEA_STATUS = { debating: ['active', 'Under review'], picked: ['delivered', 'Picked'], rejected: ['cancelled', 'Dropped'] };
 const quoteTitle = (t) => `“${t.length > 60 ? t.slice(0, 59) + '…' : t}”`;
 /** Veto an idea: it never becomes a task and scouts never propose it again. The notice offers Undo. */
@@ -65,12 +68,13 @@ function vetoedIdeas(list) {
   if (!list.length) return null;
   const key = 'ideas:vetoed';
   const d = h('details', { class: 'box vetoed-ideas', 'data-k': key, open: openKeys.has(key) },
-    h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('span', { class: 'grow' }, 'Vetoed', h('span', { class: 'cnt' }, list.length)), h('span', { class: 'muted sm vetoed-hint' }, 'Never queued, never proposed again')),
+    h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('span', { class: 'grow' }, 'Vetoed', h('span', { class: 'cnt' }, Math.max(list.length, S.ideasVetoed || 0))), h('span', { class: 'muted sm vetoed-hint' }, 'Never queued, never proposed again')),
     list.map((i) => h('div', { class: 'row vetoed-row' },
       h('div', { class: 'grow vetoed-main' },
         h('div', { class: 'vetoed-title' }, repoTag(i.repo), h('span', { title: i.prompt }, i.title)),
         h('div', { class: 'meta' }, 'proposed by ', h('b', null, i.proposedBy), ' · vetoed ', when(i.vetoed.at))),
-      h('button', { type: 'button', class: 'btn sm', title: 'Restore: scouts may pick it again, and a task the veto cancelled goes back to where it was', 'aria-label': `Restore idea: ${i.title}`, onclick: () => restoreIdea(i) }, ico('undo', '', 12), 'Restore'))));
+      h('button', { type: 'button', class: 'btn sm', title: 'Restore: scouts may pick it again, and a task the veto cancelled goes back to where it was', 'aria-label': `Restore idea: ${i.title}`, onclick: () => restoreIdea(i) }, ico('undo', '', 12), 'Restore'))),
+    (S.ideasVetoed || 0) > list.length ? h('div', { class: 'muted sm ideas-cap' }, `Showing the ${list.length} most recently vetoed of ${S.ideasVetoed}.`) : null);
   d.addEventListener('toggle', () => (d.open ? openKeys.add(key) : openKeys.delete(key)));
   return d;
 }
@@ -86,27 +90,32 @@ export function ideasView() {
   const mine = (i) => !view.repo || i.repo === view.repo;
   const list = all.filter(mine).sort(sortFn('ideas'));
   const byState = Object.fromEntries(IDEA_TABS.map(([k]) => [k, list.filter((i) => i.status === k)]));
-  const cur = ideaTab || IDEA_TABS.find(([k]) => byState[k].length)?.[0] || 'debating';
+  const cur = view.ideaTab || IDEA_TABS.find(([k]) => byState[k].length)?.[0] || 'debating';
+  // Name the tab shown in the link even when it was picked for you, so a copied link opens the same tab.
+  if (list.length) view.ideaTab = cur;
+  if (view.name === 'ideas') syncUrl();
   const shown = byState[cur] || [];
-  const tabs = list.length ? h('div', { class: 'ideas-tabs', role: 'tablist', 'aria-label': 'Ideas by state' }, IDEA_TABS.map(([k, label]) => h('button', { type: 'button', role: 'tab', class: `btn${cur === k ? ' primary' : ''}`, 'aria-selected': String(cur === k), onclick: () => { ideaTab = k; render(true); } }, label, ' ', h('span', { class: 'cnt' }, byState[k].length)))) : null;
+  const tabs = list.length ? h('div', { class: 'ideas-tabs', role: 'tablist', 'aria-label': 'Ideas by state' }, IDEA_TABS.map(([k, label]) => h('button', { type: 'button', role: 'tab', class: `btn${cur === k ? ' primary' : ''}`, 'aria-selected': String(cur === k), onclick: () => { view.ideaTab = k; render(true); } }, label, ' ', h('span', { class: 'cnt' }, byState[k].length)))) : null;
   const vetoed = S.ideas.filter((i) => i.vetoed && mine(i)).sort((a, b) => b.vetoed.at - a.vetoed.at);
   return h(
     'div',
     { class: 'ideas-view' },
-    h('h2', null, 'Ideas', h('span', { class: 'cnt' }, all.length)),
+    h('h2', null, 'Ideas', h('span', { class: 'cnt' }, list.length)), // the same set the tabs below count
     h('div', { class: 'ideas-toolbar-top' }, scoutsNow(), h('button', { class: 'btn', onclick: () => act('/api/scout', { on: !S.computer.scouting }, S.computer.scouting ? 'Scouts paused' : 'Scouts resumed') }, S.computer.scouting ? 'Pause scouts' : 'Resume scouts')),
     S.ideas.length ? h('div', { class: 'ideas-toolbar' }, repoPicker(S.ideas), sortPicker('ideas')) : null,
     ideasOffNote(),
+    (S.ideasOpen || 0) > all.length ? h('div', { class: 'muted sm ideas-cap' }, `Showing the newest ${all.length} of ${S.ideasOpen} open ideas.`) : null,
     tabs,
     list.length && !shown.length ? h('div', { class: 'box' }, h('div', { class: 'empty' }, 'Nothing in this state.')) : null,
     shown.length
       ? h('div', { class: 'stack' }, shown.map((i) => {
           const key = `idea:${i.id}`;
           const d = h('details', { class: 'box', 'data-k': key, open: openKeys.has(key) },
-            h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('span', { class: 'grow' }, repoTag(i.repo), ' ', h('span', { 'data-notr': '' }, i.title)), i.score != null ? h('span', { class: 'score', title: 'Score = average value − 0.7 × average risk − 0.3 × average effort' }, `score ${i.score}`) : null, h('span', { class: `st s-${(IDEA_STATUS[i.status] || [])[0] || 'active'}` }, (IDEA_STATUS[i.status] || [])[1] || i.status),
-              cur === 'rejected' ? null : h('button', { type: 'button', class: 'btn sm idea-veto', title: 'Veto: never turn this idea into a task, and stop scouts proposing it again', 'aria-label': `Veto idea: ${i.title}`, onclick: (e) => (e.preventDefault(), e.stopPropagation(), vetoIdea(i)) }, ico('veto', '', 12), 'Veto')),
-            h('div', { class: 'row idea-body' }, h('div', { class: 'idea-prompt', 'data-notr': '' }, i.prompt), h('div', { class: 'meta idea-meta' }, 'proposed by ', h('b', null, i.proposedBy), ' for ', h('b', null, i.repo), ' · ', when(i.created), i.taskId && task(i.taskId) ? [' · ', h('a', { href: '#', onclick: (e) => (e.preventDefault(), openTask(i.taskId)) }, 'view task')] : null),
-              i.opinions.map((o) => h('div', { class: 'op idea-op' }, h('b', null, o.agent), o.provider ? h('span', { class: 'label', style: 'margin-left:6px' }, o.provider) : null, o.value != null ? h('span', { class: 'score', style: 'margin-left:8px' }, `value ${o.value} · risk ${o.risk} · effort ${o.effort}`) : null, h('div', null, o.text)))),
+            h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('span', { class: 'grow' }, repoTag(i.repo), ' ', h('span', { 'data-notr': '' }, i.title)), i.score != null ? h('span', { class: 'score', title: SCORE_RULE }, `score ${i.score}`) : null, h('span', { class: `st s-${(IDEA_STATUS[i.status] || [])[0] || 'active'}` }, (IDEA_STATUS[i.status] || [])[1] || i.status),
+              // Dropped ideas can be vetoed too: scouts only remember the latest ideas, so a dropped one can come back; a veto is remembered for good.
+              h('button', { type: 'button', class: 'btn sm idea-veto', title: 'Veto: never turn this idea into a task, and stop scouts proposing it again', 'aria-label': `Veto idea: ${i.title}`, onclick: (e) => (e.preventDefault(), e.stopPropagation(), vetoIdea(i)) }, ico('veto', '', 12), 'Veto')),
+            h('div', { class: 'row idea-body' }, h('div', { class: 'idea-prompt', 'data-notr': '' }, i.prompt), i.score != null ? h('div', { class: 'muted sm' }, SCORE_RULE) : null, h('div', { class: 'meta idea-meta' }, 'proposed by ', h('b', null, i.proposedBy), ' for ', h('b', null, i.repo), ' · ', when(i.created), i.taskId && task(i.taskId) ? [' · ', h('a', { href: '#', onclick: (e) => (e.preventDefault(), openTask(i.taskId)) }, 'view task')] : null),
+              i.opinions.map((o) => h('div', { class: 'op idea-op' }, h('b', null, o.agent), o.provider ? h('span', { class: 'label', style: 'margin-left:6px' }, o.provider) : null, o.value != null ? h('span', { class: 'score', style: 'margin-left:8px' }, `value ${o.value}/10 · risk ${o.risk}/10 · effort ${o.effort}/10`) : null, o.text && o.text !== 'proposed' ? h('div', null, o.text) : h('div', { class: 'muted' }, 'No reason given.')))),
           );
           d.addEventListener('toggle', () => (d.open ? openKeys.add(key) : openKeys.delete(key)));
           return d;
@@ -115,6 +124,10 @@ export function ideasView() {
           ? [h('b', null, 'No ideas yet'), h('div', { class: 'muted sm' }, vetoed.length ? `Nothing open for ${view.repo}. The ideas you vetoed are below.` : `No ideas for ${view.repo} yet.`)]
           : S.ideas.length
             ? [h('b', null, 'Nothing open'), h('div', { class: 'muted sm' }, 'You vetoed every idea so far. New ones show up after the next scout pass.')]
+          : !(S.repos || []).length
+            ? [h('b', null, 'No project yet'), h('div', { class: 'muted sm' }, 'Scouts propose ideas for the projects you add. ', h('a', { href: '#projects' }, 'Add a project'), '.')]
+          : S.repos.every((r) => !switchOn(r, 'ideas') || r.locked?.ideas)
+            ? [h('b', null, 'Idea generation is off for every project'), h('div', { class: 'muted sm' }, 'Scouts only propose ideas for projects that allow it. ', h('a', { href: '#projects' }, 'Change it in Projects'), '.')]
           : S.computer.scouting
             ? [h('b', null, 'Waiting for the first pass'), h('div', { class: 'muted sm' }, 'Scouts have not proposed anything yet. The first pass starts shortly after the runner boots.')]
             : [h('b', null, 'Scouts are paused'), h('div', { class: 'muted sm' }, 'Resume scouts to get new ideas.')])),

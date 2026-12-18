@@ -124,7 +124,7 @@ See [Engines and providers](engines-and-providers.md) for what each engine does 
 | `publish.token` | `""` (or env `AUTOBOTS_PUBLISH_TOKEN`) | The Worker's `INGEST_TOKEN`. |
 | `publish.minGapSeconds` | `120` | Shortest time between two pushes (at least 60). |
 | `publish.allowedEmails` | | Read only by the Windows deploy script: the Google accounts allowed to open the hosted copy. |
-| `notifyWebhook` | `""` (or env `AUTOBOTS_NOTIFY_WEBHOOK`) | Address to `POST` to when a task finishes, is blocked or needs approval: `{ "event": "task", "id", "repo", "title", "status", "text" }`. The request text and code are never sent. Empty means off. |
+| `notifyWebhook` | `""` (or env `AUTOBOTS_NOTIFY_WEBHOOK`) | Address to `POST` to when a task finishes, is blocked or needs approval: `{ "event": "task", "id", "repo", "title", "status", "text" }`. The watchdog also posts each new critical problem once: `{ "event": "watchdog", "level", "kind", "task", "repo", "text" }`. The request text and code are never sent. Empty means off. |
 
 **Settings → Export and import** carries only plain values (delivery, capacity and time limits, switches, `scout`, `engines.order`, `disabledProviders`). Tokens, keys, peers, publishing, webhooks, custom engines, MCP servers and `repos` are never included.
 
@@ -187,6 +187,7 @@ Set them in your shell, or as `KEY=VALUE` lines in a `.env` file in the autobots
 | `AUTOBOTS_HOST` | Bind address. Wins over `host` in the config file; the [Docker](docker.md) setup sets it to `0.0.0.0`. |
 | `AUTOBOTS_ROOTS` | Default `roots`, separated like `PATH` (`:` on Linux and macOS, `;` on Windows). `roots` in the config file wins. |
 | `AUTOBOTS_NAME` | Default `name`. `name` in the config file wins. |
+| `AUTOBOTS_PORT` | Same as `port`, for the dashboard and API. `--port` on the command line wins. Ignored unless it is a whole number from 1 to 65535. |
 | `AUTOBOTS_PUBLISH_URL`, `AUTOBOTS_PUBLISH_TOKEN` | Same as `publish.url` and `publish.token`. |
 | `AUTOBOTS_SKIP_DEPLOY` | `1` stops `run.bat` from redeploying the hosted dashboard (Windows). |
 | `NOTIFY` | `off` turns off Windows notifications about usage limits. |
@@ -212,6 +213,7 @@ Everything is in `data/` (or `AUTOBOTS_HOME`), which git ignores. Back it up to 
 | `usage-mail.json` | Which usage emails were sent, so none is sent twice. |
 | `state.json` | Tasks, goals, ideas, project order and switches. |
 | `events.jsonl` | The activity log. |
+| `findings.jsonl` | When each problem the watchdog found appeared and went away (`autobots insights` reads it for problems that keep coming back). Rotated to `findings.jsonl.1` past 2 MB. |
 | `history.json` | 14 days of account usage samples. |
 | `index.db` | The local code search index. |
 | `runs/` | One log per attempt: `<task id>-<n>.log`. |

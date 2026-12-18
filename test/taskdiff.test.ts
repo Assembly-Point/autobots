@@ -136,4 +136,30 @@ describe('taskDiff', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('shows the merged commit once the branch was merged and deleted', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ab-td-'));
+    try {
+      git(dir, 'init', '-b', 'main');
+      writeFileSync(join(dir, 'a.txt'), 'one\n');
+      git(dir, 'add', '.');
+      git(dir, 'commit', '-m', 'init');
+      writeFileSync(join(dir, 'a.txt'), 'one\nmerged\n');
+      git(dir, 'add', '.');
+      git(dir, 'commit', '-m', 'squashed work');
+      const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, env: ENV }).toString().trim();
+      const repo = { name: 'p', path: dir, defaultBranch: 'main', hasOrigin: false } as Repo;
+      const task = { id: 't4', repo: 'p', attempts: [{ n: 1 }], merged: { commit, at: 1, branch: 'main', by: 'autobots', how: 'merged' } } as unknown as Task;
+      const out = await taskDiff(repo, task);
+      assert.equal(out.base, `${commit.slice(0, 7)}^`);
+      assert.deepEqual(out.files.map((f) => [f.path, f.additions, f.deletions]), [['a.txt', 1, 0]]);
+      assert.match(out.files[0]!.patch, /\+merged/);
+      // A commit that is not in the repository falls back to the plain reason.
+      const lost = await taskDiff(repo, { ...task, merged: { ...task.merged!, commit: 'deadbeefdeadbeef' } } as Task);
+      assert.deepEqual(lost.files, []);
+      assert.match(lost.reason!, /is gone/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

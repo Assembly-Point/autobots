@@ -20,6 +20,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Autobots">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="design.css">
 </head>
 <body>
   <div id="splash" class="splash" aria-hidden="true"><svg class="splash-bot" viewBox="0 0 16 16" width="120" height="120">
@@ -42,9 +43,7 @@
       <div class="hdr-r">
         <button id="askbtn" class="btn sm ask-btn" type="button" title="Ask AI about your code, projects, tasks and computers (A)" aria-pressed="false"><svg class="ico" data-ico="sparkle" width="14" height="14" aria-hidden="true"></svg>Ask AI</button>
         <span id="live" class="pill" title="Connection to the runner">connecting…</span>
-        <button id="pause" class="btn sm" title="Pause or resume all work"></button>
-        <button id="refresh" class="btn sm" type="button" disabled>Refresh</button>
-        <button id="theme" class="btn sm icon" title="Toggle theme" aria-label="Toggle theme"><svg class="ico" data-ico="theme" width="14" height="14" aria-hidden="true"></svg></button>
+        <button id="pause" class="btn sm" title="Stop starting new tasks. Running ones finish unless you cancel them."></button>
       </div>
     </div>
   </header>
@@ -56,7 +55,7 @@
       <main id="app" class="wrap"></main>
     </div>
   </div>
-  <aside id="drawer" class="drawer" aria-hidden="true"></aside>
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Task"></aside>
   <div id="scrim" class="scrim"></div>
   <dialog id="newtask" aria-label="New task"></dialog>
   <nav id="tabbar" class="tabbar" aria-label="Sections"></nav>

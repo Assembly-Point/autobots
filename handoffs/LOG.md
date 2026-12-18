@@ -10,3 +10,11 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude | local load abort now says what it was waiting for | src/providers/localgate.ts, test/localgate.test.ts
 2026-12-16 claude | Activity-page registry test no longer asks builtin providers | test/providers.test.ts
 2026-12-17 claude: Requests table gets an Is local column (src/requests.ts, src/providers/registry.ts, ui/views/requests.js, i18n), changelog
+- 2026-12-17 claude: free tiers report cost 0 (src/pricing.ts, test/gateway.test.ts)
+2026-12-18 06:50 claude: null in Ask AI (ui/panels/task-chat.js) and the project picker (ui/shell/command.js) fixed; both paths were read in code, not seen in the UI (open an empty task chat and an ambiguous Ask AI request to see them).
+2026-12-18 06:58 claude: inline font sizes in usage, accounts, connection and new-task dialogs now use --fs-lg and --fs-xs (ui/views/*.js, ui/dialogs/*.js)
+- 2026-12-18 claude: selftest waited a fixed 1.5 s on Windows for the state write; now waits for the file to show the cancel (src/selftest.ts).
+- 2026-12-18 claude: files test made `.GIT` with a plain mkdir, which fails on Windows where it is the `.git` folder just made (`test/files.test.ts`).
+- 2026-12-18 claude: Setup shows no Remove on the only project folder instead of a disabled button whose reason was hover-only (ui/views/setup.js, i18n).
+- 2026-12-18 claude: state frame reads the machine summary once instead of twice (src/server.ts).
+- 2026-12-18 claude: Providers list heading says "Your providers" with an answering/listed count (ui/views/providers.js, i18n, CHANGELOG).
