@@ -144,8 +144,10 @@ test('the MCP server speaks the protocol over stdio and answers a search', async
       child.kill();
       await exited;
     }
-    rmSync(parent, { recursive: true, force: true });
-    rmSync(home, { recursive: true, force: true });
+    // Windows can hold a folder for a moment after its last process exits (a git child, the indexer), so retry the delete.
+    const retry = { recursive: true, force: true, maxRetries: 10, retryDelay: 200 };
+    rmSync(parent, retry);
+    rmSync(home, retry);
   }
 });
 
