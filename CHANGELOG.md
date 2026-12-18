@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- The Projects table keeps its filter and sort in the link, so a reload or a shared link shows the same table.
+  fr: Le tableau des Projets garde son filtre et son tri dans le lien, donc un rechargement ou un lien partagé montre le même tableau.
 - A goal is shown as Done only when all its work landed (a cancelled task or a failed merge now needs a look), a goal whose planning failed stops spinning, the Projects table shows how many tasks need you per project (filter: blocked), and a project's Automation count leaves out switches the config turns off.
   fr: Un objectif n’est indiqué Terminé que lorsque tout son travail est arrivé (une tâche annulée ou une fusion échouée demande maintenant un coup d’œil), un objectif dont la planification a échoué cesse de tourner, le tableau des Projets montre combien de tâches vous attendent par projet (filtre : blocked), et le compte Automatisation d’un projet exclut les interrupteurs que la configuration désactive.
 - Cancelling a running task now offers Undo, which queues it again from the start.

@@ -16,6 +16,7 @@ import { factCell, factsBar } from './facts.js';
 import { dragging, moveTo, saveOrder, startDrag } from './order.js';
 import { switchCells } from './switches.js';
 import { menuButton } from '../../lib/popmenu.js';
+import { syncUrl } from '../../panels/drawer.js';
 
 // ───────── projects: live status table ─────────
 // One row per project: branch, what is waiting to push or pull, local changes, pull requests, CI. Tick rows
@@ -222,6 +223,27 @@ export let statusBox = null;
 export function paintStatus() {
   if (!statusBox || !statusBox.isConnected || dragging) return;
   buildStatus();
+  toUrl();
+}
+// The filter and the sort ride in the link (#projects?q=dirty&sort=-pushed), so a copied link or a reload shows the same table.
+const sortText = () => (PS.sort[0] === 'rank' && PS.sort[1] > 0 ? '' : `${PS.sort[1] < 0 ? '-' : ''}${PS.sort[0]}`);
+let fromUrl = { q: '', sort: '' };
+function toUrl() {
+  if (view.name !== 'projects') return;
+  view.projQ = PS.q;
+  view.projSort = sortText();
+  fromUrl = { q: view.projQ, sort: view.projSort };
+  syncUrl();
+}
+/** Take the filter and sort from the link when it names other ones than the table shows (a pasted link, Back). */
+function fromLink() {
+  const q = view.projQ || '';
+  const sort = view.projSort || '';
+  if (q === fromUrl.q && sort === fromUrl.sort) return;
+  fromUrl = { q, sort };
+  PS.q = q;
+  const k = sort.replace(/^-/, '');
+  PS.sort = k && k in SCOL ? [k, sort.startsWith('-') ? -1 : 1] : ['rank', 1];
 }
 const orderBtn = (kind, label, onclick, disabled) => h('button', { type: 'button', class: 'btn sm icon', title: label, 'aria-label': label, disabled, onclick }, ico(kind === 'top' ? 'arrowTop' : kind === 'up' ? 'arrowUp' : 'arrowDown', '', 14));
 /** @type {[string, string[][]][]} */
@@ -446,6 +468,8 @@ function statusSection() {
 }
 
 export function projectsView() {
+  fromLink();
+  toUrl();
   return h('div', null,
     h('div', { class: 'phone-only' }, h('h2', null, 'Projects', h('span', { class: 'cnt' }, (S.repos || []).length)), projectCards()),
     statusSection());

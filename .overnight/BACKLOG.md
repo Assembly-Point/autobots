@@ -304,4 +304,4 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Projects table hid tasks that need you (blocked): "N need you" in Open tasks, filter word "blocked".
 - [ ] Goals cannot target one project and cannot be cancelled (planning fans out to every project) (medium, new API).
 - [ ] Renamed default branch is never picked up (origin/HEAD trusted) (medium, needs network on a read path).
-- [ ] Projects sort and filter not in the link (low).
+- [x] Projects sort and filter in the link (iteration 55).
