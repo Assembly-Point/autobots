@@ -60,8 +60,10 @@ async function importAll(input) {
     }
     if (THEMES.some((x) => x.id === file.theme)) applyTheme(file.theme);
     const skipped = r.ignored?.length ? `${r.ignored.slice(0, 5).join(', ')}${r.ignored.length > 5 ? '…' : ''}` : '';
-    if (skipped) toast(r.applied.length ? `Settings imported. Restart autobots to apply them. Skipped ${r.ignored.length} unknown settings: ${skipped}.` : `No settings imported. Skipped ${r.ignored.length} unknown settings: ${skipped}.`, !r.applied.length);
-    else toast(r.applied.length ? 'Settings imported. Restart autobots to apply them.' : 'Settings imported');
+    // Settings are read at start-up: say how to restart, and say when the file changed nothing.
+    const restart = 'Restart autobots to apply them: close its window, then start it again.';
+    if (skipped) toast(r.applied.length ? `Settings imported. ${restart} Skipped ${r.ignored.length} unknown settings: ${skipped}.` : `No settings imported. Skipped ${r.ignored.length} unknown settings: ${skipped}.`, !r.applied.length);
+    else toast(r.applied.length ? `Settings imported. ${restart}` : 'Nothing new to apply: the file had no settings.');
     render(true);
   } catch (e) { toast(`Could not import: ${e.message}`, true); }
   input.value = '';
@@ -71,7 +73,7 @@ function transferSection() {
   return [
     h('h3', null, 'Export and import'),
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
-      h('button', { type: 'button', class: 'btn', title: 'Keys, tokens and commands are left out', onclick: exportAll }, 'Export settings'),
+      h('button', { type: 'button', class: 'btn', title: 'Keys, tokens, commands and project folders are left out: add the folders again in Setup on the new computer', onclick: exportAll }, 'Export settings'),
       h('button', { type: 'button', class: 'btn', onclick: () => input.click() }, 'Import settings'),
       input),
   ];
@@ -140,7 +142,7 @@ export function settingsView() {
       const want = !notifyOn();
       if ((await setNotify(want)) !== want) toast('The browser refused notifications for this page', true);
       redraw();
-    } }, notifyOn() ? 'Turn notifications off' : 'Notify me when tasks finish, fail or need me'),
+    } }, notifyOn() ? 'Turn notifications off' : 'Notify me when tasks finish, fail or need me (while this page is open)'),
   ] : null;
   const saved = templates();
   const draft = h('input', { type: 'text', placeholder: 'A prompt you use often', 'aria-label': 'New saved prompt', style: 'flex:1 1 240px' });

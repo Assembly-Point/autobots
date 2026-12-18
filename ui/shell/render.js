@@ -98,13 +98,15 @@ export function render(force) {
   const pause = $('#pause');
   relabel(pause, S.computer.paused ? 'Resume' : 'Pause');
   pause.className = `btn sm${S.computer.paused ? ' primary' : ''}`;
+  // Pause stops new work only: say so, so nobody pauses to stop spending and leaves tasks running.
+  pause.title = S.computer.paused ? 'Let tasks start again' : 'Stop starting new tasks. Running ones finish unless you cancel them.';
   const stalled = S.hosted ? Date.now() - (S.pushedAt ?? 0) > HOSTED_STALE_MS : Date.now() - S.computer.tickAt > 30000 && S.computer.tickAt > 0;
   pause.style.display = S.hosted ? 'none' : ''; // the hosted copy cannot pause the runner
   $('#askbtn').hidden = !!S.hosted; // Ask AI runs on your computer, not on the hosted copy
   const pill = $('#live');
   pill.className = `pill ${!live ? 'bad' : stalled ? 'warn' : 'ok'}${live && !stalled && S.computer.paused && !S.hosted ? ' is-paused' : ''}`;
-  pill.textContent = !live ? 'Reconnecting…' : S.hosted ? (stalled ? 'Copy is out of date' : 'Read-only copy') : stalled ? 'Runner stalled' : S.computer.paused ? 'Paused' : S.computer.running.length ? `${S.computer.running.length} running` : 'Idle';
-  const running = live && !stalled && !S.computer.paused && S.computer.running.length > 0;
+  pill.textContent = !live ? 'Reconnecting…' : S.hosted ? (stalled ? 'Copy is out of date' : 'Read-only copy') : stalled ? 'Runner stalled' : S.computer.paused ? (S.computer.running.length ? `Paused · ${S.computer.running.length} still running` : 'Paused') : S.computer.running.length ? `${S.computer.running.length} running` : 'Idle';
+  const running = live && !stalled && S.computer.running.length > 0;
   pill.onclick = !live ? showConnHelp : running ? () => showTasks('running') : () => (location.hash = '#activity');
   pill.onkeydown = (e) => e.key === 'Enter' && pill.onclick();
   pill.setAttribute('role', 'button');
