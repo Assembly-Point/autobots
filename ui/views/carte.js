@@ -50,16 +50,34 @@ function place(/** @type {string} */ key, /** @type {number} */ col, /** @type {
   return CARTE.pos[key];
 }
 
+/** An error answer is JSON too: reading it as a graph would throw later, inside paint(). */
+async function getGraph() {
+  const r = await fetch('api/graph', { cache: 'no-store' });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+const totalsText = (/** @type {any} */ d) => d ? `${d.totals.requests} requests today · ${money(d.totals.costUsd)} · ${d.totals.running} running` : 'Waiting for the first requests…';
+
+/** The line above the map is built once per visit; the polling keeps it current. */
+function setSummary(/** @type {string} */ text) {
+  const el = CARTE.host?.querySelector('.carte-sum');
+  if (el && el.textContent !== text) el.textContent = text;
+}
+function offline() {
+  setSummary(CARTE.data ? 'Cannot reach autobots right now. Showing the last numbers.' : 'Cannot reach autobots right now. Trying again…');
+}
+
 /** Refresh the map from the server, every two seconds while the tab is open. */
 function startPolling() {
   if (CARTE.timer) return;
   CARTE.timer = setInterval(async () => {
     if (view.name !== 'carte' || CARTE.dragging) return;
     try {
-      CARTE.data = await (await fetch('api/graph', { cache: 'no-store' })).json();
+      CARTE.data = await getGraph();
       paint();
     } catch {
-      /* offline for a moment: keep the last picture */
+      offline(); // keep the last picture, and say it is the last one
     }
   }, 2000);
 }
@@ -79,10 +97,10 @@ function mount(/** @type {HTMLElement} */ host) {
 /** Fetches the graph now (the tab just opened), then paints it. */
 async function refresh() {
   try {
-    CARTE.data = await (await fetch('api/graph', { cache: 'no-store' })).json();
+    CARTE.data = await getGraph();
     paint();
   } catch {
-    /* offline: the polling below tries again */
+    offline(); // the polling below tries again
   }
 }
 
@@ -91,6 +109,7 @@ function paint() {
   const gc = CARTE.gc;
   const d = CARTE.data;
   if (!gc || !d || CARTE.dragging) return;
+  setSummary(totalsText(d));
   const world = gc.world;
   for (const el of [...world.querySelectorAll('.nd')]) el.remove();
 
@@ -261,9 +280,7 @@ function resetLayout() {
 export function carteView() {
   const host = h('div', { class: 'carte-host' });
   const hdr = h('div', { class: 'carte-bar' },
-    h('span', { class: 'muted sm' }, CARTE.data
-      ? `${CARTE.data.totals.requests} requests today · ${money(CARTE.data.totals.costUsd)} · ${CARTE.data.totals.running} running`
-      : 'Waiting for the first requests…'),
+    h('span', { class: 'muted sm carte-sum' }, totalsText(CARTE.data)),
     h('span', { class: 'grow' }),
     h('div', { class: 'carte-top' }),
     h('button', { class: 'btn sm', onclick: () => resetLayout() }, 'Reset layout'));
