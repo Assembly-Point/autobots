@@ -422,7 +422,7 @@ async function main() {
       for (const p of runner.registry.list()) {
         const { status, lastError } = p.health;
         if (status === 'no-key') noKey.push(p.id);
-        else if (status === 'disabled') providers.push({ status: 'off', text: `${p.id}: disabled`, fix: 'remove it from disabledProviders in config.json to enable it' });
+        else if (status === 'disabled') providers.push({ status: 'off', text: `${p.id}: disabled`, fix: 'turn it on in Settings > Providers (or remove it from disabledProviders in config.json)' });
         else providers.push({
           status: status === 'ok' ? 'ok' : 'fail',
           text: status === 'ok' ? p.id : `${p.id}: ${status}${lastError ? ` (${lastError.kind})` : ''}`,

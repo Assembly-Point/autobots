@@ -10,7 +10,7 @@ import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { PROVIDER_ICONS, S, openKeys } from '../state.js';
 import { ACCOUNT_ICONS } from './accounts.js';
-import { ERR_HEAD, modelPicker, probeExpectMs, probeSeen, providerKeyForm, testProvider } from './providers.js';
+import { ERR_HEAD, modelPicker, probeExpectMs, probeSeen, providerKeyForm, setProviderOn, testProvider } from './providers.js';
 import { dayLabel } from './stats.js';
 
 // ───────── providers overview and "make them better" ─────────
@@ -397,7 +397,7 @@ function improvement() {
     const kind = hl.lastError?.kind;
     if (hl.status === 'no-key' && !S.hosted) g.setup.push({ ...row, why: `Paste ${p.missing.join(', ')} below. It is saved to data/keys.json and tested right away.${p.limits ? ` Free tier: ${p.limits}.` : ''}`, form: providerKeyForm(p), acts: [keyBtn(p)] });
     else if (hl.status === 'no-key') g.setup.push({ ...row, why: `Add ${p.missing.join(', ')} in data/keys.json or the environment.${p.limits ? ` Free tier: ${p.limits}.` : ''}`, acts: [keyBtn(p)] });
-    else if (hl.status === 'disabled') g.setup.push({ ...row, why: 'Turned off in the config file. Remove it from the disabled list to use it.', acts: [] });
+    else if (hl.status === 'disabled') g.setup.push({ ...row, why: 'Turned off. Nothing is sent to it until you turn it on.', acts: S.hosted ? [] : [h('button', { type: 'button', class: 'btn sm', onclick: () => setProviderOn(p, true) }, 'Turn on')] });
     else if (hl.holdUntil > t) g.wait.push({ ...row, until: hl.holdUntil, why: `${ERR_HEAD[kind] || 'Paused'} · back ${fmtWhen(hl.holdUntil, 'in')}`, acts: [] });
     else if (hl.status === 'error') g.fix.push({ ...row, why: `${ERR_HEAD[kind] || 'Failing'}. ${FIX_HINT[kind] || FIX_HINT.unknown}`, acts: [testBtn(p)] });
     else if (hl.status === 'unchecked') g.setup.push({ ...row, why: 'Has a key but was never tested. A test tells you if it works.', acts: [testBtn(p)] });

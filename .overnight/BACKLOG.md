@@ -308,6 +308,6 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 
 ## Iteration 56 story round (Haiku: first run, stop spending, new computer, notification)
 - [x] Pause looked like it stopped running work; spend caps with no figure looked enforced; import gave no restart path; export hid that folders are left out; notification copy; Windows PATH restart hint.
-- [ ] No dashboard switch for a provider's on/off (disabledProviders is config-only) (medium, new endpoint).
+- [x] Provider on/off from the dashboard (iteration 57).
 - [ ] Notifications cannot work on Android (needs a service worker showNotification) (medium).
 - [ ] Spend caps need a hand-edited spendUsd; no automatic spend source for Claude/Codex/Antigravity (large).
