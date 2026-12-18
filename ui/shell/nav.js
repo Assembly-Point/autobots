@@ -14,7 +14,8 @@ export const TABS = [['home', 'Home'], ['team', 'Agents'], ['tasks', 'Tasks'], [
 export const SETTINGS_PAGES = [['settings', 'General', 'settings'], ['providers', 'Providers', 'providers'], ['usage', 'Subscriptions', 'usage'], ['computers', 'Computers', 'computers'], ['requests', 'Request log', 'requests'], ['onboarding', 'Setup', 'onboarding']];
 export const inSettings = (/** @type {string} */ name) => SETTINGS_PAGES.some(([k]) => k === name);
 /** Once setup is finished (or on the read-only copy, which has none) the Setup section goes away. The page itself stays reachable at #onboarding. */
-export const setupHidden = () => !S.onboarding || S.onboarding.done;
+// Skipping setup with steps still to do keeps it in Settings, so it can be found again.
+export const setupHidden = () => !S.onboarding || (S.onboarding.done && !S.onboarding.steps?.some((s) => s.status === 'todo'));
 export const settingsPages = () => SETTINGS_PAGES.filter(([k]) => k !== 'onboarding' || !setupHidden() || view.name === 'onboarding');
 /** The pages worth a spot in a "Go to" menu. */
 export const navTabs = () => TABS.filter(([k]) => ['home', 'projects', 'tasks', 'ideas', 'activity', 'settings'].includes(k));

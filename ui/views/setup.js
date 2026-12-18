@@ -216,6 +216,6 @@ export function setupView() {
     suCard(by.providers, '3. API keys', ...suKeys()),
     suCard(by.firstTask, '4. A first task', ...suFirstTask(ob)),
     h('div', { style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' },
-      h('button', { class: 'btn primary', type: 'button', onclick: async () => { try { if (!ob.done) { await api('/api/onboarding/done', {}); toast('Setup finished. You can find it again in Settings.'); } location.hash = ob.done ? '#settings' : '#home'; } catch (e) { toast(e.message, true); } } }, ob.done ? 'Back to settings' : todo ? 'Skip for now' : 'Finish setup'),
+      h('button', { class: 'btn primary', type: 'button', onclick: async () => { try { if (!ob.done) { await api('/api/onboarding/done', {}); toast(todo ? 'Skipped for now. Setup stays in Settings until every step is done.' : 'Setup finished.'); } location.hash = ob.done ? '#settings' : '#home'; } catch (e) { toast(e.message, true); } } }, ob.done ? 'Back to settings' : todo ? 'Skip for now' : 'Finish setup'),
       h('span', { class: 'muted sm' }, 'Prefer the terminal? Run "npm run onboard".')));
 }

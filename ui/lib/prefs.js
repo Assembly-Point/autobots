@@ -56,7 +56,7 @@ export function setPref(key, value, store = local()) {
 
 // ───────── the view you left ─────────
 // Filters that narrow a list, per page. Remembered so a reload, or coming back tomorrow, shows the same list.
-const VIEW_FIELDS = ['filter', 'repo', 'q', 'app'];
+const VIEW_FIELDS = ['filter', 'repo', 'q', 'app', 'level'];
 const ROUTE_RE = /^#[a-z]+(\/[^\s]*)?$/;
 
 /**

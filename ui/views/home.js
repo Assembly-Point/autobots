@@ -5,7 +5,7 @@ import { api } from '../lib/api.js';
 import { awaySummary, dismissAway } from '../lib/away.js';
 import { copyText } from '../lib/clipboard.js';
 import { askDialog, toast } from '../lib/dialog.js';
-import { h, ico } from '../lib/dom.js';
+import { h, ico, pressable } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
@@ -55,7 +55,7 @@ export function homeView() {
   if (delivered.length) {
     frag.append(h('h2', { class: 's-delivered' }, ico('delivered', 's-delivered'), 'Delivered', h('a', { class: 'sm feed-all', href: '#tasks', onclick: () => showTasks('done') }, 'All delivered')));
     if (shots.length)
-      frag.append(h('div', { class: 'shots' }, shots.map((t) => h('div', { class: 'card', 'data-task': t.id, onclick: () => openTask(t.id) }, h('img', { src: `evidence/${t.evidence.at(-1)}`, alt: `Screenshot for ${t.title}`, loading: 'lazy' }), h('div', { class: 'cb' }, h('div', { class: 'title' }, repoTag(t.repo), ' ', t.title), h('div', { class: 'meta' }, when(t.updated), ' · ', t.note || ''))))));
+      frag.append(h('div', { class: 'shots' }, shots.map((t) => h('div', { class: 'card', 'data-task': t.id, ...pressable(() => openTask(t.id)) }, h('img', { src: `evidence/${t.evidence.at(-1)}`, alt: `Screenshot for ${t.title}`, loading: 'lazy' }), h('div', { class: 'cb' }, h('div', { class: 'title' }, repoTag(t.repo), ' ', t.title), h('div', { class: 'meta' }, when(t.updated), ' · ', t.note || ''))))));
     if (rest.length) frag.append(h('div', { class: 'box', style: shots.length ? 'margin-top:12px' : '' }, rest.map((t) => taskRow(t))));
   } else if (!run.length && !queued.length && !blocked.length) frag.append(emptyState({ icon: 'delivered', title: 'Nothing yet', text: 'Finished changes appear here, with screenshots when there are any.', boxed: true }));
   frag.append(h('div', { class: 'feed-links' }, h('a', { href: '#activity' }, 'Activity'), h('a', { href: '#tasks' }, 'All tasks'), h('a', { href: '#ideas' }, `Ideas (${S.ideas.filter((i) => !i.vetoed).length})`), h('a', { href: '#team' }, 'Agents')));

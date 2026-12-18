@@ -34,6 +34,23 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Server: history.json read twice and `summary()` computed twice per state frame (`src/server.ts:64,90-100`).
 - [ ] SSE clients have no backpressure (`src/server.ts:123,167`).
 
+## Iteration 4 (second audit round: secondary pages, 6 new personas)
+- [x] Setup "Skip for now" said "Setup finished" and then hid Setup from Settings (`ui/views/setup.js:219`, `ui/shell/nav.js:15`).
+- [x] Merged tasks showed "the branch is gone, no change to show" (`src/taskdiff.ts:100`): diff the merged commit instead.
+- [x] Ideas: paused scouts each said "waiting for the next pass" (`ui/views/ideas.js:27`).
+- [x] Ask AI: deleting a chat had no Undo (`ui/panels/ask.js:182`).
+- [x] Branches: refresh errors hidden once data is shown; "1 newest commits" (`ui/views/branches.js:82`).
+- [x] Activity/Branches/Computers/Home cards: clickable rows not reachable by keyboard; Activity filter not kept on reload; filter buttons without aria-pressed.
+- [x] French: 10 missing keys (models list, PR text drafting, diff states, project tag label).
+- [ ] Task panel does not move focus on open or restore it on close (`ui/panels/drawer.js`).
+- [ ] One-click "Pause project" for the night (switches exist one by one, `ui/views/project.js:14`).
+- [ ] Ask AI fallback: when the automatic "why is this blocked" answer fails, show the attempt's own reason (`ui/panels/task-chat.js`).
+- [ ] Peer task actions: button stays disabled after an error (`ui/views/peer-tasks.js`, `actOn`).
+- [ ] Providers on phone: 17 "add a provider" chips before any connected provider (`ui/views/providers.js:512`).
+- [ ] Engine error summary cut at 160 chars (`src/attempt.ts:158`).
+- [ ] Ask AI: Enter during a running answer does nothing silently (`ui/panels/ask.js:170`).
+- [ ] Global delivery mode (merge / PR / branch) has no UI; config.json only.
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

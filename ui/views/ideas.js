@@ -17,12 +17,14 @@ function scoutsNow() {
   const sc = S.scouts;
   if (!sc) return h('div', { class: 'grow' });
   const live = !!sc.repo;
+  // While scouts are paused every agent still said "waiting for the next pass", which reads as if one were coming.
+  const paused = !live && /paused/i.test(sc.waiting || '');
   return h('div', { class: 'box grow scouts' },
     h('div', { class: `box-h${!live && /^Daily limit/.test(sc.waiting || '') ? ' scout-limit' : ''}` }, live ? spinner(12, 'Scouting') : h('span', { class: 'dot', style: 'margin:0' }), live ? [SCOUT_STAGE[sc.stage] || sc.stage, ' ', repoTag(sc.repo), h('span', { class: 'muted sm', style: 'font-weight:400' }, 'for ', when(sc.since, 'elapsed'))] : h('span', { style: 'font-weight:400' }, sc.waiting || 'Idle', limitResumes(sc.waiting) ? [' Scouts resume ', when(limitResumes(sc.waiting), 'in'), '.'] : null), sc.repo ? null : sc.since ? h('span', { class: 'muted sm', style: 'margin-left:auto;font-weight:400' }, 'last pass ', when(sc.since)) : null),
     sc.agents.map((a) => h('div', { class: 'row', style: 'align-items:center;padding:6px 16px' },
       a.state === 'working' ? spinner(12, a.name + ' is working') : h('span', { class: `dot ${a.state === 'failed' ? 'error' : a.state === 'done' ? 'ok' : ''}`, style: 'margin:0' }),
       h('b', { style: 'min-width:130px' }, a.name),
-      h('span', { class: `grow${a.state === 'failed' ? ' s-failed' : a.state === 'working' ? '' : ' muted'}` }, a.doing),
+      h('span', { class: `grow${a.state === 'failed' ? ' s-failed' : a.state === 'working' ? '' : ' muted'}` }, paused && a.state !== 'working' && a.state !== 'failed' ? 'Paused' : a.doing),
       a.provider ? h('span', { class: 'label' }, a.provider) : null,
       h('span', { class: 'muted sm' }, when(a.since, a.state === 'working' ? 'elapsed' : 'ago')))));
 }

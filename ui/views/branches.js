@@ -1,7 +1,7 @@
 // @ts-check
 // The Branches tab: a commit graph of every branch, refreshed while open.
 import { api } from '../lib/api.js';
-import { h, ico, sv } from '../lib/dom.js';
+import { h, ico, pressable, sv } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { skeleton } from '../lib/skeleton.js';
 import { ago, when } from '../lib/format.js';
@@ -28,12 +28,13 @@ async function loadBranches() {
   try {
     const q = new URLSearchParams({ repo: BR.repo, limit: String(BR.limit), ...(BR.data?.repo.name === BR.repo && !fresh ? { since: BR.data.sig } : {}) });
     const j = await api(`/api/branches?${q}`);
+    const had = BR.error;
     BR.error = null;
     if (fresh) BR.fresh = false;
     if (!j.same || fresh) {
       BR.data = j;
       render(true);
-    }
+    } else if (had) render(true); // clear the "could not refresh" line
   } catch (e) {
     BR.error = e.message;
     render(true);
@@ -79,7 +80,10 @@ export function branchesView() {
   const pick = h('select', { 'aria-label': 'Project', style: 'width:auto;min-width:200px', onchange: (e) => { BR.repo = e.target.value; BR.data = null; render(true); void loadBranches(); } }, repos.map((r) => h('option', { value: r.name, selected: r.name === BR.repo }, r.name)));
   const more = d && (d.graph.nodes.length >= BR.limit || BR.fresh) ? h('button', { class: 'btn sm', disabled: BR.fresh, 'aria-busy': BR.fresh ? 'true' : null, onclick: () => { BR.limit = Math.min(1000, BR.limit * 2); BR.fresh = true; render(true); void loadBranches(); } }, BR.fresh ? 'Reading more history…' : 'Show more history') : null;
   const top = h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 12px' }, pick,
-    d ? h('span', { class: 'muted sm' }, `${d.graph.nodes.length} newest commits on every branch · updated `, when(d.generatedAt)) : h('span', { class: 'muted sm' }, BR.error ? '' : 'Reading git…'), h('span', { class: 'grow' }), more);
+    // A failed refresh used to leave the old graph looking live; say so and how old the data on screen is.
+    d && BR.error ? h('span', { class: 'sm s-failed' }, `Could not refresh: ${BR.error}. Showing data from `, when(d.generatedAt), '.')
+      : d ? h('span', { class: 'muted sm' }, `${d.graph.nodes.length === 1 ? '1 newest commit' : `${d.graph.nodes.length} newest commits`} on every branch · updated `, when(d.generatedAt))
+      : h('span', { class: 'muted sm' }, BR.error ? '' : 'Reading git…'), h('span', { class: 'grow' }), more);
   if (BR.error && !d) return h('div', null, top, h('div', { class: 'box empty s-failed' }, BR.error));
   if (!d) return h('div', null, top, h('div', { class: 'br-wrap' }, skeleton('list', { label: 'Reading the branches…', count: 8, boxed: true }), skeleton('list', { label: 'Reading the branches…', count: 4, boxed: true })));
   const refChip = (r) => {
@@ -94,7 +98,8 @@ export function branchesView() {
   const graph = h('div', { class: 'box br-graph' }, h('div', { class: 'br-scroll' }, graphSvg(d.graph, d.merging), h('div', { class: 'br-rows' }, rows)));
   const list = d.branches.map((b) => {
     const [label, cls] = BRANCH_STATE[b.state];
-    return h('div', { class: `row${b.taskId ? ' click' : ''}`, onclick: b.taskId && task(b.taskId) ? () => openTask(b.taskId) : null },
+    const open = b.taskId && task(b.taskId) ? () => openTask(b.taskId) : null;
+    return h('div', { class: `row${open ? ' click' : ''}`, ...pressable(open) },
       h('div', { class: 'grow' }, h('div', null, h('b', { class: 'mono sm' }, b.name)), h('div', { class: 'meta' }, b.subject, b.detail ? ` · ${b.detail}` : '')),
       h('div', { style: 'text-align:right' }, h('div', { class: `sm ${cls}`, style: 'font-weight:600' }, label), h('div', { class: 'muted sm' }, b.state === 'default' ? '' : b.ahead ? `${b.ahead} commit${b.ahead === 1 ? '' : 's'} ahead · ` : '', ago(b.at))));
   });

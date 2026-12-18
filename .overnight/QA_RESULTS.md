@@ -16,3 +16,9 @@
 - Playwright `qa3.mjs`: card shows with a last visit 3 h ago (desktop, phone, French), disappears on reload (just seen) and on dismiss.
 - Playwright `qa4.mjs`: Cancel in the task panel → task cancelled, notice has Undo → task queued again.
 - DOM scan: no stray text; the only "cropped" hits are the new screen-reader-only text (expected; scanner now skips `.sr-only`).
+
+## Iteration 4
+- `test/taskdiff.test.ts` 9/9 (1 new: merged commit diff, and fallback when the commit is unknown). i18n catalog tests 9/9.
+- Playwright `qa5.mjs`: 12 keyboard rows on Activity, Enter opens the task panel (URL `#activity/<id>`), 0 rows styled clickable without a handler; the Errors filter survives a reload; Settings lists Setup while steps remain, and the Providers tab reads "Providers, a provider is failing" to a screen reader.
+- Screenshots: Ideas (agents read "Paused"), Branches phone ("1 newest commit").
+- Before merging PR #91: merged main locally, full suite 888/888, lint 491 files 0 errors, typecheck 0.

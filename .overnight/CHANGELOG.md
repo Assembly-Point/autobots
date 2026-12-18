@@ -19,3 +19,12 @@
 - feat: cancelling a queued task from the task panel can be undone from the notice, like from a row.
 - fix: the Projects filter says "Filter projects" instead of a cropped list of keywords (they moved to the tooltip).
 - fix: the attention dot on a Settings section is read out by screen readers ("a provider is failing").
+
+## Iteration 4
+- fix: "Skip for now" in Setup says "Skipped for now" (not "Setup finished") and Setup stays in Settings until every step is done.
+- feat: a merged task's Changes show the merged commit instead of "the branch is gone".
+- fix: paused scouts say "Paused" instead of "waiting for the next pass".
+- feat: deleting an Ask AI chat can be undone.
+- fix: Branches says when a refresh failed and how old the graph is; "1 newest commit".
+- feat: Activity, Branches, Computers rows and Home screenshot cards open with Enter or Space; Activity remembers its filter on reload.
+- fix: 10 French and Spanish gaps (model list, PR text drafting, diff states, project tag).
