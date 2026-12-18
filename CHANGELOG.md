@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- With only a local model (Ollama or LM Studio), Setup and Ask AI no longer call a stopped server ready, and say to start it; Providers explains that local servers need no key.
+  fr: Avec seulement un modèle local (Ollama ou LM Studio), la Configuration et Demander à l’IA ne disent plus qu’un serveur arrêté est prêt, et indiquent de le démarrer; Fournisseurs explique que les serveurs locaux n’ont pas besoin de clé.
 - A task or goal sent twice by accident (double click, two tabs) is created only once.
   fr: Une tâche ou un objectif envoyé deux fois par accident (double clic, deux onglets) n’est créé qu’une seule fois.
 - A hand-edited keys.json or subscriptions.json with a mistake is no longer wiped by the next save from the dashboard (the save stops and says to fix the file), and files saved by Windows PowerShell are read correctly.

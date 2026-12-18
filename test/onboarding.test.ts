@@ -239,6 +239,29 @@ describe('onboardingStatus', () => {
       await b.close();
     }
   });
+
+  it('counts a local model server only once it answered', async () => {
+    const a = await rig();
+    try {
+      const reg = a.runner.registry as any;
+      const locals = a.runner.registry.list().filter((p) => p.local);
+      assert.ok(locals.length, 'the built-in local servers are listed as local');
+      // Only the local servers are on (the fixture turns every provider off), and none of them answers.
+      reg.disabled = a.runner.registry.list().filter((p) => !p.local).map((p) => p.id);
+      for (const p of locals) reg.entries.get(p.id).health.status = 'error';
+      const down = onboardingStatus(a.runner);
+      const prov = down.steps.find((s) => s.id === 'providers')!;
+      assert.notEqual(prov.status, 'ok');
+      assert.match(prov.detail, /did not answer: start it on this computer/);
+      assert.doesNotMatch(down.steps.find((s) => s.id === 'engines')!.detail, /Built-in agent/);
+      reg.entries.get(locals[0]!.id).health.status = 'ok';
+      const up = onboardingStatus(a.runner);
+      assert.equal(up.steps.find((s) => s.id === 'providers')!.status, 'ok');
+      assert.match(up.steps.find((s) => s.id === 'engines')!.detail, /Built-in agent/);
+    } finally {
+      await a.close();
+    }
+  });
 });
 
 describe('onboarding routes', () => {

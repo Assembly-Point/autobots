@@ -400,7 +400,7 @@ function improvement() {
     else if (hl.status === 'disabled') g.setup.push({ ...row, why: 'Turned off. Nothing is sent to it until you turn it on.', acts: S.hosted ? [] : [h('button', { type: 'button', class: 'btn sm', onclick: () => setProviderOn(p, true) }, 'Turn on')] });
     else if (hl.holdUntil > t) g.wait.push({ ...row, until: hl.holdUntil, why: `${ERR_HEAD[kind] || 'Paused'} · back ${fmtWhen(hl.holdUntil, 'in')}`, acts: [] });
     else if (hl.status === 'error') g.fix.push({ ...row, why: `${ERR_HEAD[kind] || 'Failing'}. ${FIX_HINT[kind] || FIX_HINT.unknown}`, acts: [testBtn(p)] });
-    else if (hl.status === 'unchecked') g.setup.push({ ...row, why: 'Has a key but was never tested. A test tells you if it works.', acts: [testBtn(p)] });
+    else if (hl.status === 'unchecked') g.setup.push({ ...row, why: p.local ? 'A model server on this computer, not checked yet. Start it, then Test now.' : 'Has a key but was never tested. A test tells you if it works.', acts: [testBtn(p)] });
     else if (r && r.calls >= 10 && r.rate < 0.8) {
       const seen = probeSeen.get(p.id);
       const tested = seen ? ` Tested ${fmtWhen(seen.at, 'ago')}: ${seen.text}.${seen.ok ? ' The percentage is past calls, so it only rises as new calls succeed. A faster model helps.' : ''}` : '';
