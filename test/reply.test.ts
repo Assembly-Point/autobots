@@ -233,6 +233,15 @@ describe('intakeTask: one project, with questions back', () => {
     assert.match(added[0]!.prompt, /^Add a LICENSE\n\nCreate LICENSE/);
   });
 
+  it('says it queued as written when no model is connected', async () => {
+    const { r, home, asked } = fakeRunner([]);
+    homes.push(home);
+    (r.registry as unknown as { unavailable: () => string }).unavailable = () => 'no provider has a key';
+    const out = await intakeTask(r, { repo: 'VVD', text: 'Fix the footer' }, sig());
+    assert.equal('id' in out && out.unprepared, 'no-model');
+    assert.equal(asked.length, 0);
+  });
+
   it('"skip" queues exactly what was written without asking a model', async () => {
     const { r, home, added, asked } = fakeRunner([]);
     homes.push(home);
@@ -246,6 +255,7 @@ describe('intakeTask: one project, with questions back', () => {
     homes.push(home);
     const out = await intakeTask(r, { repo: 'VVD', text: 'Fix the footer' }, sig());
     assert.ok('id' in out);
+    assert.equal('id' in out && out.unprepared, 'failed', 'the box can say it was not prepared');
     assert.match(added[0]!.prompt, /Fix the footer/);
     assert.ok(logs.some((l) => /queued it as written/.test(l)));
     await assert.rejects(intakeTask(r, { repo: 'nope', text: 'x' }, sig()), /unknown project/);

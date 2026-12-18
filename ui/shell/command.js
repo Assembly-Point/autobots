@@ -27,7 +27,7 @@ export function buildCmd() {
   } catch { /* ignore */ }
   const scope = h('select', { id: 'cmd-scope', 'aria-label': 'Which project is this for?' });
   const scopeWrap = h('label', { class: 'cmd-scope', title: 'Which project this is for. Leave on Auto-detect and name the project in your text.' }, ico('repo'), scope, ico('chev', 'cmd-caret'));
-  const ta = h('textarea', { id: 'goal', rows: 2, 'aria-label': 'Describe what you want', placeholder: tr('Describe a change. Example: "Add a Share button to vvd"') }); // the translator skips text boxes, so translate it here
+  const ta = h('textarea', { id: 'goal', rows: 2, maxlength: 20000, 'aria-label': 'Describe what you want', placeholder: tr('Describe a change. Example: "Add a Share button to vvd"') }); // the translator skips text boxes, so translate it here
   const btn = h('button', { class: 'btn primary cmd-send', type: 'submit' });
   const label = (t) => btn.replaceChildren(ico('send'), h('span', null, t));
   const qbox = h('div', { class: 'cmd-q', hidden: true });
@@ -103,13 +103,16 @@ export function buildCmd() {
     try { localStorage.setItem('ab-cmd-repo', repo); } catch { /* ignore */ }
   };
 
-  const queued = (r) => toast(`Queued: ${r.title}`, false, { label: 'Open', run: () => openTask(r.id) });
+  // Name the project: a project named in the text wins over the one picked above, and a wrong guess must be visible.
+  const queued = (r, repo) => toast(r.unprepared === 'no-model' ? `Queued as written in ${repo}: no model is connected, so it was not prepared` : r.unprepared === 'failed' ? `Queued as written in ${repo}: the model could not prepare it` : `Queued in ${repo}: ${r.title}`, false, { label: 'Open', run: () => openTask(r.id) });
+  const failed = (x) => toast(x.report?.code === 'too_long' || x.report?.status === 413 ? 'This description is too long. Shorten it or split it into several tasks.' : x.message, true);
   function drawQuestions() {
     const inputs = pending.qs.map((q) => h('label', { class: 'cmd-qi' }, h('span', null, q), h('input', { type: 'text', placeholder: 'Your answer' })));
     let sent = false; // the answers' Enter and the buttons share one send
     const go = async (skip) => {
       if (sent) return;
       sent = true;
+      const repoOf = pending.repo;
       const answers = pending.qs.map((q, i) => ({ q, a: inputs[i].querySelector('input').value.trim() })).filter((x) => x.a);
       qbox.querySelectorAll('button').forEach((b) => (b.disabled = true));
       try {
@@ -118,9 +121,9 @@ export function buildCmd() {
         clear();
         fit();
         paint();
-        queued(r);
+        queued(r, repoOf);
       } catch (x) {
-        toast(x.message, true);
+        failed(x);
         qbox.querySelectorAll('button').forEach((b) => (b.disabled = false));
         sent = false;
       }
@@ -132,7 +135,8 @@ export function buildCmd() {
         h('button', { type: 'button', class: 'btn primary sm', onclick: () => go(false) }, 'Send answers & queue'),
         h('button', { type: 'button', class: 'btn sm', title: 'Queue exactly what you wrote, without the questions', onclick: () => go(true) }, 'Skip, queue as written'),
         h('button', { type: 'button', class: 'btn sm', onclick: () => { pending = null; paint(); ta.focus(); } }, 'Cancel')));
-    qbox.querySelectorAll('input').forEach((i) => i.addEventListener('keydown', (e) => e.key === 'Enter' && (e.preventDefault(), go(false))));
+    // isComposing: Enter that confirms an accented or Asian character in an input method is not a send.
+    qbox.querySelectorAll('input').forEach((i) => i.addEventListener('keydown', (e) => e.key === 'Enter' && !e.isComposing && (e.preventDefault(), go(false))));
   }
 
   // Projects to offer when the text names none: the ones it hints at, the one you are looking at, then the most recently used.
@@ -172,11 +176,11 @@ export function buildCmd() {
         label(`Reading ${repo}…`);
         const r = await api('/api/intake', { repo, text });
         if (r.questions) pending = { repo, text, qs: r.questions };
-        else (clear(), queued(r));
+        else (clear(), queued(r, repo));
       }
       fit();
     } catch (x) {
-      toast(x.message, true);
+      failed(x);
     } finally {
       paint();
     }
@@ -210,7 +214,7 @@ export function buildCmd() {
   };
   ta.addEventListener('input', () => (fit(), paintLabel(), paintTpl()));
   ta.addEventListener('focus', paintTpl); // picks up prompts added or removed in Settings
-  ta.addEventListener('keydown', (e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), submit()));
+  ta.addEventListener('keydown', (e) => e.key === 'Enter' && !e.shiftKey && !e.isComposing && (e.preventDefault(), submit()));
   for (const c of ['Ensure all projects have a version defined like V1.0.0', 'Add a README to every repo that lacks one', 'Add a LICENSE file where missing', 'Fix any failing CI']) chipsEl.append(h('button', { type: 'button', class: 'chip', onclick: () => ((ta.value = c), fit(), ta.focus()) }, c));
   $('#cmd').replaceChildren(
     h('form', { class: 'cmd-box', onsubmit: submit }, ta, h('div', { class: 'cmd-bar' }, scopeWrap, tplWrap, h('span', { class: 'grow' }), btn)),

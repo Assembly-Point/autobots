@@ -316,6 +316,9 @@ describe('autobots server', () => {
       const r = await post(h.url, '/api/tasks', { repo: 'demo', prompt: 'x'.repeat(20001) });
       assert.equal(r.status, 400);
       assert.equal((await r.json()).error.code, 'too_long');
+      const i = await post(h.url, '/api/intake', { repo: 'demo', text: 'x'.repeat(20001) });
+      assert.equal(i.status, 400);
+      assert.equal((await i.json()).error.code, 'too_long', 'the command box has the same cap');
     });
 
     it('rejects an unknown engine instead of queueing a task that can never run', async () => {

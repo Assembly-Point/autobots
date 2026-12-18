@@ -260,6 +260,16 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Colour contrast under 4.5:1 on status chips and project tags (light 5 pages, dark 7), on selected segments in dark (4.07) and on the count inside a green button (3.0): 0 failures in both themes now.
 - [ ] Providers: the Test now button sits inside the row's `<summary>` (`nested-interactive`, 5 rows): move it beside the summary (medium, layout).
 
+## Iteration 43 (fifteenth audit round, Haiku: Sofia, keyboard only, command box and Go to)
+- [x] "Queued: <title>" hid which project a guess picked: "Queued in <project>: <title>".
+- [x] No model connected: queued as written in silence; now said in the notice (test). Same when the model's answer is unusable.
+- [x] /api/intake had no length cap: 20,000 characters, `too_long` (test).
+- [x] Enter during input-method composition sent the text (command box, answers, Go to).
+- [x] Go to: "View" and "Task" untranslated; results silently cut at 12: "12 of 130 · Keep typing to narrow it."
+- [ ] Command box: with the project picker open, a new Enter does nothing and focus stays in the text box (low).
+- [ ] A failed /api/route call shows "Could not tell from your text" (low).
+- [-] Confirm before queueing a guessed project: naming it in the notice with Open covers it without slowing every send.
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.
