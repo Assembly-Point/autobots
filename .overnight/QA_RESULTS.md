@@ -136,3 +136,8 @@
 - Project page (injected: Ideas off, CI locked, no tasks): "No tasks for this project yet. Off under Automation below: Ideas", Automation open. Removed project: notice shown, no New task button.
 - projectstatus tests 15/15 (2 new).
 - "Try again" on a failed row: code review only.
+
+## Iteration 29
+- Open detail refresh: add `qa47-new.txt` to demo-web, `loadStatus(true)` → detail lists it without reopening; removed → gone.
+- Injected failed push note (1400 px en, 390 px fr): plain sentence, Try again, "What git said" shows the raw text; the phone note wraps inside the screen. No page errors.
+- gitwhy tests 2/2.

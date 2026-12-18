@@ -182,8 +182,12 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] The filter's keywords (dirty, behind, ahead, failing) were only in a hover title: now in the placeholder.
 - [x] Hiding the column the table was sorted by kept the hidden sort: back to your order.
 - [x] Project page: "No tasks yet" did not say why: names the switches that find work and are off (locked ones left out), and opens Automation; a project gone from disk says so and has no New task button.
-- [ ] Expanded "Changed files" detail stays stale after an action until reopened (low).
-- [ ] Raw git output in failure notes (medium: server message shape).
+- [x] Expanded "Changed files" detail stays stale after an action until reopened: re-read when that row's git state moves (iteration 29).
+- [x] Raw git output in failure notes: plain sentence with the next step (`src/gitwhy.ts`), git's words under "What git said" (iteration 29).
+
+## Iteration 29 (own look: Projects failures)
+- [x] Note lines under a row were cut off on a phone (inside the sideways-scrolling table): they stay in view and wrap.
+- [x] "Fetch: fetched", "checked", "Read … Ahead and behind…" were never translated (one joined string): split so each part translates.
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.

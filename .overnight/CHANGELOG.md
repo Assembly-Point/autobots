@@ -42,3 +42,8 @@
 - fix: the Projects Git menu no longer stays on "Working…" when the runner restarted or stopped answering (gives up after ~30 s with a notice).
 - fix: another computer's Projects says it did not answer and retries every 10 s, with "Try again now", instead of a skeleton forever.
 - fix: a failure while checking a reported outside fix is logged on the task.
+
+## Iteration 29
+- feat: a failed Git action says what happened in plain words and what to do next; git's own message is one tap away.
+- fix: an open "Changed files" list refreshes after a commit, pull or push.
+- fix: the line under a project's row is readable on a phone; the Projects notes are translated.

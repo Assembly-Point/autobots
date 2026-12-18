@@ -667,6 +667,11 @@ body.ask-on .drawer:not(.on) { visibility: hidden; } /* slid off its right edge,
 .ptable tr.sel { background: var(--accent-bg); }
 .ptable .p-chk { width: 28px; padding-right: 0; }
 .ptable tr.p-note td { border-top: 0; padding-top: 0; font-size: var(--fs-xs); white-space: normal; }
+/* A line under a row stays in view when the table scrolls sideways on a phone, and wraps at the screen's width. */
+.ptable .under-in { position: sticky; left: 0; max-width: min(100%, calc(100vw - 56px)); }
+.git-raw { margin-top: 4px; }
+.git-raw summary { cursor: pointer; color: var(--muted); }
+.git-raw pre { margin: 4px 0 0; padding: 6px 8px; background: var(--subtle); border-radius: 6px; white-space: pre-wrap; word-break: break-word; max-height: 12em; overflow: auto; }
 /* bulk job progress: a line under each project, and a strip above the table */
 .ptable tr.p-prog td { border-top: 0; padding-top: 0; font-size: var(--fs-xs); white-space: normal; cursor: default; }
 .ptable tr.working { background: var(--accent-bg); }

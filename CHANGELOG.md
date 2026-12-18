@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Projects: when a Git action fails, the row says what happened in plain words and what to do next (for example "pull first"), with git's own message under "What git said"; an open list of changed files refreshes after a commit, pull or push; and these lines are readable on a phone.
+  fr: Projets : quand une action Git échoue, la ligne dit ce qui s’est passé en mots simples et quoi faire ensuite (par exemple « tirez d’abord »), avec le message de git sous « Le message de git »; une liste de fichiers modifiés ouverte se met à jour après une validation, un tirage ou une poussée; et ces lignes sont lisibles sur téléphone.
 - Projects: a missing folder or broken clone now shows an error instead of reading as clean, Git actions only touch the ticked projects you can see (the toolbar says how many are hidden), a failed project has a Try again button, the filter box lists its keywords, and a project with no tasks says which automation is off.
   fr: Projets : un dossier manquant ou un clone brisé affiche maintenant une erreur au lieu de paraître propre, les actions Git ne touchent que les projets cochés visibles (la barre d’outils indique combien sont masqués), un projet en échec a un bouton Réessayer, la boîte de filtre liste ses mots-clés, et un projet sans tâche indique quelle automatisation est désactivée.
 - A task that runs on another computer has an "open on" link to read it there, and when that computer's task list cannot be refreshed the list says so instead of showing an old one as current.
