@@ -359,7 +359,6 @@ export default {
  "It stops any older autobots, starts a fresh one and opens the dashboard.": "Detiene cualquier autobots anterior, inicia uno nuevo y abre el panel.",
  "It uses a different token": "Usa un token distinto",
  "Its saved sign-in is deleted from data/tokens.json. You can add it again later.": "Su inicio de sesión guardado se borra de data/tokens.json. Podrás añadirlo de nuevo más tarde.",
- "Keep at least one folder": "Conserva al menos una carpeta",
  "Keep open": "Mantener abierto",
  "Keep scrolled to the newest line": "Mantener el desplazamiento en la línea más reciente",
  "Key rejected": "Clave rechazada",

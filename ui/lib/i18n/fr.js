@@ -359,7 +359,6 @@ export default {
  "It stops any older autobots, starts a fresh one and opens the dashboard.": "Il arrête tout ancien autobots, en démarre un nouveau et ouvre le tableau de bord.",
  "It uses a different token": "Il utilise un autre jeton",
  "Its saved sign-in is deleted from data/tokens.json. You can add it again later.": "Sa connexion enregistrée est supprimée de data/tokens.json. Vous pourrez l’ajouter de nouveau plus tard.",
- "Keep at least one folder": "Conservez au moins un dossier",
  "Keep open": "Garder ouvert",
  "Keep scrolled to the newest line": "Rester sur la ligne la plus récente",
  "Key rejected": "Clé rejetée",

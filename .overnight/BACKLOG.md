@@ -22,14 +22,14 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 3) Cancel from the drawer has no Undo, unlike rows (`ui/panels/drawer.js:159`, `ui/components.js:99-113`).
 - [-] (iter 3, by design: "a blocked task has one main action" in components.js) Blocked task in the drawer: Cancel hidden in the menu (`ui/panels/drawer.js:161,169`).
 - [x] (iter 2) New task dialog loses the typed prompt on Esc or Cancel (`ui/lib/drafts.js:18`).
-- [ ] Saved prompts not offered in the New task dialog (`ui/dialogs/new-task.js`, `ui/lib/templates.js`).
+- [x] (already done: the dialog lists saved prompts) Saved prompts not offered in the New task dialog (`ui/dialogs/new-task.js`, `ui/lib/templates.js`).
 - [x] (iter 3) Projects filter placeholder cropped (`ui/views/projects/table.js:383`).
 - [ ] Ideas can only be vetoed, never started (`ui/views/ideas.js:107`, `src/routes/tasks.ts:171`).
 - [x] (iter 3) Home: "since you last looked" summary for returning users (`ui/views/home.js`).
-- [ ] Phone tab bar has no Tasks entry (`ui/shell/tabbar.js:6`).
-- [ ] Carte empty state has no next step (`ui/views/carte.js:266`).
+- [-] (by design: the tab bar mirrors the Claude app; Tasks is one tap away from Home) Phone tab bar has no Tasks entry (`ui/shell/tabbar.js:6`).
+- [x] (already done: "Point a tool here" link) Carte empty state has no next step (`ui/views/carte.js:266`).
 - [x] (iter 3) Settings attention dot is colour only, no accessible name (`ui/views/settings-frame.js:13`).
-- [ ] Engine error summary cut at 160 chars loses the task title (`src/attempt.ts:158`).
+- [x] (iter 5) Engine error summary cut at 160 chars loses the task title (`src/attempt.ts:158`).
 - [-] (iter 25) Header and sidebar repaint on every SSE frame before the change check (`ui/shell/render.js:72-113`): measured under 10 ms of script per frame; not worth the risk (PERFORMANCE_AUDIT.md).
 - [ ] Server: history.json read twice and `summary()` computed twice per state frame (`src/server.ts:64,90-100`).
 - [ ] SSE clients have no backpressure (`src/server.ts:123,167`).
@@ -65,8 +65,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] "Pick a project folder in step 2" when folders are step 1 (`ui/views/setup.js:163`).
 - [x] Touch targets: small buttons, chips, menu items and drawer actions grow to 36-44 px on touch screens only.
 - [-] Dialog max height: Chrome's modal dialog already caps height and scrolls.
-- [ ] Hover-only info on touch (setup Remove reason, status dot titles).
-- [ ] Raw engine ids in onboarding text ("Ready: api").
+- [x] (iter 69) Hover-only info on touch: the last folder gets no disabled Remove (its reason was hover-only); status dots already have a text pill beside them.
+- [x] (iter 64) Raw engine ids in onboarding text ("Ready: api"): readable names.
 
 ## Iteration 8 (fifth audit round: returning power user)
 - [x] New task could be queued twice by a double click or two Ctrl+Enter (`ui/dialogs/new-task.js:27`): busy flag, button disabled while sending.

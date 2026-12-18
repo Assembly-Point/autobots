@@ -84,7 +84,8 @@ function suFolders(ob) {
   const roots = ob.roots;
   const current = h('div', { class: 'stack' }, roots.map((d) => h('div', { class: 'row', style: 'align-items:center;border:0;padding:0' },
     h('span', { class: 'mono grow', style: 'overflow-wrap:anywhere' }, d),
-    h('button', { class: 'btn sm', type: 'button', disabled: roots.length < 2 || null, title: roots.length < 2 ? 'Keep at least one folder' : 'Stop looking for projects here', onclick: () => suSaveRoots(roots.filter((x) => x !== d), 'Folder removed') }, 'Remove'))));
+    // The last folder cannot go, so it gets no Remove button rather than a disabled one whose reason only shows on hover.
+    roots.length > 1 ? h('button', { class: 'btn sm', type: 'button', title: 'Stop looking for projects here', onclick: () => suSaveRoots(roots.filter((x) => x !== d), 'Folder removed') }, 'Remove') : null)));
   const path = h('input', { type: 'text', placeholder: ob.platform === 'win32' ? 'C:\\Users\\you\\code' : '/home/you/code', 'aria-label': 'Folder path', value: SU.path, style: 'flex:1;min-width:180px', oninput: (e) => { SU.path = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') suScan('folder', SU.path); } });
   const scanning = sc?.state === 'running';
   const sug = sc?.suggestions || [];
