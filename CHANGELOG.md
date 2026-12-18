@@ -4,6 +4,8 @@
   fr: Le tableau des requêtes a maintenant une colonne « Local » : Oui quand la réponse vient d’un modèle sur cet ordinateur.
 
 ## 2026-12-18
+- Ideas: at the daily scout limit, the page says when scouts start again and each scout reads "Held by the daily limit" (it said a pass was coming shortly). An empty tab links to the tab that has ideas.
+  fr: Idées : à la limite quotidienne, la page indique quand les éclaireurs reprennent et chaque éclaireur affiche «  Retenu par la limite quotidienne  » (elle annonçait une passe imminente). Un onglet vide mène à l’onglet qui a des idées.
 - Team no longer says "All quiet" while a computer is paused with work queued: it says "Paused, 6 queued". The Vetoed count on Ideas follows the project filter. In French, "Voir la file" no longer turns into "Voir la fichier".
   fr: L’équipe n’affiche plus «  Tout est calme  » quand un ordinateur est en pause avec du travail en file : elle affiche «  En pause, 6 en file d’attente  ». Le compte des idées refusées suit le filtre de projet. «  Voir la file  » ne devient plus «  Voir la fichier  ».
 - Chat page: Back returns to the chat you were reading, and each chat reopens where you left it. On a phone, Esc closes the chat list. A search with no match offers "Clear search".

@@ -21,3 +21,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-18 claude: Statistics says calls reported no token count instead of drawing an empty 0 to 1 token chart (ui/views/stats.js, i18n).
 - 2026-12-18 claude: Statistics quality chart end labels no longer overlap each other or the last day label (ui/views/stats.js).
 - 2026-12-18 claude: a Retrying task's reason ends with when that try was, and row-note titles no longer stringify elements (ui/components.js, i18n, CHANGELOG).
+- 2026-12-18 claude: Ideas says when scouts start again at the daily limit, rows say held by the limit, and an empty tab links to one with ideas (ui/views/ideas.js, i18n, CHANGELOG).

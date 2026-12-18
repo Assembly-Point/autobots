@@ -371,6 +371,6 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] French "Voir la file" re-translated to "Voir la fichier" by the "{0} file{1}" pattern: known translations are left alone.
 - [x] "need you" and "delivered" chips 36 px on touch screens.
 - [ ] Team and picked ideas do not say what runs next (needs the queue head in the state) (medium).
-- [ ] Daily scout limit reads as "paused" with "Resume scouts", no resume time (medium; check with live scout tasks).
+- [x] (iter 81) Daily scout limit: empty state says when scouts start again; rows "Held by the daily limit".
 - [ ] Ideas page: header Resume (runner) next to "Resume scouts" (low).
-- [ ] Ideas: an empty tab says "Nothing in this state." with no pointer to the tabs that have ideas (low).
+- [x] (iter 81) Empty Ideas tab links to the tab that has ideas.
