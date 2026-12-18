@@ -4,7 +4,7 @@ import { repoTag } from '../components.js';
 import { api } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
 import { askDialog, toast } from '../lib/dialog.js';
-import { NS, h, ico } from '../lib/dom.js';
+import { NS, h, ico, pressable } from '../lib/dom.js';
 import { cap, compact, fmtMs, niceMs, plural, when } from '../lib/format.js';
 import { jobButton } from '../lib/jobs.js';
 import { openTask } from '../panels/drawer.js';
@@ -54,22 +54,30 @@ function rejectedKeyBox(p) {
     providerKeyForm(p, p.vars));
 }
 
+// A key being pasted, by "<provider>:<variable>". The page is rebuilt on every live update, and a password box is never
+// restored by the draft keeper, so without this a key typed while a provider's health changes would vanish. Memory only.
+const TYPED = new Map();
+
 export function providerKeyForm(p, names = p.missing) {
-  const fields = names.map((name) => ({
-    name,
-    inp: h('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', 'data-nodraft': '', placeholder: 'paste it here', 'aria-label': `${p.name} ${name}`, style: 'flex:1;min-width:160px' }),
-  }));
+  const fields = names.map((name) => {
+    const k = `${p.id}:${name}`;
+    return { name, k, inp: h('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', 'data-nodraft': '', 'data-refocus': `key:${k}`, placeholder: 'paste it here', 'aria-label': `${p.name} ${name}`, value: TYPED.get(k) || '', style: 'flex:1;min-width:160px', oninput: (/** @type {any} */ e) => { if (e.target.value) TYPED.set(k, e.target.value); else TYPED.delete(k); msg.textContent = ''; } }) };
+  });
   const go = h('button', { class: 'btn sm primary', type: 'submit' }, 'Save and test');
+  const msg = h('div', { class: 'meta s-failed', role: 'alert' });
   return h('form', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px', onsubmit: async (e) => {
     e.preventDefault();
     const filled = fields.filter((f) => f.inp.value.trim());
-    if (!filled.length) return fields[0].inp.focus();
+    if (!filled.length) {
+      msg.textContent = 'Paste the key first.';
+      return fields[0].inp.focus();
+    }
     go.disabled = true;
     go.textContent = 'Saving…';
     try {
       let last = null;
       for (const f of filled) last = await api(`/api/providers/${p.id}/key`, { var: f.name, value: f.inp.value });
-      for (const f of filled) f.inp.value = '';
+      for (const f of filled) (f.inp.value = ''), TYPED.delete(f.k);
       const hl = last?.health;
       if (hl?.status === 'ok') toast(`${p.name} works: ${hl.latencyMs} ms`);
       else if (last?.missing?.length) toast(`${p.name}: saved, still needs ${last.missing.join(', ')}`);
@@ -82,6 +90,7 @@ export function providerKeyForm(p, names = p.missing) {
     go.textContent = 'Save and test';
   } },
   ...fields.map((f) => h('div', { style: 'display:flex;gap:8px;align-items:center' }, h('span', { class: 'mono muted sm', style: 'min-width:120px' }, f.name), f.inp)),
+  msg,
   h('div', null, go));
 }
 
@@ -396,7 +405,7 @@ function engineRow(e) {
       e.quota?.state === 'low' ? h('div', { class: 'meta s-active' }, 'Close to its limit: ', e.quota.reason, '. Other engines go first while one has room.') : null,
       h('div', { class: 'meta' }, `${runs.length} attempt${runs.length === 1 ? '' : 's'} on record · ${week.length} this week (${ok} delivered, ${bad} failed)`, runs[0] ? [' · last used ', when(runs[0].a.startedAt)] : ''),
       repos.length ? h('div', { class: 'meta' }, 'Preferred by: ', repos.join(', ')) : null,
-      runs.length ? h('div', { style: 'margin-top:6px' }, runs.slice(0, 6).map(({ t, a }) => h('div', { class: 'row click', style: 'padding:4px 0;border:0', onclick: () => openTask(t.id) },
+      runs.length ? h('div', { style: 'margin-top:6px' }, runs.slice(0, 6).map(({ t, a }) => h('div', { class: 'row click', style: 'padding:4px 0;border:0', ...pressable(() => openTask(t.id)) },
         h('span', { class: a.outcome === 'delivered' ? 's-delivered' : a.outcome ? 's-blocked' : 's-running' }, ico(a.outcome === 'delivered' ? 'delivered' : a.outcome ? 'blocked' : 'running', a.outcome ? '' : 'spin', 14)),
         h('div', { class: 'grow' }, repoTag(t.repo), ' ', h('span', { 'data-notr': '' }, t.title), h('div', { class: 'meta' }, `attempt ${a.n} · ${a.outcome || 'running'}`, a.reason ? [' · ', a.reason] : '')),
         h('span', { class: 'muted sm' }, when(a.startedAt))))) : h('div', { class: 'meta' }, 'Not used yet.'),
@@ -476,7 +485,7 @@ function providerRow(p) {
       modelPicker(p),
       providerBadge(hl),
       hl.lastError ? prettyError(hl.lastError, hl.holdUntil) : null,
-      p.missing.length ? h('div', { class: 'meta' }, `needs ${p.missing.join(', ')} in data/keys.json or env`) : null,
+      p.missing.length ? h('div', { class: 'meta', title: `${p.missing.join(', ')}, kept in data/keys.json (or set as an environment variable)` }, p.missing.length === 1 ? 'Needs a key: paste it below.' : `Needs ${p.missing.length} keys: paste them below.`) : null,
       p.missing.length && p.signup ? h('div', { style: 'margin-top:6px' }, h('a', { class: 'btn sm', href: p.signup, target: '_blank', rel: 'noopener noreferrer' }, ico('key'), ' Open API key page')) : null,
       p.missing.length ? providerKeyForm(p) : null,
       !p.missing.length && hl.lastError?.kind === 'auth' && p.vars?.length ? rejectedKeyBox(p) : null,

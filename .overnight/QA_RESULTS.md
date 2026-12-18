@@ -113,3 +113,8 @@
 
 ## Iteration 23
 - Away card (last visit 3 h ago, 4 tasks delivered since): chip → `#tasks?f=done&since=…`, 4 rows, Done count 4, "Only what changed since you last looked (3h 0m ago)"; Show all → 100 rows, `#tasks?f=done`. Desktop and phone. No page error.
+
+## Iteration 24
+- Providers at 390 px: empty "Save and test" → "Paste the key first."; key typed, page left and reopened → new input holds the key; save request aborted → "Cannot reach autobots. Check that it is still running, then try again."
+- Subscriptions Edit list (request held 1.2 s): button "Saving…" and disabled, second click and Enter send nothing (1 request), dialog closes after.
+- Not exercised live: the chart tip on a real touch device (logic follows pointerType).
