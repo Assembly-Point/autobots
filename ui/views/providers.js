@@ -9,6 +9,7 @@ import { explainable } from '../lib/explain.js';
 import { cap, compact, fmtMs, niceMs, plural, when } from '../lib/format.js';
 import { jobButton } from '../lib/jobs.js';
 import { openTask } from '../panels/drawer.js';
+import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { PROVIDER_ICONS, S, engineInfo, openKeys } from '../state.js';
 import { accountsSection } from './accounts.js';
@@ -518,7 +519,8 @@ export function providersView() {
   }
   frag.append(h('h3', null, 'Engines'), h('div', { class: 'stack' }, S.engines.map(engineRow)));
   frag.append(accountsSection());
-  const stats = h('details', { class: 'box', 'data-k': 'prov-stats', open: openKeys.has('prov-stats') },
+  // A link with a chosen share (#providers?share=tokens) is about these charts: open them.
+  const stats = h('details', { class: 'box', 'data-k': 'prov-stats', open: openKeys.has('prov-stats') || !!view.provShare },
     h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('b', null, 'Reliability and usage'), h('span', { class: 'muted sm' }, 'charts, savings and how to improve them')),
     h('div', { class: 'prow-b' }, providersOverview(), improvementSection()));
   stats.addEventListener('toggle', () => (stats.open ? openKeys.add('prov-stats') : openKeys.delete('prov-stats')));

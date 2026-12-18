@@ -5,6 +5,8 @@ import { askDialog } from '../lib/dialog.js';
 import { h, ico, sv } from '../lib/dom.js';
 import { cap, compact, fmtWhen, niceMs } from '../lib/format.js';
 import { jobButton } from '../lib/jobs.js';
+import { syncUrl } from '../panels/drawer.js';
+import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { PROVIDER_ICONS, S, openKeys } from '../state.js';
 import { ACCOUNT_ICONS } from './accounts.js';
@@ -308,6 +310,8 @@ function povBoard(title, sub, rows, empty, cols) {
 }
 
 export function providersOverview() {
+  // The share toggle rides in the address (#providers?share=tokens), so a reload or a copied link keeps it.
+  POV.metric = POV_METRICS[view.provShare] ? view.provShare : 'calls';
   const m = povModel();
   const head = h('h2', null, 'Overview', h('span', { class: 'muted sm' }, 'last 30 days, every call the built-in agent sent to a provider'));
   if (!m) return h('div', null, head, h('div', { class: 'pov-card meta', style: 'display:block' }, 'No calls recorded yet. These charts fill in as the built-in agent uses the providers below.'));
@@ -317,7 +321,7 @@ export function providersOverview() {
   const top = (list, n = 6) => list.slice(0, n);
   const timed = real.filter((r) => r.avgMs != null && r.ok >= 3).sort((a, b) => a.avgMs - b.avgMs);
   const engines = (S.charts?.engines || []).slice(0, 6);
-  const toggle = h('div', { class: 'ch-tabs', role: 'tablist', 'aria-label': 'Share of' }, Object.entries(POV_METRICS).map(([k, [lab]]) => h('button', { type: 'button', class: 'chip', role: 'tab', 'aria-selected': String(POV.metric === k), onclick: () => { POV.metric = k; render(true); } }, lab)));
+  const toggle = h('div', { class: 'ch-tabs', role: 'tablist', 'aria-label': 'Share of' }, Object.entries(POV_METRICS).map(([k, [lab]]) => h('button', { type: 'button', class: 'chip', role: 'tab', 'aria-selected': String(POV.metric === k), onclick: () => { view.provShare = k === 'calls' ? '' : k; syncUrl(); render(true); } }, lab)));
   povWire();
   if (POV_FOCUS.pin && !m.series.some((s) => s.id === POV_FOCUS.pin)) POV_FOCUS.pin = null;
   // Say who the failures are, so an amber 67% is not a mystery.

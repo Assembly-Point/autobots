@@ -184,7 +184,7 @@ function editCaps() {
   if (!d) document.body.append((d = h('dialog', { id: 'capsdlg', 'aria-label': 'Monthly spend caps' })));
   const cur = S.spend.limits;
   const keys = [...new Set(['total', 'claude', 'codex', 'antigravity', ...Object.keys(cur.monthlyUsd)])];
-  const inputs = keys.map((k) => [k, h('input', { type: 'number', min: '0', step: '1', value: cur.monthlyUsd[k] ?? '', placeholder: 'no cap', style: 'width:110px' })]);
+  const inputs = keys.map((k) => [k, h('input', { type: 'number', min: '1', step: '1', value: cur.monthlyUsd[k] ?? '', placeholder: 'no cap', style: 'width:110px' })]);
   const warn = h('input', { type: 'number', min: '1', max: '100', value: cur.warnPercent, style: 'width:110px' });
   const save = async (e) => {
     e.preventDefault();
