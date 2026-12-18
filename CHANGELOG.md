@@ -1,4 +1,8 @@
 # Changelog
+## 2026-12-17
+- The Requests table now has an “Is local” column: Yes when the answer came from a model on this computer.
+  fr: Le tableau des requêtes a maintenant une colonne « Local » : Oui quand la réponse vient d’un modèle sur cet ordinateur.
+
 ## 2026-12-18
 - A "Retrying" task can be moved to another engine from its menu ("Retry with…"), without cancelling it first.
   fr: Une tâche en « Nouvel essai » peut passer à un autre moteur depuis son menu (« Réessayer avec… »), sans l’annuler d’abord.

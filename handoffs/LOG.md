@@ -9,6 +9,7 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 2026-12-16 claude: autobots starts LM Studio and loads its model itself (src/providers/lmstudio.ts, registry.ts, test)
 2026-12-16 claude | local load abort now says what it was waiting for | src/providers/localgate.ts, test/localgate.test.ts
 2026-12-16 claude | Activity-page registry test no longer asks builtin providers | test/providers.test.ts
+2026-12-17 claude: Requests table gets an Is local column (src/requests.ts, src/providers/registry.ts, ui/views/requests.js, i18n), changelog
 - 2026-12-17 claude: free tiers report cost 0 (src/pricing.ts, test/gateway.test.ts)
 2026-12-18 06:50 claude: null in Ask AI (ui/panels/task-chat.js) and the project picker (ui/shell/command.js) fixed; both paths were read in code, not seen in the UI (open an empty task chat and an ambiguous Ask AI request to see them).
 2026-12-18 06:58 claude: inline font sizes in usage, accounts, connection and new-task dialogs now use --fs-lg and --fs-xs (ui/views/*.js, ui/dialogs/*.js)
