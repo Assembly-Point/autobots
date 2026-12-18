@@ -30,7 +30,7 @@ export function safeJoin(root: string, rel: string): string {
   }
   const r = relative(base, real);
   if (r === '..' || r.startsWith('..' + sep) || isAbsolute(r)) throw new FileError('outside', 'that path is outside the project');
-  if (r.split(sep).some((p) => HIDDEN_DIRS.has(p))) throw new FileError('outside', 'that folder is not browsable');
+  if (r.split(sep).some((p) => HIDDEN_DIRS.has(p.toLowerCase()))) throw new FileError('outside', 'that folder is not browsable');
   return real;
 }
 
@@ -43,7 +43,7 @@ export function listDir(root: string, rel = ''): FileEntry[] {
   const base = realpathSync(root);
   const out: FileEntry[] = [];
   for (const d of readdirSync(dir, { withFileTypes: true })) {
-    if (HIDDEN_DIRS.has(d.name)) continue;
+    if (HIDDEN_DIRS.has(d.name.toLowerCase())) continue;
     const full = join(dir, d.name);
     let st;
     try {

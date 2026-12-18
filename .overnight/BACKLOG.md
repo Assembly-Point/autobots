@@ -316,3 +316,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Draft followed you to another chat; "Edit and resend" only copied; diff turned into the file; deleted file error after every answer; false "no files were changed"; huge files read whole; command box dropped edits made while questions were open.
 - [x] Two chats answering at once: per-chat streaming and Stop (iteration 61).
 - [x] Ask AI chat search and chats in Ctrl K (iteration 60).
+
+## Iteration 62 audit (Haiku: adversarial read of the API routes)
+- [x] Broken keys.json or subscriptions.json overwritten on save; BOM files ignored; duplicate projects in a git job; `/apply` ok for wrong states; `.GIT` guard; async FileError 500; negative budget deleted the cap.
+- [ ] Double-submitted tasks and goals create duplicates (client key), goal text has no length cap (medium).

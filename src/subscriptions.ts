@@ -1,7 +1,8 @@
-import { readFileSync, renameSync, writeFileSync, mkdirSync } from 'node:fs';
+import { renameSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { AccountSnapshot, WindowUsage } from './accounts.ts';
 import type { Sample } from './history.ts';
+import { readForUpdate, readOrEmpty } from './jsonfile.ts';
 
 /**
  * The Subscriptions dashboard: every Claude, Codex (ChatGPT), Cursor and Antigravity subscription you expect to have, how
@@ -182,12 +183,10 @@ export function smtpFromUrl(url: string | undefined): SmtpSettings | null {
 }
 
 export const subscriptionsFile = (home: string) => join(home, 'subscriptions.json');
-export function readSubscriptions(home: string): SubscriptionsFile {
-  try {
-    return parseSubscriptions(JSON.parse(readFileSync(subscriptionsFile(home), 'utf8')));
-  } catch {
-    return parseSubscriptions(null);
-  }
+/** `forUpdate`: the caller writes the file back, so a broken file throws instead of reading as empty (the write would drop the saved mail password and accounts). */
+export function readSubscriptions(home: string, forUpdate = false): SubscriptionsFile {
+  if (forUpdate) return parseSubscriptions(readForUpdate(subscriptionsFile(home), 'subscriptions.json'));
+  return parseSubscriptions(readOrEmpty(subscriptionsFile(home)));
 }
 /** Written through a temp file, owner-only where the OS honours modes: it may hold the SMTP password. */
 export function writeSubscriptions(home: string, f: SubscriptionsFile) {
