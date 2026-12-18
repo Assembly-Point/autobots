@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { findingsOf, formatQueue, formatStatus, fromDisk, fromLive, queueOrder, type Snapshot } from '../src/commandcenter.ts';
-import { escalate, opsTools, type OpsEnv } from '../src/opstools.ts';
+import { escalate, opsTools, propose, type OpsEnv } from '../src/opstools.ts';
 import { MIN, NOW, task } from './cc-fixtures.ts';
 
 const snap = (p: Partial<Snapshot>): Snapshot => ({ source: 'live', now: NOW, tasks: [], paused: false, tickAt: NOW - 2000, startedAt: NOW - 90 * MIN, pollMs: 5000, engines: [], timing: {}, repoOrder: [], ...p });
@@ -20,7 +20,7 @@ describe('command center', () => {
     const lines = formatQueue(snap({ tasks: [task({ id: 'q1', phase: 'waiting for an engine (claude: limit)' }), task({ id: 'b1', status: 'blocked', retryAt: NOW + 20 * MIN }), task({ id: 'i1', status: 'inbox' })] }));
     assert.match(lines[0]!, /^ {2}1\. q1 [^\n]*\n {7}waiting for an engine/);
     assert.ok(lines.some((l) => /b1 .* in 20 min/.test(l)));
-    assert.ok(lines.some((l) => /1 more in the inbox/.test(l)));
+    assert.ok(lines.some((l) => /1 more waits in the inbox/.test(l)));
     assert.deepEqual(formatQueue(snap({})), ['The queue is empty.']);
   });
 
@@ -82,6 +82,16 @@ describe('ops tools', () => {
     const stuck = task({ id: 't', status: 'blocked', attempts: [{ n: 1, engine: 'codex', startedAt: NOW - 9 * MIN, endedAt: NOW - 5 * MIN, outcome: 'engine-error' }] });
     await assert.rejects(escalate(fake(snap({ source: 'disk', tasks: [stuck] })).env, 't'), /not running/);
     await assert.rejects(escalate(fake(snap({ tasks: [stuck], engines: [engines[1]!] })).env, 't'), /no other ready engine/);
+  });
+
+  it('propose sends each fix to the inbox with its key, and says when it was proposed before', async () => {
+    const posts: unknown[] = [];
+    let n = 0;
+    const env = { post: async (_p: string, b: unknown) => (posts.push(b), { id: n++ ? undefined : 'p1' }) };
+    const ps = [{ repo: 'app', key: 'insight:app:check:npm test', prompt: 'fix it' }, { repo: 'api', key: 'insight:api:check:lint', prompt: 'fix lint' }];
+    assert.deepEqual(await propose(env, ps), ['proposed p1 in app (inbox): approve with autobots approve p1', 'already proposed before in api: insight:api:check:lint']);
+    assert.deepEqual(posts[0], { repo: 'app', prompt: 'fix it', inbox: true, key: 'insight:app:check:npm test' });
+    assert.match((await propose(env, []))[0]!, /Nothing to propose/);
   });
 
   it('the MCP tools answer from the same views and post the same actions', async () => {

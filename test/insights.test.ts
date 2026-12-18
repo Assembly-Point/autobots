@@ -29,6 +29,17 @@ describe('insights', () => {
     assert.match(f[0]!.text, /app: check "npm test" stopped 3 attempts across 3 tasks/);
   });
 
+  it('proposes one fix per recurring failure, with a stable key and a prompt that forbids skipping tests', () => {
+    const tasks = ['a', 'b', 'c'].map((id) => task({ id, status: 'blocked', attempts: [att('claude', 'verify-failed', { failedCheck: 'npm test' })] }));
+    const [p, ...more] = insights(tasks, NOW).proposals;
+    assert.equal(more.length, 0);
+    assert.equal(p!.repo, 'app');
+    assert.equal(p!.key, 'insight:app:check:npm test');
+    assert.match(p!.prompt, /`npm test` stopped 3 attempts across 3 tasks \(a, b, c\).*Do not skip, disable or loosen/);
+    // Two tasks are not a pattern yet.
+    assert.deepEqual(insights(tasks.slice(0, 2), NOW).proposals, []);
+  });
+
   it('flags a weak engine, churn and vague tasks, and only inside the window', () => {
     const weak = Array.from({ length: 5 }, (_, i) => task({ id: `w${i}`, status: 'delivered', attempts: [att('lmlink', i ? 'engine-error' : 'delivered')] }));
     const churn = task({ id: 'ch', status: 'blocked', attempts: [att('codex', 'engine-error'), att('codex', 'verify-failed'), att('claude', 'conflict')] });

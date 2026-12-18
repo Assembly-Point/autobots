@@ -9,7 +9,7 @@ disk, so "is it alive, and what was it doing" always has an answer.
 | `status [--json]` | Whether autobots runs (version, uptime, last scheduler tick), what is running, and every problem right now, worst first, each with the command that fixes it. Exits with 2 when a problem is critical, so a script or a scheduled task can alert on it. |
 | `watch [--every <s>]` | `status`, refreshed every 15 seconds. Each new critical problem also raises a desktop notification (`NOTIFY=off` turns them off). |
 | `queue` | The execution queue in the order the scheduler takes it (priority, then your project order, then age), with why each task waits, and the blocked tasks that retry by themselves. |
-| `insights [--days <n>] [--json]` | Recurring inefficiencies over the last 14 days (or `n`): delivery rate per engine, checks or errors that stop several tasks, tasks that keep failing, the slowest stages, and which engine to escalate each blocked task to. |
+| `insights [--days <n>] [--json] [--propose]` | Recurring inefficiencies over the last 14 days (or `n`): delivery rate per engine, checks or errors that stop several tasks, tasks that keep failing, the slowest stages, and which engine to escalate each blocked task to. `--propose` puts one task per recurring failure in the inbox, asking for the root cause to be fixed (never by skipping tests); you approve it. The same problem is never proposed twice. |
 | `escalate <id> [engine]` | Retry a blocked task with another engine. Without one, the ready engine with the best delivery record that this task has not tried yet. |
 | `pause`, `resume` | Stop starting new tasks (running ones finish), or start again. |
 | `ops-mcp` | Serve the same views and actions as MCP tools on stdio (see below). |
@@ -43,8 +43,8 @@ them. "Better engine" means "delivered more often on this computer", never a gue
 ## For agents: `ops-mcp`
 
 `autobots ops-mcp` is a Model Context Protocol server on stdio with these tools: `autobots_status`, `autobots_queue`,
-`autobots_insights`, `autobots_task`, `autobots_add_task`, `autobots_retry` and `autobots_escalate`. Nothing in it
-deletes, merges or deploys. To give Claude Code these tools, from the autobots folder:
+`autobots_insights`, `autobots_propose_fixes`, `autobots_task`, `autobots_add_task`, `autobots_retry` and `autobots_escalate`. Nothing in it
+deletes, merges or deploys, and proposed fixes wait in the inbox for you. To give Claude Code these tools, from the autobots folder:
 
 ```sh
 claude mcp add autobots-ops -- node src/cli.ts ops-mcp

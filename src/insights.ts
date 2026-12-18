@@ -29,6 +29,15 @@ export interface Insights {
   /** Slowest stages by average, from the same window. */
   slowStages: { key: string; label: string; avgMin: number; n: number }[];
   escalations: Escalation[];
+  /** Tasks that would fix a recurring failure once, for `autobots insights --propose` (they go to the inbox). */
+  proposals: Proposal[];
+}
+
+export interface Proposal {
+  repo: string;
+  /** Stable, so the same problem is never proposed twice (the runner remembers every key it saw). */
+  key: string;
+  prompt: string;
 }
 
 export interface Escalation {
@@ -98,20 +107,30 @@ export function insights(tasks: readonly Task[], now: number, o: InsightOptions 
   }
 
   // The same check or the same error across several tasks is one problem, not several.
-  const groups = new Map<string, { repo: string; label: string; tasks: Set<string>; n: number }>();
+  const groups = new Map<string, { repo: string; label: string; check?: string; reason?: string; tasks: Set<string>; n: number }>();
   for (const { t, a } of pairs) {
     if (!a.outcome || !FAILED.includes(a.outcome) || a.outcome === 'no-change') continue;
     if (a.preexisting) continue; // fails on the base too: already its own problem (a CI task), not this attempt's
     const label = a.failedCheck ? `check "${a.failedCheck}"` : a.reason ? `"${a.reason}"` : '';
     if (!label) continue;
     const key = `${t.repo}|${a.failedCheck ? `c:${a.failedCheck}` : `r:${normalizeReason(a.reason!)}`}`;
-    const g = groups.get(key) ?? { repo: t.repo, label, tasks: new Set<string>(), n: 0 };
+    const g = groups.get(key) ?? { repo: t.repo, label, ...(a.failedCheck ? { check: a.failedCheck } : { reason: normalizeReason(a.reason!) }), tasks: new Set<string>(), n: 0 };
     g.tasks.add(t.id);
     g.n++;
     groups.set(key, g);
   }
+  const proposals: Proposal[] = [];
   for (const g of groups.values()) {
-    if (g.tasks.size >= 3) findings.push({ level: 'warn', kind: 'recurring-failure', repo: g.repo, text: `${g.repo}: ${g.label} stopped ${g.n} attempts across ${g.tasks.size} tasks. Fixing it once may unblock them all.`, fix: `autobots add ${g.repo} "make ${g.label.replace(/"/g, '')} pass reliably"` });
+    if (g.tasks.size < 3) continue;
+    findings.push({ level: 'warn', kind: 'recurring-failure', repo: g.repo, text: `${g.repo}: ${g.label} stopped ${g.n} attempts across ${g.tasks.size} tasks. Fixing it once may unblock them all.`, fix: 'autobots insights --propose' });
+    const ids = [...g.tasks].slice(0, 8).join(', ');
+    proposals.push({
+      repo: g.repo,
+      key: `insight:${g.repo}:${g.check ? `check:${g.check}` : `reason:${g.reason}`}`.slice(0, 200),
+      prompt: g.check
+        ? `The check \`${g.check}\` stopped ${g.n} attempts across ${g.tasks.size} tasks (${ids}). Find out why it fails or is flaky for changes in this project, and fix the root cause so it passes reliably. Do not skip, disable or loosen any test or check.`
+        : `${g.n} attempts across ${g.tasks.size} tasks (${ids}) failed the same way: ${g.label}. Find the root cause in this project and fix it, so tasks stop failing on it. Do not skip, disable or loosen any test or check.`,
+    });
   }
 
   // Churn: many attempts and still nothing delivered.
@@ -141,7 +160,7 @@ export function insights(tasks: readonly Task[], now: number, o: InsightOptions 
   const escalations = suggestEscalations(tasks, engines, o.ready);
   for (const e of escalations) findings.push({ level: 'info', kind: 'escalate', task: e.task, text: `"${e.title.slice(0, 60)}": try ${e.to} (${e.why}).`, fix: `autobots escalate ${e.task} ${e.to}` });
 
-  return { days, attempts: attempts.length, engines, findings, slowStages, escalations };
+  return { days, attempts: attempts.length, engines, findings, slowStages, escalations, proposals };
 }
 
 /**

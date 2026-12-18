@@ -2,7 +2,7 @@ import { formatInsights, formatQueue, formatStatus, findingsOf, fromDisk, fromLi
 import type { Config } from './config.ts';
 import { insights } from './insights.ts';
 import { notify } from './notify.ts';
-import { escalate, opsTools, withHistory, type OpsEnv } from './opstools.ts';
+import { escalate, opsTools, propose, withHistory, type OpsEnv } from './opstools.ts';
 import { readFindingEvents } from './findinglog.ts';
 import { serveMcp } from './mcp.ts';
 import { formatCheck, selftest } from './selftest.ts';
@@ -20,7 +20,8 @@ export const CC_HELP = `Command center:
   watch [--every <s>]    status, refreshed every 15 s (or <s>); a desktop notification for each new critical problem
   queue                  The execution queue in the order it will run, and why each task waits
   insights [--days <n>]  Recurring inefficiencies: engine delivery rates, checks failing across tasks, churn, slow stages,
-                         and which engine to escalate each blocked task to (--json for scripts)
+                         and which engine to escalate each blocked task to (--json for scripts; --propose puts a task
+                         that fixes each recurring failure in the inbox, for your approval, once)
   escalate <id> [engine] Retry a blocked task with another engine (the best untried one when none is named)
   pause | resume         Stop starting new tasks, or start again
   selftest [--keep]      Start a throwaway autobots (own data folder, own port, paused), drive its API, stop it and
@@ -109,6 +110,7 @@ export async function commandCenter(cmd: string, rest: string[], cfg: Config): P
       const ready = s.engines.length ? s.engines.filter((e) => e.ready && e.inOrder).map((e) => e.name) : undefined;
       const x = withHistory(insights(s.tasks, s.now, { days, ...(ready ? { ready } : {}) }), env, s.now);
       console.log(rest.includes('--json') ? JSON.stringify(x, null, 2) : formatInsights(x).join('\n'));
+      if (rest.includes('--propose')) console.log(['', ...(await propose(env, x.proposals))].join('\n'));
       return true;
     }
     case 'escalate': {

@@ -110,7 +110,7 @@ export function formatQueue(s: Snapshot): string[] {
   const retry = s.tasks.filter((t) => t.status === 'blocked' && t.retryAt).sort((a, b) => a.retryAt! - b.retryAt!);
   if (retry.length) lines.push('', 'Coming back by themselves:', ...retry.map((t) => `     ${t.id}  ${t.repo.padEnd(20).slice(0, 20)} ${t.title.slice(0, 56)}  in ${ago(t.retryAt! - s.now)}`));
   const inbox = s.tasks.filter((t) => t.status === 'inbox').length;
-  if (inbox) lines.push('', `${inbox} more in the inbox wait for approval: autobots approve <id>`);
+  if (inbox) lines.push('', `${inbox} more ${inbox === 1 ? 'waits' : 'wait'} in the inbox for approval: autobots approve <id>`);
   return q.length || retry.length ? lines : ['The queue is empty.', ...lines];
 }
 
