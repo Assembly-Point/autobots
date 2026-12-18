@@ -19,6 +19,13 @@ describe('list filters in the address', () => {
     assert.deepEqual(view, { filter: 'blocked', repo: 'my web', q: 'a&b', since: '' });
   });
 
+  it('keeps the Projects filter and sort in the link', () => {
+    const qs = pageQuery('projects', { projQ: 'dirty', projSort: '-pushed' });
+    const view: Record<string, string> = {};
+    applyPageQuery('projects', view, splitHash(`#projects${qs}`).query);
+    assert.deepEqual(view, { projQ: 'dirty', projSort: '-pushed' });
+  });
+
   it('keeps remembered filters when the link has none, and clears unset ones when it has some', () => {
     const view: Record<string, string> = { filter: 'done', repo: 'web', q: 'x' };
     applyPageQuery('tasks', view, splitHash('#tasks').query);
