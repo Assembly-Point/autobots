@@ -108,7 +108,8 @@ export function render(force) {
   pill.textContent = !live ? 'Reconnecting…' : S.hosted ? (stalled ? 'Copy is out of date' : 'Read-only copy') : stalled ? 'Runner stalled' : S.computer.paused ? (S.computer.running.length ? `Paused · ${S.computer.running.length} still running` : 'Paused') : S.computer.running.length ? `${S.computer.running.length} running` : 'Idle';
   const running = live && !stalled && S.computer.running.length > 0;
   pill.onclick = !live ? showConnHelp : running ? () => showTasks('running') : () => (location.hash = '#activity');
-  pill.onkeydown = (e) => e.key === 'Enter' && pill.onclick();
+  // A block body: an arrow that returns false for Tab cancels it, and keyboard users were stuck on this pill.
+  pill.onkeydown = (e) => { if (e.key === 'Enter') pill.onclick(); };
   pill.setAttribute('role', 'button');
   pill.tabIndex = 0;
   pill.title = !live ? 'Connection lost: click for causes and how to fix' : running ? 'Show the running tasks' : S.computer.paused && live ? 'Work is paused. Press Resume in the header to continue.' : 'Show recent activity';

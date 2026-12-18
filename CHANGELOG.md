@@ -4,6 +4,8 @@
   fr: Le tableau des requêtes a maintenant une colonne « Local » : Oui quand la réponse vient d’un modèle sur cet ordinateur.
 
 ## 2026-12-18
+- Keyboard users are no longer stuck on the status pill at the top of every page: Tab moves on again. Providers leaderboard rows can be pinned with Enter, and the selected Appearance option shows a clear focus ring.
+  fr: Au clavier, on ne reste plus coincé sur la pastille d’état en haut de chaque page : Tab avance de nouveau. Les rangées des classements des fournisseurs s’épinglent avec Entrée, et l’option d’apparence choisie montre un contour de focus net.
 - Home's "Up next" lists tasks in the order they will actually run (priority, then project order, then age) instead of the most recently changed first. Team has a "queued" chip that opens the queue.
   fr: «  À suivre  » sur l’accueil liste les tâches dans l’ordre où elles s’exécuteront vraiment (priorité, puis ordre des projets, puis ancienneté) plutôt que les plus récemment modifiées d’abord. L’équipe a une pastille «  en file d’attente  » qui ouvre la file.
 - Ideas: at the daily scout limit, the page says when scouts start again and each scout reads "Held by the daily limit" (it said a pass was coming shortly). An empty tab links to the tab that has ideas.

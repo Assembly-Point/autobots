@@ -36,6 +36,8 @@
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
 .theme-opt { display: flex; flex-direction: column; gap: 8px; padding: 8px; text-align: left; cursor: pointer; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .theme-opt[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Selected already draws a ring: focus adds a halo, so the keyboard user can tell which option has focus. */
+.theme-opt:focus-visible { box-shadow: 0 0 0 5px var(--accent-bg), 0 0 0 6px var(--accent); }
 .theme-opt .sw { height: 56px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg); padding: 8px; display: flex; flex-direction: column; justify-content: space-between; color: var(--fg); font-family: var(--sans); font-size: var(--fs-xs); }
 .theme-opt .sw-bar { height: 8px; border-radius: 3px; background: var(--accent); }
 .theme-opt .sw-dots { display: flex; gap: 4px; }

@@ -42,7 +42,7 @@ export function agentRow(a, { showComputer = false, showRepo = true } = {}) {
   }
   const info = engineInfo(a.engine);
   const pct = a.steps ? Math.round(((a.done || 0) / a.steps) * 100) : null;
-  return h('div', { class: `agent${open ? ' click' : ''}`, role: open ? 'button' : null, tabindex: open ? '0' : null, title: open ? 'Open this task' : null, onclick: open ? () => openTask(a.id) : null, onkeydown: open ? (e) => e.key === 'Enter' && openTask(a.id) : null },
+  return h('div', { class: `agent${open ? ' click' : ''}`, role: open ? 'button' : null, tabindex: open ? '0' : null, title: open ? 'Open this task' : null, onclick: open ? () => openTask(a.id) : null, onkeydown: open ? (e) => { if (e.key === 'Enter') openTask(a.id); } : null },
     h('span', { class: 'av', 'aria-hidden': 'true' }, h('i', null, ico(info.icon, '', 16)), h('span', { class: 'ring' })),
     h('div', { class: 'grow' },
       h('div', { class: 'agent-h' }, h('b', null, info.name), showRepo ? repoTag(a.repo) : null, a.attempt > 1 ? h('span', { class: 'label', title: 'Attempt number' }, `try ${a.attempt}`) : null),
