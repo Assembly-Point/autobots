@@ -9,7 +9,7 @@ import { spinner } from '../lib/progress.js';
 import { openTask, syncUrl } from '../panels/drawer.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
-import { S, openKeys, switchOn, task } from '../state.js';
+import { S, openKeys, switchOn, task, taskBadge } from '../state.js';
 
 // What each scout is doing right now (or why none is running), replacing the static explainer.
 const SCOUT_STAGE = { reading: 'Reading', proposing: 'Proposing changes for', reviewing: 'Reviewing proposals for', picking: 'Picking the best idea for' };
@@ -44,6 +44,13 @@ function limitResumes(text) {
 const SCORE_RULE = 'Score = average value − 1.2 × average risk − 0.3 × average effort, each rated 1 to 10 by the reviewers';
 const IDEA_TABS = [['debating', 'Under review'], ['picked', 'Picked'], ['rejected', 'Dropped']];
 const IDEA_STATUS = { debating: ['active', 'Under review'], picked: ['delivered', 'Picked'], rejected: ['cancelled', 'Dropped'] };
+/** A picked idea says what became of its task (queued and its place in line, running, merged, blocked): "Picked" alone said nothing. */
+function ideaBadge(i) {
+  const t = i.status === 'picked' && i.taskId ? task(i.taskId) : null;
+  if (!t) return h('span', { class: `st s-${(IDEA_STATUS[i.status] || [])[0] || 'active'}` }, (IDEA_STATUS[i.status] || [])[1] || i.status);
+  const place = t.status === 'queued' ? (S.upNext || []).indexOf(t.id) : -1;
+  return h('span', { class: 'idea-task' }, taskBadge(t), place >= 0 ? h('span', { class: 'muted sm' }, place === 0 ? 'next in line' : `#${place + 1} in line`) : null);
+}
 const quoteTitle = (t) => `“${t.length > 60 ? t.slice(0, 59) + '…' : t}”`;
 /** Veto an idea: it never becomes a task and scouts never propose it again. The notice offers Undo. */
 function vetoIdea(i) {
@@ -119,7 +126,7 @@ export function ideasView() {
       ? h('div', { class: 'stack' }, shown.map((i) => {
           const key = `idea:${i.id}`;
           const d = h('details', { class: 'box', 'data-k': key, open: openKeys.has(key) },
-            h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('span', { class: 'grow' }, repoTag(i.repo), ' ', h('span', { 'data-notr': '' }, i.title)), i.score != null ? h('span', { class: 'score', title: SCORE_RULE }, `score ${i.score}`) : null, h('span', { class: `st s-${(IDEA_STATUS[i.status] || [])[0] || 'active'}` }, (IDEA_STATUS[i.status] || [])[1] || i.status),
+            h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('span', { class: 'grow' }, repoTag(i.repo), ' ', h('span', { 'data-notr': '' }, i.title)), i.score != null ? h('span', { class: 'score', title: SCORE_RULE }, `score ${i.score}`) : null, ideaBadge(i),
               // Dropped ideas can be vetoed too: scouts only remember the latest ideas, so a dropped one can come back; a veto is remembered for good.
               h('button', { type: 'button', class: 'btn sm idea-veto', title: 'Veto: never turn this idea into a task, and stop scouts proposing it again', 'aria-label': `Veto idea: ${i.title}`, onclick: (e) => (e.preventDefault(), e.stopPropagation(), vetoIdea(i)) }, ico('veto', '', 12), 'Veto')),
             h('div', { class: 'row idea-body' }, h('div', { class: 'idea-prompt', 'data-notr': '' }, i.prompt), i.score != null ? h('div', { class: 'muted sm' }, SCORE_RULE) : null, h('div', { class: 'meta idea-meta' }, 'proposed by ', h('b', null, i.proposedBy), ' for ', h('b', null, i.repo), ' · ', when(i.created), i.taskId && task(i.taskId) ? [' · ', h('a', { href: '#', onclick: (e) => (e.preventDefault(), openTask(i.taskId)) }, 'view task')] : null),

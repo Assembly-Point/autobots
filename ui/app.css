@@ -625,6 +625,7 @@ body.ask-on .drawer:not(.on) { visibility: hidden; } /* slid off its right edge,
 .ideas-view details.box > summary.box-h { padding: 10px 16px; align-items: center; min-width: 0; }
 .ideas-view details.box > summary .grow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-weight: 600; overflow-wrap: anywhere; }
 .ideas-view details.box > summary .st, .ideas-view details.box > summary .score { flex: none; }
+.idea-task { flex: none; display: inline-flex; align-items: center; gap: 6px; }
 .ideas-view .idea-body { display: block; padding: 12px 16px 14px; }
 .ideas-view .idea-prompt { font-size: var(--fs-md); line-height: 1.55; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }
 .ideas-view .idea-meta { margin: 0 0 4px; font-size: var(--fs-xs); }

@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A picked idea now shows what became of its task: queued with its place in line ("next in line", "#3 in line"), running, merged, blocked or cancelled, instead of always "Picked".
+  fr: Une idée retenue montre maintenant ce qu’il est advenu de sa tâche : en file avec sa place (« prochaine », « nº 3 dans la file »), en cours, fusionnée, bloquée ou annulée, au lieu de toujours « Choisie ».
 - Pressing / now works on every page: it focuses the page's own search box, or opens Tasks with its filter ready to type.
   fr: La touche / fonctionne maintenant sur toutes les pages : elle place le curseur dans la recherche de la page, ou ouvre les tâches avec le filtre prêt à la saisie.
 - The Projects table keeps the project name in view while you scroll sideways to the switches, and starts with Version and Pushed hidden (turn them back on under Columns).
