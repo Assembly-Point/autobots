@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A goal that is still being planned can be stopped: projects not reached yet are skipped, and tasks already made stay.
+  fr: Un objectif encore en planification peut être arrêté : les projets pas encore atteints sont sautés, et les tâches déjà créées restent.
 - A provider can be turned off or on again from Providers, right away and with Undo, instead of editing config.json.
   fr: Un fournisseur peut être désactivé ou réactivé depuis Fournisseurs, tout de suite et avec Annuler, au lieu de modifier config.json.
 - Paused now says how many tasks are still running, spend caps say when they cannot be enforced, settings import says how to restart (or that nothing changed), notifications say they need the page open, and Windows install hints say to restart autobots afterwards.

@@ -182,7 +182,12 @@ export function goalCard(g) {
       badge(g.status),
     ),
     // No bar when nothing was planned: a full green bar over "nothing done" read as a finished goal.
-    h('div', { class: 'row', style: 'align-items:center;padding:8px 16px' }, g.planned || g.status === 'planning' ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : g.status === 'failed' ? h('span', { class: 'grow' }) : h('span', { class: 'muted sm grow' }, 'No task was needed.'), h('span', { class: 'muted sm' }, h('span', null, 'requested'), ' ', when(g.created))),
+    h('div', { class: 'row', style: 'align-items:center;padding:8px 16px' }, g.planned || g.status === 'planning' ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : g.status === 'failed' ? h('span', { class: 'grow' }) : h('span', { class: 'muted sm grow' }, 'No task was needed.'), h('span', { class: 'muted sm' }, h('span', null, 'requested'), ' ', when(g.created)),
+      // A goal plans every project in turn: let it be stopped; projects not reached yet are skipped, tasks already made stay.
+      g.status === 'planning' && !S.hosted ? h('button', { type: 'button', class: 'btn sm', style: 'margin-left:8px', title: 'Stop planning. Projects not reached yet are skipped; tasks already made stay.', onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        try { await api(`/api/goals/${encodeURIComponent(g.id)}/stop`, {}); toast('Planning stopped'); } catch (x) { toast(x.message, true); }
+      } }, 'Stop planning') : null),
     g.error ? h('div', { class: 'row s-failed' }, g.error) : null,
     h('ul', { class: 'tree' }, items),
   );

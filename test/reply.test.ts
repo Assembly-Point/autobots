@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it, test } from 'node:test';
-import { REPLIES_DIR, askJson, createGoal, intakeTask } from '../src/brain.ts';
+import { GOAL_STOPPED, REPLIES_DIR, askJson, createGoal, intakeTask, stopGoal } from '../src/brain.ts';
 import { Ops } from '../src/ops.ts';
 import { ReplyError, extractJson, extractList, extractObject } from '../src/reply.ts';
 import type { Runner } from '../src/runner.ts';
@@ -191,6 +191,18 @@ describe('askJson', () => {
     assert.deepEqual(goal.items, [{ repo: 'VVD', state: 'task', reason: 'The repo has no README.md.', taskId: 'task1' }]);
     assert.match(added[0]!.prompt, /^Add README\.md\n\nCreate README\.md at the repo root/);
     assert.equal(state.goals.length, 1);
+  });
+
+  it('stops planning a goal on request: nothing left planning, and it cannot be stopped twice', async () => {
+    const { r, home } = fakeRunner([README_PLAN]);
+    homes.push(home);
+    const goal = createGoal(r, 'Add a README to every repo that lacks one');
+    assert.equal(stopGoal(goal.id), true);
+    for (let i = 0; i < 200 && goal.status === 'planning'; i++) await new Promise((res) => setTimeout(res, 10));
+    assert.equal(goal.status, 'active');
+    assert.equal(goal.items.some((it) => it.state === 'planning'), false);
+    assert.ok(goal.items.every((it) => it.state === 'task' || (it.state === 'skipped' && it.reason === GOAL_STOPPED)));
+    assert.equal(stopGoal(goal.id), false);
   });
 
   it('reads "applies": "false" as false', async () => {

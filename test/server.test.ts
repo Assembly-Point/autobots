@@ -197,6 +197,12 @@ describe('autobots server', () => {
       assert.equal((await getState(h.url)).providers.find((p: Json) => p.id === 'groq').modelOverridden, undefined);
     });
 
+    it('answers 404 when stopping a goal that does not exist', async () => {
+      const r = await post(h.url, '/api/goals/nope/stop', {});
+      assert.equal(r.status, 404);
+      assert.equal((await r.json()).error.code, 'no_goal');
+    });
+
     it('turns a provider off and on again, at once and in config.json', async () => {
       const status = async () => (await getState(h.url)).providers.find((p: Json) => p.id === 'groq').health.status;
       const saved = () => JSON.parse(readFileSync(join(h.cfg.home, 'config.json'), 'utf8')).disabledProviders as string[];
