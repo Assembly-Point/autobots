@@ -87,7 +87,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Phone project list counts explained only by hover (`ui/views/project.js:71-72`): "2 need you", "1 working".
 - [x] Ideas said "Waiting for the first pass" forever when every project has ideas off (`ui/views/ideas.js:120`).
 - [x] Projects toolbar: "3 of 3 projects" crushed under Update all at 390 px (`ui/app.css:1585`, nowrap text allowed to shrink). The DOM scan missed it (overlap, not overflow).
-- [ ] Command box sends imperative "List…"/"Describe…" requests to Ask AI (`ui/shell/command.js:22`); medium risk, needs sentence tests.
+- [x] (iter 13) Command box sent polite change requests ("Can you add a dark mode?") to Ask AI: they are work now (`ui/lib/cmdmode.js`, sentence tests). "List…"/"Describe…" stay questions: both readings exist and the button label says which.
 - [x] (iter 12) Ideas tab and project in the URL (`#ideas?tab=picked&repo=web`); sort stays a remembered choice.
 - [ ] Project tags use jargon ("deploys", "local branch") (`ui/views/project.js:38,49`).
 - [ ] Ideas score formula only on hover (`ui/views/ideas.js:108`).

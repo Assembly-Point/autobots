@@ -1,5 +1,6 @@
 // @ts-check
 // The command box at the top of Overview and project pages.
+import { detectMode } from '../lib/cmdmode.js';
 import { api } from '../lib/api.js';
 import { toast } from '../lib/dialog.js';
 import { $, h, ico } from '../lib/dom.js';
@@ -18,9 +19,6 @@ let cmdBuilt = false;
 // AI first. Words like "all projects" plan a goal across every repo.
 export const CMD = { repo: '', last: '', mode: 'work', sig: '', set: null, paint: null };
 const CMD_ALL = '*';
-// A question reads like one: it ends in "?" or opens with a question word. Anything else is work for the bots.
-const QUESTION = /^(?:(?:in|for|on|about)\s+[\w.-]+[,:]?\s+)?(?:how|what|whats|what's|why|where|when|who|which|is|are|was|were|does|do|did|can|could|should|would|will|explain|describe|show me|tell me|list|summari[sz]e)\b/i;
-export const detectMode = (text) => { const t = text.trim(); return t && (t.endsWith('?') || QUESTION.test(t)) ? 'ask' : 'work'; };
 export function buildCmd() {
   if (cmdBuilt) return;
   cmdBuilt = true;

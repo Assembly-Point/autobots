@@ -63,3 +63,7 @@
 ## Iteration 12
 - `test/listurl.test.ts` 4/4 (per-page keys).
 - Playwright `qa21.mjs` (ideas injected): tab click gives `#ideas?tab=picked`, project pick adds `&repo=demo-web`, a fresh browser on that link opens Picked for demo-web. 0 page errors.
+
+## Iteration 13
+- `test/cmdmode.test.ts` 3/3 (questions, polite change requests, plain instructions).
+- Playwright `qa22.mjs`: "Can you add a dark mode?" -> Queue task; "How does the queue work?" -> Ask question; "Fix the flaky test" -> Queue task. 0 page errors.
