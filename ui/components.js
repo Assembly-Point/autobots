@@ -85,7 +85,7 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
     h(
       'div',
       { class: 'grow' },
-      h('div', { class: 'title' }, repoTag(t.repo), ' ', h('span', { 'data-notr': '' }, t.title), ' ', t.status === 'blocked' && !calm ? taskBadge(t) : null, ' ', t.priority === 1 ? h('span', { class: 'label p1' }, 'p1') : null, ' ', t.source !== 'manual' ? h('span', { class: 'label' }, t.source) : null),
+      h('div', { class: 'title' }, repoTag(t.repo), ' ', h('span', { 'data-notr': '' }, t.title), ' ', t.status === 'blocked' && !calm ? taskBadge(t) : null, ' ', t.priority === 1 ? h('span', { class: 'label p1' }, 'p1') : null, ' ', t.source !== 'manual' ? h('span', { class: 'label', title: t.source === 'goal' ? goalText(t) : null }, t.source) : null),
       h('div', { class: 'meta' }, ...meta),
       line ? h('div', { class: `meta row-note ${t.status === 'blocked' || mergeFailed(t) ? 's-blocked' : ''}`, title: full || [line].flat().map((x) => (x instanceof Node ? x.textContent : tr(String(x)))).join('') }, line) : null,
       t.status === 'running' && !stuck ? h('div', { class: 'shimmer' }) : null,
@@ -170,6 +170,9 @@ function rowActions(t) {
   return out;
 }
 
+/** The goal a task was planned from, for the tooltip of its "goal" label. */
+const goalText = (t) => { const g = t.goal && S?.goals?.find((x) => x.id === t.goal); return g ? `From the goal: ${g.text}` : 'Planned from a goal'; };
+
 export function goalCard(g) {
   const key = `goal:${g.id}`;
   const items = g.items.map((it) => {
@@ -198,7 +201,9 @@ export function goalCard(g) {
       badge(g.status),
     ),
     // No bar when nothing was planned: a full green bar over "nothing done" read as a finished goal.
-    h('div', { class: 'row goal-meta', style: 'align-items:center;padding:8px 16px' }, g.planned || g.status === 'planning' ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : g.status === 'failed' ? h('span', { class: 'grow' }) : h('span', { class: 'muted sm grow' }, 'No task was needed.'), h('span', { class: 'muted sm' }, h('span', null, 'requested'), ' ', when(g.created)),
+    h('div', { class: 'row goal-meta', style: 'align-items:center;padding:8px 16px' }, g.planned || g.status === 'planning' ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : g.status === 'failed' ? h('span', { class: 'grow' }) : h('span', { class: 'muted sm grow' }, 'No task was needed.'), // While planning, say how far it got: each project is read in turn and this can take minutes.
+      g.status === 'planning' && g.items.length > 1 ? h('span', { class: 'muted sm', style: 'margin-right:8px' }, `${g.items.filter((i) => i.state !== 'planning').length} of ${g.items.length} projects planned`) : null,
+      h('span', { class: 'muted sm' }, h('span', null, 'requested'), ' ', when(g.created)),
       // A goal plans every project in turn: let it be stopped; projects not reached yet are skipped, tasks already made stay.
       g.status === 'planning' && !S.hosted ? h('button', { type: 'button', class: 'btn sm', style: 'margin-left:8px', title: 'Stop planning. Projects not reached yet are skipped; tasks already made stay.', onclick: async (e) => {
         e.currentTarget.disabled = true;

@@ -37,3 +37,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-18 claude: overnight iter 114, header pill says Waiting when every engine is out, with the return time in its tooltip (ui/shell/render.js, i18n).
 - 2026-12-18 claude: overnight iter 118, Approve all count and per-project tip, Approve in task details, open tasks say where their change goes (ui/views/tasks.js, ui/dialogs/task-detail.js, i18n).
 - 2026-12-18 claude: overnight iter 120, watchdog flags a pushed branch whose PR was never opened (src/watchdog.ts, test/watchdog.test.ts).
+- 2026-12-18 claude: overnight iter 122, goal card planning progress, goal label tooltip (ui/components.js, i18n).
