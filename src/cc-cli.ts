@@ -1,12 +1,12 @@
-import { spawn } from 'node:child_process';
 import { formatInsights, formatQueue, formatStatus, findingsOf, fromDisk, fromLive, type LiveState, type Snapshot } from './commandcenter.ts';
 import type { Config } from './config.ts';
 import { insights } from './insights.ts';
-import { notifyCommand } from './notify.ts';
-import { escalate, opsTools, type OpsEnv } from './opstools.ts';
+import { notify } from './notify.ts';
+import { escalate, opsTools, withHistory, type OpsEnv } from './opstools.ts';
+import { readFindingEvents } from './findinglog.ts';
 import { serveMcp } from './mcp.ts';
 import { formatCheck, selftest } from './selftest.ts';
-import { findingKey, type Finding } from './watchdog.ts';
+import { findingKey } from './watchdog.ts';
 
 /**
  * The command center commands of the CLI: status, watch, queue, insights, escalate, pause, resume, ops-mcp.
@@ -49,6 +49,7 @@ export function liveEnv(cfg: Pick<Config, 'port' | 'token' | 'home' | 'pollMs'>)
       }
     },
     post: (path, body) => call(path, body ?? {}),
+    findingEvents: () => readFindingEvents(cfg.home),
   };
 }
 
@@ -56,17 +57,6 @@ const flagOf = (rest: string[], n: string) => {
   const i = rest.indexOf(`--${n}`);
   return i >= 0 ? rest[i + 1] : undefined;
 };
-
-function notify(f: Finding) {
-  if (process.env.NOTIFY === 'off') return;
-  const c = notifyCommand('autobots needs attention', f.text);
-  if (!c) return;
-  try {
-    spawn(c.cmd, c.args, { env: { ...process.env, ...c.env }, stdio: 'ignore', windowsHide: true }).on('error', () => {}).unref();
-  } catch {
-    /* notifications are best effort */
-  }
-}
 
 /** Runs a command center command. Returns false when `cmd` is not one of them. */
 export async function commandCenter(cmd: string, rest: string[], cfg: Config): Promise<boolean> {
@@ -92,7 +82,7 @@ export async function commandCenter(cmd: string, rest: string[], cfg: Config): P
           // The first look only learns what is already wrong; later looks announce what is new.
           for (const f of fs.filter((x) => x.level === 'crit')) {
             const k = findingKey(f);
-            if (!seen.has(k) && !first) notify(f);
+            if (!seen.has(k) && !first) notify('autobots needs attention', f.text);
             seen.add(k);
           }
           first = false;
@@ -117,7 +107,7 @@ export async function commandCenter(cmd: string, rest: string[], cfg: Config): P
       const s = await env.snapshot();
       const days = Number(flagOf(rest, 'days')) > 0 ? Number(flagOf(rest, 'days')) : 14;
       const ready = s.engines.length ? s.engines.filter((e) => e.ready && e.inOrder).map((e) => e.name) : undefined;
-      const x = insights(s.tasks, s.now, { days, ...(ready ? { ready } : {}) });
+      const x = withHistory(insights(s.tasks, s.now, { days, ...(ready ? { ready } : {}) }), env, s.now);
       console.log(rest.includes('--json') ? JSON.stringify(x, null, 2) : formatInsights(x).join('\n'));
       return true;
     }
