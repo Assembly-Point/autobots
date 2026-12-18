@@ -88,7 +88,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Ideas said "Waiting for the first pass" forever when every project has ideas off (`ui/views/ideas.js:120`).
 - [x] Projects toolbar: "3 of 3 projects" crushed under Update all at 390 px (`ui/app.css:1585`, nowrap text allowed to shrink). The DOM scan missed it (overlap, not overflow).
 - [ ] Command box sends imperative "List…"/"Describe…" requests to Ask AI (`ui/shell/command.js:22`); medium risk, needs sentence tests.
-- [ ] Ideas tab, project and sort not in the URL (reuse `ui/lib/listurl.js`).
+- [x] (iter 12) Ideas tab and project in the URL (`#ideas?tab=picked&repo=web`); sort stays a remembered choice.
 - [ ] Project tags use jargon ("deploys", "local branch") (`ui/views/project.js:38,49`).
 - [ ] Ideas score formula only on hover (`ui/views/ideas.js:108`).
 - [ ] Phone Projects page shows two "Projects" headings (cards, then the table).

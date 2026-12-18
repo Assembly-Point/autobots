@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-const { splitHash, tasksQuery, applyTasksQuery } = await import('../ui/lib/' + 'listurl.js');
+const { splitHash, pageQuery, applyPageQuery } = await import('../ui/lib/' + 'listurl.js');
 
 describe('list filters in the address', () => {
   it('splits the page from its filters', () => {
@@ -12,18 +12,26 @@ describe('list filters in the address', () => {
   });
 
   it('writes only the filters that are set, and reads them back', () => {
-    assert.equal(tasksQuery({ filter: '', repo: '', q: '' }), '');
-    const qs = tasksQuery({ filter: 'blocked', repo: 'my web', q: 'a&b' });
+    assert.equal(pageQuery('tasks', { filter: '', repo: '', q: '' }), '');
+    const qs = pageQuery('tasks', { filter: 'blocked', repo: 'my web', q: 'a&b' });
     const view: Record<string, string> = { filter: 'open', repo: 'x', q: 'old' };
-    applyTasksQuery(view, splitHash(`#tasks${qs}`).query);
+    applyPageQuery('tasks', view, splitHash(`#tasks${qs}`).query);
     assert.deepEqual(view, { filter: 'blocked', repo: 'my web', q: 'a&b' });
   });
 
   it('keeps remembered filters when the link has none, and clears unset ones when it has some', () => {
     const view: Record<string, string> = { filter: 'done', repo: 'web', q: 'x' };
-    applyTasksQuery(view, splitHash('#tasks').query);
+    applyPageQuery('tasks', view, splitHash('#tasks').query);
     assert.deepEqual(view, { filter: 'done', repo: 'web', q: 'x' });
-    applyTasksQuery(view, splitHash('#tasks?f=queued').query);
+    applyPageQuery('tasks', view, splitHash('#tasks?f=queued').query);
     assert.deepEqual(view, { filter: 'queued', repo: '', q: '' });
+  });
+
+  it('keeps each page to its own keys', () => {
+    assert.equal(pageQuery('ideas', { ideaTab: 'approved', repo: 'web', filter: 'blocked' }), '?tab=approved&repo=web');
+    assert.equal(pageQuery('home', { filter: 'blocked' }), '');
+    const view: Record<string, string> = { ideaTab: '', repo: '', filter: 'done' };
+    applyPageQuery('ideas', view, splitHash('#ideas?tab=rejected').query);
+    assert.deepEqual(view, { ideaTab: 'rejected', repo: '', filter: 'done' });
   });
 });

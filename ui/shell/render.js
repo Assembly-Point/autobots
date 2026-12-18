@@ -8,7 +8,7 @@ import { draftKey, restoreDrafts } from '../lib/drafts.js';
 import { loadView, saveView } from '../lib/prefs.js';
 import { when } from '../lib/format.js';
 import { closeDrawer, drawerId, openTask, paintCrumbs, parseUrl, renderDrawer, setUrl } from '../panels/drawer.js';
-import { applyTasksQuery } from '../lib/listurl.js';
+import { applyPageQuery } from '../lib/listurl.js';
 import { CMD } from './command.js';
 import { TABS, inSettings, view } from './nav.js';
 import { paintSidebar } from './sidebar.js';
@@ -140,7 +140,7 @@ export function render(force) {
 export function route() {
   const { name, id, project, query } = parseUrl();
   view.name = name;
-  if (name === 'tasks') applyTasksQuery(view, query);
+  applyPageQuery(name, view, query);
   watchBranches();
   if (project) view.project = project;
   if (name === 'project' && project) CMD.set?.(project);

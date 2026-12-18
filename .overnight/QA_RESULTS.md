@@ -59,3 +59,7 @@
 - Playwright `qa20.mjs` (state injected through `page.route`): Home with only approval waits: "Nothing starts until you approve: 3 waiting for your approval", the link opens `#tasks?f=queued`; mixed: "Starting the queued task… 2 waiting for your approval"; `#project/demo-web` with run off: "Paused for this project. Resume this project" (looked at, 390 px); phone project list reads "2 need you"; Ideas with every project off shows the new notice with a link to Projects. 0 page errors.
 - Projects toolbar cropped at 390 px, looked at before and after at 390 and 1400 px.
 - lint, typecheck, i18n.
+
+## Iteration 12
+- `test/listurl.test.ts` 4/4 (per-page keys).
+- Playwright `qa21.mjs` (ideas injected): tab click gives `#ideas?tab=picked`, project pick adds `&repo=demo-web`, a fresh browser on that link opens Picked for demo-web. 0 page errors.

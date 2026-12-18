@@ -15,7 +15,7 @@ import { S, STATUS, askLine, engineName, task, taskBadge } from '../state.js';
 import { branchChip } from '../views/team.js';
 import { diffBody, diffMeta, prTextBox } from '../views/task-diff.js';
 import { newTask } from '../dialogs/new-task.js';
-import { splitHash, tasksQuery } from '../lib/listurl.js';
+import { pageQuery, splitHash } from '../lib/listurl.js';
 
 // ───────── drawer ─────────
 export let drawerId = null;
@@ -24,10 +24,10 @@ let logEl = null;
 // The address names the open view and, while a task drawer is open, that task: #tasks/<id>.
 // Opening or closing the drawer adds a history entry, so Back undoes it; reopening the link restores both.
 // A project page keeps its project in the address too: #project/<name>[/<task id>].
-// The Tasks list adds its filters after "?" (see ui/lib/listurl.js).
+// Lists add their filters after "?" (see ui/lib/listurl.js).
 function urlFor(name, id) {
   const at = name === 'project' && view.project ? `project/${encodeURIComponent(view.project)}` : name;
-  return `#${at}${id ? '/' + encodeURIComponent(id) : ''}${name === 'tasks' ? tasksQuery(view) : ''}`;
+  return `#${at}${id ? '/' + encodeURIComponent(id) : ''}${pageQuery(name, view)}`;
 }
 export function setUrl(name, id) {
   const want = urlFor(name, id);
