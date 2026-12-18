@@ -126,3 +126,13 @@
 ## Iteration 26
 - Injected offline linked computer "laptop" (one running task, last seen 2 h ago): Tasks Open count 7 (6 local + 1); its row is dimmed, no spinner, badge "Last known: Running", header "offline, last known list · last seen 2h 0m ago".
 - Agents: "Not reachable"; Computers: "Not reachable · last seen 2h 0m ago", title holds "connect ETIMEDOUT 192.168.1.20:4790".
+
+## Iteration 27
+- `test/peers-feed.test.ts`: feed 500 while summary answers → online, last list kept, `feedStale: true`; feed back → cleared.
+- Injected online laptop with `feedStale`: header "could not refresh this list, showing the last one"; row link "open on laptop" → `http://192.168.1.20:4790/#tasks/p1abc`.
+
+## Iteration 28
+- Projects: tick 2, filter "demo" → "1 selected (1 more hidden by the filter)"; Git > Fetch POST `repos: ["demo-web"]`. Filter hiding both → Git button disabled.
+- Project page (injected: Ideas off, CI locked, no tasks): "No tasks for this project yet. Off under Automation below: Ideas", Automation open. Removed project: notice shown, no New task button.
+- projectstatus tests 15/15 (2 new).
+- "Try again" on a failed row: code review only.

@@ -6,7 +6,7 @@ import { askDialog, toast } from '../../lib/dialog.js';
 import { h, ico } from '../../lib/dom.js';
 import { fmtDur } from '../../lib/format.js';
 import { overDelay, spinner } from '../../lib/progress.js';
-import { PS, loadStatus, onComputer, paintStatus, statusBox, statusRows } from './table.js';
+import { PS, loadStatus, onComputer, paintStatus, statusBox, statusRows, statusRowsView } from './table.js';
 
 /**
  * The Commit dialog for several projects: a table with one row per project. Each row drafts its own message with AI
@@ -193,7 +193,8 @@ function commitDialog(names, many) {
 const NEEDS = { pull: 'behind', push: 'ahead', commit: 'changed' };
 /** `list` is the projects to act on (Update all); by default, the ticked ones. */
 export async function bulkOp(op, list) {
-  let names = list ? [...list] : [...PS.sel];
+  // By default the ticked projects the filter shows, the same ones the toolbar counts.
+  let names = list ? [...list] : statusRowsView().filter((x) => PS.sel.has(x.name)).map((x) => x.name);
   if (!names.length || PS.busy) return;
   const key = NEEDS[op];
   if (key) {

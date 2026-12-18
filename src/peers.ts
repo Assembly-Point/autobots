@@ -39,6 +39,8 @@ export interface PeerInfo {
   error?: string;
   data?: Summary;
   feed?: PeerFeed;
+  /** The summary answered but the task list did not: `feed` is the last one that did. */
+  feedStale?: boolean;
 }
 
 /** The only requests one computer forwards to another: task actions, the inbox, pause/resume and new tasks. */
@@ -127,7 +129,7 @@ export class Peers {
 
   /** The other computers for the Computers tab. */
   list() {
-    return [...this.peers.values()].map((p) => ({ name: p.name, self: false, url: p.url, online: p.online, seenAt: p.seenAt, error: p.error, data: p.data, feed: p.feed }));
+    return [...this.peers.values()].map((p) => ({ name: p.name, self: false, url: p.url, online: p.online, seenAt: p.seenAt, error: p.error, data: p.data, feed: p.feed, feedStale: p.feedStale }));
   }
 
   /** Computers heard on the network that could not be added by themselves (still announcing in the last minute). */
@@ -222,7 +224,12 @@ export class Peers {
         if (!info) return;
         try {
           info.data = await this.fetchSummary(info.url, p.token);
-          info.feed = await this.fetchFeed(info.url, p.token).catch(() => info.feed);
+          try {
+            info.feed = await this.fetchFeed(info.url, p.token);
+            delete info.feedStale;
+          } catch {
+            info.feedStale = !!info.feed; // keep the last list, but say it is not current
+          }
           info.online = true;
           info.seenAt = now();
           delete info.error;

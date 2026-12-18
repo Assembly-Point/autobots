@@ -227,3 +227,17 @@ describe('moveOrigin', () => {
     }
   });
 });
+
+describe('a project that cannot be read', () => {
+  test('a vanished folder says so instead of reading as clean', async () => {
+    const s = await projectStatus({ name: 'gone', path: join(root, 'no-such-folder'), defaultBranch: 'main', hasOrigin: true, github: false, deliver: 'pr', ci: false });
+    assert.match(s.error ?? '', /^Folder not found on disk/);
+    assert.equal(s.changed, 0);
+  });
+
+  test('a folder that is not a git clone says so', async () => {
+    const path = mkdtempSync(join(root, 'plain-'));
+    const s = await projectStatus({ name: 'plain', path, defaultBranch: 'main', hasOrigin: true, github: false, deliver: 'pr', ci: false });
+    assert.match(s.error ?? '', /^Could not read this clone/);
+  });
+});

@@ -192,7 +192,7 @@ function detailBody(name) {
     list('Recent commits', d.recent, (i) => [h('span', { class: 'mono muted' }, i.sha + ' '), i.subject, ' ', h('span', { class: 'muted' }, ago(i.at))]),
     !d.files.length && !d.outgoing.length && !d.incoming.length && !d.recent.length ? h('span', { class: 'muted' }, 'Nothing to show.') : null);
 }
-function statusRowsView() {
+export function statusRowsView() {
   const q = PS.q.trim().toLowerCase();
   const [key, dir] = PS.sort;
   return statusRows()
@@ -220,7 +220,7 @@ const COL_CHOICES = COL_GROUPS.flatMap(([, list]) => list);
 function columnMenu() {
   const box = h('div', { class: 'colmenu', role: 'group', 'aria-label': 'Columns to show' },
     COL_GROUPS.map(([title, list]) => h('div', { class: 'colgrp' }, h('div', { class: 'colh' }, title),
-      list.map(([k, label]) => h('label', null, h('input', { type: 'checkbox', checked: colOn(k), onchange: (e) => { e.target.checked ? colsHidden.delete(k) : colsHidden.add(k); saveCols(); paintStatus(); } }), h('span', null, label))))),
+      list.map(([k, label]) => h('label', null, h('input', { type: 'checkbox', checked: colOn(k), onchange: (e) => { e.target.checked ? colsHidden.delete(k) : colsHidden.add(k); if (!colOn(PS.sort[0]) && PS.sort[0] !== 'rank' && PS.sort[0] !== 'name') PS.sort = ['rank', 1]; saveCols(); paintStatus(); } }), h('span', null, label))))),
     h('div', { class: 'colfoot' }, h('button', { type: 'button', class: 'linkbtn', onclick: () => { COL_CHOICES.forEach(([k]) => colsHidden.delete(k)); saveCols(); paintStatus(); } }, 'Show all'), h('button', { type: 'button', class: 'linkbtn', onclick: () => { COL_DEFAULT_OFF.forEach((k) => colsHidden.add(k)); COL_CHOICES.forEach(([k]) => { if (!COL_DEFAULT_OFF.includes(k)) colsHidden.delete(k); }); saveCols(); paintStatus(); } }, 'Reset')));
   return h('span', { class: 'colwrap' },
     h('button', { type: 'button', class: 'btn sm', 'aria-expanded': String(colMenuOpen), title: 'Choose which columns to show', onclick: (e) => { e.stopPropagation(); colMenuOpen = !colMenuOpen; paintStatus(); } }, 'Columns'),
@@ -288,9 +288,11 @@ function buildStatus() {
   ];
   const lead = ro ? 1 : 3; // columns before the project name: tick box, grip, rank
   const span = lead + 1 + REPO_COLS.filter(([k]) => on(k)).length + PS_FACTS.filter(([k]) => on(k)).length + (ro ? 0 : PS_STATUS.filter(([k]) => on(k)).length) + (on('open') ? 1 : 0) + SWITCHES.filter(([k]) => on('sw:' + k)).length + (ro || !on('order') ? 0 : 1); // every shown column
-  const n = PS.sel.size;
   // What each button would do to the ticked projects right now: how many it touches, and a tooltip that says what happens.
-  const picked = statusRows().filter((x) => PS.sel.has(x.name));
+  // Only the ticked rows the filter shows count: an action never reaches a project you cannot see.
+  const picked = rows.filter((x) => PS.sel.has(x.name));
+  const n = picked.length;
+  const hiddenSel = PS.sel.size - n;
   const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
   const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
   const effect = {
@@ -377,14 +379,16 @@ function buildStatus() {
       return [tr, det, under('p-prog', progBody(jr), x.name)];
     }
     if (!note && !x.error) return det ? [tr, det] : tr;
-    return [tr, det, under('p-note', x.error ? h('span', { class: 'bad' }, x.error) : h('span', { class: note.ok ? 'ok' : 'bad' }, `${{ fetch: 'Fetch', pull: 'Pull', push: 'Push', commit: 'Commit', sync: 'Sync', update: 'Update', all: 'Update all' }[note.op]}: ${note.text}`))];
+    return [tr, det, under('p-note', x.error ? h('span', { class: 'bad' }, x.error) : [h('span', { class: note.ok ? 'ok' : 'bad' }, `${{ fetch: 'Fetch', pull: 'Pull', push: 'Push', commit: 'Commit', sync: 'Sync', update: 'Update', all: 'Update all' }[note.op]}: ${note.text}`),
+      // One failed project can be tried again on its own, without ticking it and finding the menu again.
+      !note.ok && note.op !== 'commit' && !S.hosted ? [' ', h('button', { type: 'button', class: 'btn sm', disabled: !!PS.busy || null, onclick: () => bulkOp(note.op, [x.name]) }, 'Try again')] : null])];
   });
   tbody = h('tbody', null, body);
   statusBox.replaceChildren(...[
     far ? null : factsBar(ro),
     ro ? null : h('div', { class: 'ptools' },
-      h('input', { type: 'search', class: 'ptq', placeholder: 'Filter projects', title: 'Type a name or a branch, or one of: dirty, behind, ahead, failing', 'aria-label': 'Filter projects', value: PS.q, oninput: (e) => { PS.q = e.target.value; const pos = e.target.selectionStart; paintStatus(); const el = $('.ptq'); el?.focus(); el?.setSelectionRange(pos, pos); } }),
-      h('span', { class: 'grow muted sm' }, n ? `${n} selected` : `${rows.length} of ${everyone.length} projects`),
+      h('input', { type: 'search', class: 'ptq', placeholder: 'Filter: name, branch, dirty, behind, ahead, failing', title: 'Type a name or a branch, or one of: dirty, behind, ahead, failing', 'aria-label': 'Filter projects', value: PS.q, oninput: (e) => { PS.q = e.target.value; const pos = e.target.selectionStart; paintStatus(); const el = $('.ptq'); el?.focus(); el?.setSelectionRange(pos, pos); } }),
+      h('span', { class: 'grow muted sm' }, n ? (hiddenSel ? `${n} selected (${hiddenSel} more hidden by the filter)` : `${n} selected`) : hiddenSel ? `${rows.length} of ${everyone.length} projects (${hiddenSel} selected, hidden by the filter)` : `${rows.length} of ${everyone.length} projects`),
       h('button', { type: 'button', class: 'btn sm primary', 'data-opbtn': 'all', disabled: !PS.data || !!PS.busy || !rows.length, title: 'For every project shown: commit local changes, fetch, pull, fix conflicts (conflicting commits are saved on a branch and a task is queued to reapply them), then push. Never forces.', onclick: () => bulkOp('all', rows.map((x) => x.name)) }, PS.busy === 'all' ? (PS.job ? jobBtnLabel(PS.job) : 'Working…') : 'Update all'),
       menuButton({ title: 'Options for Update all', caret: true, disabled: !PS.data || !!PS.busy, items: [
         { label: 'Merge other branches into main', checked: PS.merge, title: 'Update, for a project on another branch: commit its work, push the branch, merge it into the default branch, push that, then stay on the default branch. Off: just stash the changes and switch.', run: () => { PS.merge = !PS.merge; paintStatus(); } },
