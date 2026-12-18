@@ -38,6 +38,7 @@ import { buildOpenApi } from './openapi.ts';
 import { appVersion } from './health.ts';
 import { coreRoutes } from './routes/core.ts';
 import { fileRoutes } from './routes/files.ts';
+import { sendState } from './sse.ts';
 import { taskRoutes } from './routes/tasks.ts';
 import { repoRoutes } from './routes/repos.ts';
 import { accountRoutes } from './routes/accounts.ts';
@@ -129,7 +130,7 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
     setTimeout(() => {
       pending = false;
       const frame = `event: state\ndata: ${JSON.stringify(view())}\n\n`;
-      for (const c of clients) c.write(frame);
+      for (const c of clients) sendState(c, frame);
     }, 250);
   };
 
@@ -164,7 +165,7 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
   r.ops.on('change', changed);
   const beat = setInterval(() => {
     push();
-    for (const c of clients) c.write(': keepalive\n\n');
+    for (const c of clients) sendState(c, ': keepalive\n\n');
   }, 5000);
 
   const need = (id: string): Task => {
