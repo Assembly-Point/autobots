@@ -41,8 +41,11 @@ export const dismissAway = () => { dismissed = true; };
 export function awaySummary(tasks, at = since) {
   if (!at || dismissed) return null;
   const after = (t) => (t.updated || 0) > at;
-  const delivered = tasks.filter((t) => t.status === 'delivered' && after(t)).length;
+  // A delivery whose merge failed did not land: it is its own count, not "delivered".
+  const failedMerge = (t) => t.status === 'delivered' && !t.merged && /^Merge failed/.test(t.note || '');
+  const delivered = tasks.filter((t) => t.status === 'delivered' && !failedMerge(t) && after(t)).length;
+  const unmerged = tasks.filter((t) => failedMerge(t) && after(t)).length;
   const blocked = tasks.filter((t) => t.status === 'blocked' && after(t)).length;
-  if (!delivered && !blocked) return null;
-  return { at, delivered, blocked };
+  if (!delivered && !blocked && !unmerged) return null;
+  return { at, delivered, blocked, unmerged };
 }

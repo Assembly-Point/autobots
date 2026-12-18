@@ -1630,6 +1630,10 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .away { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; margin: 8px 0 0; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border-m)); border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 6%, var(--bg)); font-size: var(--fs-md); }
 .away > .ico, .away > svg { color: var(--accent); flex: none; }
 .away .kchip { color: var(--fg); } .away .kchip.attn { color: var(--danger); }
+/* Three chips beside the sentence squeezed it to one word per line on a phone: the chips wrap under it instead. */
+.away { flex-wrap: wrap; row-gap: 6px; }
+.away > .grow { flex: 1 1 14em; }
+@media (max-width: 600px) { .away > .grow { flex-basis: calc(100% - 84px); } .away > .kchip { order: 1; } }
 .feed h2 .cnt { font-weight: var(--fw-med); }
 .feed .feed-all { margin-left: auto; font-weight: 400; }
 .feed-more { padding: 6px 4px 0; }

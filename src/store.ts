@@ -43,6 +43,8 @@ export function summarizeStats(log: ProviderStat[] = [], now = Date.now(), bucke
 
 const empty = (): State => ({ v: 1, tasks: [], goals: [], ideas: [], paused: false, scouting: false, scoutedAt: {}, seen: {}, engineHold: {}, engineFails: {} });
 const KEEP_CLOSED = 300;
+/** Same test as `mergeFailed` in ui/state.js. */
+export const mergeFailedTask = (t: Task) => t.status === 'delivered' && !t.merged && /^Merge failed/.test(t.note || '');
 
 /** The one place state lives: an in-memory object, saved atomically and debounced. */
 export class Store extends EventEmitter {
@@ -112,7 +114,8 @@ export class Store extends EventEmitter {
   }
 
   private prune() {
-    const closed = this.state.tasks.filter((t) => t.status === 'delivered' || t.status === 'cancelled');
+    // A delivery whose merge failed still needs you (Home lists it under "Could not merge"): it is never pruned as history.
+    const closed = this.state.tasks.filter((t) => (t.status === 'delivered' && !mergeFailedTask(t)) || t.status === 'cancelled');
     if (closed.length <= KEEP_CLOSED) return;
     const drop = new Set(closed.sort((a, b) => a.updated - b.updated).slice(0, closed.length - KEEP_CLOSED).map((t) => t.id));
     this.state.tasks = this.state.tasks.filter((t) => !drop.has(t.id));

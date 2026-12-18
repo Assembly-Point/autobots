@@ -226,6 +226,15 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Settings About stayed on its skeleton when /api/health failed: error with Try again.
 - [-] Skipping setup clears the Settings dot while Setup stays listed: that is what "Skip for now" means.
 
+## Iteration 36 (story round, Haiku: Julie back after 9 days)
+- [x] Pruning kept the newest 300 closed tasks and counted a failed merge as closed: a "Could not merge" item could vanish. Never pruned now (test).
+- [x] "Since you last looked" counted a failed merge as delivered: own chip, jumps to the section (test).
+- [x] Durations had no day unit ("attempt 1 · 218h 05m"): "9d 2h", fr "9 j 2 h".
+- [x] The card squeezed its sentence to one word per line on a phone with three chips: chips wrap under it.
+- [ ] Tasks stuck for days (running, queued) look like fresh ones; the watchdog already finds them (`src/watchdog.ts`) but the UI never shows its findings (medium).
+- [ ] Home "Needs your attention" and "Could not merge" have no "Show N more" cap (medium, batch selection makes it delicate).
+- [-] Activity chart from 120 events: already labelled "the latest N events" (iteration 33).
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.
