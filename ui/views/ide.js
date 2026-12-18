@@ -150,28 +150,37 @@ export function ideView() {
   paintSide();
 
   // ───────── right: code viewer, only while a file is open ─────────
-  async function openFile(path) {
-    st.file = path;
-    try { paintCode(await api(`/api/files/read?repo=${q(st.repo)}&path=${q(path)}`)); } catch (e) { toast(e.message, true); }
-    for (const b of tree.querySelectorAll('.ide-row')) b.classList.toggle('on', b.title === path);
+  // What the right pane shows, so an answer that ends refreshes the same thing (a diff stays a diff).
+  let diffOf = '';
+  async function openFile(path, quiet = false) {
+    try {
+      const f = await api(`/api/files/read?repo=${q(st.repo)}&path=${q(path)}`);
+      paintCode(f); st.file = path; diffOf = '';
+    } catch (e) {
+      // Gone (deleted by an answer, or renamed): close it once instead of failing again after every answer.
+      if (st.file === path) { paintCode(null); if (quiet) toast(`${path} is no longer there, so it was closed.`); }
+      if (!quiet) toast(e.message, true);
+    }
+    for (const b of tree.querySelectorAll('.ide-row')) b.classList.toggle('on', b.title === st.file);
   }
   async function openDiff(path) {
     try {
       const { diff } = await api(`/api/files/diff?repo=${q(st.repo)}&path=${q(path)}`);
-      paintCode({ path, diff: diff || 'No changes.', lines: 0 });
+      paintCode({ path, diff: diff || 'No changes.', lines: 0 }); st.file = ''; diffOf = path;
+      for (const b of tree.querySelectorAll('.ide-row.on')) b.classList.remove('on');
     } catch (e) { toast(e.message, true); }
   }
   function paintCode(f) {
     code.hidden = !f;
     root.classList.toggle('with-code', !!f);
-    if (!f) { st.file = ''; return code.replaceChildren(); }
+    if (!f) { st.file = ''; diffOf = ''; return code.replaceChildren(); }
     const body = f.diff != null
       ? h('pre', { class: 'ide-pre mono' }, f.diff.split('\n').map((l) => h('div', { class: `ide-ln ${l.startsWith('+') && !l.startsWith('+++') ? 'df-add' : l.startsWith('-') && !l.startsWith('---') ? 'df-del' : l.startsWith('@@') ? 'df-hunk' : ''}` }, l || ' ')))
       : f.binary
       ? h('div', { class: 'empty' }, 'Binary file, not shown.')
       : h('pre', { class: 'ide-pre mono' }, f.text.split('\n').map((l, i) => h('div', { class: 'ide-ln' }, h('span', { class: 'ide-n' }, i + 1), l ? codeLine(l, langOf(f.path)) : ' ')));
     const close = h('button', { class: 'ide-x', type: 'button', 'aria-label': 'Close file', title: 'Close file', onclick: () => { paintCode(null); for (const b of tree.querySelectorAll('.ide-row.on')) b.classList.remove('on'); } }, ico('close'));
-    code.replaceChildren(h('div', { class: 'ide-h' }, h('span', { class: 'mono grow ide-t' }, f.path), h('span', { class: 'muted' }, f.diff != null ? 'diff' : f.binary ? `${f.size} bytes` : `${f.lines} lines${f.truncated ? ', cut at 512 KB' : ''}`), close), body);
+    code.replaceChildren(h('div', { class: 'ide-h' }, h('span', { class: 'mono grow ide-t' }, f.path), h('span', { class: 'muted' }, f.diff != null ? 'diff' : f.binary ? `${f.size} bytes` : (f.truncated ? 'first 512 KB only' : `${f.lines} lines`)), close), body);
   }
 
   // ───────── centre: the conversation ─────────
@@ -295,12 +304,12 @@ export function ideView() {
   function actions(m, ctx) {
     if (!m.id) return null;
     const btns = [act('copy', 'Copy', () => navigator.clipboard.writeText(m.content).then(() => toast('Copied'), () => toast('Could not copy', true)))];
-    if (m.role === 'user') btns.push(act('edit', 'Edit and resend', () => { input.value = m.content; fit(); input.focus(); }));
+    if (m.role === 'user') btns.push(act('edit', 'Edit in a new chat', async () => { if (st.busy) return; try { await branch(ctx?.before, st.chat.title); input.value = m.content; fit(); input.focus(); toast('Edit the message, then send: the original chat is unchanged.'); } catch (e) { toast(e.message, true); } }));
     else if (ctx?.prompt) btns.push(act('undo', 'Redo in a new chat', async () => { if (st.busy) return; try { await branch(ctx.before, st.chat.title); input.value = ctx.prompt; fit(); send(); } catch (e) { toast(e.message, true); } }));
     btns.push(act('delivered', 'Fork from here', async () => { try { await branch(m.id, `${st.chat.title || 'Chat'} (fork)`); toast('Forked into a new chat'); } catch (e) { toast(e.message, true); } }));
     return h('div', { class: 'ide-acts' }, ...btns, h('span', { class: 'muted ide-ago', title: new Date(m.at).toLocaleString() }, ago(m.at) + (m.role === 'assistant' && m.backend ? ` · ${who(m)}${m.model ? ` · ${m.model}` : ''}` : '')));
   }
-  const userMsg = (m) => h('div', { class: 'ide-msg user' }, h('div', { class: 'ide-ub' }, m.content), actions(m));
+  const userMsg = (m, ctx) => h('div', { class: 'ide-msg user' }, h('div', { class: 'ide-ub' }, m.content), actions(m, ctx));
   const asstMsg = (m, ctx) => h('div', { class: `ide-msg assistant${m.error ? ' err' : ''}` }, h('span', { class: 'ide-dot', title: who(m) + (m.ms ? ` · ${Math.round(m.ms / 1000)}s` : '') }, '●'), h('div', { class: 'ide-body' }, body(m.content), actions(m, ctx)));
   /** What the answer at index `i` was a reply to: the user message before it, and the message before that. */
   const replyTo = (all, i) => { const u = all.slice(0, i).map((x, k) => [x, k]).reverse().find(([x]) => x.role === 'user'); return u ? { prompt: u[0].content, before: all[u[1] - 1]?.id } : undefined; };
@@ -314,7 +323,7 @@ export function ideView() {
   function errorCard(m, text) {
     const raw = String(m.content || 'The turn failed.');
     const failed = backends.find((b) => b.id === (m.backend || st.chat?.backend));
-    const unavailable = /not ready|paused|limit|no key|not signed in|not installed|quota|rate/i.test(raw);
+    const unavailable = /not ready|paused|limit|no key|not signed in|not installed|quota|rate.?limit|too many requests|\b429\b/i.test(raw);
     const alts = backends.filter((b) => b.ready && b.id !== failed?.id).sort((a, b) => Number(b.kind === 'engine') - Number(a.kind === 'engine')).slice(0, 3);
     const fix = [];
     const isAuto = st.chat?.backend === 'auto';
@@ -330,11 +339,22 @@ export function ideView() {
       unavailable ? h('div', { class: 'muted ide-err-w' }, isAuto ? 'Auto already tried every ready backend. Fix one in Providers (a key, a quota, a paused engine) and retry.' : 'Nothing was sent to a model and no files were changed. Pick another backend below, or let Auto choose one that is ready.') : null,
       h('div', { class: 'ide-err-b' }, fix, copy));
   }
-  const bubble = (m, i, all) => (m.role === 'user' ? userMsg(m) : m.error ? errorCard(m, [...all].slice(0, i).reverse().find((x) => x.role === 'user')?.content) : asstMsg(m, replyTo(all, i)));
+  const bubble = (m, i, all) => (m.role === 'user' ? userMsg(m, { before: all[i - 1]?.id }) : m.error ? errorCard(m, [...all].slice(0, i).reverse().find((x) => x.role === 'user')?.content) : asstMsg(m, replyTo(all, i)));
   // The background wait repaints the same chat every few seconds: keep the reader's place unless something new arrived.
   let painted = '';
+  // A half-typed message stays with its chat: switching chats must not carry it to another one, where Enter would send it.
+  const drafts = new Map();
+  let draftKey = '';
+  function swapDraft() {
+    const k = st.chat ? st.chat.id : `new:${st.repo}`;
+    if (k === draftKey) return;
+    if (draftKey) { if (input.value.trim()) drafts.set(draftKey, input.value); else drafts.delete(draftKey); }
+    if (draftKey || drafts.has(k)) { input.value = drafts.get(k) || ''; drafts.delete(k); fit(); }
+    draftKey = k; hist = -1;
+  }
   function paintChat() {
     toUrl();
+    swapDraft();
     const key = st.chat ? `${st.chat.id}:${st.chat.log?.length ?? 0}` : '';
     const keep = key && key === painted ? log.scrollTop : null;
     painted = key;
@@ -365,7 +385,7 @@ export function ideView() {
   async function newChat() {
     try {
       st.chat = await api('/api/chat/sessions', { repo: st.repo || undefined, backend: sel === 'auto' ? undefined : sel, model: model || undefined, ...(outside ? { importFrom: outside } : {}) });
-      outside = ''; st.busy = false; toUrl(); refreshChats(); refreshChanges();
+      outside = ''; st.busy = false; draftKey = st.chat.id; toUrl(); refreshChats(); refreshChanges(); // what is typed now belongs to this new chat
     } catch (e) { toast(e.message, true); }
   }
   async function send() {
@@ -437,7 +457,8 @@ export function ideView() {
     streaming = false; stopping = false; stopBtn.disabled = false;
     st.busy = false;
     if (st.chat?.id === id) await openChat(id); // reload the stored chat, so the title is current
-    if (st.file) openFile(st.file); // an answer may have changed the open file
+    if (st.file) openFile(st.file, true); // an answer may have changed the open file
+    else if (diffOf) openDiff(diffOf);
     if (st.repo) { refreshChanges(); loadDir('', tree, 0); } // ...and added, changed or removed others
     input.focus();
   }

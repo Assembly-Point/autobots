@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Ask AI keeps a half-typed message with its own chat, "Edit in a new chat" really lets you edit an earlier message, an open diff stays open after an answer, and the Home box queues your edited text when it asked questions first.
+  fr: Demander à l’IA garde un message à moitié tapé avec sa propre discussion, « Modifier dans une nouvelle discussion » permet vraiment de modifier un message précédent, une différence ouverte le reste après une réponse, et la boîte d’accueil met en file votre texte modifié quand elle a d’abord posé des questions.
 - A goal that is still being planned can be stopped: projects not reached yet are skipped, and tasks already made stay.
   fr: Un objectif encore en planification peut être arrêté : les projets pas encore atteints sont sautés, et les tâches déjà créées restent.
 - A provider can be turned off or on again from Providers, right away and with Undo, instead of editing config.json.
