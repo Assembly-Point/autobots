@@ -1,3 +1,7 @@
+---
+status: pending
+---
+
 # Handoff: add claude-context-optimizer plugin marketplace
 
 - **Task**: Run `claude plugin marketplace add egorfedorov/claude-context-optimizer`.
