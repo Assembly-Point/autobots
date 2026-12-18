@@ -2,22 +2,35 @@
 
 Run started 2026-12-18 01:32 Québec time at commit `f38cec0`. This report is rewritten as the run goes; the latest numbers are at the top.
 
-## Where it stands (iteration 67, 08:00)
+## Final state (iteration 123, 13:00)
 
-Merged on main: #87 to #140 (55 pull requests). Open: #141 (iterations 63 and 64, CI almost done), then iterations 65 to 67 on their branches.
+The night window is over, so the loop stops here. Merged on main: #87 to #177 (89 pull requests, 277 commits since `f38cec0`). Last one, #178 (iteration 123, Ask AI), merges once CI is green.
 Nothing was deployed, no folder was renamed or moved, and no test was skipped or disabled.
 
 ## Against the baseline and the previous report (measured)
 
-| | Baseline (`f38cec0`) | Iteration 53 | Now (iteration 67) |
+| | Baseline (`f38cec0`) | Iteration 67 | Final (iteration 123) |
 |---|---|---|---|
-| Tests | 855 (854 pass, 1 todo, 0 fail) | 933 (932 pass) | 1005 (1004 pass, 1 todo, 0 fail; includes another thread's command center tests) |
-| Lint | 461 files, 0 errors | 609 files | 654 files, 0 errors |
+| Tests | 855 (854 pass, 1 todo, 0 fail) | 1005 (1004 pass) | 1035 (1034 pass, 1 todo, 0 fail) |
+| Lint | 461 files, 0 errors | 654 files, 0 errors | 710 files, 0 errors |
 | Typecheck | clean | clean | clean |
-| Pages with stray "null" text (16 pages x 2 widths) | 32 of 32 | 0 | 0 |
-| axe-core wcag2a/aa violations, all pages | not measured | 0 light / 0 dark | not re-run (no contrast or structure change since) |
-| Rebuilds of the open view in 16 s idle (Tasks, Projects) | not measured | not measured | 3 before iteration 66, 0 after (Home, Team, Carte also 0) |
-| `/api/state` time (5 calls, sandbox) | 3.7 ms avg | 7.3 ms (139 KB) | 5.6 ms avg (5.1 to 6.8; 143 KB) |
+| Pages with stray "null" text (16 pages x 2 widths) | 32 of 32 | 0 | 0 (not re-scanned after iteration 94) |
+| `/api/state` time (5 calls, sandbox) | 3.7 ms avg, 92 KB | 5.6 ms avg, 143 KB | 5.3 ms avg (4.8 to 6.0), 172 KB |
+
+The sandbox has more tasks than at baseline (110 cancelled, 6 blocked), so state size is not a like-for-like comparison.
+
+## Since the iteration 67 report (iterations 68 to 123)
+
+- **Usage caps no longer block tasks** (112, 113, 119): a task that hits a model limit waits for the reset and runs again; it is blocked only after 6 real hits in a row or 8 days.
+- **Morning review** (109, 110): task details show where work landed (merged, PR, or branch), files, checks, screenshot, See the changes and Open PR; open a pull request straight from the diff.
+- **Undo a merged change** (111): "Undo this change" asks an agent to revert it.
+- **Honest waiting** (114, 115): the header pill says Waiting and when an engine is back; move a task to another ready engine.
+- **No gh, no silent loss** (116, 120): a branch whose PR could not be opened says so and is flagged after two days.
+- **Approvals and plans** (118): Approve in task details; "When it finishes: …" says what will happen.
+- **Goals** (121, 122): a goal with a blocked task says Needs you; Cancel the rest with Undo; planning progress on the card.
+- **Ask AI** (123): Ask again after a failed question, reasons listed, New task from any answer.
+- **French** (99, 110): every visible string checked in French; Québec typography applied across the catalog.
+- Iterations 68 to 108: see `runs/` (state, phones, keyboard, merges and more).
 
 ## What changed for the user (qualitative)
 

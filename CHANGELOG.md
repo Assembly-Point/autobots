@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Ask AI: when no model could answer, the card now says why for each one and offers Ask again, so the question is not lost. Every answer has a New task button that hands the question and the answer to an agent.
+  fr: Demander à l’IA : quand aucun modèle n’a pu répondre, la carte dit pourquoi pour chacun et propose Redemander, pour ne pas perdre la question. Chaque réponse a un bouton Nouvelle tâche qui confie la question et la réponse à un agent.
 - Goals: while a goal is being planned, its card says how far it got ("1 of 3 projects planned"), and a task's "goal" label names the goal it came from when you point at it.
   fr: Objectifs : pendant la planification d’un objectif, sa carte indique où il en est (« Projets planifiés : 1 sur 3 »), et l’étiquette « goal » d’une tâche nomme l’objectif dont elle vient quand on la survole.
 - Goals: a goal with a blocked task now says Needs you right away, even while its other tasks still run, instead of In progress. A goal card also has Cancel the rest, which cancels its tasks that are waiting or blocked in one click (running ones finish), with Undo.
