@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A task or goal sent twice by accident (double click, two tabs) is created only once.
+  fr: Une tâche ou un objectif envoyé deux fois par accident (double clic, deux onglets) n’est créé qu’une seule fois.
 - A hand-edited keys.json or subscriptions.json with a mistake is no longer wiped by the next save from the dashboard (the save stops and says to fix the file), and files saved by Windows PowerShell are read correctly.
   fr: Un keys.json ou subscriptions.json modifié à la main avec une erreur n’est plus effacé par le prochain enregistrement depuis le tableau de bord (l’enregistrement s’arrête et demande de corriger le fichier), et les fichiers enregistrés par Windows PowerShell sont lus correctement.
 - Ask AI handles two chats answering at once: each keeps its own Stop button and live progress.

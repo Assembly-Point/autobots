@@ -319,4 +319,4 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 
 ## Iteration 62 audit (Haiku: adversarial read of the API routes)
 - [x] Broken keys.json or subscriptions.json overwritten on save; BOM files ignored; duplicate projects in a git job; `/apply` ok for wrong states; `.GIT` guard; async FileError 500; negative budget deleted the cap.
-- [ ] Double-submitted tasks and goals create duplicates (client key), goal text has no length cap (medium).
+- [x] Double-submitted tasks and goals made once (10 s window), goal length cap (iteration 63).
