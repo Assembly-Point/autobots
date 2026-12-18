@@ -3,6 +3,7 @@
 import { toast } from './dialog.js';
 import { $, h } from './dom.js';
 import { noteApiError } from './error-report.js';
+import { readJson } from './json.js';
 
 // ───────── api ─────────
 // Requests in flight drive the thin bar under the header. It appears only if a request takes over 150 ms.
@@ -52,8 +53,8 @@ export async function api(path, body, progress) {
         loaded += value.length;
         progress('bytes', loaded);
       }
-      try { j = JSON.parse(await new Blob(parts).text()); } catch { j = {}; }
-    } else j = await r.json().catch(() => ({}));
+      j = readJson(await new Blob(parts).text(), r);
+    } else j = readJson(await r.text().catch(() => ''), r);
     if (!r.ok) {
       const e = Object.assign(new Error(j.error?.message || `HTTP ${r.status}`), { report: { status: r.status, method: body !== undefined ? 'POST' : 'GET', url: path, body: JSON.stringify(j).slice(0, 2000), code: j.error?.code } });
       noteApiError(e);

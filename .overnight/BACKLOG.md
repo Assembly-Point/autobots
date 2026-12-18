@@ -407,9 +407,9 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 
 ## Iteration 94 (Haiku adversarial QA: offline, failing stream, failing or hanging writes, double clicks; writes faked in the browser)
 - [x] HIGH: double click on a row Cancel cancelled two tasks (row moved, second click hit the neighbour). Fixed; Pause and Approve all deduped too.
-- [ ] MEDIUM-HIGH: /api/events failing while /api/state works flaps between "Lost connection" and "Reconnected" every ~10 s (ui/dialogs/connection.js retryConnection marks live on a state fetch).
-- [ ] MEDIUM: malformed JSON on the first /api/state leaves the loader at 95% forever (api() turns a parse error into {}; listen() only on success).
-- [ ] MEDIUM: Projects status failure leaves "..." in every cell; malformed reply shows no message.
-- [ ] MEDIUM: hanging writes (Pause, row Cancel) show no progress for 10 s.
+- [x] (iter 95) Stream-only failure no longer flaps; the screen says live updates are blocked.
+- [x] (iter 96) Garbled first /api/state no longer hangs the loader; it errors and recovers from the stream.
+- [x] (iter 97) Projects status failure: cells already show "–" with the message; the malformed case now shows its message too (iter 96 readJson). Checked with the QA script.
+- [x] (iter 98) MEDIUM: hanging writes showed no progress: the header busy bar element was missing (restored), and a write unanswered after 3 s now says it is still waiting.
 - [ ] LOW: a 401 swaps the app for the token form with no reason given.
 - Verified OK: 20 s offline on Home and Tasks shows the lost screen in ~3 s and recovers without a reload.

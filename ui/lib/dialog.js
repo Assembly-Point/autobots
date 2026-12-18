@@ -148,6 +148,20 @@ export function toast(msg, err = false, action) {
   t.addEventListener('focusin', arm);
   arm();
 }
+// A click that has not been answered after a few seconds would otherwise look ignored (the busy bar is thin):
+// say once that we are still waiting. One notice at a time, however many requests are slow.
+const SLOW_MS = 3000;
+let slowShown = false;
+/** Start watching a write; call the returned function once it is answered. @returns {() => void} */
+export function slowNotice() {
+  const timer = setTimeout(() => {
+    if (slowShown) return;
+    slowShown = true;
+    toast('Still waiting for Autobots to answer…');
+    setTimeout(() => (slowShown = false), 5000);
+  }, SLOW_MS);
+  return () => clearTimeout(timer);
+}
 // The same request while one is still out (a double click on Pause) joins it instead of sending it twice.
 /** @type {Map<string, Promise<unknown>>} */
 const inFlight = new Map();
@@ -155,7 +169,8 @@ const inFlight = new Map();
 export const act =(p, body, okMsg) => {
   const key = `${p} ${JSON.stringify(body ?? {})}`;
   if (inFlight.has(key)) return inFlight.get(key);
-  const run = api(p, body ?? {}).then(() => okMsg && toast(okMsg)).catch((e) => toast(e.message, true)).finally(() => inFlight.delete(key));
+  const answered = slowNotice();
+  const run = api(p, body ?? {}).then(() => okMsg && toast(okMsg)).catch((e) => toast(e.message, true)).finally(() => (answered(), inFlight.delete(key)));
   inFlight.set(key, run);
   return run;
 };

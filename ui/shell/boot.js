@@ -157,8 +157,9 @@ export function boot() {
       return es;
     };
     let es = open();
-    // The browser stops retrying for good after some failures (a 5xx, a wrong content type): open a fresh stream then.
-    setReopenStream(() => { if (es.readyState === EventSource.CLOSED) es = open(); });
+    // The browser stops retrying for good after some failures (a 5xx, a wrong content type), and can sit in a long
+    // backoff after others: open a fresh stream whenever the current one is not open.
+    setReopenStream(() => { if (es.readyState !== EventSource.OPEN) { es.close(); es = open(); } });
   };
   api('/api/state', undefined, (what, n) => (what === 'headers' ? loader.set(1) : loader.set(1, `${fmtKB(n)} so far.`))).then((s) => {
     loader.set(2);

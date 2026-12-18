@@ -58,9 +58,12 @@ function paintLost() {
   fill(lostEl.status,
     h('div', null, lostBusy ? [spinner(12, 'Trying'), ` Trying to reach ${hst ? 'the hosted copy' : 'the runner'}…`] : ['Retrying automatically in ', h('b', null, `${lostNext}s`), '…']),
     last && !last.ok ? h('div', { class: 'muted sm' }, `Last try ${new Date(last.at).toLocaleTimeString()}: ${last.msg}.`) : null,
+    // It answered, so the runner is up: only the live stream is blocked. Say that, not "Cannot reach".
+    last?.ok ? h('div', { class: 'muted sm' }, 'Autobots answers, but live updates are not getting through. A proxy, antivirus or browser extension can block them. Each try refreshes the page meanwhile.') : null,
     // Retrying cannot fix a sign-in that expired; offer the way that does.
     last?.kind === 'auth' ? h('div', null, h('button', { class: 'btn primary', type: 'button', onclick: () => { lostHidden = lostAt ?? pageStart; closeLost(true); showLogin(); } }, 'Sign in again')) : null);
   lostEl.retry.disabled = lostBusy;
+  if (last?.ok) lostEl.head.textContent = 'Live updates are not getting through';
 }
 function openLost(since) {
   const hst = hosted || !!S?.hosted;
@@ -70,8 +73,9 @@ function openLost(since) {
   const status = h('div', { class: 'lost-status', role: 'status', 'aria-live': 'polite' });
   const retry = h('button', { class: 'btn primary', type: 'button', title: 'Try to reach it right now', onclick: () => { retryLost().then((t) => t && !t.ok && toast(`Still no connection: ${t.msg}`, true)); } }, 'Retry now');
   const drafts = savedDrafts();
+  let head = null;
   d.append(h('div', { class: 'lost-card' },
-    h('div', { class: 'lost-h' }, h('span', { class: 'lost-ico', 'aria-hidden': 'true' }, ico('bolt', '', 20)), h('h2', null, lastOkAt ? `Lost connection to ${target}` : `Cannot reach ${target}`)),
+    h('div', { class: 'lost-h' }, h('span', { class: 'lost-ico', 'aria-hidden': 'true' }, ico('bolt', '', 20)), (head = h('h2', null, lastOkAt ? `Lost connection to ${target}` : `Cannot reach ${target}`))),
     h('p', { class: 'muted' }, lastOkAt ? ['The last update came ', when(lastOkAt), '. '] : ['Nothing has connected since this page opened ', when(since), '. '], hst ? 'This copy updates again once autobots is back on that computer.' : 'The page will catch up by itself when it is back.'),
     status,
     h('div', { class: 'lost-acts' }, retry,
@@ -82,7 +86,7 @@ function openLost(since) {
       drafts.length ? h('div', { class: 'lost-drafts' }, drafts.slice(0, 4).map((x) => h('div', { class: 'lost-draft' }, h('span', { class: 'lost-dl muted sm' }, x.label), h('span', { class: 'lost-dt' }, x.text.length > 120 ? x.text.slice(0, 120) + '…' : x.text), copyBtn(() => x.text)))) : null),
     h('button', { class: 'lost-hide', type: 'button', onclick: () => { lostHidden = since; closeLost(true); } }, 'Hide this and look at the page anyway')));
   document.body.append(d);
-  lostEl = { d, status, retry };
+  lostEl = { d, status, retry, head, target };
   lostNext = RETRY_EVERY;
   d.showModal();
   paintLost();

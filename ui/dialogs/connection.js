@@ -67,10 +67,11 @@ export async function retryConnection() {
   connTries.length = Math.min(connTries.length, 8);
   if (t.ok) {
     setS(t.state);
-    setLive(true);
-    setLostAt(null);
     setLastOkAt(Date.now());
-    reopenStream?.();
+    // The page is live again only once the stream sends a state, not because one fetch worked: with the stream still
+    // failing, that flapped between "Reconnected" and "Lost connection" every few seconds. The hosted copy has no stream.
+    if (reopenStream) reopenStream();
+    else (setLive(true), setLostAt(null));
     render(true);
   }
   return t;
@@ -137,6 +138,7 @@ export function showConnHelp() {
         h('b', null, 'Disconnected for ', fmtDur(Date.now() - since)),
         h('span', { class: 'muted sm' }, lastOkAt ? ` · last update ${new Date(lastOkAt).toLocaleTimeString()}` : ' · not connected since this page opened'),
         last && !last.ok ? h('div', { class: 'muted sm' }, `Try ${last.n} at ${new Date(last.at).toLocaleTimeString()}: ${last.msg}.`) : null,
+        last?.ok ? h('div', { class: 'muted sm' }, 'Autobots answers, but live updates are not getting through. A proxy, antivirus or browser extension can block them. Each try below refreshes the page meanwhile.') : null,
         h('div', { class: 'ch-next' }, probing ? [spinner(12, 'Trying'), ' Trying to reach ', hst ? 'the hosted copy' : 'the runner', '…'] : paused ? 'Automatic tries are paused.' : ['Trying again in ', h('b', null, `${next}s`), '…']));
       bar.hidden = paused;
       barFill.style.width = `${probing ? 100 : ((RETRY_EVERY - next) / RETRY_EVERY) * 100}%`;
