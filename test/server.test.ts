@@ -447,6 +447,14 @@ describe('autobots server', () => {
       assert.equal(h.runner.store.find(t.id)?.status, 'inbox');
     });
 
+    it('apply refuses to approve a task that is not waiting, or to cancel a finished one', async () => {
+      const t = inbox();
+      await post(h.url, `/api/tasks/${t.id}/cancel`);
+      assert.equal((await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'approve' })).status, 409);
+      assert.equal((await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'cancel' })).status, 409);
+      assert.equal(h.runner.store.find(t.id)?.status, 'cancelled');
+    });
+
     it('apply rejects an unknown action and an unknown engine', async () => {
       const t = inbox();
       await post(h.url, `/api/tasks/${t.id}/cancel`);
