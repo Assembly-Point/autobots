@@ -35,6 +35,8 @@ export const task = (id) => S.tasks.find((t) => t.id === id);
 export function taskBadge(t) {
   // t.merged is recorded when a change reaches the default branch (by autobots or by the Merge button).
   if (t.merged) return h('span', { class: 'st s-delivered merged', title: `Merged into ${t.merged.branch || 'main'}${t.merged.commit ? ' as ' + t.merged.commit.slice(0, 7) : ''}${t.merged.by === 'you' ? ' by you' : ''}` }, ico('done', '', 12), 'Merged');
+  // Queued again after its engine kept failing: a green "Queued" read as calm waiting, so it says it is retrying.
+  if (retryingTask(t)) return h('span', { class: 'st s-active', title: 'Its engine keeps failing, so autobots tries again later on its own. Providers shows why the engine fails.' }, ico('queued', '', 12), 'Retrying');
   if (t.status !== 'delivered') return badge(t.status);
   const a = [...t.attempts].reverse().find((x) => x.outcome === 'delivered');
   const base = S?.repos?.find((r) => r.name === t.repo)?.defaultBranch || 'main';
@@ -42,6 +44,8 @@ export function taskBadge(t) {
   if (!how) return badge(t.status);
   return h('span', { class: `st s-delivered${a.delivered === 'merge' ? ' merged' : ''}`, title: how[1] }, ico(a.delivered === 'merge' ? 'done' : 'delivered', '', 12), how[0]);
 }
+/** A queued task whose last finished attempt was an engine error (it waits to try again, not for its first turn). */
+export const retryingTask = (t) => t.status === 'queued' && t.attempts?.at(-1)?.outcome === 'engine-error';
 export const isOpen = (t) => ['inbox', 'queued', 'running'].includes(t.status);
 export const byNew = (a, b) => b.updated - a.updated;
 

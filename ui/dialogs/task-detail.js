@@ -4,7 +4,7 @@ import { copyText } from '../lib/clipboard.js';
 import { skeleton } from '../lib/skeleton.js';
 import { h, relabel } from '../lib/dom.js';
 import { openTask, setDetailUrl } from '../panels/drawer.js';
-import { S, STATUS, askLine, mergeFailed, task as taskOf } from '../state.js';
+import { S, STATUS, askLine, mergeFailed, retryingTask, task as taskOf } from '../state.js';
 
 function timeline(task) {
   const attempt = task.attempts.at(-1);
@@ -94,8 +94,10 @@ export function openTaskDetail(initial, row) {
     prompt.textContent = task.prompt || 'No prompt available.';
     // The status alone ("Blocked") does not say what to do: give the reason here too, as the row and the panel do.
     const now = taskOf(id) || task;
-    const why = now.status === 'blocked' && now.ask ? [h('b', null, askLine(now)), '. ', h('span', null, now.ask.why)] : mergeFailed(now) || (now.status === 'blocked' && now.note) ? h('span', null, now.note) : null;
-    status.replaceChildren(h('span', null, STATUS[now.status] || now.status), why ? h('span', { class: 's-blocked task-detail-why' }, why) : null);
+    const lastWhy = now.note || now.attempts?.at(-1)?.reason;
+    const why = retryingTask(now) && lastWhy ? h('span', null, lastWhy) : now.status === 'blocked' && now.ask ? [h('b', null, askLine(now)), '. ', h('span', null, now.ask.why)] : mergeFailed(now) || (now.status === 'blocked' && now.note) ? h('span', null, now.note) : null;
+    // replaceChildren writes a null child as the text "null", so leave it out.
+    status.replaceChildren(...[h('span', null, STATUS[now.status] || now.status), why ? h('span', { class: 's-blocked task-detail-why' }, why) : null].filter(Boolean));
     steps.replaceChildren(...timeline(task));
   }
   showTask();

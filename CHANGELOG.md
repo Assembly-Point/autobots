@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A queued task whose engine keeps failing now says "Retrying" in amber instead of a calm green "Queued", and its details show why. The details no longer show a stray "null" under the status.
+  fr: Une tâche en file dont le moteur échoue sans cesse affiche maintenant « Nouvel essai » en ambre plutôt qu’un « En file » vert rassurant, et ses détails disent pourquoi. Les détails n’affichent plus de « null » égaré sous le statut.
 - Statistics: tap a day on a chart, or use the arrow keys, to read that day's numbers under it (they were only in a hover tooltip).
   fr: Statistiques : touchez un jour sur un graphique, ou utilisez les flèches, pour lire ses chiffres juste en dessous (ils n’étaient que dans une infobulle au survol).
 - On a phone, a section heading's note sits on its own line, so titles and their buttons no longer squeeze into narrow columns. AI accounts shows Refresh only once there is an account.
