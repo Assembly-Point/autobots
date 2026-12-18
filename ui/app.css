@@ -250,7 +250,7 @@ h2 { font-size: var(--fs-xl); font-weight: var(--fw-semi); line-height: 1.25; ma
 /* KPIs */
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr) 1.6fr; gap: 12px; margin: 16px 0; }
 .kpi { border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 14px; background: var(--subtle); }
-.kpi b { font-size: var(--fs-2xl); display: block; line-height: 1.2; } .kpi span { color: var(--muted); font-size: var(--fs-sm); }
+.kpi b { font-size: var(--fs-2xl); display: block; line-height: 1.2; } .kpi span { color: var(--muted); font-size: var(--fs-sm); } .kpi span.kpi-bad { display: block; color: var(--danger); font-weight: 600; }
 .kpi.click, #live { cursor: pointer; }
 .kpi.click:hover, .kpi.click:focus-visible { border-color: var(--muted); }
 #live:hover { color: var(--text, inherit); border-color: var(--muted); }

@@ -172,6 +172,12 @@ describe('delivery stats', () => {
     assert.equal(s.delivered7d, 2);
     assert.equal(s.attempts24h, 1);
   });
+  it('counts failed attempts in the last day, not ones with no change or cancelled, nor older failures', () => {
+    const tasks = [task({ status: 'queued', attempts: [attempt({ endedAt: T0 - 1000, outcome: 'engine-error' }), attempt({ endedAt: T0 - 900, outcome: 'verify-failed' }), attempt({ endedAt: T0 - 800, outcome: 'no-change' }), attempt({ endedAt: T0 - 700, outcome: 'cancelled' }), attempt({ endedAt: T0 - 2 * DAY, outcome: 'conflict' })] })];
+    const s = deliveryStats(tasks, T0);
+    assert.equal(s.attempts24h, 4);
+    assert.equal(s.failed24h, 2);
+  });
   it('does not count a delivery whose merge failed as delivered in the last 24 hours', () => {
     const tasks = [task({ status: 'delivered', updated: T0 - 1000 }), task({ status: 'delivered', updated: T0 - 1000, note: 'Merge failed: conflict in a.ts' })];
     assert.equal(deliveryStats(tasks, T0).delivered24h, 1);

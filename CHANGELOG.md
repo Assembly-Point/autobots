@@ -4,6 +4,8 @@
   fr: Le tableau des requêtes a maintenant une colonne « Local » : Oui quand la réponse vient d’un modèle sur cet ordinateur.
 
 ## 2026-12-18
+- Activity's "attempts in 24h" tile now says how many of them failed, in red. The "errors" tile is renamed "errors logged": it only counts log entries, so it could read 0 after a night of failed attempts.
+  fr: La tuile « essais en 24 h » de l’activité indique maintenant combien ont échoué, en rouge. La tuile « erreurs » devient « erreurs journalisées » : elle ne compte que les entrées du journal et pouvait afficher 0 après une nuit d’essais échoués.
 - The "Since you last looked" card on Home now also counts tasks whose engine kept failing while you were away, so a night of failures no longer looks like a quiet one.
   fr: La carte « Depuis votre dernière visite » de l’accueil compte aussi les tâches dont le moteur a échoué à répétition pendant votre absence : une nuit d’échecs ne ressemble plus à une nuit calme.
 - While autobots is paused, tasks whose engine kept failing say "Retry on resume" instead of "Retrying", and no longer show a red "Waiting for" alarm. The time of the last try sits with the other details instead of breaking the error text.
