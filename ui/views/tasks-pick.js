@@ -6,7 +6,7 @@ import { api } from '../lib/api.js';
 import { toast } from '../lib/dialog.js';
 import { h, ico } from '../lib/dom.js';
 import { render } from '../shell/render.js';
-import { S } from '../state.js';
+import { S, engineName } from '../state.js';
 
 // Kept at module level so a selection survives the list being rebuilt by runner updates.
 const PICK = { ids: /** @type {Set<string>} */ (new Set()), last: '', busy: false, filter: '' };
@@ -14,12 +14,12 @@ const PICK = { ids: /** @type {Set<string>} */ (new Set()), last: '', busy: fals
 /** Which filters get tick boxes: the ones where acting on many at once is common. */
 export const pickable = (/** @type {string} */ f) => f === 'queued' || f === 'blocked';
 
-/** Run one action on each task in turn; returns the ones that worked. @param {string} op @param {any[]} list */
-async function each(op, list) {
+/** Run one action on each task in turn; returns the ones that worked. @param {string} op @param {any[]} list @param {object} [body] */
+async function each(op, list, body = {}) {
   const done = [];
   const failed = [];
   for (const t of list) {
-    try { await api(`/api/tasks/${t.id}/${op}`, {}); done.push(t); } catch (e) { failed.push(`${t.id}: ${e.message}`); }
+    try { await api(`/api/tasks/${t.id}/${op}`, body); done.push(t); } catch (e) { failed.push(`${t.id}: ${e.message}`); }
   }
   if (failed.length) toast(`Failed for ${failed.length} of ${list.length}: ${failed[0]}`, true);
   return done;
@@ -45,6 +45,22 @@ async function act(op, list) {
   const n = done.length;
   if (op === 'cancel') toast(n === 1 ? 'Cancelled 1 task' : `Cancelled ${n} tasks`, false, { label: 'Undo', icon: 'undo', run: () => void each('retry', done).then((back) => back.length && toast(back.length === 1 ? 'Back in the queue' : `${back.length} tasks back in the queue`)) });
   else toast(n === 1 ? 'Queued again' : `Queued ${n} tasks again`);
+}
+
+/**
+ * Hand the ticked tasks to another engine: a queued one takes it on its next turn, a blocked one is retried on it.
+ * When every engine is out (a usage cap), this is how waiting work moves to one that still runs, such as a local model.
+ * @param {string} engine @param {any[]} list
+ */
+async function moveTo(engine, list) {
+  if (!list.length || PICK.busy) return;
+  PICK.busy = true;
+  render(true);
+  const done = await each('apply', list, { type: 'retry_with_engine', value: engine });
+  done.forEach((t) => PICK.ids.delete(t.id));
+  PICK.busy = false;
+  render(true);
+  if (done.length) toast(done.length === 1 ? `Moved 1 task to ${engineName(engine)}` : `Moved ${done.length} tasks to ${engineName(engine)}`);
 }
 
 /**
@@ -86,6 +102,7 @@ export function pickRows(shown, f, every = shown) {
     acts.replaceChildren(...(n
       ? [
         f === 'blocked' ? h('button', { type: 'button', class: 'btn sm primary', disabled: dis, title: 'Queue the selected tasks again, unchanged', onclick: () => act('retry', picked()) }, ico('undo', '', 14), `Retry ${n}`) : null,
+        engineMenu(dis, picked),
         h('button', { type: 'button', class: 'btn sm danger', disabled: dis, title: 'Cancel the selected tasks. Undo puts them back in the queue.', onclick: () => act('cancel', picked()) }, ico('cancelled', '', 14), PICK.busy ? 'Working…' : `Cancel ${n}`),
         h('button', { type: 'button', class: 'btn sm', disabled: dis, title: 'Untick every task (Esc)', onclick: () => setAll(false) }, ico('close', '', 14), 'Deselect'),
       ].filter(Boolean)
@@ -93,4 +110,13 @@ export function pickRows(shown, f, every = shown) {
   }
   paint();
   return h('div', { class: 'box pick-list', onkeydown: (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Escape' && PICK.ids.size) { e.stopPropagation(); setAll(false); } } }, bar, rows);
+}
+
+/** A select of the engines that can take work now; picking one moves the ticked tasks there. Nothing when none is ready. */
+function engineMenu(/** @type {true | null} */ dis, /** @type {() => any[]} */ picked) {
+  const ready = (S.engines || []).filter((e) => e.ready);
+  if (S.hosted || !ready.length) return null;
+  return h('select', { class: 'sm', disabled: dis, 'aria-label': 'Move the selected tasks to another engine', title: 'Move the selected tasks to another engine',
+    onchange: (/** @type {any} */ e) => { const v = e.target.value; e.target.value = ''; if (v) void moveTo(v, picked()); } },
+  h('option', { value: '' }, 'Move to…'), ready.map((e) => h('option', { value: e.name }, engineName(e.name))));
 }

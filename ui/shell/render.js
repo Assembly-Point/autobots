@@ -111,7 +111,7 @@ export function render(force) {
   $('#askbtn').hidden = !!S.hosted; // Ask AI runs on your computer, not on the hosted copy
   const pill = $('#live');
   // Queued work held because every engine is out (a usage cap overnight, a sign-in): "Idle" would read as nothing to do.
-  const waiting = live && !stalled && !S.hosted && !S.computer.paused && !S.computer.running.length ? S.computer.waiting : null;
+  const waiting = live && !stalled && !S.hosted && !S.computer.paused && !S.computer.running.length && S.computer.waiting?.kind === 'engines' ? S.computer.waiting : null;
   pill.className = `pill ${!live ? 'bad' : stalled || waiting ? 'warn' : 'ok'}${live && !stalled && S.computer.paused && !S.hosted ? ' is-paused' : ''}`;
   pill.textContent = !live ? 'Reconnecting…' : S.hosted ? (stalled ? 'Copy is out of date' : 'Read-only copy') : stalled ? 'Runner stalled' : S.computer.paused ? (S.computer.running.length ? `Paused · ${S.computer.running.length} still running` : 'Paused') : S.computer.running.length ? `${S.computer.running.length} running` : waiting ? 'Waiting' : 'Idle';
   const running = live && !stalled && S.computer.running.length > 0;
