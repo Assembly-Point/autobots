@@ -133,6 +133,8 @@ body.side-off .side { display: none; }
 .nav-sep { height: 1px; background: var(--border-m); margin: 8px 4px; }
 .cnt { background: color-mix(in srgb, var(--muted) 20%, transparent); border-radius: var(--r-xl); padding: 0 7px; font-size: var(--fs-sm); font-weight: var(--fw-med); line-height: 18px; min-width: 20px; text-align: center; color: var(--fg); }
 .cnt.attn { background: var(--danger-bg); color: var(--danger); }
+/* On a filled button the muted pill and dark digits vanish into the green. */
+.btn.primary .cnt { background: color-mix(in srgb, #fff 25%, transparent); color: inherit; }
 .hdr-r { display: flex; gap: 8px; align-items: center; margin-left: auto; }
 .pill { border: 1px solid var(--border); border-radius: var(--r-pill); padding: 2px 10px; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
 .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }

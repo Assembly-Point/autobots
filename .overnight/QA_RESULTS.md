@@ -80,3 +80,9 @@
 ## Iteration 16
 - Playwright `qa27.mjs`: Retry in the task panel with the request held 17 s: disabled with a spinner, "Still working…" at 16 s (looked at), back to "Retry" when done; `qa23.mjs` again: 1 request for two Retry clicks, 1 intake for three Enters. Ideas card at 390 px shows the score rule (looked at). Project tags read "keeps a local branch (no remote)", "deploys after each merge". 0 page errors.
 - lint, typecheck, i18n.
+
+## Iteration 17
+- Computers "blocked" link: URL `#tasks?f=blocked`, Blocked filter selected (Playwright, 1400 px).
+- Request log KPIs: "est. cost today", "est. cost this month" (Playwright text).
+- Selected filter count pill: white digits on green, light and dark screenshots.
+- lint 0 errors, typecheck clean, 909 tests: 908 pass, 1 todo, 0 fail.
