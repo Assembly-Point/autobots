@@ -70,6 +70,11 @@ export function ideView() {
   // ───────── left: project, chats, files ─────────
   const tree = h('div', { class: 'ide-tree' });
   const chatList = h('div', { class: 'ide-chats' });
+  // Find an older chat by its title or anything said in it (the server searches both); shown once the list is long.
+  let chatQ = '', findT = 0;
+  const chatFind = h('input', { type: 'search', class: 'ide-find', placeholder: 'Search chats', 'aria-label': 'Search chats', 'data-nodraft': '', hidden: true });
+  chatFind.addEventListener('input', () => { clearTimeout(findT); findT = setTimeout(() => { chatQ = chatFind.value.trim(); refreshChats(); }, 200); });
+  chatFind.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chatFind.value) { e.preventDefault(); e.stopPropagation(); chatFind.value = ''; chatQ = ''; refreshChats(); } });
   const filesBox = h('details', { class: 'ide-files' }, h('summary', null, 'Files'), tree);
   const changeList = h('div', { class: 'ide-tree' });
   const changesBox = h('details', { class: 'ide-files', open: true }, h('summary', null, 'Changes'), changeList);
@@ -105,20 +110,21 @@ export function ideView() {
   async function refreshChats() {
     const repo = st.repo, mine = ++chatsAsk; // a slower answer for a project we already left must not overwrite this one
     try {
-      const { sessions } = await api(`/api/chat/sessions?${repo ? `repo=${q(repo)}` : 'none=1'}`);
+      const { sessions } = await api(`/api/chat/sessions?${repo ? `repo=${q(repo)}` : 'none=1'}${chatQ ? `&q=${q(chatQ)}` : ''}`);
       if (mine !== chatsAsk) return;
       paintChatList(sessions, []);
-      if (!repo) return;
+      if (!repo || chatQ) return; // chats from other tools are not searched: listing them under a search would read as matches
       const other = await api(`/api/chat/external?repo=${q(repo)}`).then((r) => r.chats, () => []);
       if (mine === chatsAsk) paintChatList(sessions, other);
     } catch (e) { if (mine === chatsAsk) chatList.replaceChildren(h('div', { class: 'muted', style: 'padding:6px 8px' }, e.message)); }
   }
   let chatsAsk = 0;
   function paintChatList(sessions, other) {
+    chatFind.hidden = !chatQ && sessions.length < 6;
     {
       chatList.replaceChildren(...(sessions.length
         ? sessions.map((c) => h('button', { type: 'button', class: `ide-row${st.chat?.id === c.id ? ' on' : ''}`, title: c.preview, onclick: () => openChat(c.id) }, c.busy ? h('span', { class: 'spinner', style: 'width:10px;height:10px' }) : null, h('span', { class: 'ide-t' }, c.title || 'New chat')))
-        : [h('div', { class: 'muted', style: 'padding:6px 8px' }, 'No chats yet.')]), ...(other.length ? [h('div', { class: 'ide-mh ide-oh' }, 'From other tools'), ...other.map((c) => h('button', { type: 'button', class: `ide-row${outside === c.id ? ' on' : ''}`, title: `${SRC[c.source] || c.source} · ${plural(c.messages, 'message')}`, onclick: () => viewOutside(c.id) }, h('span', { class: 'ide-t' }, c.title), h('span', { class: 'ide-src' }, SRC[c.source] || c.source)))] : []));
+        : [h('div', { class: 'muted', style: 'padding:6px 8px' }, chatQ ? `No chat mentions "${chatQ}".` : 'No chats yet.')]), ...(other.length ? [h('div', { class: 'ide-mh ide-oh' }, 'From other tools'), ...other.map((c) => h('button', { type: 'button', class: `ide-row${outside === c.id ? ' on' : ''}`, title: `${SRC[c.source] || c.source} · ${plural(c.messages, 'message')}`, onclick: () => viewOutside(c.id) }, h('span', { class: 'ide-t' }, c.title), h('span', { class: 'ide-src' }, SRC[c.source] || c.source)))] : []));
     }
   }
   /** Show a chat another tool kept, read-only; sending a message continues it as a chat here. */
@@ -133,7 +139,7 @@ export function ideView() {
   // Projects are collapsible groups like Claude's sidebar: the open one shows its chats, a + starts a new chat in it.
   let folded = false;
   let outside = ''; // a chat from another tool being shown: the next message continues it here
-  function selectRepo(n) { outside = ''; chatList.replaceChildren(); st.none = false; st.repo = n; st.chat = null; st.busy = false; folded = false; sel = 'auto'; model = ''; st.file = ''; st.open.clear(); paintSide(); refreshChanges(); loadDir('', tree, 0); refreshChats(); paintChat(); paintCode(null); }
+  function selectRepo(n) { chatFind.value = ''; chatQ = ''; outside = ''; chatList.replaceChildren(); st.none = false; st.repo = n; st.chat = null; st.busy = false; folded = false; sel = 'auto'; model = ''; st.file = ''; st.open.clear(); paintSide(); refreshChanges(); loadDir('', tree, 0); refreshChats(); paintChat(); paintCode(null); }
   function blankChat() { outside = ''; root.classList.remove('show-side'); if (st.chat || st.busy) { st.chat = null; st.busy = false; sel = 'auto'; model = ''; paintChat(); refreshChats(); } input.focus(); }
   function selectNone() { ideStartBlank(); outside = ''; chatList.replaceChildren(); folded = false; sel = 'auto'; model = ''; st.open.clear(); paintSide(); refreshChats(); paintChat(); paintCode(null); input.focus(); }
   function paintSide() {
@@ -144,7 +150,7 @@ export function ideView() {
       const head = h('div', { class: `ide-proj${on ? ' on' : ''}` },
         h('button', { class: 'ide-pn', type: 'button', 'aria-expanded': String(open), title: label, onclick: () => { if (on) { folded = !folded; paintSide(); } else if (n) selectRepo(n); else selectNone(); } }, h('span', { class: 'ide-t' }, label), ico('chevron', `ide-cv${open ? ' open' : ''}`)),
         h('button', { class: 'ide-new', type: 'button', title: `New chat in ${label}`, 'aria-label': `New chat in ${label}`, onclick: () => { if (on) { folded = false; paintSide(); blankChat(); } else if (n) { selectRepo(n); input.focus(); } else selectNone(); } }, ico('plus')));
-      return open ? h('div', { class: 'ide-group' }, head, chatList) : head;
+      return open ? h('div', { class: 'ide-group' }, head, chatFind, chatList) : head;
     }), ...(st.repo ? [changesBox, filesBox] : []));
   }
   paintSide();
@@ -188,8 +194,8 @@ export function ideView() {
   const input = h('textarea', { rows: 1, placeholder: 'Message…', 'aria-label': 'Message' });
   const sendBtn = h('button', { class: 'ide-go', type: 'button', title: 'Send (Enter)', 'aria-label': 'Send', onclick: send }, ico('arrowUp'));
   const stopBtn = h('button', { class: 'ide-go stop', type: 'button', hidden: true, title: 'Stop (Esc)', 'aria-label': 'Stop', onclick: stop }, ico('stop'));
-  let stopping = false;
-  function stop() { if (st.chat && st.busy && !stopping) { stopping = true; const s = log.querySelector('.ide-status span'); if (s) s.textContent = 'Stopping…'; stopBtn.disabled = true; } if (st.chat && st.busy) api(`/api/chat/sessions/${st.chat.id}/stop`, {}).catch((e) => toast(e.message, true)); }
+  const stoppingIds = new Set(); // chats whose Stop was pressed, until their answer ends
+  function stop() { if (st.chat && st.busy && !stoppingIds.has(st.chat.id)) { stoppingIds.add(st.chat.id); const s = log.querySelector('.ide-status span'); if (s) s.textContent = 'Stopping…'; stopBtn.disabled = true; } if (st.chat && st.busy) api(`/api/chat/sessions/${st.chat.id}/stop`, {}).catch((e) => toast(e.message, true)); }
   // Backend and model pickers: custom menus with the details a native <select> cannot show.
   /** @type {any[]} */ let backends = [];
   let sel = 'auto'; // 'auto' or a backend id
@@ -366,8 +372,10 @@ export function ideView() {
     log.scrollTop = keep ?? log.scrollHeight;
     sendBtn.hidden = st.busy;
     stopBtn.hidden = !st.busy;
+    stopBtn.disabled = !!st.chat && stoppingIds.has(st.chat.id);
   }
-  let streaming = false; // this tab is reading the answer's stream itself
+  /** Chats whose answer this tab is reading itself, with the live answer and status line, so coming back to one shows its progress. */
+  const streaming = new Map();
   let poll = 0;
   async function openChat(id) {
     clearTimeout(poll); outside = ''; root.classList.remove('show-side');
@@ -376,9 +384,10 @@ export function ideView() {
       st.busy = !!st.chat.busy;
       try { sessionStorage.setItem('ide.chat', id); } catch { /* private mode: the chat just is not restored */ }
       paintChat(); refreshChats();
-      if (st.busy && !streaming) { // answering in the background (after a reload, or from another tab): wait for it
+      if (st.busy && streaming.has(id)) { log.append(...streaming.get(id)); log.scrollTop = log.scrollHeight; } // its answer is streaming here: put it back
+      else if (st.busy) { // answering in the background (after a reload, or from another tab): wait for it
         log.append(h('div', { class: 'ide-status muted' }, 'Still working in the background… the answer appears here when it is done.'));
-        poll = setTimeout(() => { if (st.chat?.id === id && !streaming) openChat(id); }, 2500);
+        poll = setTimeout(() => { if (st.chat?.id === id && !streaming.has(id)) openChat(id); }, 2500);
       }
     } catch (e) { toast(e.message, true); }
   }
@@ -413,7 +422,7 @@ export function ideView() {
     const secs = (ms) => (ms / 1000).toFixed(1);
     const step = (msg, cls = '') => { if (cls === 'warn' || cls === 'err') trouble++; feed.append(h('div', { class: cls }, h('span', { class: 'ide-ts' }, `+${secs(Date.now() - t0)}s`), ' ', msg)); log.scrollTop = log.scrollHeight; };
     const paintPhase = () => {
-      if (stopping) return;
+      if (stoppingIds.has(id)) return;
       const s = Math.round((Date.now() - t0) / 1000);
       const wait = firstAt ? 0 : Date.now() - t0;
       const rate = firstAt && Date.now() - firstAt > 1500 ? ` · ${Math.round(chars / ((Date.now() - firstAt) / 1000))} chars/s` : '';
@@ -425,7 +434,7 @@ export function ideView() {
     log.scrollTop = log.scrollHeight;
     let acc = '', pending = false;
     const paintLive = () => { pending = false; out.replaceChildren(...body(acc)); log.scrollTop = log.scrollHeight; paintPhase(); };
-    streaming = true;
+    streaming.set(id, [live, status]);
     try {
       await stream(id, text, (e) => {
         if (e.type === 'start') step(`Sent to ${e.backend === 'auto' ? 'Auto (first ready backend, falls back on failure)' : e.backend}${e.model ? ` · ${e.model}` : ''}`);
@@ -451,12 +460,12 @@ export function ideView() {
     } catch (e) {
       toast(e.message, true); step(e.message, 'err'); live.remove();
       // Refused before anything started (busy, offline): the message was never stored, so give it back instead of losing it.
-      if (!who && !input.value) { input.value = text; fit(); }
+      if (!who && !input.value && st.chat?.id === id) { input.value = text; fit(); }
     }
     clearInterval(tick); status.remove();
-    streaming = false; stopping = false; stopBtn.disabled = false;
-    st.busy = false;
-    if (st.chat?.id === id) await openChat(id); // reload the stored chat, so the title is current
+    streaming.delete(id); stoppingIds.delete(id);
+    if (st.chat?.id === id) { stopBtn.disabled = false; st.busy = false; await openChat(id); } // reload the stored chat, so the title is current
+    else refreshChats(); // another chat is shown: its own busy state and box stay as they are
     if (st.file) openFile(st.file, true); // an answer may have changed the open file
     else if (diffOf) openDiff(diffOf);
     if (st.repo) { refreshChanges(); loadDir('', tree, 0); } // ...and added, changed or removed others

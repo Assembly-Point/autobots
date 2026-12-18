@@ -1,5 +1,11 @@
 # Changelog
 ## 2026-12-18
+- A hand-edited keys.json or subscriptions.json with a mistake is no longer wiped by the next save from the dashboard (the save stops and says to fix the file), and files saved by Windows PowerShell are read correctly.
+  fr: Un keys.json ou subscriptions.json modifié à la main avec une erreur n’est plus effacé par le prochain enregistrement depuis le tableau de bord (l’enregistrement s’arrête et demande de corriger le fichier), et les fichiers enregistrés par Windows PowerShell sont lus correctement.
+- Ask AI handles two chats answering at once: each keeps its own Stop button and live progress.
+  fr: Demander à l’IA gère deux discussions qui répondent en même temps : chacune garde son bouton Arrêter et sa progression en direct.
+- Ask AI can search a project's chats by title or by anything said in them, and Ctrl K now jumps to a chat too.
+  fr: Demander à l’IA peut chercher dans les discussions d’un projet par titre ou par leur contenu, et Ctrl K permet maintenant d’aller directement à une discussion.
 - Ask AI keeps a half-typed message with its own chat, "Edit in a new chat" really lets you edit an earlier message, an open diff stays open after an answer, and the Home box queues your edited text when it asked questions first.
   fr: Demander à l’IA garde un message à moitié tapé avec sa propre discussion, « Modifier dans une nouvelle discussion » permet vraiment de modifier un message précédent, une différence ouverte le reste après une réponse, et la boîte d’accueil met en file votre texte modifié quand elle a d’abord posé des questions.
 - A goal that is still being planned can be stopped: projects not reached yet are skipped, and tasks already made stay.

@@ -1,5 +1,6 @@
 // @ts-check
-// Ctrl+K (Cmd+K): type to jump to a view, a project or a task. Enter opens the highlighted one, arrows move.
+// Ctrl+K (Cmd+K): type to jump to a view, a project, a task or an Ask AI chat. Enter opens the highlighted one, arrows move.
+import { api } from '../lib/api.js';
 import { h } from '../lib/dom.js';
 import { openTask } from '../panels/drawer.js';
 import { S } from '../state.js';
@@ -23,10 +24,16 @@ export const matches = (text, query) => query.toLowerCase().split(/\s+/).filter(
 export function openPalette() {
   if (dlg?.open) return dlg.close();
   dlg?.remove();
-  const all = entries();
+  let all = entries();
+  // Ask AI chats are not in the state: fetch them, and show them once they arrive (the list is usable at once).
+  api('/api/chat/sessions?limit=200').then(({ sessions }) => {
+    if (!dlg?.open) return;
+    all = [...all, ...sessions.map((c) => ({ kind: 'Chat', label: c.title || 'New chat', text: `${c.title} ${c.repo} ${c.preview}`, run: () => (location.hash = `#ide?chat=${encodeURIComponent(c.id)}`) }))];
+    paint();
+  }, () => { /* offline: views, projects and tasks still work */ });
   let shown = all;
   let at = 0;
-  const input = h('input', { type: 'text', placeholder: 'Go to a view, project or task…', 'aria-label': 'Go to', autocomplete: 'off' });
+  const input = h('input', { type: 'text', placeholder: 'Go to a view, project, task or chat…', 'aria-label': 'Go to', autocomplete: 'off' });
   const list = h('div', { class: 'pal-list', role: 'listbox' });
   const pick = (e) => { if (!e) return; dlg?.close(); e.run(); };
   const paint = () => {

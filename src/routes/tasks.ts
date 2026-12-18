@@ -275,8 +275,14 @@ export function taskRoutes(s: ServerCtx): Route[] {
           if (type === 'retry_with_prompt' && String(b.prompt).length > MAX_PROMPT) throw new HttpError(400, 'too_long', `the new request is longer than ${MAX_PROMPT} characters`);
           if (type === 'retry_with_engine' && !r.engines.has(value)) throw new HttpError(400, 'bad_action', `unknown engine "${value}"`);
           r.retryWith(t, { ...(type === 'retry_with_prompt' ? { prompt: String(b.prompt) } : {}), ...(type === 'retry_with_engine' ? { engine: value } : {}) });
-        } else if (type === 'approve') r.approve(t);
-        else if (type === 'cancel') r.cancel(t);
+        } else if (type === 'approve') {
+          // Same checks as the approve and cancel routes: a stale page must not get "ok" for nothing.
+          if (t.status !== 'inbox') throw new HttpError(409, 'not_approvable', `this task is ${t.status}; only tasks waiting for approval can be approved`);
+          r.approve(t);
+        } else if (type === 'cancel') {
+          if (!['inbox', 'queued', 'running', 'blocked'].includes(t.status)) throw new HttpError(409, 'not_cancellable', `this task is already ${t.status}`);
+          r.cancel(t);
+        }
         else if (type === 'probe_provider') {
           if (!r.registry.list().some((x) => x.id === value)) throw new HttpError(404, 'no_such_provider', `no provider "${value}"`);
           await r.registry.probe(value);

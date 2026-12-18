@@ -10,6 +10,13 @@ import type { ServerCtx } from './context.ts';
 // The Providers tab: subscription accounts, spend caps, model providers (keys, models, probes) and installing engines.
 export function accountRoutes(s: ServerCtx): Route[] {
   const { r, cfg, store, push } = s;
+  const subsForUpdate = () => {
+    try {
+      return readSubscriptions(cfg.home, true);
+    } catch (e) {
+      throw new HttpError(409, 'bad_file', (e as Error).message);
+    }
+  };
   const accounts = () => {
     if (!r.accounts) throw new HttpError(409, 'no_accounts', 'account tracking is not running');
     return r.accounts;
@@ -111,7 +118,7 @@ export function accountRoutes(s: ServerCtx): Route[] {
         if (badProvider.length) throw new HttpError(400, 'bad_provider', `not a subscription provider: ${[...new Set(badProvider)].join(', ')} (use ${SUB_PROVIDERS.join(', ')})`);
         const bad = items.map((e) => e.email.trim()).filter((e) => e && !isEmail(e));
         if (bad.length) throw new HttpError(400, 'bad_emails', `not an email address: ${bad.join(', ')}`);
-        const f = readSubscriptions(cfg.home);
+        const f = subsForUpdate();
         f.expected = parseSubscriptions({ expected: items.filter((e) => e.email.trim()) }).expected;
         writeSubscriptions(cfg.home, f);
         r.log.add('info', `subscriptions: watching ${f.expected.length} account${f.expected.length === 1 ? '' : 's'}`);
@@ -125,7 +132,7 @@ export function accountRoutes(s: ServerCtx): Route[] {
       handle: ({ res, body: b }) => {
         const to = typeof b.to === 'string' ? b.to.trim() : '';
         if (to && !isEmail(to)) throw new HttpError(400, 'bad_email', 'send to one address, like you@example.com');
-        const f = readSubscriptions(cfg.home);
+        const f = subsForUpdate();
         const next = parseSubscriptions({ ...f, email: { ...f.email, ...b, to } });
         f.email = next.email;
         writeSubscriptions(cfg.home, f);
@@ -139,7 +146,7 @@ export function accountRoutes(s: ServerCtx): Route[] {
       method: 'POST',
       path: '/api/subscriptions/smtp',
       handle: ({ res, body: b }) => {
-        const f = readSubscriptions(cfg.home);
+        const f = subsForUpdate();
         if (b.clear === true) f.smtp = null;
         else {
           // An empty password keeps the saved one, so the form never has to show it.

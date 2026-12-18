@@ -316,7 +316,11 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
       handle: ({ res, params, body }) => {
         const monthly = numOrNull(body.monthly_usd), daily = numOrNull(body.daily_usd);
         if (Number.isNaN(monthly) || Number.isNaN(daily)) return json(res, 400, { error: { message: 'Corps JSON attendu : {monthly_usd, daily_usd}' } });
-        s.budgets.set(decodeURIComponent(params[0]!), monthly, daily);
+        // A negative amount used to delete the budget without a word; 0 or null still means "no budget".
+        if ((monthly ?? 0) < 0 || (daily ?? 0) < 0) return json(res, 400, { error: { message: 'Un budget ne peut pas être négatif (0 ou null retire le budget).' } });
+        let app: string;
+        try { app = decodeURIComponent(params[0]!); } catch { return json(res, 400, { error: { message: 'Nom d’application invalide.' } }); }
+        s.budgets.set(app, monthly, daily);
         json(res, 200, { budgets: s.budgets.all(), status: budgetStates() });
       },
     },
