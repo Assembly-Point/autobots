@@ -493,6 +493,6 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] MEDIUM: the 24 h ceiling blocked tasks waiting out a weekly cap. Hits now also count when the attempt ran 2+ minutes (a capped CLI refuses at once); the last-resort ceiling is 8 days.
 - [x] LOW: engine errors (failed starts) no longer prove an engine works.
 - [x] LOW: See the changes left focus on a row behind the panel.
-- [ ] LOW: watchdog nudges only delivered "pr"; a branch left after gh failed is not nudged (src/watchdog.ts:182).
-- [ ] LOW: "a pull request is opened" (task details plan, Merge tip) even when gh is missing.
+- [x] (iter 120) Watchdog also flags a branch whose pull request was never opened (reason says install gh or gh pr create failed).
+- [ ] Rejected (iter 120): the page cannot tell reliably whether gh is installed (ciGh is "unknown" with CI off); the attempt reason already says "install gh".
 - [ ] Deferred (iter 119): away card line for engines that were out; needs a server event, moderate gain.

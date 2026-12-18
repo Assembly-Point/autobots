@@ -179,8 +179,11 @@ export function diagnose(w: WatchInput, o: WatchOptions = {}): Finding[] {
   for (const t of tasks) {
     if (t.deploy?.state === 'failed' && !t.deploy.fixTask) out.push({ level: 'crit', kind: 'deploy-failed', task: t.id, repo: t.repo, text: `The deploy of "${short(t.title)}" failed${t.deploy.reason ? `: ${short(t.deploy.reason, 90)}` : ''}.`, fix: `autobots why ${t.id}` });
     const a = t.attempts.at(-1);
-    if (t.status === 'delivered' && !t.merged && !t.deploy && a?.delivered === 'pr' && now - (a.endedAt ?? t.updated) > unmergedMs) {
-      out.push({ level: 'info', kind: 'unmerged', task: t.id, repo: t.repo, text: `"${short(t.title)}" was delivered ${ago(now - (a.endedAt ?? t.updated))} ago and its pull request is not merged${a.prUrl ? `: ${a.prUrl}` : ''}.` });
+    // A pull request was meant to be opened but was not (no gh, or gh failed): the branch waits with nobody told about it.
+    const noPr = a?.delivered === 'branch' && /install gh to open PRs|gh pr create failed/.test(a.reason ?? t.note ?? '');
+    if (t.status === 'delivered' && !t.merged && !t.deploy && (a?.delivered === 'pr' || noPr) && now - (a!.endedAt ?? t.updated) > unmergedMs) {
+      const age = ago(now - (a!.endedAt ?? t.updated));
+      out.push({ level: 'info', kind: 'unmerged', task: t.id, repo: t.repo, text: noPr ? `"${short(t.title)}" was pushed to ${a!.branch ?? 'its branch'} ${age} ago, but no pull request was opened. Open one from the task.` : `"${short(t.title)}" was delivered ${age} ago and its pull request is not merged${a!.prUrl ? `: ${a!.prUrl}` : ''}.` });
     }
   }
 

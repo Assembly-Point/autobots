@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Reminders: a branch that was pushed but whose pull request could not be opened (GitHub CLI missing or failing) is now flagged after two days, like an unmerged pull request, instead of being forgotten.
+  fr: Rappels : une branche poussée dont la pull request n’a pas pu être ouverte (CLI GitHub absente ou en échec) est maintenant signalée après deux jours, comme une pull request non fusionnée, au lieu d’être oubliée.
 - Usage limits: a weekly cap is now waited out too. A task is only blocked for limits when it keeps running for minutes before each limit (its own output looks like one), when the engine keeps working for other tasks, or after more than a week; an engine that needs signing in no longer counts as working.
   fr: Limites d’utilisation : un plafond hebdomadaire est maintenant attendu lui aussi. Une tâche n’est bloquée pour des limites que si elle tourne plusieurs minutes avant chaque limite (sa propre sortie y ressemble), si le moteur continue de fonctionner pour d’autres tâches, ou après plus d’une semaine; un moteur qui demande une connexion ne compte plus comme fonctionnel.
 - Tasks: Approve all shows how many tasks it will queue, and on an unfiltered list its tooltip names each project and its count. Task details of a task waiting for approval have an Approve button, and every open task says where its change will go when it finishes (merged, a pull request, or a branch).
