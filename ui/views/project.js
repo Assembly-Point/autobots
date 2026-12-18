@@ -11,9 +11,9 @@ import { setSwitch } from './projects/switches.js';
 import { allAgents, branchChip } from './team.js';
 
 /** What autobots may do on its own here: one toggle each, folded away until you want it. */
-function automation(r) {
+function automation(r, open = false) {
   const on = SWITCHES.filter(([k]) => switchOn(r, k)).length;
-  return h('details', { class: 'auto box' },
+  return h('details', { class: 'auto box', open: open || null },
     h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('b', null, 'Automation'), h('span', { class: 'muted sm' }, `${on} of ${SWITCHES.length} on`)),
     SWITCHES.map(([k, label, tip]) => {
       const lock = r.locked?.[k];
@@ -29,6 +29,8 @@ export function projectView() {
   const name = view.project;
   const r = S.repos?.find((x) => x.name === name);
   const tasks = S.tasks.filter((t) => t.repo === name);
+  // The switches that find work on their own: when they are off and nothing is queued, that is the reason.
+  const idle = r ? SWITCHES.filter(([k]) => ['ideas', 'files', 'ci'].includes(k) && !r.locked?.[k] && !switchOn(r, k)).map(([, label]) => label) : [];
   const run = tasks.filter((t) => t.status === 'running');
   const blocked = tasks.filter((t) => t.status === 'blocked').sort(byNew);
   const queued = tasks.filter((t) => ['inbox', 'queued'].includes(t.status)).sort(byNew);
@@ -41,7 +43,8 @@ export function projectView() {
     h('div', { class: 'pp-h' },
       h('span', { class: 'av pc', 'aria-hidden': 'true' }, ico('repo', '', 20)),
       h('div', { class: 'grow' }, h('h1', null, name), h('div', { class: 'meta' }, r ? (r.remote || (r.hasOrigin ? 'origin' : 'local only')) : 'not found on disk')),
-      S.hosted ? null : h('button', { class: 'btn', type: 'button', onclick: () => newTask(name) }, ico('plus', '', 14), 'New task')),
+      S.hosted || !r ? null : h('button', { class: 'btn', type: 'button', onclick: () => newTask(name) }, ico('plus', '', 14), 'New task')),
+    r ? null : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'This project is not on this computer any more, so nothing new can start here. Its past tasks stay listed below.')),
     r ? h('div', { class: 'pp-tags' },
       branchChip(r.defaultBranch || 'main', 'Default branch'),
       h('span', { class: 'label' }, how),
@@ -54,9 +57,10 @@ export function projectView() {
     feedSection('Working now', 'running', 's-running', run),
     feedSection('Up next', 'queued', '', queued, { max: 6 }),
     done.length ? [h('h2', { class: 's-delivered' }, ico('delivered', 's-delivered'), 'Delivered', h('span', { class: 'cnt' }, done.length), done.length > 6 ? h('a', { class: 'sm feed-all', href: '#tasks', onclick: go('#tasks', 'done') }, 'See all') : null), h('div', { class: 'box' }, done.slice(0, 6).map((t) => taskRow(t)))] : null,
-    !tasks.length ? h('div', { class: 'box' }, h('div', { class: 'empty' }, 'No tasks for this project yet. Describe a change above.')) : null,
+    // With no tasks, say which switch explains it: ideas off means the scouts propose nothing here.
+    !tasks.length && r ? h('div', { class: 'box' }, h('div', { class: 'empty' }, idle.length ? [h('span', null, 'No tasks for this project yet. Off under Automation below:'), ' ', idle.flatMap((l, i) => [i ? ', ' : '', h('span', null, l)])] : 'No tasks for this project yet. Describe a change above.')) : null,
     ideas.length ? h('div', { class: 'feed-links' }, h('a', { href: '#ideas', onclick: go('#ideas') }, ideas.length === 1 ? '1 idea from the scouts' : `${ideas.length} ideas from the scouts`), h('a', { href: '#branches', onclick: go('#branches') }, 'Branches')) : h('div', { class: 'feed-links' }, h('a', { href: '#branches', onclick: go('#branches') }, 'Branches')),
-    r && !S.hosted ? automation(r) : null);
+    r && !S.hosted ? automation(r, !tasks.length && idle.length > 0) : null);
 }
 
 /** Compact list of projects for phones, like a repository list: tap one to open its page. */

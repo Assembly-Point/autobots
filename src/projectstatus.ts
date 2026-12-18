@@ -128,6 +128,8 @@ export const emptyStatus = (repo: Repo): ProjectStatus => ({ name: repo.name, br
 
 export async function projectStatus(repo: Repo): Promise<ProjectStatus> {
   const s = emptyStatus(repo);
+  // Without these checks a vanished folder or a broken clone read as "clean, no upstream": hidden from every triage filter.
+  if (!existsSync(repo.path)) return { ...s, error: `Folder not found on disk: ${repo.path}` };
   try {
     const [br, up, st, lg, hd, ds, un, mid] = await Promise.all([
       gitRaw(repo.path, ['branch', '--show-current'], 15_000),
@@ -139,6 +141,10 @@ export async function projectStatus(repo: Repo): Promise<ProjectStatus> {
       gitRaw(repo.path, ['diff', '--name-only', '--diff-filter=U'], 15_000),
       midway(repo.path),
     ]);
+    if (st.code !== 0) {
+      const why = st.timedOut ? 'git took too long to answer' : st.out.trim().split('\n')[0]?.slice(0, 200) || 'git could not read it';
+      return { ...s, error: `Could not read this clone: ${why}` };
+    }
     s.branch = br.stdout.trim() || '(detached)';
     s.onDefault = s.branch === repo.defaultBranch;
     if (hd.code === 0) s.head = hd.stdout.trim() || null;

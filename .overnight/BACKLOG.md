@@ -175,6 +175,16 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 27) Open a task that runs on another computer: "open on laptop" links to that dashboard's `#tasks/<id>` (its route opens the task panel).
 - [x] (iter 27) Server: a peer whose feed call fails kept its old list silently: `feedStale` set, and the list says it could not be refreshed (`test/peers-feed.test.ts`).
 
+## Iteration 28 (eleventh audit round, Haiku: Nadia with 25 projects)
+- [x] A vanished folder or a broken clone read as "clean, no upstream", hidden from every triage filter (`src/projectstatus.ts`): now "Folder not found on disk" or "Could not read this clone: …" (tests added).
+- [x] "N selected" counted ticked projects hidden by the filter, and Git actions acted on them: only the shown ones count and are acted on; the toolbar says how many are hidden.
+- [x] A failed Pull/Push/… on one project had no way to retry it alone: "Try again" on its row.
+- [x] The filter's keywords (dirty, behind, ahead, failing) were only in a hover title: now in the placeholder.
+- [x] Hiding the column the table was sorted by kept the hidden sort: back to your order.
+- [x] Project page: "No tasks yet" did not say why: names the switches that find work and are off (locked ones left out), and opens Automation; a project gone from disk says so and has no New task button.
+- [ ] Expanded "Changed files" detail stays stale after an action until reopened (low).
+- [ ] Raw git output in failure notes (medium: server message shape).
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

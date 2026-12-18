@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Projects: a missing folder or broken clone now shows an error instead of reading as clean, Git actions only touch the ticked projects you can see (the toolbar says how many are hidden), a failed project has a Try again button, the filter box lists its keywords, and a project with no tasks says which automation is off.
+  fr: Projets : un dossier manquant ou un clone brisé affiche maintenant une erreur au lieu de paraître propre, les actions Git ne touchent que les projets cochés visibles (la barre d’outils indique combien sont masqués), un projet en échec a un bouton Réessayer, la boîte de filtre liste ses mots-clés, et un projet sans tâche indique quelle automatisation est désactivée.
 - A task that runs on another computer has an "open on" link to read it there, and when that computer's task list cannot be refreshed the list says so instead of showing an old one as current.
   fr: Une tâche qui roule sur un autre ordinateur a un lien « ouvrir sur » pour la consulter là-bas, et quand la liste de tâches de cet ordinateur ne peut pas être actualisée, la liste le dit au lieu d’en montrer une ancienne comme si elle était à jour.
 - With several computers: task counts include the other computers' tasks, an offline computer's tasks are shown as its last known list (dimmed, with when it was last seen) instead of looking live, an unreachable computer says "Not reachable" instead of a network error, "delivered in 24h" opens the last 24 hours, and queuing a task on a computer with no projects says so.
