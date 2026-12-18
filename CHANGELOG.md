@@ -4,6 +4,16 @@
   fr: Avec seulement un modèle local (Ollama ou LM Studio), la Configuration et Demander à l’IA ne disent plus qu’un serveur arrêté est prêt, et indiquent de le démarrer; Fournisseurs explique que les serveurs locaux n’ont pas besoin de clé.
 - A task or goal sent twice by accident (double click, two tabs) is created only once.
   fr: Une tâche ou un objectif envoyé deux fois par accident (double clic, deux onglets) n’est créé qu’une seule fois.
+- Ask AI and the project picker no longer show the word "null" when there is nothing to list yet.
+  fr: Ask AI et le choix de projet n’affichent plus le mot « null » quand il n’y a rien à afficher.
+- On a phone, the Projects page shows one "Projects" heading instead of two.
+  fr: Sur téléphone, la page Projets n’affiche plus deux titres « Projets ».
+- Text size in Settings > Display now also scales the small labels, badges and captions that had fixed sizes before.
+  fr: La taille du texte dans Réglages > Affichage s’applique maintenant aussi aux petites étiquettes, badges et légendes qui avaient une taille fixe.
+- The sidebar no longer shows the word "null" under the project list when no project is found.
+  fr: La barre latérale n’affiche plus le mot « null » sous la liste des projets quand aucun projet n’est trouvé.
+- AUTOBOTS_PORT sets the dashboard port, for people who run autobots in a container or with a script. The --port flag still wins.
+  fr: AUTOBOTS_PORT règle le port du tableau de bord, pour ceux qui font tourner autobots dans un conteneur ou avec un script. L’option --port l’emporte toujours.
 - A hand-edited keys.json or subscriptions.json with a mistake is no longer wiped by the next save from the dashboard (the save stops and says to fix the file), and files saved by Windows PowerShell are read correctly.
   fr: Un keys.json ou subscriptions.json modifié à la main avec une erreur n’est plus effacé par le prochain enregistrement depuis le tableau de bord (l’enregistrement s’arrête et demande de corriger le fichier), et les fichiers enregistrés par Windows PowerShell sont lus correctement.
 - Ask AI handles two chats answering at once: each keeps its own Stop button and live progress.
@@ -137,6 +147,8 @@
 - Provider rows no longer crop their model and spending lines on a phone, and the new Home, Projects, Settings and Add a provider labels are in French and Spanish.
   fr: Les lignes de fournisseurs ne coupent plus leur modèle ni leurs dépenses sur un téléphone, et les nouveaux libellés Accueil, Projets, Paramètres et Ajouter un fournisseur sont en français et en espagnol.
 ## 2026-12-17
+- Anthropic Claude is now a provider: add an Anthropic API key (`ANTHROPIC_API_KEY`) on the Providers tab and autobots can use Claude, billed to your Console credit.
+  fr: Anthropic Claude est maintenant un fournisseur : ajoutez une clé d’API Anthropic (`ANTHROPIC_API_KEY`) dans l’onglet Fournisseurs et autobots peut utiliser Claude, facturé à votre crédit de la console.
 - The dashboard now works like Claude Code: your projects sit in the sidebar under New task and Home, each project is one feed (needs you, working, up next, delivered), and Providers, Subscriptions, Computers and the request log moved into Settings. Adding a provider is one click and a pasted key.
   fr: Le tableau de bord fonctionne maintenant comme Claude Code : vos projets sont dans la barre latérale sous Nouvelle tâche et Accueil, chaque projet est un seul fil (à traiter, en cours, ensuite, livré), et Fournisseurs, Abonnements, Ordinateurs et le journal des requêtes sont passés dans Réglages. Ajouter un fournisseur se fait en un clic et une clé collée.
 - Settings has a Display section: text size, density and fewer animations, remembered in this browser.

@@ -64,6 +64,7 @@ export const builtin: ProviderPlugin[] = [
     baseUrl: 'https://api.anthropic.com/v1',
     wire: 'anthropic',
     model: 'claude-haiku-4-5',
+    fallbackModels: ['claude-haiku-5-5'],
     priority: 84,
     limits: 'paid, no free tier',
     signup: 'https://console.anthropic.com/settings/keys',

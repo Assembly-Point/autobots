@@ -140,3 +140,53 @@ describe('command center CLI', () => {
     assert.match(err.at(-1)!, /not valid JSON/);
   });
 });
+
+describe('command center edge cases', () => {
+  test('an attempt budget of zero is refused by the CLI, and one is accepted', async () => {
+    const { ctx, err } = setup();
+    assert.equal(await runCommand(['queue', 'add', 'clamped', '--max-attempts', '0'], ctx), 1);
+    assert.match(err.at(-1)!, /--max-attempts must be a whole number from 1 to 20/);
+    assert.equal(await runCommand(['queue', 'add', 'one shot', '--max-attempts', '1'], ctx), 0);
+  });
+
+  test('the queue itself never keeps a budget below one attempt', () => {
+    const { ctx } = setup();
+    const q = new ExecutionQueue(join(ctx.dir, 'queue.json'));
+    assert.equal(q.add('floor', { maxAttempts: 0 }).maxAttempts, 1);
+  });
+
+  test('a lease of zero minutes is refused, and so is a non-number', async () => {
+    const { ctx, err } = setup();
+    await runCommand(['queue', 'add', 'x'], ctx);
+    assert.equal(await runCommand(['queue', 'claim', 'a', '--lease-min', '0'], ctx), 1);
+    assert.match(err.at(-1)!, /--lease-min must be a whole number/);
+    assert.equal(await runCommand(['queue', 'claim', 'a', '--lease-min', 'soon'], ctx), 1);
+  });
+
+  test('a flag that needs a value and is given none is refused', async () => {
+    const { ctx, err } = setup();
+    assert.equal(await runCommand(['queue', 'add', 'x', '--priority'], ctx), 1);
+    assert.match(err.at(-1)!, /--priority needs a value/);
+  });
+
+  test('a build with no name says which builds exist', async () => {
+    const { ctx, err } = setup();
+    assert.equal(await runCommand(['build'], ctx), 1);
+    assert.match(err.at(-1)!, /unknown build ""/);
+  });
+
+  test('insights on an empty folder says there is nothing to report', async () => {
+    const { ctx, out } = setup();
+    assert.equal(await runCommand(['insights'], ctx), 0);
+    assert.deepEqual(out, ['No recurring problems found.']);
+  });
+
+  test('help names every command, including the newest ones', async () => {
+    const { ctx, out } = setup();
+    await runCommand(['help'], ctx);
+    const text = out.join('\n');
+    for (const word of ['status', 'beat', 'queue list', 'queue reclaim', 'build <', 'builds [n]', 'diagnose', 'selftest', 'insights']) {
+      assert.ok(text.includes(word), `help mentions ${word}`);
+    }
+  });
+});
