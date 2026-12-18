@@ -1236,6 +1236,7 @@ export default {
  "the local model": "el modelo local",
  "to engines.order in config.json to give it tasks": "a engines.order en config.json para asignarle tareas",
  "to watch more: Claude, ChatGPT or Cursor logins. Antigravity and other accounts without a usage API go in": "para vigilar más: inicios de sesión de Claude, ChatGPT o Cursor. Antigravity y otras cuentas sin API de uso van en",
+ "tokens (built-in agent, partly estimated)": "tokens (agente integrado, en parte estimados)",
  "tokens (built-in agent)": "tokens (agente integrado)",
  "took {0}": "tardó {0}",
  "try {0}": "prueba {0}",
