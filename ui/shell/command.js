@@ -122,7 +122,8 @@ export function buildCmd() {
       const answers = pending.qs.map((q, i) => ({ q, a: inputs[i].querySelector('input').value.trim() })).filter((x) => x.a);
       qbox.querySelectorAll('button').forEach((b) => (b.disabled = true));
       try {
-        const r = await api('/api/intake', { repo: pending.repo, text: pending.text, answers, skip });
+        // The box may have been edited while the questions were open: queue what it says now.
+        const r = await api('/api/intake', { repo: pending.repo, text: ta.value.trim() || pending.text, answers, skip });
         pending = null;
         clear();
         fit();
@@ -199,7 +200,12 @@ export function buildCmd() {
     const text = ta.value.trim();
     // With the project picker open, Enter again means "try this text instead" (say, after adding "In Hexalt, …").
     if (pending?.pick) pending = null;
-    if (pending) return;
+    if (pending) {
+      // Questions are open: Enter in the main box used to do nothing at all.
+      toast('Answer the questions below (or skip them) to queue this. Your edits to the text are kept.');
+      /** @type {HTMLElement | null} */ (qbox.querySelector('input'))?.focus();
+      return;
+    }
     if (!text) {
       // Send with nothing typed used to do nothing at all; say what is missing and put the cursor where it goes.
       ta.focus();

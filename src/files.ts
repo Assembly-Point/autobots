@@ -1,5 +1,5 @@
 // Read-only file browsing for the IDE view: list a folder, read a text file, always inside one project folder.
-import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { closeSync, openSync, readdirSync, readSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 /** Folders never listed: git internals and installed dependencies. */
@@ -62,7 +62,12 @@ export function readText(root: string, rel: string): FileView {
   const file = safeJoin(root, rel);
   const st = statSync(file);
   if (!st.isFile()) throw new FileError('not_file', `"${rel}" is not a file`);
-  const buf = readFileSync(file);
+  const fd = openSync(file, 'r');
+  let buf: Buffer;
+  try {
+    buf = Buffer.alloc(Math.min(st.size, MAX_READ + 1));
+    buf = buf.subarray(0, readSync(fd, buf, 0, buf.length, 0));
+  } finally { closeSync(fd); }
   const head = buf.subarray(0, Math.min(buf.length, 8000));
   const path = posix(relative(realpathSync(root), file));
   if (head.includes(0)) return { path, size: st.size, binary: true, truncated: false, lines: 0, text: '' };

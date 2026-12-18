@@ -311,3 +311,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Provider on/off from the dashboard (iteration 57).
 - [ ] Notifications cannot work on Android (needs a service worker showNotification) (medium).
 - [ ] Spend caps need a hand-edited spendUsd; no automatic spend source for Claude/Codex/Antigravity (large).
+
+## Iteration 59 audit (Haiku: Ask AI, Home command box)
+- [x] Draft followed you to another chat; "Edit and resend" only copied; diff turned into the file; deleted file error after every answer; false "no files were changed"; huge files read whole; command box dropped edits made while questions were open.
+- [ ] Two chats answering at once share one busy flag: Stop can do nothing in the second (medium, per-chat state).
+- [ ] Ask AI has no chat search although the server takes `q`; chats are not in Ctrl K (low).
