@@ -151,7 +151,7 @@ function row(/** @type {any} */ x) {
       h('td', null, x.provider ?? '–', h('div', { class: 'muted sm' }, x.usedModel ?? x.model), tries > 1 ? h('div', { class: 'req-retry sm' }, `↺ retried, ${tries} providers`) : null),
       h('td', null, h('span', { class: cls }, label)),
       h('td', { class: 'num' }, tokens),
-      h('td', { class: 'num' }, x.costUsd != null ? money(x.costUsd) : '–'),
+      h('td', { class: 'num' }, x.unpriced ? h('span', { class: 'muted', title: 'This model has no known price' }, 'no price') : x.costUsd != null ? money(x.costUsd) : '–'),
       h('td', { class: 'num' }, x.durationMs != null ? fmtMs(x.durationMs) : '–')),
     open ? h('tr', { class: 'req-detail' }, h('td', { colspan: '7' },
       thread(x),

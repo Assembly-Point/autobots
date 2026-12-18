@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Carte and the Request log say "No price" for a model whose price is unknown, instead of calling it free.
+  fr: La Carte et le Journal des requêtes indiquent « Sans prix » pour un modèle dont le prix est inconnu, au lieu de le dire gratuit.
 - Ideas says when it shows only the newest 40 of your open ideas, and a copied Ideas link opens the same tab.
   fr: Idées indique quand elle n’affiche que les 40 idées ouvertes les plus récentes, et un lien copié vers Idées ouvre le même onglet.
 - Ask AI keeps your message when it could not be sent, and says so if you press Enter while it is still answering. Carte counts every request of the day (it stopped at 300) and says when there is no traffic yet. Agents shows how many tasks really wait for you, Computers' "delivered in 24h" opens only those tasks, Ideas tells a new user to add a project first, and the Request log keeps its app filter in the link.

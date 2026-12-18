@@ -38,6 +38,8 @@ const BLINK_MS = 1400;
 
 /** Cost for display: '$1.23', or 'Free' when nothing was charged. */
 const costLabel = (/** @type {number} */ n) => (n > 0 ? (n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(2)}`) : 'Free');
+/** A provider's cost today. Nothing charged on a model with no known price reads "No price", never "Free"; "+" when part of it is unpriced. */
+const provCost = (/** @type {any} */ p) => (p.costUsd > 0 ? costLabel(p.costUsd) + (p.unpriced ? '+' : '') : p.unpriced ? 'No price' : 'Free');
 
 function load(/** @type {string} */ key, /** @type {any} */ fallback) {
   try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
@@ -147,7 +149,7 @@ function paint() {
     const slots = p.limit ? `${p.inFlight}/${p.limit} slots` : 'no slots yet';
     world.appendChild(nodeEl(`prov:${p.id}`, h('div', { class: 'nd prov carte-n' + (p.inFlight ? ' busy' : '') + (p.status === 'error' ? ' quiet' : '') + blink, style: `--c:${colorOf(p.id)}` },
       h('div', { class: 'h' }, h('span', { class: 't' }, p.name)),
-      h('div', { class: 'big' }, costLabel(p.costUsd)),
+      h('div', { class: 'big' }, provCost(p)),
       h('div', { class: 'sm' }, `${p.requests} requests today${p.errors ? ` · ${p.errors} failed` : ''}`),
       h('div', { class: 'cnts' },
         h('span', { class: 'cnt r' + (p.inFlight ? ' on' : '') }, slots),
@@ -170,7 +172,7 @@ function paintTop() {
   const now = Date.now();
   const top = [...d.providers].sort((a, b) => b.requests - a.requests || b.inFlight - a.inFlight).slice(0, 5);
   box.replaceChildren(...top.map((/** @type {any} */ p) => h('span', { class: 'carte-chip' + ((CARTE.blinkUntil[p.id] ?? 0) > now ? ' blink' : ''), style: `--c:${colorOf(p.id)}`, title: `${p.name}: ${p.requests} requests today` },
-    h('span', { class: 'dot' }), p.name, ' ', h('b', null, String(p.requests)), p.costUsd > 0 ? h('span', { class: 'cost' }, ` ${costLabel(p.costUsd)}`) : [' ', h('span', { class: 'free' }, 'free')])));
+    h('span', { class: 'dot' }), p.name, ' ', h('b', null, String(p.requests)), p.costUsd > 0 ? h('span', { class: 'cost' }, ` ${provCost(p)}`) : p.unpriced ? [' ', h('span', { class: 'muted' }, 'no price')] : [' ', h('span', { class: 'free' }, 'free')])));
 }
 
 /** A node element, wired to the drag and click handlers of the engine. */
