@@ -1,5 +1,9 @@
 # Changelog
 ## 2026-12-18
+- Task panel: Open pull request is offered as soon as you look at the changes, no need to draft the text first. Without a draft, the pull request takes the task title and no description, so your request is never sent to GitHub unless you read the drafted text.
+  fr: Panneau de la tâche : Ouvrir la pull request est proposé dès que vous regardez les modifications, sans rédiger le texte d’abord. Sans brouillon, la pull request prend le titre de la tâche et aucune description, donc votre requête n’est jamais envoyée à GitHub sans que vous ayez lu le texte rédigé.
+- French: proper Québec typography everywhere in the app (typographic apostrophes, a non-breaking space before colons and inside « », no space before ? ! ;), so a line never starts with a lone colon or guillemet.
+  fr: Français : typographie québécoise partout dans l’application (apostrophes typographiques, espace insécable avant le deux-points et dans les « », aucune espace avant ?, ! et ;), pour qu’une ligne ne commence jamais par un deux-points ou un guillemet seul.
 - Task details: buttons that should be hidden really are now. Retry and Cancel no longer show on a finished task, and other hidden buttons stay out of sight.
   fr: Détails de la tâche : les boutons censés être cachés le sont vraiment. Réessayer et Annuler n’apparaissent plus sur une tâche terminée, et les autres boutons cachés restent invisibles.
 - Task details: a delivered task now shows its result first: where it landed (merged commit, pull request or branch), how many files changed, whether the checks passed, its screenshot, and a See the changes button that opens the diff. The dialog is also fully in French.

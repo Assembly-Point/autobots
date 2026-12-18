@@ -42,7 +42,7 @@ describe('translation', () => {
     assert.equal(tr('new manual task in web: Seeded task 9 for list paging'), 'nouvelle tâche (manuelle) dans web\u00a0: Seeded task 9 for list paging');
     // A line that starts with fixed text wins over a pattern that matches inside it, and the inner one still applies.
     assert.equal(tr('engine-error: api could not answer: HTTP 429, and it has stopped 9 times in a row (Fix it)'),
-      'erreur du moteur\u00a0: api n’a pas pu répondre : HTTP 429, et il s’est arrêté 9 fois de suite (Fix it)');
+      'erreur du moteur\u00a0: api n’a pas pu répondre\u00a0: HTTP 429, et il s’est arrêté 9 fois de suite (Fix it)');
     // The most specific count line wins: "no task running" is not "{0} task running" with {0} = "no".
     assert.equal(tr('no task running, 4 queued'), 'aucune tâche en cours, 4 en file');
     useCatalog('fr', { 'Ready: {0}': 'Prêts : {0}' });

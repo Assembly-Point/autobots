@@ -91,10 +91,12 @@ async function draftPr(t, refresh) {
 }
 
 /** Push the branch and open the pull request. Offered only for delivered work still waiting on a branch. */
-function openPrBtn(t, title, body) {
+// Without a draft the pull request gets the task title and no description: the request itself can be private, so it is
+// never sent to GitHub unless someone reads the drafted text first.
+function openPrBtn(t, title, body, drafted = true) {
   const last = t.attempts.at(-1);
   if (S.hosted || t.merged || t.status !== 'delivered' || !last?.branch || last.prUrl) return null;
-  return busyButton(`${t.id}:open-pr`, { class: 'btn primary', title: 'Push the branch and open a pull request on GitHub with this text (needs gh)' }, 'Open pull request', () => act(`/api/tasks/${encodeURIComponent(t.id)}/open-pr`, { title, body }, 'Pull request opened'), renderDrawer);
+  return busyButton(`${t.id}:open-pr`, { class: drafted ? 'btn primary' : 'btn', title: drafted ? 'Push the branch and open a pull request on GitHub with this text (needs gh)' : 'Push the branch and open a pull request on GitHub titled with the task, without a description (needs gh). Draft the text first for one.' }, 'Open pull request', () => act(`/api/tasks/${encodeURIComponent(t.id)}/open-pr`, { title, body }, 'Pull request opened'), renderDrawer);
 }
 
 /** The Draft PR text button and, once drafted, the title and description with copy buttons. */
@@ -113,5 +115,5 @@ export function prTextBox(t, refresh) {
       h('pre', { class: 'log mono', style: 'max-height:320px;white-space:pre-wrap;margin-top:6px' }, body),
       h('div', { style: 'margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, copyBtn(() => `${title}\n\n${body}`), openPrBtn(t, title, body)));
   }
-  return h('div', null, h('div', { style: 'display:flex;gap:8px;align-items:center' }, button), result);
+  return h('div', null, h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, button, st.text?.title ? null : openPrBtn(t, t.title, '', false)), result);
 }

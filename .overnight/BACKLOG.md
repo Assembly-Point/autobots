@@ -461,3 +461,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] LOW: Tasks rows do not show that a delivered task has a screenshot.
 - [ ] Rejected: confirm before Merge to main. It is an explicit, labelled action that rebases and re-runs the checks; design rule is undo over confirm.
 - [ ] Rejected: Done filter mixes delivered and cancelled. Said in its empty hint and used by the away card; changing it breaks remembered filters.
+
+## Iteration 110
+- [x] Open pull request offered next to Draft PR text (title only, no description: the request can be private).
+- [x] French catalog typography: 150 straight apostrophes, 145 plain spaces before ":", 56 spaces before ; ? !, 15 « » pairs (values only, keys untouched).
+- [ ] LOW: the Home placeholder example names a real project ("vvd"); maybe make it generic (ask Alex, it may be on purpose).
