@@ -21,6 +21,7 @@ function ensureDiff(t, refresh) {
   diffs.set(t.id, { ...st, loading: true });
   api(`/api/tasks/${encodeURIComponent(t.id)}/diff`).then(
     (data) => diffs.set(t.id, { key, data }),
+    // Kept on a failure so live updates do not retry in a loop; Try again clears it.
     (e) => diffs.set(t.id, { key, error: String(e?.message || e) }),
   ).finally(refresh);
 }
@@ -54,7 +55,8 @@ function fileBlock(f) {
 export function diffBody(t, refresh) {
   ensureDiff(t, refresh);
   const st = diffs.get(t.id);
-  if (st?.error) return h('div', { class: 's-blocked sm' }, `Could not read the change (${st.error}).`);
+  if (st?.error && !st.loading) return h('div', { class: 's-blocked sm' }, h('span', null, 'Could not read the change.'), ' ',
+    h('button', { type: 'button', class: 'btn sm', title: st.error, onclick: () => { diffs.set(t.id, { key: '' }); ensureDiff(t, refresh); refresh(); } }, 'Try again'));
   if (!st?.data) return h('div', { class: 'muted dempty' }, 'Reading the branch…');
   const d = st.data;
   if (!d.files.length) return h('div', { class: 'muted dempty' }, d.reason || 'No changes on the branch.');

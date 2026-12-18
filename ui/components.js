@@ -168,7 +168,8 @@ export function goalCard(g) {
       g.planned ? h('span', { class: 'muted sm' }, `${g.done}/${g.planned}`) : null,
       badge(g.status),
     ),
-    h('div', { class: 'row', style: 'align-items:center;padding:8px 16px' }, h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })), h('span', { class: 'muted sm' }, 'requested ', when(g.created))),
+    // No bar when nothing was planned: a full green bar over "nothing done" read as a finished goal.
+    h('div', { class: 'row', style: 'align-items:center;padding:8px 16px' }, g.planned || g.status === 'planning' ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : h('span', { class: 'muted sm grow' }, 'No task was needed.'), h('span', { class: 'muted sm' }, h('span', null, 'requested'), ' ', when(g.created))),
     g.error ? h('div', { class: 'row s-failed' }, g.error) : null,
     h('ul', { class: 'tree' }, items),
   );

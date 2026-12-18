@@ -115,7 +115,9 @@ export class Store extends EventEmitter {
 
   private prune() {
     // A delivery whose merge failed still needs you (Home lists it under "Could not merge"): it is never pruned as history.
-    const closed = this.state.tasks.filter((t) => (t.status === 'delivered' && !mergeFailedTask(t)) || t.status === 'cancelled');
+    // A goal's tasks are its progress: pruning them would turn "3 of 3 delivered" into 0 of 3 with every row "queued".
+    const ofGoals = new Set(this.state.goals.flatMap((g) => g.items.map((i) => i.taskId).filter(Boolean)));
+    const closed = this.state.tasks.filter((t) => !ofGoals.has(t.id) && ((t.status === 'delivered' && !mergeFailedTask(t)) || t.status === 'cancelled'));
     if (closed.length <= KEEP_CLOSED) return;
     const drop = new Set(closed.sort((a, b) => a.updated - b.updated).slice(0, closed.length - KEEP_CLOSED).map((t) => t.id));
     this.state.tasks = this.state.tasks.filter((t) => !drop.has(t.id));

@@ -129,6 +129,10 @@ describe('rollup', () => {
     assert.equal(r.planned, 1);
     assert.equal(r.done, 1);
   });
+  it('needs attention, not done, when a project could not be planned', () => {
+    const done = task({ status: 'delivered' });
+    assert.equal(rollup(goal([{ repo: 'a', state: 'task', taskId: done.id }, { repo: 'b', state: 'error', reason: 'git failed' }]), [done]).status, 'attention');
+  });
   it('stays failed when planning failed', () => {
     assert.equal(rollup(goal([], 'failed'), []).status, 'failed');
   });
