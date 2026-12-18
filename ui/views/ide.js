@@ -194,8 +194,8 @@ export function ideView() {
   const input = h('textarea', { rows: 1, placeholder: 'Message…', 'aria-label': 'Message' });
   const sendBtn = h('button', { class: 'ide-go', type: 'button', title: 'Send (Enter)', 'aria-label': 'Send', onclick: send }, ico('arrowUp'));
   const stopBtn = h('button', { class: 'ide-go stop', type: 'button', hidden: true, title: 'Stop (Esc)', 'aria-label': 'Stop', onclick: stop }, ico('stop'));
-  let stopping = false;
-  function stop() { if (st.chat && st.busy && !stopping) { stopping = true; const s = log.querySelector('.ide-status span'); if (s) s.textContent = 'Stopping…'; stopBtn.disabled = true; } if (st.chat && st.busy) api(`/api/chat/sessions/${st.chat.id}/stop`, {}).catch((e) => toast(e.message, true)); }
+  const stoppingIds = new Set(); // chats whose Stop was pressed, until their answer ends
+  function stop() { if (st.chat && st.busy && !stoppingIds.has(st.chat.id)) { stoppingIds.add(st.chat.id); const s = log.querySelector('.ide-status span'); if (s) s.textContent = 'Stopping…'; stopBtn.disabled = true; } if (st.chat && st.busy) api(`/api/chat/sessions/${st.chat.id}/stop`, {}).catch((e) => toast(e.message, true)); }
   // Backend and model pickers: custom menus with the details a native <select> cannot show.
   /** @type {any[]} */ let backends = [];
   let sel = 'auto'; // 'auto' or a backend id
@@ -372,8 +372,10 @@ export function ideView() {
     log.scrollTop = keep ?? log.scrollHeight;
     sendBtn.hidden = st.busy;
     stopBtn.hidden = !st.busy;
+    stopBtn.disabled = !!st.chat && stoppingIds.has(st.chat.id);
   }
-  let streaming = false; // this tab is reading the answer's stream itself
+  /** Chats whose answer this tab is reading itself, with the live answer and status line, so coming back to one shows its progress. */
+  const streaming = new Map();
   let poll = 0;
   async function openChat(id) {
     clearTimeout(poll); outside = ''; root.classList.remove('show-side');
@@ -382,9 +384,10 @@ export function ideView() {
       st.busy = !!st.chat.busy;
       try { sessionStorage.setItem('ide.chat', id); } catch { /* private mode: the chat just is not restored */ }
       paintChat(); refreshChats();
-      if (st.busy && !streaming) { // answering in the background (after a reload, or from another tab): wait for it
+      if (st.busy && streaming.has(id)) { log.append(...streaming.get(id)); log.scrollTop = log.scrollHeight; } // its answer is streaming here: put it back
+      else if (st.busy) { // answering in the background (after a reload, or from another tab): wait for it
         log.append(h('div', { class: 'ide-status muted' }, 'Still working in the background… the answer appears here when it is done.'));
-        poll = setTimeout(() => { if (st.chat?.id === id && !streaming) openChat(id); }, 2500);
+        poll = setTimeout(() => { if (st.chat?.id === id && !streaming.has(id)) openChat(id); }, 2500);
       }
     } catch (e) { toast(e.message, true); }
   }
@@ -419,7 +422,7 @@ export function ideView() {
     const secs = (ms) => (ms / 1000).toFixed(1);
     const step = (msg, cls = '') => { if (cls === 'warn' || cls === 'err') trouble++; feed.append(h('div', { class: cls }, h('span', { class: 'ide-ts' }, `+${secs(Date.now() - t0)}s`), ' ', msg)); log.scrollTop = log.scrollHeight; };
     const paintPhase = () => {
-      if (stopping) return;
+      if (stoppingIds.has(id)) return;
       const s = Math.round((Date.now() - t0) / 1000);
       const wait = firstAt ? 0 : Date.now() - t0;
       const rate = firstAt && Date.now() - firstAt > 1500 ? ` · ${Math.round(chars / ((Date.now() - firstAt) / 1000))} chars/s` : '';
@@ -431,7 +434,7 @@ export function ideView() {
     log.scrollTop = log.scrollHeight;
     let acc = '', pending = false;
     const paintLive = () => { pending = false; out.replaceChildren(...body(acc)); log.scrollTop = log.scrollHeight; paintPhase(); };
-    streaming = true;
+    streaming.set(id, [live, status]);
     try {
       await stream(id, text, (e) => {
         if (e.type === 'start') step(`Sent to ${e.backend === 'auto' ? 'Auto (first ready backend, falls back on failure)' : e.backend}${e.model ? ` · ${e.model}` : ''}`);
@@ -457,12 +460,12 @@ export function ideView() {
     } catch (e) {
       toast(e.message, true); step(e.message, 'err'); live.remove();
       // Refused before anything started (busy, offline): the message was never stored, so give it back instead of losing it.
-      if (!who && !input.value) { input.value = text; fit(); }
+      if (!who && !input.value && st.chat?.id === id) { input.value = text; fit(); }
     }
     clearInterval(tick); status.remove();
-    streaming = false; stopping = false; stopBtn.disabled = false;
-    st.busy = false;
-    if (st.chat?.id === id) await openChat(id); // reload the stored chat, so the title is current
+    streaming.delete(id); stoppingIds.delete(id);
+    if (st.chat?.id === id) { stopBtn.disabled = false; st.busy = false; await openChat(id); } // reload the stored chat, so the title is current
+    else refreshChats(); // another chat is shown: its own busy state and box stay as they are
     if (st.file) openFile(st.file, true); // an answer may have changed the open file
     else if (diffOf) openDiff(diffOf);
     if (st.repo) { refreshChanges(); loadDir('', tree, 0); } // ...and added, changed or removed others
