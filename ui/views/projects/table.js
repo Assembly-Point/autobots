@@ -154,7 +154,13 @@ function repoCell(x, k) {
   if (k === 'pushed') return h('td', { class: 'p-meta', title: 'Last push to GitHub' }, r.view?.pushedAt ? when(r.view.pushedAt) : h('span', { class: 'muted' }, '–'));
   return h('td', { class: 'p-meta' }, !r.hasOrigin ? 'local branch (no origin)' : { merge: 'merges to ' + (r.defaultBranch || 'main') + ' when checks pass', pr: 'opens pull requests', branch: 'keeps a local branch' }[r.deliver] || r.deliver);
 }
-const openCell = (x) => h('td', null, x.open ? h('a', { href: '#tasks', onclick: (e) => (e.preventDefault(), showRepo(x.name)) }, x.open) : h('span', { class: 'muted' }, '0'));
+/** Tasks of a project that wait for you (blocked): the reason most people open the Projects table. */
+const needYou = (/** @type {string} */ name) => (S.tasks || []).filter((t) => t.repo === name && t.status === 'blocked').length;
+const openCell = (x) => {
+  const need = needYou(x.name);
+  return h('td', null, x.open ? h('a', { href: '#tasks', onclick: (e) => (e.preventDefault(), showRepo(x.name)) }, x.open) : h('span', { class: 'muted' }, '0'),
+    need ? [' ', h('a', { class: 'cnt attn', href: `#tasks?f=blocked&repo=${encodeURIComponent(x.name)}`, title: 'Tasks waiting for you' }, `${need} need you`)] : null);
+};
 /** The git and GitHub cells (branch to last commit); a row whose status is not read yet shows dashes. */
 function statusCells(x) {
   if (!x.loaded) return PS_STATUS.map(() => h('td', { class: 'muted' }, PS.data || PS.err ? '–' : '…'));
@@ -208,7 +214,7 @@ export function statusRowsView() {
   const q = PS.q.trim().toLowerCase();
   const [key, dir] = PS.sort;
   return statusRows()
-    .filter((x) => !q || `${x.name} ${x.branch || ''}`.toLowerCase().includes(q) || (q === 'dirty' && x.changed) || (q === 'failing' && x.github?.ci === 'failure') || (q === 'behind' && x.behind) || (q === 'ahead' && x.ahead))
+    .filter((x) => !q || `${x.name} ${x.branch || ''}`.toLowerCase().includes(q) || (q === 'dirty' && x.changed) || (q === 'failing' && x.github?.ci === 'failure') || (q === 'behind' && x.behind) || (q === 'ahead' && x.ahead) || (q === 'blocked' && needYou(x.name) > 0))
     .sort((a, b) => { const A = SCOL[key](a), B = SCOL[key](b); return (A < B ? -1 : A > B ? 1 : 0) * dir || a.rank - b.rank; });
 }
 export let statusBox = null;
@@ -401,7 +407,7 @@ function buildStatus() {
   statusBox.replaceChildren(...[
     far ? null : factsBar(ro),
     ro ? null : h('div', { class: 'ptools' },
-      h('input', { type: 'search', class: 'ptq', placeholder: 'Filter: name, branch, dirty, behind, ahead, failing', title: 'Type a name or a branch, or one of: dirty, behind, ahead, failing', 'aria-label': 'Filter projects', value: PS.q, oninput: (e) => { PS.q = e.target.value; const pos = e.target.selectionStart; paintStatus(); const el = $('.ptq'); el?.focus(); el?.setSelectionRange(pos, pos); } }),
+      h('input', { type: 'search', class: 'ptq', placeholder: 'Filter: name, branch, dirty, blocked…', title: 'Type a name or a branch, or one of: dirty, behind, ahead, failing, blocked', 'aria-label': 'Filter projects', value: PS.q, oninput: (e) => { PS.q = e.target.value; const pos = e.target.selectionStart; paintStatus(); const el = $('.ptq'); el?.focus(); el?.setSelectionRange(pos, pos); } }),
       h('span', { class: 'grow muted sm' }, n ? (hiddenSel ? `${n} selected (${hiddenSel} more hidden by the filter)` : `${n} selected`) : hiddenSel ? `${rows.length} of ${everyone.length} projects (${hiddenSel} selected, hidden by the filter)` : `${rows.length} of ${everyone.length} projects`),
       h('button', { type: 'button', class: 'btn sm primary', 'data-opbtn': 'all', disabled: !PS.data || !!PS.busy || !rows.length, title: 'For every project shown: commit local changes, fetch, pull, fix conflicts (conflicting commits are saved on a branch and a task is queued to reapply them), then push. Never forces.', onclick: () => bulkOp('all', rows.map((x) => x.name)) }, PS.busy === 'all' ? (PS.job ? jobBtnLabel(PS.job) : 'Working…') : 'Update all'),
       menuButton({ title: 'Options for Update all', caret: true, disabled: !PS.data || !!PS.busy, items: [

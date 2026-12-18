@@ -293,7 +293,15 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Tasks bulk Retry did not skip gone-project tasks (Home did).
 - [x] Task panel closed silently when its task was pruned from history.
 - [x] Retry with a new request had no length limit.
-- [ ] Cancelling a running task has no undo (Undo exists only for queued) (medium, destructive path: offer Undo that retries).
+- [x] Cancelling a running task offers Undo that queues it again (iteration 53).
 - [x] Select all on Tasks: "100 of 150 selected" and "Select all 150" (iteration 52).
 - [x] "Delivered in 24h" now excludes merge-failed everywhere, like the away card (iteration 51). The Done list still shows delivered and cancelled, by design (its label is Done).
 - [x] Task log dialog: 15 s for finished tasks, logs capped at 200 kB per attempt (iteration 51).
+
+## Iteration 54 audit (Haiku: Projects, project page, goals)
+- [x] Goal "Done" with a cancelled or merge-failed task; failed goal spinning forever with "No task was needed."
+- [x] Automation "N of 6 on" counted switches locked off.
+- [x] Projects table hid tasks that need you (blocked): "N need you" in Open tasks, filter word "blocked".
+- [ ] Goals cannot target one project and cannot be cancelled (planning fans out to every project) (medium, new API).
+- [ ] Renamed default branch is never picked up (origin/HEAD trusted) (medium, needs network on a read path).
+- [ ] Projects sort and filter not in the link (low).

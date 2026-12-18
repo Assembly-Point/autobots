@@ -1,5 +1,9 @@
 # Changelog
 ## 2026-12-18
+- A goal is shown as Done only when all its work landed (a cancelled task or a failed merge now needs a look), a goal whose planning failed stops spinning, the Projects table shows how many tasks need you per project (filter: blocked), and a project's Automation count leaves out switches the config turns off.
+  fr: Un objectif n’est indiqué Terminé que lorsque tout son travail est arrivé (une tâche annulée ou une fusion échouée demande maintenant un coup d’œil), un objectif dont la planification a échoué cesse de tourner, le tableau des Projets montre combien de tâches vous attendent par projet (filtre : blocked), et le compte Automatisation d’un projet exclut les interrupteurs que la configuration désactive.
+- Cancelling a running task now offers Undo, which queues it again from the start.
+  fr: Annuler une tâche en cours offre maintenant Annuler l’action, qui la remet en file depuis le début.
 - On a long Tasks list, the selection bar says how many tasks match in all and offers "Select all N", so Retry or Cancel can cover more than the rows on screen.
   fr: Dans une longue liste de Tâches, la barre de sélection indique combien de tâches correspondent en tout et propose « Tout sélectionner (N) », pour que Réessayer ou Annuler couvre plus que les lignes affichées.
 - "Delivered in 24h" no longer counts work whose merge failed (it is listed under "could not merge" instead), and the task log window stays light on long finished tasks.

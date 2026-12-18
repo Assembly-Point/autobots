@@ -165,7 +165,12 @@ export function createGoal(r: Runner, text: string): Goal {
   r.store.mutate((s) => void s.goals.unshift(goal));
   const ac = new AbortController();
   void planGoal(r, goal, ac.signal).catch((e) => {
-    r.store.mutate(() => ((goal.status = 'failed'), (goal.error = oneLine(String(e.message), 200))));
+    r.store.mutate(() => {
+      goal.status = 'failed';
+      goal.error = oneLine(String(e.message), 200);
+      // Planning stopped for every project still waiting on it: say so instead of a spinner that never ends.
+      for (const i of goal.items) if (i.state === 'planning') Object.assign(i, { state: 'error', reason: 'Planning stopped: see the error above.' });
+    });
     r.log.add('err', `goal planning failed: ${oneLine(String(e.message), 120)}`);
   });
   return goal;

@@ -2,22 +2,23 @@
 
 Run started 2026-12-18 01:32 Québec time at commit `f38cec0`. This report is rewritten as the run goes; the latest numbers are at the top.
 
-## Where it stands (iteration 39, 05:45)
+## Where it stands (iteration 53, 07:00)
 
-Merged on main: #87 to #124 (30 pull requests). Open: iteration 39 (goals, task panel).
+Merged on main: #87 to #134 (48 pull requests). Open: #135 (iterations 51 and 52) and iteration 53 (Undo on a running cancel).
 Nothing was deployed, no folder was renamed or moved, and no test was skipped or disabled.
 
 ## Against the baseline and the previous report (measured)
 
-| | Baseline (`f38cec0`) | Iteration 29 | Now (iteration 39) |
+| | Baseline (`f38cec0`) | Iteration 39 | Now (iteration 53) |
 |---|---|---|---|
-| Tests | 855 (854 pass, 1 todo, 0 fail) | 916 (915 pass) | 927 (926 pass, 1 todo, 0 fail) |
-| Lint | 461 files, 0 errors | 557 files | 579 files, 0 errors |
+| Tests | 855 (854 pass, 1 todo, 0 fail) | 927 (926 pass) | 933 (932 pass, 1 todo, 0 fail) |
+| Lint | 461 files, 0 errors | 579 files | 609 files, 0 errors |
 | Typecheck | clean | clean | clean |
-| Pages with stray "null" text (16 pages × 2 widths) | 32 of 32 | 0 | 0 (iteration 29 scan) |
-| `/api/state` time (5 calls, sandbox) | 3.7 ms avg | 4.3 ms | 5.5 ms avg (4.2 to 7.5, noisy; now also runs the watchdog rules) |
-
-`/api/state` is 140 KB in the sandbox: the size follows the data, not the code.
+| Pages with stray "null" text (16 pages x 2 widths) | 32 of 32 | 0 | 0 |
+| axe-core wcag2a/aa violations, all pages | not measured | 38 light / 25 dark nodes (iteration 42) | 0 light / 0 dark (iteration 46) |
+| Views that lose focus while you type during a live update (16 scanned) | not measured | 2 (iteration 45) | 0 |
+| DOM nodes added in 6 s idle, Activity page | not measured | 820 (iteration 41) | 63 |
+| `/api/state` time (5 calls, sandbox) | 3.7 ms avg | 5.5 ms | 7.3 ms avg (6.1 to 8.3, noisy; 139 KB) |
 
 ## What changed for the user (qualitative)
 
@@ -39,9 +40,14 @@ Nothing was deployed, no folder was renamed or moved, and no test was skipped or
 - **Money and estimates** (iteration 38): a $0 spend cap no longer pauses an engine for the month; estimated token totals are marked; provider usage lines are translated.
 - **Fewer dead ends**: Retry all skips tasks whose project is gone; Retry in the task details says why it is off; settings import names what it skipped; closing details opened from a menu no longer throws.
 
+- **Live updates no longer fight you** (iterations 40, 41, 44, 45): an open Changes section no longer rebuilds the task panel thousands of times; relative times stop rewriting unchanged labels; answers typed in the Home box's questions and text in the Tasks and Projects filters survive live updates.
+- **Readable for everyone** (iterations 42, 46): contrast fixed on status chips, tags and counts in light and dark; Test now and Install now are real buttons outside the row header; every page passes axe.
+- **Numbers that agree** (iterations 47 to 51): Carte counts the whole day (it stopped at 300 requests), "No price" instead of "Free" for unpriced models, Agents shows every task that needs you, "delivered in 24h" opens only those 24 h and leaves out failed merges, Ideas says when it shows only the newest 40.
+- **No dead buttons** (iterations 47, 50, 53): Ask AI gives back a message it could not send; no Retry where the project is gone; a closing task panel says why; Undo after cancelling a running task; "Select all N" on long lists.
+
 ## How it was checked
 
-Every UI change was looked at in Chrome (Playwright) on a sandbox runner at 1400 and 390 px, light and dark where it mattered, with state injected or requests intercepted so nothing real was queued. Logic changes have tests next to them (`away`, `taskdiff`, `cmdhint`, `listurl`, `cmdmode`, `merge-fail`, `server`, `gitwhy`, `log-restore`, `branches`, `store-prune`, `watchdog`, `stats`, `accounts`). Fourteen Haiku audit rounds and three story rounds proposed findings; each was checked in the code before acting (two were false and were dropped).
+Every UI change was looked at in Chrome (Playwright) on a sandbox runner at 1400 and 390 px, light and dark where it mattered, with state injected or requests intercepted so nothing real was queued. Logic changes have tests next to them (`away`, `taskdiff`, `cmdhint`, `listurl`, `cmdmode`, `merge-fail`, `server`, `gitwhy`, `log-restore`, `branches`, `store-prune`, `watchdog`, `stats`, `accounts`). Seventeen Haiku audit rounds and three story rounds proposed findings; each was checked in the code before acting (two were false and were dropped).
 
 ## Still open (see BACKLOG.md)
 
