@@ -25,7 +25,7 @@ function tools(over: Partial<CommandContext> = {}) {
 describe('command center MCP tools', () => {
   test('every tool has a name, a description and required props that exist', () => {
     const { list } = tools();
-    assert.deepEqual(list.map((t) => t.name), ['command_status', 'queue_list', 'queue_add', 'queue_claim', 'queue_heartbeat', 'queue_done', 'queue_fail', 'build_run', 'builds_recent']);
+    assert.deepEqual(list.map((t) => t.name), ['command_status', 'queue_list', 'queue_add', 'queue_claim', 'queue_heartbeat', 'queue_done', 'queue_fail', 'build_run', 'command_insights', 'builds_recent']);
     for (const t of list) {
       assert.ok(t.description.length > 20, t.name);
       for (const r of t.required) assert.ok(t.props[r], `${t.name} requires ${r}, which must be a prop`);
