@@ -2193,6 +2193,7 @@ export default {
  "{0} tasks finished": "{0} tâches se sont terminées",
  "{0} tasks failed or need you": "{0} tâches ont échoué ou ont besoin de vous",
  "{0} tasks need your approval": "{0} tâches attendent votre approbation",
+ "Reorder": "Réordonner",
  "Retrying": "Nouvel essai",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Son moteur échoue sans cesse, alors autobots réessaiera plus tard de lui-même. Ouvrez-la pour la passer à un autre moteur.",
  "Tokens chart": "Graphique des jetons",

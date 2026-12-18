@@ -4,7 +4,7 @@ import { copyBtn, copyText } from './lib/clipboard.js';
 import { openTaskDetail } from './dialogs/task-detail.js';
 import { api } from './lib/api.js';
 import { act, slowNotice, toast } from './lib/dialog.js';
-import { h, ico } from './lib/dom.js';
+import { h, ico, pressable } from './lib/dom.js';
 import { fmtDur, when } from './lib/format.js';
 import { tr } from './lib/i18n.js';
 import { menuButton } from './lib/popmenu.js';
@@ -175,7 +175,7 @@ export function goalCard(g) {
     const text = t ? (t.status === 'blocked' && t.ask ? askLine(t) : null) || t.note || t.phase || t.attempts.at(-1)?.reason || it.reason : it.reason;
     return h(
       'li',
-      { class: t ? 'click' : '', onclick: t ? () => openTask(t.id) : null },
+      { class: t ? 'click' : '', ...pressable(t ? () => openTask(t.id) : null) },
       h('span', { class: `s-${st}`, style: 'margin-top:2px' }, ico(st, st === 'running' || st === 'planning' ? 'spin' : '')),
       h('div', { class: 'grow' }, repoTag(it.repo), t ? [' ', h('span', null, t.title)] : null, text ? h('div', { class: 'meta' }, text) : null),
       t ? taskBadge(t) : it.state === 'skipped' ? h('span', { class: 'label' }, 'not needed') : null,

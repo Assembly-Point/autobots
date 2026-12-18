@@ -317,7 +317,7 @@ function buildStatus() {
     h('button', { type: 'button', class: 'th-btn', onclick: () => { PS.sort = PS.sort[0] === k ? [k, -PS.sort[1]] : [k, 1]; paintStatus(); } }, label, PS.sort[0] === k ? ico(PS.sort[1] > 0 ? 'arrowUp' : 'arrowDown', '', 14) : ''));
   const th = [
     ro ? null : h('th', { class: 'p-chk' }, all),
-    ro ? null : h('th', { class: 'p-grip' }),
+    ro ? null : h('th', { class: 'p-grip' }, h('span', { class: 'sr-only' }, 'Reorder')),
     sortTh('rank', '#', 'p-rank', 'Priority: projects higher up run first when tasks have the same priority, and are scouted first'),
     sortTh('name', 'Project', 'p-name'),
     REPO_COLS.filter(([k]) => on(k)).map(([k, label]) => h('th', null, label)),
