@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A task that runs on another computer has an "open on" link to read it there, and when that computer's task list cannot be refreshed the list says so instead of showing an old one as current.
+  fr: Une tâche qui roule sur un autre ordinateur a un lien « ouvrir sur » pour la consulter là-bas, et quand la liste de tâches de cet ordinateur ne peut pas être actualisée, la liste le dit au lieu d’en montrer une ancienne comme si elle était à jour.
 - With several computers: task counts include the other computers' tasks, an offline computer's tasks are shown as its last known list (dimmed, with when it was last seen) instead of looking live, an unreachable computer says "Not reachable" instead of a network error, "delivered in 24h" opens the last 24 hours, and queuing a task on a computer with no projects says so.
   fr: Avec plusieurs ordinateurs : les compteurs de tâches incluent les tâches des autres ordinateurs, les tâches d’un ordinateur hors ligne s’affichent comme sa dernière liste connue (atténuée, avec le moment où il a été vu) au lieu d’avoir l’air actives, un ordinateur injoignable dit « Injoignable » au lieu d’une erreur réseau, « livrées en 24 h » ouvre les dernières 24 heures, et ajouter une tâche sur un ordinateur sans projet le dit.
 - On Subscriptions, tap Used, Using, First runs out or All run out to read what it means (it was only on hover), and the Claude sign-in says the page opens on the computer that runs autobots.

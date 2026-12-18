@@ -172,8 +172,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] "delivered today" (Agents) vs "delivered in 24h" (Computers) for the same number, and the link opened every finished task: "delivered in 24h", linking to the last 24 hours (the `since` filter, whose bar now names the date and time).
 - [x] Computers "· loop 3s ago": "· checked 3s ago". Peer task ids moved to the hover text.
 - [x] New task on a computer with no projects showed an empty required list: says so and disables Queue task.
-- [ ] Open a task that runs on another computer (needs the remote route checked; medium).
-- [ ] Server: a peer whose feed call fails keeps its old list and still counts as online (`src/peers.ts:156`; medium).
+- [x] (iter 27) Open a task that runs on another computer: "open on laptop" links to that dashboard's `#tasks/<id>` (its route opens the task panel).
+- [x] (iter 27) Server: a peer whose feed call fails kept its old list silently: `feedStale` set, and the list says it could not be refreshed (`test/peers-feed.test.ts`).
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.

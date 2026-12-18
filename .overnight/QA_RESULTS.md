@@ -126,3 +126,7 @@
 ## Iteration 26
 - Injected offline linked computer "laptop" (one running task, last seen 2 h ago): Tasks Open count 7 (6 local + 1); its row is dimmed, no spinner, badge "Last known: Running", header "offline, last known list · last seen 2h 0m ago".
 - Agents: "Not reachable"; Computers: "Not reachable · last seen 2h 0m ago", title holds "connect ETIMEDOUT 192.168.1.20:4790".
+
+## Iteration 27
+- `test/peers-feed.test.ts`: feed 500 while summary answers → online, last list kept, `feedStale: true`; feed back → cleared.
+- Injected online laptop with `feedStale`: header "could not refresh this list, showing the last one"; row link "open on laptop" → `http://192.168.1.20:4790/#tasks/p1abc`.

@@ -519,6 +519,8 @@ export default {
  "Task {0} on {1}": "Tarea {0} en {1}",
  "· checked": "· comprobado",
  "Last known:": "Último estado conocido:",
+ "open on {0}": "abrir en {0}",
+ "could not refresh this list, showing the last one": "no se pudo actualizar esta lista, se muestra la última",
  "Offline": "Sin conexión",
  "Offline: {0}": "Sin conexión: {0}",
  "Oldest first": "Más antiguos primero",
