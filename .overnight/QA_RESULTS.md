@@ -150,3 +150,6 @@
 
 ## Iteration 32
 - qa53 (injected): Home sections and row actions as expected at 390 and 1400 px; dialog reason line; 0 page errors. Dialog timeline showed "Cancelled" only because the injected task id does not exist on the server (it read another task's log): injection artefact, not a bug.
+
+## Iteration 33
+- Sandbox runner restart: activity 120 events at start. qa54 (390 px): Activity count line, Home 24 h link and since bar, 0 page errors.

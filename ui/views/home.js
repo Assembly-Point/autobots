@@ -36,7 +36,8 @@ export function statusLine(run, queued, { project = '', paused = false, blocked 
   return h('div', { class: 'feed-status' },
     h('span', { class: `dot ${S.computer.paused || paused ? '' : idle ? '' : 'ok'}`, 'aria-hidden': 'true' }),
     h('span', { class: 'grow' }, text),
-    today && !project ? h('a', { class: 'muted sm', href: '#tasks', onclick: () => showTasks('done') }, `${today} delivered today`) : null);
+    // A rolling 24 hours (not since midnight): say so, and open exactly those.
+    today && !project ? h('a', { class: 'muted sm', href: '#tasks', onclick: (e) => { e.preventDefault(); showTasks('done', '', Date.now() - 864e5); } }, `${today} delivered in 24h`) : null);
 }
 
 /** A feed section: a heading with a count, then rows. Nothing is drawn for an empty section. */
@@ -201,11 +202,11 @@ async function run(op, list) {
   render(true);
   const failed = [];
   for (const t of list) {
-    try { await api(`/api/tasks/${t.id}/${op}`, {}); PICK.ids.delete(t.id); } catch (e) { failed.push(`${t.id}: ${e.message}`); }
+    try { await api(`/api/tasks/${t.id}/${op}`, {}); PICK.ids.delete(t.id); } catch (e) { failed.push(`"${t.title}": ${e.message}`); }
   }
   PICK.busy = '';
   render(true);
   const ok = n - failed.length;
   if (ok) toast(op === 'retry' ? (ok === 1 ? 'Queued again' : `Queued ${ok} tasks again`) : ok === 1 ? 'Cancelled' : `Cancelled ${ok} tasks`);
-  if (failed.length) toast(`Failed for ${failed.length} of ${n}: ${failed[0]}`, true);
+  if (failed.length) toast(`${failed.length} of ${n} could not be ${op === 'retry' ? 'retried' : 'cancelled'}. ${failed[0]}`, true);
 }

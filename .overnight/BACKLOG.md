@@ -203,9 +203,9 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Blocked reasons were cut to 2 lines on a phone with the rest hover-only: shown in full.
 - [x] "Not signed in" fell to "look at what went wrong": "sign in to <engine> on this computer" with the command (test added).
 - [x] Timeout advice said "give it more time", which the UI cannot do: "split this task or retry on another engine" and points to "Retry with…".
-- [ ] Home "N delivered today" is a rolling 24 h and links to Done (with cancelled) (medium, partly done in iteration 26).
-- [ ] Activity keeps the last 120 events; Errors chip and 24 h KPIs use different windows (medium).
-- [ ] Retry all toast shows a task id and the raw server message (low).
+- [x] Home "N delivered today" was a rolling 24 h linking to all of Done: "N delivered in 24h", opens the last 24 hours (iteration 33).
+- [x] Activity was emptied by every restart (the ring was never reloaded from `events.jsonl`): the newest 200 events are read back at start (test added); the chips say "the latest N events" (iteration 33).
+- [x] Retry all toast showed a task id: names the task and says how many could not be retried or cancelled (iteration 33).
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
