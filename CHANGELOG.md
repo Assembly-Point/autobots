@@ -1,6 +1,8 @@
 # Changelog
 ## 2026-12-18
 - `autobots status` shows whether the orchestrator is alive, the queue counts, and any running task that has not moved for 30 minutes; it exits with 1 when the orchestrator is down or stale.
+- The sidebar no longer shows a stray "null" under your projects, the status pill in the header shows its dot again, Settings tabs wrap on a phone instead of being cut off, and Subscriptions shows a dash instead of a green "not soon" before any subscription has reported.
+  fr: La barre latérale n’affiche plus un « null » égaré sous vos projets, la pastille d’état de l’en-tête montre de nouveau son point, les onglets des réglages passent à la ligne sur un téléphone au lieu d’être coupés, et Abonnements affiche un tiret au lieu d’un « pas de sitôt » vert avant qu’un abonnement ait transmis des données.
 - Provider rows no longer crop their model and spending lines on a phone, and the new Home, Projects, Settings and Add a provider labels are in French and Spanish.
   fr: Les lignes de fournisseurs ne coupent plus leur modèle ni leurs dépenses sur un téléphone, et les nouveaux libellés Accueil, Projets, Paramètres et Ajouter un fournisseur sont en français et en espagnol.
 ## 2026-12-17

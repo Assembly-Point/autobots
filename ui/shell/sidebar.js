@@ -35,7 +35,8 @@ export function paintSidebar() {
   const keep = view.name === 'project' ? rows.findIndex((r) => r.name === view.project) : -1;
   const shown = showAll ? rows : rows.filter((r, i) => i < FIRST || i === keep);
   const link = (href, current, ...kids) => h('a', { href, 'aria-current': current ? 'page' : null }, ...kids);
-  nav.replaceChildren(
+  // replaceChildren turns a null into the text "null", so the optional parts are filtered out first.
+  nav.replaceChildren(...[
     S.hosted ? null : h('button', { type: 'button', class: 'btn sb-new', onclick: () => newTask(view.name === 'project' ? view.project : undefined) }, ico('plus', '', 16), 'New task', h('kbd', null, 'C')),
     link('#home', view.name === 'home', h('span', { class: 'ico' }, ico('home', '', 16)), 'Home',
       blocked ? h('span', { class: 'cnt attn', title: `${blocked} need you` }, blocked) : running ? h('span', { class: 'cnt', title: `${running} running` }, running) : null),
@@ -48,5 +49,5 @@ export function paintSidebar() {
       : h('div', { class: 'sb-empty' }, 'No projects found yet.'),
     rows.length > FIRST ? h('button', { type: 'button', class: 'sb-more', onclick: () => { showAll = !showAll; paintSidebar(); } }, showAll ? 'Show fewer' : `Show all ${rows.length}`) : null,
     h('div', { class: 'sb-foot' }, link('#settings', inSettings(view.name), h('span', { class: 'ico' }, ico('settings', '', 16)), 'Settings')),
-  );
+  ].filter(Boolean));
 }
