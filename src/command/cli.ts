@@ -1,11 +1,17 @@
 // The command center's commands. `runCommand` takes its inputs and outputs as arguments so the tests drive it directly;
 // src/command.ts is the thin entry point that passes the real folder, clock and console.
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROJECT_ROOT } from '../config.ts';
 import { appendBuild, buildHealth, BUILDS, findBuild, readBuilds, runBuild, type BuildRecord, type BuildRunner } from './builds.ts';
 import { DEFAULT_LEASE_MS, ExecutionQueue, JOB_STATUSES, QueueError, type JobStatus, type Priority } from './queue.ts';
 import { orchestratorState, pidAlive, readBeat, writeBeat, type Beat } from './liveness.ts';
 import { buildStatus, formatStatus } from './status.ts';
+import { diagnose, formatChecks, type Facts } from './diagnose.ts';
+import { findInsights, formatInsights } from './insights.ts';
+import { selftest } from './selftest.ts';
+import { which } from '../util.ts';
 
 export interface CommandContext {
   /** Folder for queue.json, orchestrator.json and builds.jsonl. */
@@ -52,6 +58,9 @@ const USAGE = `autobots command: the agent command center
   queue reclaim                  Requeue jobs whose lease expired (stalled agents)
   build <${BUILDS.map((b) => b.name).join('|')}>   Run a check, record the result, exit 1 on failure
   builds [n]                     The latest n build results (default 10)
+  diagnose                       Node, git, the folder, the queue, the lock and the runner; exit 1 if any fail
+  selftest                       Exercise the queue, lock, beat and build history in a scratch folder; exit 1 if any fail
+  insights                       Recurring failures, stalls and slow builds, with what to change
 `;
 
 interface Parsed {
@@ -109,6 +118,12 @@ export async function runCommand(argv: string[], ctx: CommandContext): Promise<n
         return await build(p, ctx);
       case 'builds':
         return builds(p, ctx);
+      case 'diagnose':
+        return diagnoseCmd(ctx);
+      case 'selftest':
+        return selftestCmd(ctx);
+      case 'insights':
+        return insightsCmd(ctx);
       default:
         ctx.err(`unknown command "${cmd}"\n\n${USAGE}`);
         return 2;
@@ -246,5 +261,53 @@ function builds(p: Parsed, ctx: CommandContext): number {
     const when = new Date(r.at).toISOString().replace('T', ' ').slice(0, 16);
     ctx.out(`${when}  ${r.ok ? 'pass' : 'FAIL'}  ${r.name.padEnd(9)}  ${(r.durationMs / 1000).toFixed(1)}s${r.timedOut ? '  timed out' : ''}`);
   }
+  return 0;
+}
+
+function diagnoseCmd(ctx: CommandContext): number {
+  const f = paths(ctx);
+  let folderWritable = true;
+  try {
+    mkdirSync(ctx.dir, { recursive: true });
+    const probe = join(ctx.dir, '.write-probe');
+    writeFileSync(probe, 'ok');
+    rmSync(probe, { force: true });
+  } catch {
+    folderWritable = false;
+  }
+  let queueError: string | null = null;
+  try {
+    new ExecutionQueue(f.queue, ctx.now);
+  } catch (e) {
+    queueError = (e as Error).message;
+  }
+  const beat = readBeat(f.beat);
+  const facts: Facts = {
+    nodeVersion: process.version,
+    gitFound: Boolean(which('git')),
+    folderWritable,
+    queueError,
+    queueFile: f.queue,
+    lockHeld: existsSync(`${f.queue}.lock`),
+    orchestrator: orchestratorState(beat, ctx.now(), ctx.isAlive),
+  };
+  const checks = diagnose(facts);
+  for (const line of formatChecks(checks)) ctx.out(line);
+  return checks.every((c) => c.ok) ? 0 : 1;
+}
+
+function selftestCmd(ctx: CommandContext): number {
+  const scratch = mkdtempSync(join(tmpdir(), 'autobots-selftest-'));
+  const checks = selftest(scratch);
+  for (const c of checks) ctx.out(`${c.ok ? 'ok  ' : 'FAIL'}  ${c.name}${c.ok ? '' : `: ${c.detail}`}`);
+  const failed = checks.filter((c) => !c.ok).length;
+  ctx.out(failed ? `Verdict: ${failed} of ${checks.length} failed` : `Verdict: all ${checks.length} pass`);
+  return failed ? 1 : 0;
+}
+
+function insightsCmd(ctx: CommandContext): number {
+  const f = paths(ctx);
+  const jobs = new ExecutionQueue(f.queue, ctx.now).list();
+  for (const line of formatInsights(findInsights({ jobs, builds: readBuilds(f.builds) }))) ctx.out(line);
   return 0;
 }
