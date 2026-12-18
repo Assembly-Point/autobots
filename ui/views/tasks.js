@@ -20,6 +20,14 @@ async function approveAll(repo) {
   } catch (e) { toast(e.message, true); }
 }
 
+/** Approves what the list shows: one project when the list is narrowed to it, and says how many. */
+async function approveAll(repo) {
+  try {
+    const { approved } = await api('/api/inbox/approve', repo ? { repo } : {});
+    toast(approved === 1 ? 'Approved 1 task' : `Approved ${approved} tasks`);
+  } catch (e) { toast(e.message, true); }
+}
+
 // Empty-state text per filter: say what the list is for and what to do next.
 const EMPTY_HINT = {
   open: ['Nothing open right now', 'New tasks, and the ones bots are working on, show up here.'],
