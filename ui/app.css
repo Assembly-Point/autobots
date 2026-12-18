@@ -1704,3 +1704,16 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .add-form .btn { justify-self: start; }
 #drawer:focus { outline: none; } /* focused only so Tab starts inside the panel */
 .ide-find { margin: 0 6px 4px; padding: 5px 8px; font-size: 13px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); color: inherit; min-width: 0; }
+
+/* Touch screens. Last in the file on purpose: .th-btn and .p-exp use `all: unset`, which would undo position: relative
+   and let the overlay below anchor to the table and cover the next control. */
+@media (pointer: coarse) {
+  /* Small controls that sit in a line of text or a table row: growing them would reflow the row, so an invisible
+     overlay makes the place a finger lands on at least 32px tall instead. */
+  .repo, .sw, .p-exp, .th-btn, .feed-all, .feed-links a, .imp-row .who a, .box .meta a, .p-row td a, .box .row a:not(.btn), .tb[tabindex], .pov-lg, .pov-kr, .set-body form a.sm { position: relative; }
+  :is(.repo, .sw, .p-exp, .th-btn, .feed-all, .feed-links a, .imp-row .who a, .box .meta a, .p-row td a, .box .row a:not(.btn), .tb[tabindex], .pov-lg, .pov-kr, .set-body form a.sm)::after { content: ''; position: absolute; inset: -8px -3px; }
+  /* .repo cuts long names with an ellipsis; clip with a margin keeps that and still lets the overlay reach a finger. */
+  .repo { overflow: clip; overflow-clip-margin: 8px; }
+  select { min-height: 36px; }
+  input[type="checkbox"] { width: 24px; height: 24px; }
+}

@@ -390,6 +390,6 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 85) Home away card hid nights where tasks only kept failing: now counts them ("N tasks kept failing").
 - [x] (iter 86) Activity "errors 0" while 14 attempts failed: attempts tile says "all failed"; errors tile is "errors logged".
 - [ ] LOW: Activity "success rate" counts log events and shows "–" when only attempts happened.
-- [ ] MEDIUM: phone touch targets under 32px: .feed-all, .repo filter chips, .th-btn sort headers, Computers count links.
+- [x] (iter 87) Phone touch targets: 132 under 32px to 4 (checkboxes at 24px), with invisible overlays on touch screens.
 - [ ] MEDIUM: phone Projects shows a 19-column Git table below the cards.
 - [ ] LOW: Settings Providers tab dot has no visible meaning; sidebar Home count has no title.
