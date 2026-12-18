@@ -1405,6 +1405,7 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .pick-n .linkish { margin-left: 10px; color: var(--accent); font-weight: 400; }
 .pick-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
 .pick-acts .btn.sm { padding: 2px 8px; }
+.pick-acts select { width: auto; max-width: 14em; padding: 2px 8px; font-size: var(--fs-sm); } /* the global select is full width */
 .pick-hint { font-weight: 400; }
 .row-pick { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin: 0 -4px 0 -2px; cursor: pointer; }
 .row-pick input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--accent); cursor: pointer; }

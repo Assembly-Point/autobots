@@ -198,6 +198,7 @@ describe('queue status', () => {
 
       const inbox = hx.runner.add({ repo: 'demo', prompt: 'Wait for approval. NOCHANGE', status: 'inbox' })!;
       assert.match(hx.runner.queueStatus()?.text ?? '', /1 task waits in the inbox/);
+      assert.equal(hx.runner.queueStatus()?.kind, 'inbox');
 
       const until = Date.now() + 12 * 60_000;
       hx.store.mutate((s) => void (s.engineHold.fake = { until, reason: 'fake is at its limit' }));
@@ -205,6 +206,7 @@ describe('queue status', () => {
       const w = hx.runner.queueStatus();
       assert.match(w?.text ?? '', /^1 task is waiting for an engine\. Every engine is paused \(.*fake: fake is at its limit/);
       assert.equal(w?.until, until);
+      assert.equal(w?.kind, 'engines');
 
       // Once the hold ends the next task can start, so there is nothing to explain.
       hx.store.mutate((s) => void (s.engineHold.fake = { until: Date.now() - 1, reason: 'over' }));

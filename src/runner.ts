@@ -657,16 +657,17 @@ export class Runner {
    * Why nothing is running while work waits, in words for the dashboard. null when something is running,
    * nothing waits, or the next task is about to start.
    */
-  queueStatus(): { text: string; until?: number } | null {
+  /** kind: what the queue waits on, so the page can react to engines being out and not to the inbox. */
+  queueStatus(): { text: string; until?: number; kind: 'inbox' | 'gone' | 'engines' } | null {
     const st = this.store.state;
     if (st.paused || this.running.size) return null;
     const queued = st.tasks.filter((t) => t.status === 'queued');
     if (!queued.length) {
       const inbox = st.tasks.filter((t) => t.status === 'inbox').length;
-      return inbox ? { text: `${inbox} task${inbox === 1 ? '' : 's'} wait${inbox === 1 ? 's' : ''} in the inbox for your approval.` } : null;
+      return inbox ? { kind: 'inbox', text: `${inbox} task${inbox === 1 ? '' : 's'} wait${inbox === 1 ? 's' : ''} in the inbox for your approval.` } : null;
     }
     const runnable = queued.filter((t) => this.repos.some((r) => r.name === t.repo));
-    if (!runnable.length) return { text: `${queued.length} queued task${queued.length === 1 ? ' is' : 's are'} for projects that are no longer on disk.` };
+    if (!runnable.length) return { kind: 'gone', text: `${queued.length} queued task${queued.length === 1 ? ' is' : 's are'} for projects that are no longer on disk.` };
     const waits = runnable.map((t) => this.pick(t, this.repos.find((r) => r.name === t.repo)!));
     if (waits.some((w) => 'engine' in w)) return null;
     // No queued task can get an engine: say which engines are out and when the first one is back.
@@ -674,7 +675,7 @@ export class Runner {
     const until = Math.min(...held.map((e) => e.holdUntil ?? Infinity));
     const why = held.map((e) => `${e.name}: ${e.reason?.replace(/^paused: /, '') ?? 'unavailable'}`).join('; ');
     const text = `${runnable.length} task${runnable.length === 1 ? ' is' : 's are'} waiting for an engine. ${held.length ? `Every engine is paused (${why}).` : 'No engine is configured.'}`;
-    return Number.isFinite(until) ? { text, until } : { text };
+    return Number.isFinite(until) ? { kind: 'engines', text, until } : { kind: 'engines', text };
   }
 
   private pick(task: Task, repo: Repo): { engine: Engine } | { wait: string } {

@@ -34,3 +34,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-18 claude: overnight iter 107, task details dialog: Retry only once stopped, Cancel task while it can run (ui/dialogs/task-detail.js).
 - 2026-12-18 claude: overnight iter 108, Activity rate tile says "of attempts worked" (ui/views/activity.js, i18n).
 - 2026-12-18 claude: overnight iter 112, delivered task rows say how many screenshots they have (ui/components.js, i18n).
+- 2026-12-18 claude: overnight iter 114, header pill says Waiting when every engine is out, with the return time in its tooltip (ui/shell/render.js, i18n).
