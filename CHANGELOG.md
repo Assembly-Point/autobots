@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- On phones and tablets, small controls are easier to tap: project tags, switches, sort headers, inline links, chart legends and dropdowns now take a finger-sized tap without changing how the page looks.
+  fr: Sur téléphone et tablette, les petites commandes se touchent plus facilement : étiquettes de projet, interrupteurs, en-têtes de tri, liens dans le texte, légendes des graphiques et listes déroulantes acceptent un toucher à la taille du doigt sans changer l’apparence de la page.
 - With AUTOBOTS_QUEUE_RUNNER=1, the runner starts the task a queued job names (queue add --task <id>). Off by default.
   fr: Avec AUTOBOTS_QUEUE_RUNNER=1, le lanceur démarre la tâche nommée par une tâche de file (queue add --task <id>). Désactivé par défaut.
 ## 2026-12-17
