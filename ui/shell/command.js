@@ -177,7 +177,13 @@ export function buildCmd() {
   const submit = async (e) => {
     e?.preventDefault();
     const text = ta.value.trim();
-    if (!text || pending) return;
+    if (pending) return;
+    if (!text) {
+      // Send with nothing typed used to do nothing at all; say what is missing and put the cursor where it goes.
+      ta.focus();
+      toast('Describe the change first.');
+      return;
+    }
     btn.disabled = true;
     let found = { repo: null, all: false, candidates: [] };
     try { found = await api('/api/route', { text }); } catch { /* no answer: fall back to the picker below */ }

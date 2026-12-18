@@ -3,7 +3,7 @@
 Authoritative state of the overnight product improvement loop (started 2026-12-18 01:32 Québec time, asked by Alex).
 
 ## Status
-- Iteration: 1 (in progress)
+- Iteration: 2 (in progress). Iteration 1 merged as PR #87.
 - Branch per iteration: `claude/overnight-<n>`, one PR each, merged once CI passes.
 - Sandbox: `AUTOBOTS_HOME=/home/user/sbx/home` (concurrency 0, autoqueue, CI, scouts and code index off), roots = two throwaway git repos, port 4791. Note: `concurrency: 0` does not stop the built-in `bionic` engine from picking a task; it fails at once (no local server), which gives blocked tasks to look at.
 - Tools (cloud container, not in the repo): Playwright + `/usr/bin/google-chrome`; `shot.mjs` screenshots every page at 1400 and 390 px, `scan.mjs` flags stray `null`/`undefined`/`NaN` text, cropped text and horizontal scroll on every page.
@@ -17,3 +17,7 @@ Authoritative state of the overnight product improvement loop (started 2026-12-1
 1. Read `BACKLOG.md` and the newest file in `runs/`.
 2. Start the sandbox (see `runs/iteration-1.md`), take screenshots, pick the top unblocked backlog items.
 3. Branch from `origin/main`, change, `npm run lint; npm run typecheck`, the tests for what changed, screenshots, PR, merge on green.
+
+## Lessons
+- `concurrency: 0` in config.json is ignored (minimum 1), so the sandbox runner does try tasks: the built-in `bionic` and `api` engines fail at once with no keys. Harmless, and it gives blocked tasks to look at. Use the Pause button if a quiet runner is needed.
+- Check agent findings on a screenshot before acting: the "Project page has no composer" finding was false.

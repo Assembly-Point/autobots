@@ -3,9 +3,15 @@
 import { api } from '../lib/api.js';
 import { toast } from '../lib/dialog.js';
 import { $, h } from '../lib/dom.js';
+import { tr } from '../lib/i18n.js';
 import { S } from '../state.js';
 
 // ───────── dialog: new task ─────────
+// What you typed survives Esc, Cancel and a reload: closing the dialog by accident should not cost a long prompt.
+const KEEP = 'ab-newtask-draft';
+const kept = () => { try { return localStorage.getItem(KEEP) || ''; } catch { return ''; } };
+const keep = (v) => { try { v.trim() ? localStorage.setItem(KEEP, v) : localStorage.removeItem(KEEP); } catch { /* storage full or blocked */ } };
+
 /**
  * @param {string} [repo] project to preselect
  * @param {{ name: string, feed?: { repos: string[] } }} [computer] queue the task on this linked computer instead of here
@@ -16,12 +22,21 @@ export function newTask(repo, computer) {
   const sel = h('select', { id: 'nt-repo', required: true }, names.map((n) => h('option', { value: n, selected: n === repo }, n)));
   const ta = h('textarea', { id: 'nt-prompt', rows: 5, required: true, placeholder: 'What should change? Be specific: files, behaviour, how to confirm.' });
   const pr = h('select', null, h('option', { value: 2 }, 'Normal'), h('option', { value: 1 }, 'High'), h('option', { value: 3 }, 'Low'));
+  ta.value = kept();
+  ta.addEventListener('input', () => (ta.setCustomValidity(''), keep(ta.value)));
   const go = async (e) => {
     e.preventDefault();
+    const prompt = ta.value.trim();
+    if (!prompt) {
+      ta.setCustomValidity(tr('Describe the change first.'));
+      ta.reportValidity();
+      return;
+    }
     try {
-      const body = { repo: sel.value, prompt: ta.value, priority: Number(pr.value) };
+      const body = { repo: sel.value, prompt, priority: Number(pr.value) };
       if (computer) await api('/api/peers/act', { name: computer.name, path: '/api/tasks', body });
       else await api('/api/tasks', body);
+      keep('');
       d.close();
       toast(computer ? `Task queued on ${computer.name}` : 'Task queued');
     } catch (x) {

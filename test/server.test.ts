@@ -300,14 +300,24 @@ describe('autobots server', () => {
       const r = await post(h.url, '/api/tasks', { repo: 'nope', prompt: 'x' });
       assert.equal(r.status, 400);
       const body = await r.json();
-      assert.equal(typeof body.error.code, 'string');
+      assert.equal(body.error.code, 'unknown_repo');
       assert.match(body.error.message, /unknown repo/);
     });
 
     it('rejects an empty prompt with 400', async () => {
       const r = await post(h.url, '/api/tasks', { repo: 'demo', prompt: '   ' });
       assert.equal(r.status, 400);
-      assert.match((await r.json()).error.message, /description/);
+      const body = await r.json();
+      assert.equal(body.error.code, 'empty_prompt');
+      assert.match(body.error.message, /description/);
+    });
+
+    it('rejects an unknown engine instead of queueing a task that can never run', async () => {
+      const before = (await getState(h.url)).tasks.length;
+      const r = await post(h.url, '/api/tasks', { repo: 'demo', prompt: 'add a header', engine: 'nope' });
+      assert.equal(r.status, 400);
+      assert.equal((await r.json()).error.code, 'unknown_engine');
+      assert.equal((await getState(h.url)).tasks.length, before);
     });
 
     it('rejects a POST without the x-autobots header with 403 csrf', async () => {

@@ -94,7 +94,7 @@ export function orchestratorCard(c, { compact = false } = {}) {
   if (compact) return h('a', { class: 'orch compact', href: '#team' }, head, say);
   const body = [head, say];
   if (ag.length) body.push(h('div', { class: 'tree-l' }, ag.map((a) => agentRow(a))));
-  else if (c.online && d) body.push(h('div', { class: 'meta orch-empty' }, d.paused ? 'All work on this computer is paused.' : d.queued ? 'Starting the next task…' : 'No agent is working right now.'));
+  else if (c.online && d) body.push(h('div', { class: 'meta orch-empty' }, d.paused ? 'All work on this computer is paused.' : d.waiting || (c.self && S.computer?.waiting) ? 'Waiting for an engine before the next task.' : d.queued ? 'Starting the next task…' : 'No agent is working right now.'));
   const needs = d?.needsYou || [];
   const reps = d?.reports || [];
   if (needs.length || reps.length) {
@@ -119,7 +119,9 @@ function youCard() {
   return h('div', { class: 'you' },
     h('span', { class: 'av you-av', 'aria-hidden': 'true' }, ico('you', '', 18)),
     h('div', { class: 'grow' },
-      h('div', { class: 'you-t' }, ag.length ? `${plural(ag.length, 'agent')} working` : 'All quiet', ' ', h('span', { class: 'muted' }, `in ${projects.size.toLocaleString()} project${projects.size === 1 ? '' : 's'} on ${online.length}/${comps.length.toLocaleString()} computer${comps.length === 1 ? "" : "s"}`)),
+      // "All quiet in 0 projects" next to "3 need you" read as a contradiction: name the projects only when agents work in them.
+      h('div', { class: 'you-t' }, ag.length ? `${plural(ag.length, 'agent')} working` : need ? 'No agent working' : 'All quiet', ' ',
+        h('span', { class: 'muted' }, `${ag.length ? `in ${projects.size.toLocaleString()} project${projects.size === 1 ? '' : 's'} ` : ''}on ${online.length}/${comps.length.toLocaleString()} computer${comps.length === 1 ? "" : "s"}`)),
       h('div', { class: 'you-k' },
         h('button', { type: 'button', class: `kchip${need ? ' attn' : ''}`, onclick: () => showTasks('blocked') }, h('b', null, need), ' need you'),
         h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done') }, h('b', null, done), ' delivered today'))));
