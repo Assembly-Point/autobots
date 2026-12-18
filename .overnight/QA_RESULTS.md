@@ -33,3 +33,8 @@
 - Playwright `qa8.mjs` with 116 tasks (runner paused, seeded, then cancelled): All shows 100 rows and "Show 16 more of 116"; one filter keystroke re-renders in 17 to 24 ms and shows 22 rows; Show more → 116; switching filter and back → 100 again.
 - Not exercised in a browser: Git job loss and remote-computer failure paths (need a second computer or a runner restart mid-job); logic read and typechecked.
 - `test/server.test.ts` 55/55, lint, typecheck.
+
+## Iteration 7
+- `test/cmdhint.test.ts` 4/4, run over every real install hint in `src/firstrun.ts`.
+- Playwright `qa9.mjs` (touch emulation, 390 px): 0 visible `.btn.sm`/`.chip` under 36 px on Setup, Home, Tasks, Ideas; desktop sizes unchanged.
+- Playwright `qa10.mjs` (state injected: gh missing, one engine guide): Setup shows `brew install gh` and `gh auth login` with a Copy each, the npm command alone, the aside as text.
