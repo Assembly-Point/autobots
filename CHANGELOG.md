@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- The task panel takes keyboard focus when it opens and gives it back when it closes, Ask AI still shows why a task is stuck when no model can answer, Providers lists the ones that work before the ones you could add, and engine errors are no longer cut mid-sentence.
+  fr: Le panneau de tâche prend le focus clavier à l’ouverture et le rend à la fermeture, Ask AI montre encore pourquoi une tâche est bloquée quand aucun modèle ne peut répondre, Fournisseurs liste ceux qui fonctionnent avant ceux que vous pourriez ajouter, et les erreurs des moteurs ne sont plus coupées en pleine phrase.
 - A merged task still shows what it changed, skipping setup keeps Setup in Settings until it is done, paused scouts say "Paused", a deleted Ask AI chat can be restored, Branches says when its data is out of date, and Activity, Branches and Computers rows open with the keyboard.
   fr: Une tâche fusionnée montre encore ce qu’elle a changé, passer la configuration la garde dans les Paramètres jusqu’à ce qu’elle soit terminée, les éclaireurs en pause disent « En pause », une discussion Ask AI supprimée peut être restaurée, Branches indique quand ses données sont périmées, et les lignes d’Activité, de Branches et d’Ordinateurs s’ouvrent au clavier.
 - Coming back after a while, Home starts with what changed since you last looked: how many tasks were delivered and how many wait for you, one click from each list. Cancelling a queued task from the task panel can be undone too, and the Projects filter no longer cuts its placeholder.

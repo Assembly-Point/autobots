@@ -42,13 +42,13 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Branches: refresh errors hidden once data is shown; "1 newest commits" (`ui/views/branches.js:82`).
 - [x] Activity/Branches/Computers/Home cards: clickable rows not reachable by keyboard; Activity filter not kept on reload; filter buttons without aria-pressed.
 - [x] French: 10 missing keys (models list, PR text drafting, diff states, project tag label).
-- [ ] Task panel does not move focus on open or restore it on close (`ui/panels/drawer.js`).
-- [ ] One-click "Pause project" for the night (switches exist one by one, `ui/views/project.js:14`).
-- [ ] Ask AI fallback: when the automatic "why is this blocked" answer fails, show the attempt's own reason (`ui/panels/task-chat.js`).
-- [ ] Peer task actions: button stays disabled after an error (`ui/views/peer-tasks.js`, `actOn`).
-- [ ] Providers on phone: 17 "add a provider" chips before any connected provider (`ui/views/providers.js:512`).
-- [ ] Engine error summary cut at 160 chars (`src/attempt.ts:158`).
-- [ ] Ask AI: Enter during a running answer does nothing silently (`ui/panels/ask.js:170`).
+- [x] (iter 5) Task panel does not move focus on open or restore it on close (`ui/panels/drawer.js`).
+- [-] (iter 5: the Run tasks switch already pauses a project, and tasks made by the other switches just wait) One-click "Pause project" for the night (switches exist one by one, `ui/views/project.js:14`).
+- [x] (iter 5) Ask AI fallback: when the automatic "why is this blocked" answer fails, show the attempt's own reason (`ui/panels/task-chat.js`).
+- [x] (iter 5) Peer task actions: button stays disabled after an error (`ui/views/peer-tasks.js`, `actOn`).
+- [x] (iter 5, only once a provider works; built-in local servers always count as connected) Providers on phone: 17 "add a provider" chips before any connected provider (`ui/views/providers.js:512`).
+- [x] (iter 5, cap raised to 400) Engine error summary cut at 160 chars (`src/attempt.ts:158`).
+- [x] (iter 5) Ask AI: Enter during a running answer does nothing silently (`ui/panels/ask.js:170`).
 - [ ] Global delivery mode (merge / PR / branch) has no UI; config.json only.
 
 ## Rejected

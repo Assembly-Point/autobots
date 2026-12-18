@@ -509,10 +509,17 @@ function addProviderCard() {
 export function providersView() {
   const frag = h('div', { class: 'set-page' }, h('h2', null, 'Providers'));
   for (const e of S.pluginErrors) frag.append(h('div', { class: 'bn', style: 'border-radius:6px;margin-bottom:8px' }, `Plugin ${e.file} failed to load: ${e.message}`));
-  frag.append(addProviderCard());
   const connected = S.providers.filter((p) => p.health.status !== 'no-key');
+  // Once one provider works, it comes first and the chips to add more go below it. Until then, adding one is the next step
+  // (the built-in local servers count as connected even when nothing answers on them).
+  const working = connected.some((p) => p.health.status === 'ok');
+  if (!working) frag.append(addProviderCard());
   frag.append(h('h3', null, 'Connected', h('span', { class: 'cnt' }, connected.length)));
   frag.append(connected.length ? h('div', { class: 'stack' }, connected.map(providerRow)) : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'No provider connected yet. Add one above.')));
+  if (working) {
+    const add = addProviderCard();
+    if (add) frag.append(h('h3', null, 'Add another'), add);
+  }
   frag.append(h('h3', null, 'Engines'), h('div', { class: 'stack' }, S.engines.map(engineRow)));
   frag.append(accountsSection());
   const stats = h('details', { class: 'box', 'data-k': 'prov-stats', open: openKeys.has('prov-stats') },

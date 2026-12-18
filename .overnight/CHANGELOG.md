@@ -28,3 +28,11 @@
 - fix: Branches says when a refresh failed and how old the graph is; "1 newest commit".
 - feat: Activity, Branches, Computers rows and Home screenshot cards open with Enter or Space; Activity remembers its filter on reload.
 - fix: 10 French and Spanish gaps (model list, PR text drafting, diff states, project tag).
+
+## Iteration 5
+- feat: the task panel takes keyboard focus when it opens and gives it back to the row when it closes.
+- feat: when Ask AI cannot explain a blocked task, the panel shows what the runner recorded instead of only the error.
+- fix: Providers lists working providers first once one works; the add chips follow under "Add another".
+- fix: a refused action on another computer's task frees its button again.
+- fix: Enter in Ask AI while an answer is coming says so instead of doing nothing.
+- fix: engine errors keep up to 400 characters (was 160, which cut the cause and the task title).
