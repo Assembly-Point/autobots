@@ -17,7 +17,7 @@ export function statusLine(run, queued) {
   const idle = !run.length;
   const text = S.computer.paused ? 'Paused. Press Resume to continue.'
     : run.length ? `${run.length} working${queued.length ? ` · ${queued.length} queued` : ''}`
-    : S.computer.waiting ? [S.computer.waiting.text, S.computer.waiting.until ? [' Back ', when(S.computer.waiting.until, 'in'), '.'] : null]
+    : S.computer.waiting && queued.length ? [S.computer.waiting.text, S.computer.waiting.until ? [' Back ', when(S.computer.waiting.until, 'in'), '.'] : null, ' ', h('a', { href: '#providers' }, 'Open Providers')]
     : queued.length ? `Starting the next of ${queued.length} queued tasks…` : 'Idle. Describe a change above to get started.';
   const today = S.stats.delivered24h;
   return h('div', { class: 'feed-status' },
