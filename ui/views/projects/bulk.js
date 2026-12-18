@@ -246,10 +246,21 @@ export async function pollJob() {
   clearTimeout(PS.jobTimer);
   let j;
   const cp = PS.computer;
-  try { j = await api('/api/repos/git/job' + onComputer('?')); } catch { PS.jobTimer = setTimeout(pollJob, 2000); return; }
+  try {
+    j = await api('/api/repos/git/job' + onComputer('?'));
+    PS.jobFails = 0;
+  } catch (e) {
+    // Keep trying through a short outage, but not forever: after ~30 s give the buttons back and say why.
+    PS.jobFails = (PS.jobFails || 0) + 1;
+    if (PS.jobFails < 15) PS.jobTimer = setTimeout(pollJob, 2000);
+    else if (PS.busy) (PS.busy = '', PS.job = null, PS.jobFails = 0, paintStatus(), toast(`Lost track of the Git job: ${e.message}. Refresh to see where the projects stand.`, true));
+    return;
+  }
   if (cp !== PS.computer) return; // switched computers while it was asking
   PS.skew = (j.now ?? Date.now()) - Date.now();
   const job = j.job;
+  // The runner forgot the job (it restarted): free the buttons that still say "Working…".
+  if (!job && PS.busy) return void ((PS.busy = ''), (PS.job = null), paintStatus());
   if (!job || (job.endedAt && !PS.busy)) return; // nothing running that this page started or picked up
   PS.job = job;
   if (job.endedAt) return finishJob(job);

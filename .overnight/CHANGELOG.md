@@ -36,3 +36,9 @@
 - fix: a refused action on another computer's task frees its button again.
 - fix: Enter in Ask AI while an answer is coming says so instead of doing nothing.
 - fix: engine errors keep up to 400 characters (was 160, which cut the cause and the task title).
+
+## Iteration 6
+- perf: Tasks draws 100 rows at a time with "Show N more of M"; a new filter, project or search starts from the first page.
+- fix: the Projects Git menu no longer stays on "Working…" when the runner restarted or stopped answering (gives up after ~30 s with a notice).
+- fix: another computer's Projects says it did not answer and retries every 10 s, with "Try again now", instead of a skeleton forever.
+- fix: a failure while checking a reported outside fix is logged on the task.

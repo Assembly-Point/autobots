@@ -22,7 +22,7 @@ import { menuButton } from '../../lib/popmenu.js';
 // (shift-click for a range) to fetch, pull or push them together. Pull is fast-forward only and push never
 // forces, so a bulk action cannot damage a clone; a row that cannot do it says why.
 /** Everything the projects table knows and remembers between redraws. `sort` is [column, 1 ascending | -1 descending]. */
-export const PS = { data: null, at: 0, loading: false, err: '', sel: new Set(), last: null, sort: /** @type {[string, number]} */ (['rank', 1]), q: '', busy: '', notes: new Map(), timer: 0, open: new Set(), det: new Map(), job: null, jobTimer: 0, sig: '', skew: 0,
+export const PS = { data: null, at: 0, loading: false, err: '', sel: new Set(), last: null, sort: /** @type {[string, number]} */ (['rank', 1]), q: '', busy: '', notes: new Map(), timer: 0, open: new Set(), det: new Map(), job: null, jobTimer: 0, jobFails: 0, sig: '', skew: 0,
   /** '' for this computer, else the name of the linked computer whose projects the table shows. */
   computer: '',
   /** Options for Update and Sync: save conflicting local commits for a task to reapply, and land other branches on the default branch. */
@@ -49,6 +49,9 @@ export async function loadStatus(force, again) {
     if (PS.data && before !== flags(PS.data) && view.name === 'projects') queueMicrotask(() => render(true));
   } catch (e) {
     PS.err = e.message;
+    // Nothing else would ask again, and with no data the page stays on a skeleton: try again in a while.
+    clearTimeout(PS.again);
+    PS.again = setTimeout(() => (view.name === 'projects' && !document.hidden ? loadStatus(false, true) : 0), 10000);
   } finally {
     PS.loading = false;
     paintStatus();
@@ -249,7 +252,7 @@ function buildStatus() {
   const on = (k) => colOn(k) && !(far && (k.startsWith('sw:') || FAR_OFF.includes(k)));
   const everyone = far ? statusRows() : S.repos || [];
   if (!everyone.length && far) {
-    statusBox.replaceChildren(...[computerTabs(), PS.err ? h('p', { class: 'bad sm' }, `Could not read the projects on ${PS.computer}: ${PS.err}`) : null, PS.data ? emptyState({ icon: 'computer', title: `No projects on ${PS.computer}`, text: 'That computer has not found any git repo in the folders it scans.', boxed: true }) : skeleton('table', { label: `Reading the projects on ${PS.computer}…`, boxed: true })].filter(Boolean));
+    statusBox.replaceChildren(...[computerTabs(), PS.err ? h('p', { class: 'bad sm' }, `Could not read the projects on ${PS.computer}: ${PS.err}`) : null, PS.data ? emptyState({ icon: 'computer', title: `No projects on ${PS.computer}`, text: 'That computer has not found any git repo in the folders it scans.', boxed: true }) : PS.err ? emptyState({ icon: 'computer', title: `${PS.computer} did not answer`, text: 'Trying again every 10 seconds.', actions: [{ label: 'Try again now', run: () => void loadStatus(true) }], boxed: true }) : skeleton('table', { label: `Reading the projects on ${PS.computer}…`, boxed: true })].filter(Boolean));
     return;
   }
   // The runner starts with no projects until its first scan of the folders ends, so an empty list before then means "not read yet".
