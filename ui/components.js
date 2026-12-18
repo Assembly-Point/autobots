@@ -112,10 +112,22 @@ export async function taskAction(t, path, ok) {
     await api(`/api/tasks/${t.id}/${path}`, {});
     // A queued task that you cancel goes back exactly where it was with Retry, so offer that instead of asking first.
     if (path === 'cancel' && was === 'queued') toast(ok || 'Cancelled', false, { label: 'Undo', icon: 'undo', run: () => taskAction(t, 'retry', 'Back in the queue') });
+    // A running task stops a moment after the click; Undo queues it again (it starts over), once the runner has let go of it.
+    else if (path === 'cancel' && was === 'running') toast('Cancelled. The work in progress was stopped.', false, { label: 'Undo', icon: 'undo', run: () => void requeue(t) });
     else if (ok) toast(ok);
   } catch (e) {
     t.status = was;
     render(true);
+    toast(e.message, true);
+  }
+}
+/** Retry a task that is still winding down after a cancel: the runner refuses until the attempt has ended. */
+async function requeue(t, tries = 8) {
+  try {
+    await api(`/api/tasks/${t.id}/retry`, {});
+    toast('Queued again. It starts over.');
+  } catch (e) {
+    if (tries > 1 && /cannot be retried|not_retryable|running/i.test(e.message)) return void setTimeout(() => void requeue(t, tries - 1), 750);
     toast(e.message, true);
   }
 }

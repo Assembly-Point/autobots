@@ -1317,6 +1317,8 @@ export default {
  "This model has no known price": "Este modelo no tiene precio conocido",
  "That task left the history (only the newest finished tasks are kept), so its panel closed.": "Esa tarea salió del historial (solo se guardan las tareas terminadas más recientes), así que su panel se cerró.",
  "Select all {0}": "Seleccionar las {0}",
+ "Cancelled. The work in progress was stopped.": "Cancelada. Se detuvo el trabajo en curso.",
+ "Queued again. It starts over.": "En cola de nuevo. Empieza desde cero.",
  "{0} need you": "{0} pendientes de ti",
  "{0} needs a commit message.": "{0} necesita un mensaje de commit.",
  "{0} need{1} you": "{0} pendiente{1} de ti",
