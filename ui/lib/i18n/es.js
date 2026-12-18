@@ -596,7 +596,7 @@ export default {
  "Paused": "En pausa",
  "Paused. Press Resume to continue.": "En pausa. Pulsa Reanudar para continuar.",
  "Pick a project first": "Elige primero un proyecto",
- "Pick a project folder in step 2 first; then give autobots something small to do here.": "Elige primero una carpeta de proyecto en el paso 2; luego dale a autobots algo pequeño que hacer aquí.",
+ "Pick a project folder in step 1 first; then give autobots something small to do here.": "Elige primero una carpeta de proyecto en el paso 1; luego dale a autobots algo pequeño que hacer aquí.",
  "Pick a project…": "Elegir un proyecto…",
  "Pick an idea above, or describe what you want done": "Elige una idea arriba o describe lo que quieres hacer",
  "Pick an idea or describe the task": "Elige una idea o describe la tarea",

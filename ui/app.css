@@ -465,6 +465,12 @@ button:not(:disabled), summary, .chip, .card, .row.click, .tree li.click, [role=
 .ctxmenu .ctx-item.danger:hover, .ctxmenu .ctx-item.danger:focus { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
 .ctxmenu .ctx-sep { height: 1px; margin: 4px 6px; background: var(--border-m); }
 @media (pointer: coarse) { .ctxmenu .ctx-item { min-height: 40px; } }
+/* Fingers need bigger targets than a mouse; only the hit area grows, the look stays. */
+@media (pointer: coarse) {
+  .btn.sm, .chip { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+  .dmenu-i { min-height: 44px; }
+  .drawer .dact .btn { min-height: 44px; }
+}
 
 /* provider stats: tiles with a big value, a trend line, and a click-to-explain panel */
 .spark { color: var(--accent, currentColor); display: block; }

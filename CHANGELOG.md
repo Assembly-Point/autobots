@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Setup's Copy buttons copy only the command (two commands get two buttons), and small buttons, chips and menus are easier to tap on a phone.
+  fr: Les boutons Copier de la configuration copient seulement la commande (deux commandes ont deux boutons), et les petits boutons, puces et menus sont plus faciles à toucher sur un téléphone.
 - Long task lists show 100 at a time with a "Show more" button, and the Projects page no longer gets stuck on "Working…" after a restart or on "Reading…" when another computer does not answer.
   fr: Les longues listes de tâches s’affichent 100 à la fois avec un bouton « Afficher plus », et la page Projets ne reste plus bloquée sur « Working… » après un redémarrage ni sur « Lecture… » quand un autre ordinateur ne répond pas.
 - The task panel takes keyboard focus when it opens and gives it back when it closes, Ask AI still shows why a task is stuck when no model can answer, Providers lists the ones that work before the ones you could add, and engine errors are no longer cut mid-sentence.

@@ -60,6 +60,14 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [-] Merge result "discarded": false finding, `mergeTask` already writes "Merge failed: …" on the task.
 - [ ] Server error classification by message text (`src/server.ts:266`): throw HttpError at the source for "no provider" and intake provider failures (medium risk: check `bad_request` consumers).
 
+## Iteration 7 (fourth audit round: onboarding and phone)
+- [x] Setup copy buttons copied prose ("brew install gh, then gh auth login", "...   (or run setup.bat)") (`ui/views/setup.js:118`): each command gets its own Copy, advice stays text (`ui/lib/cmdhint.js`).
+- [x] "Pick a project folder in step 2" when folders are step 1 (`ui/views/setup.js:163`).
+- [x] Touch targets: small buttons, chips, menu items and drawer actions grow to 36-44 px on touch screens only.
+- [-] Dialog max height: Chrome's modal dialog already caps height and scrolls.
+- [ ] Hover-only info on touch (setup Remove reason, status dot titles).
+- [ ] Raw engine ids in onboarding text ("Ready: api").
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.
