@@ -59,7 +59,10 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
   if (t.status === 'running' && a) meta.push(h('span', null, `attempt ${a.n} · `, when(a.startedAt, 'elapsed')));
   else if (t.attempts.length) meta.push(h('span', null, `${t.attempts.length} attempt${t.attempts.length > 1 ? 's' : ''}`));
   const gone = S?.repos && ['inbox', 'queued', 'blocked'].includes(t.status) && !S.repos.some((r) => r.name === t.repo);
-  const line = gone ? 'Project not found on disk or ignored. This task will be cancelled.' : t.status === 'running' ? t.phase : t.status === 'blocked' && t.ask ? [askLine(t), '. ', t.ask.why] : t.note || t.phase || a?.reason;
+  let line = gone ? 'Project not found on disk or ignored. This task will be cancelled.' : t.status === 'running' ? t.phase : t.status === 'blocked' && t.ask ? [askLine(t), '. ', t.ask.why] : t.note || t.phase || a?.reason;
+  // Every queued row carried the same long list of engines and why each is unavailable. Say it short; the full text stays in the tooltip.
+  const full = typeof line === 'string' && /^waiting for an engine \(/.test(line) ? line : null;
+  if (full) line = 'Waiting for an engine';
   return h(
     'div',
     {
@@ -80,7 +83,7 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
       { class: 'grow' },
       h('div', { class: 'title' }, repoTag(t.repo), ' ', h('span', { 'data-notr': '' }, t.title), ' ', t.status === 'blocked' && !calm ? taskBadge(t) : null, ' ', t.priority === 1 ? h('span', { class: 'label p1' }, 'p1') : null, ' ', t.source !== 'manual' ? h('span', { class: 'label' }, t.source) : null),
       h('div', { class: 'meta' }, ...meta),
-      line ? h('div', { class: `meta row-note ${t.status === 'blocked' ? 's-blocked' : ''}`, title: [line].flat().map((x) => tr(String(x))).join('') }, line) : null,
+      line ? h('div', { class: `meta row-note ${t.status === 'blocked' ? 's-blocked' : ''}`, title: full || [line].flat().map((x) => tr(String(x))).join('') }, line) : null,
       t.status === 'running' ? h('div', { class: 'shimmer' }) : null,
     ),
     h('div', { class: 'row-acts' }, rowActions(t), t.status === 'blocked' ? null : taskBadge(t)),

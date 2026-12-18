@@ -84,6 +84,10 @@ export function taskRoutes(s: ServerCtx): Route[] {
       path: '/api/tasks',
       handle: ({ res, body: b }) => {
         const prio = Number(b.priority ?? 2);
+        // User mistakes get their own codes, so a client can tell them from a server fault (they all came back as "error").
+        if (!r.repos.some((x) => x.name === String(b.repo ?? ''))) throw new HttpError(400, 'unknown_repo', `unknown repo "${String(b.repo ?? '')}"`);
+        if (!String(b.prompt ?? '').trim()) throw new HttpError(400, 'empty_prompt', 'the task needs a description');
+        if (b.engine && !r.engines.has(String(b.engine))) throw new HttpError(400, 'unknown_engine', `unknown engine "${String(b.engine)}"`);
         const t = r.add({ repo: String(b.repo ?? ''), prompt: String(b.prompt ?? ''), priority: ([1, 2, 3].includes(prio) ? prio : 2) as 1 | 2 | 3, ...(b.engine ? { engine: String(b.engine) } : {}) });
         void r.tick();
         json(res, 201, { id: t?.id });

@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Queued tasks say "Waiting for an engine" in one line instead of repeating every engine's problem (Home keeps the detail once, with a link to Providers), the Agents card no longer says it is starting a task it cannot start, Send with nothing typed says what is missing, and the New task dialog keeps your text if you close it by accident.
+  fr: Les tâches en file disent « En attente d’un moteur » en une ligne au lieu de répéter le problème de chaque moteur (l’Accueil garde le détail une fois, avec un lien vers Fournisseurs), la carte Agents ne dit plus qu’elle démarre une tâche qu’elle ne peut pas démarrer, Envoyer sans texte dit ce qui manque, et la fenêtre Nouvelle tâche garde votre texte si vous la fermez par erreur.
 - The sidebar no longer shows a stray "null" under your projects, the status pill in the header shows its dot again, Settings tabs wrap on a phone instead of being cut off, and Subscriptions shows a dash instead of a green "not soon" before any subscription has reported.
   fr: La barre latérale n’affiche plus un « null » égaré sous vos projets, la pastille d’état de l’en-tête montre de nouveau son point, les onglets des réglages passent à la ligne sur un téléphone au lieu d’être coupés, et Abonnements affiche un tiret au lieu d’un « pas de sitôt » vert avant qu’un abonnement ait transmis des données.
 - Provider rows no longer crop their model and spending lines on a phone, and the new Home, Projects, Settings and Add a provider labels are in French and Spanish.

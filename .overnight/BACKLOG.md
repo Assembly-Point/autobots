@@ -3,24 +3,25 @@
 Ranked by user impact, confidence and low risk. `[x]` done (with PR), `[ ]` open, `[-]` rejected (with why).
 Evidence: file:line at commit f38cec0, verified by the orchestrator unless marked (agent).
 
-## Iteration 1
+## Iteration 1 (PR #87, merged)
 - [x] Sidebar shows a stray "null" on every page (`ui/shell/sidebar.js:39-51`, replaceChildren stringifies null).
 - [x] Status pill dot invisible in the header: a later `.pill { display: inline-block }` (`ui/app.css:685`) cancels the flex layout.
 - [x] Settings section tabs cropped on phone (`ui/app.css:1632-1634`): wrap instead of hidden horizontal scroll.
 - [x] Subscriptions says "not soon" in green with no data (`ui/views/usage.js:95-96`): show "–, needs a reading".
 
 ## Open, high
-- [ ] Agents card: "Starting the next task…" and "All quiet in 0 projects" while tasks are blocked and nothing can start (`ui/views/team.js:76,97`).
-- [ ] Project page empty state says "Describe a change above" but there is no composer (`ui/views/project.js:57`): use `emptyState` with a New task button.
-- [ ] Blank submit in the command box does nothing (`ui/shell/command.js:180`); New task accepts whitespace-only text (`ui/dialogs/new-task.js:17-22`).
-- [ ] Queued rows repeat the whole engine-wait sentence (`ui/components.js:62`): short line, full text in the title, detail once in the Home banner.
-- [ ] `POST /api/tasks` returns code `error` for an unknown repo or empty prompt, and accepts any engine (`src/routes/tasks.ts:83-91`).
+- [x] (iter 2) Agents card: "Starting the next task…" and "All quiet in 0 projects" while tasks are blocked and nothing can start (`ui/views/team.js:76,97`).
+- [-] (iter 2, false finding: the project page does have the composer above, on desktop and phone) Project page empty state says "Describe a change above" but there is no composer (`ui/views/project.js:57`): use `emptyState` with a New task button.
+- [x] (iter 2) Blank submit in the command box does nothing (`ui/shell/command.js:180`); New task accepts whitespace-only text (`ui/dialogs/new-task.js:17-22`).
+- [x] (iter 2) Queued rows repeat the whole engine-wait sentence (`ui/components.js:62`): short line, full text in the title, detail once in the Home banner.
+- [x] (iter 2) `POST /api/tasks` returns code `error` for an unknown repo or empty prompt, and accepts any engine (`src/routes/tasks.ts:83-91`).
 - [ ] SSE heartbeat re-sends the full ~96 KB state every 5 s with no change (`src/server.ts:154-157`); keep the stall check (`ui/shell/render.js:90`) working.
 
 ## Open, medium
+- [x] (iter 2) Waiting banner showed on a project page with nothing queued there: now only when something is queued.
 - [ ] Cancel from the drawer has no Undo, unlike rows (`ui/panels/drawer.js:159`, `ui/components.js:99-113`).
 - [ ] Blocked task in the drawer: Cancel hidden in the menu (`ui/panels/drawer.js:161,169`).
-- [ ] New task dialog loses the typed prompt on Esc or Cancel (`ui/lib/drafts.js:18`).
+- [x] (iter 2) New task dialog loses the typed prompt on Esc or Cancel (`ui/lib/drafts.js:18`).
 - [ ] Saved prompts not offered in the New task dialog (`ui/dialogs/new-task.js`, `ui/lib/templates.js`).
 - [ ] Projects filter placeholder cropped (`ui/views/projects/table.js:383`).
 - [ ] Ideas can only be vetoed, never started (`ui/views/ideas.js:107`, `src/routes/tasks.ts:171`).
