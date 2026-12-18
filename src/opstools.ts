@@ -1,6 +1,6 @@
 import { formatInsights, formatQueue, formatStatus, findingsOf, type Snapshot } from './commandcenter.ts';
 import { recurring, recurringFindings, type FindingEvent } from './findinglog.ts';
-import { insights } from './insights.ts';
+import { insights, type Proposal } from './insights.ts';
 import { describeWhy, type CliState } from './report.ts';
 import type { LocalTool } from './tools.ts';
 import type { Finding } from './watchdog.ts';
@@ -39,6 +39,21 @@ export async function escalate(env: OpsEnv, id: string, engine?: string): Promis
   return `${t.id} queued again with ${to}.`;
 }
 
+/** Puts each proposal in the inbox (never the queue: you approve it). A proposal made before is skipped by its key. */
+export async function propose(env: Pick<OpsEnv, 'post'>, ps: readonly Proposal[]): Promise<string[]> {
+  if (!ps.length) return ['Nothing to propose: no failure came back across three tasks.'];
+  const out: string[] = [];
+  for (const p of ps) {
+    try {
+      const r = (await env.post('/api/tasks', { repo: p.repo, prompt: p.prompt, inbox: true, key: p.key })) as { id?: string };
+      out.push(r.id ? `proposed ${r.id} in ${p.repo} (inbox): approve with autobots approve ${r.id}` : `already proposed before in ${p.repo}: ${p.key}`);
+    } catch (e) {
+      out.push(`could not propose in ${p.repo}: ${(e as Error).message}`);
+    }
+  }
+  return out;
+}
+
 /** Adds the problems that keep coming back, from the watchdog's history, to the insights. */
 export function withHistory<X extends { days: number; findings: Finding[] }>(x: X, env: Pick<OpsEnv, 'findingEvents'>, now: number): X {
   const events = env.findingEvents?.() ?? [];
@@ -74,6 +89,17 @@ export function opsTools(env: OpsEnv): LocalTool[] {
         const days = Number(a.days) > 0 ? Number(a.days) : 14;
         const ready = s.engines.length ? s.engines.filter((e) => e.ready && e.inOrder).map((e) => e.name) : undefined;
         return formatInsights(withHistory(insights(s.tasks, s.now, { days, ...(ready ? { ready } : {}) }), env, s.now)).join('\n');
+      },
+    },
+    {
+      name: 'autobots_propose_fixes',
+      description: 'For each failure that stopped attempts across three or more tasks, put one task that fixes its root cause in the inbox (for human approval). Each problem is proposed only once.',
+      props: { days: { type: 'number', description: 'How many days back to look (default 14).' } },
+      required: [],
+      run: async (a) => {
+        const s = await env.snapshot();
+        const days = Number(a.days) > 0 ? Number(a.days) : 14;
+        return (await propose(env, insights(s.tasks, s.now, { days }).proposals)).join('\n');
       },
     },
     {
