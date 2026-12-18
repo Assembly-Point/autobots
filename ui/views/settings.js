@@ -16,8 +16,8 @@ import { S } from '../state.js';
 // Themes. 'system' follows the OS; 'dark'/'light' are built in; the rest are custom (CSS in app.css).
 export const THEMES = [
   { id: 'system', name: 'Match my computer', note: 'Light or dark, whichever your system uses' },
-  { id: 'dark', name: 'Dark', note: 'Easy on the eyes at night', colors: ['#0d1117', '#2f81f7', '#e6edf3'] },
-  { id: 'light', name: 'Light', note: 'Plain white, easy on sunny days', colors: ['#ffffff', '#0969da', '#1f2328'] },
+  { id: 'dark', name: 'Dark', note: 'Easy on the eyes at night', colors: ['#0d1117', '#4493f8', '#e6edf3'] },
+  { id: 'light', name: 'Light', note: 'Plain white, easy on sunny days', colors: ['#ffffff', '#0967d6', '#1f2328'] },
 ];
 export const currentTheme = () => { try { const t = localStorage.getItem('theme'); return THEMES.some((x) => x.id === t) ? t : 'system'; } catch { return 'system'; } };
 export function applyTheme(id) {

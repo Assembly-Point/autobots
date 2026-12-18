@@ -256,6 +256,10 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] The relative-time clock rewrote every label every second, even unchanged, each through the translator: Activity 820 nodes added in 6 s idle, now 63; Branches 263, now 29.
 - [-] Branches, Requests and Carte poll every 2 s while open: live views, answers are cheap (`since` signature on Branches).
 
+## Iteration 42 (own look: axe-core, WCAG 2 A and AA, 16 pages, light and dark)
+- [x] Colour contrast under 4.5:1 on status chips and project tags (light 5 pages, dark 7), on selected segments in dark (4.07) and on the count inside a green button (3.0): 0 failures in both themes now.
+- [ ] Providers: the Test now button sits inside the row's `<summary>` (`nested-interactive`, 5 rows): move it beside the summary (medium, layout).
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

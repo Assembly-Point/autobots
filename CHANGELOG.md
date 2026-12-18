@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Status chips, project tags, selected options and button counts now meet the WCAG AA contrast ratio in light and dark, so they stay readable on any screen.
+  fr: Les pastilles d’état, les étiquettes de projet, les options choisies et les compteurs dans les boutons respectent maintenant le contraste WCAG AA en clair et en sombre, donc ils restent lisibles sur tout écran.
 - Pages with many times on them, such as Activity and Branches, do far less work while you just look at them: "3m ago" labels are rewritten only when they change.
   fr: Les pages qui affichent beaucoup d’heures, comme Activité et Branches, travaillent beaucoup moins quand vous les regardez simplement : les mentions « il y a 3 min » ne sont réécrites que quand elles changent.
 - The task panel no longer redraws itself thousands of times a second while Changes is open (buttons there could miss a click and the page worked hard for nothing), it redraws only when the task changes, and a big change shows 2,000 lines per file first with "Show all".
