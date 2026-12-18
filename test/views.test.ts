@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import type { ScoutLive } from '../src/brain.ts';
 import type { Attempt, Goal, Task } from '../src/types.ts';
 import { DAY } from '../src/util.ts';
-import { agentOf, buildSummary, deliveredByDay, deliveryStats, lockedSwitches, reportOf, rollup, scoutsOf, trimTask, visibleIdeas } from '../src/views.ts';
+import { agentOf, buildSummary, deliveredByDay, deliveryStats, lockedSwitches, reportOf, rollup, scoutsOf, trimTask, VETOED_SHOWN, visibleIdeas } from '../src/views.ts';
 
 const T0 = Date.UTC(2026, 5, 15, 12);
 let seq = 0;
@@ -186,10 +186,14 @@ describe('trimTask and visibleIdeas', () => {
     assert.equal('ask' in t, false);
     assert.ok('ask' in trimTask(task({ status: 'blocked', note: 'needs a key' })));
   });
-  it('keeps the newest 40 ideas plus every vetoed one', () => {
-    const ideas = [...Array.from({ length: 50 }, (_, i) => ({ id: `i${i}`, vetoed: false })), { id: 'old', vetoed: true }];
+  it('keeps the newest 40 ideas plus the most recently vetoed ones', () => {
+    const ideas: { id: string; vetoed: false | { at: number } }[] = [...Array.from({ length: 50 }, (_, i) => ({ id: `i${i}`, vetoed: false as const })), { id: 'old', vetoed: { at: 1 } }];
     const v = visibleIdeas(ideas);
     assert.equal(v.length, 41);
     assert.equal(v.at(-1)!.id, 'old');
+    const many = Array.from({ length: VETOED_SHOWN + 20 }, (_, i) => ({ id: `v${i}`, vetoed: { at: i } }));
+    const w = visibleIdeas(many);
+    assert.equal(w.length, VETOED_SHOWN);
+    assert.equal(w[0]!.id, `v${VETOED_SHOWN + 19}`, 'the latest veto first');
   });
 });

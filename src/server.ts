@@ -75,6 +75,7 @@ function makeView(r: Runner, summary: () => Summary, peers: Peers) {
       ideas: visibleIdeas(store.state.ideas),
       /** How many ideas are open in all, so the page can say when it shows only the newest 40. */
       ideasOpen: store.state.ideas.filter((i) => !i.vetoed).length,
+      ideasVetoed: store.state.ideas.filter((i) => i.vetoed).length,
       scouts: r.council.live(),
       /** true once you set a project order by hand; `repos` is listed in that order (A to Z otherwise). */
       manualOrder: !!store.state.repoOrder?.length,

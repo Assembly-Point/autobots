@@ -1323,6 +1323,7 @@ export default {
  "Still answering. Your message is kept: send it when the answer ends.": "Réponse en cours. Votre message est conservé : envoyez-le quand la réponse sera terminée.",
  "No traffic today": "Aucun trafic aujourd’hui",
  "Tasks and tools that call autobots show up here with their first request.": "Les tâches et les outils qui appellent autobots apparaissent ici dès leur première requête.",
+ "Showing the {0} most recently vetoed of {1}.": "Affichage des {0} idées rejetées le plus récemment sur {1}.",
  "Showing the newest {0} of {1} open ideas.": "Affichage des {0} idées les plus récentes sur {1} ouvertes.",
  "No price": "Sans prix",
  "no price": "sans prix",
