@@ -5,6 +5,7 @@ import { launchInfo, showConnHelp } from '../dialogs/connection.js';
 import { lostHidden, setLostHidden, syncLost } from '../dialogs/lost.js';
 import { $, h, relabel } from '../lib/dom.js';
 import { draftKey, restoreDrafts } from '../lib/drafts.js';
+import { loadView, saveView } from '../lib/prefs.js';
 import { when } from '../lib/format.js';
 import { closeDrawer, drawerId, openTask, paintCrumbs, parseUrl, renderDrawer, setUrl } from '../panels/drawer.js';
 import { CMD } from './command.js';
@@ -39,6 +40,9 @@ export function sizeHeader() {
   if (hh) document.documentElement.style.setProperty('--hdr-h', `${hh}px`);
 }
 addEventListener('resize', sizeHeader);
+// Remember how far down each page you were, so going back to it (or reloading) lands in the same place.
+let scrollTimer = 0;
+addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(() => saveView(view, location.hash, scrollY), 250); }, { passive: true });
 
 // Show or hide the sidebar (desktop); the choice is remembered on this device.
 export function initSidebar() {
@@ -109,6 +113,7 @@ export function render(force) {
   if (live && !S.hosted && S.onboarding?.needs && view.name !== 'onboarding') b.push(h('div', { class: 'bn warn' }, 'Welcome to Autobots. A few things are left before it can work: ', h('a', { href: '#onboarding' }, 'finish setup'), '.'));
   else if (live && !S.providers.some((p) => p.health.status !== 'no-key' && p.health.status !== 'disabled') && !S.engines.some((e) => e.ready)) b.push(h('div', { class: 'bn warn' }, 'No engine or AI provider is ready, so nothing can run. See the Providers tab.'));
   $('#banner').replaceChildren(...b);
+  if (force) saveView(view, location.hash, scrollY); // a forced render follows a click: a filter, a project, a tab
   if (!changed || dragging) return; // a drag in progress re-renders when it ends
   const root = $('#view');
   const y = scrollY;
@@ -143,8 +148,10 @@ export function route() {
   if (name === 'project' && project) CMD.set?.(project);
   document.title = `${name === 'project' ? project : name === 'notfound' ? 'Page not found' : TABS.find((t) => t[0] === view.name)[1]} · Autobots`;
   paintCrumbs();
+  const back = loadView().scroll[location.hash] || 0; // read before render(true) remembers this page with the old page's offset
   render(true);
   if (!S) return; // boot calls route again once the state has loaded
+  scrollTo(0, back); // each page opens where you left it
   if (id && id !== drawerId && task(id)) openTask(id);
   else if (drawerId && drawerId !== id) closeDrawer();
   else if (id && !drawerId && !task(id)) setUrl(view.name, null); // task no longer exists

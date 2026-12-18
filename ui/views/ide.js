@@ -7,6 +7,7 @@ import { copyBtn } from '../lib/clipboard.js';
 import { toast } from '../lib/dialog.js';
 import { copyForAiBtn } from '../lib/error-report.js';
 import { h, ico } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { md } from '../lib/markdown.js';
 import { codeLine, langOf } from '../lib/syntax.js';
 import { S } from '../state.js';
@@ -43,7 +44,7 @@ async function stream(id, text, on) {
 
 export function ideView() {
   const repos = (S.repos || []).map((r) => r.name);
-  if (!repos.length) return h('div', { class: 'box empty' }, h('div', { class: 'empty-t' }, 'No projects yet'), h('a', { class: 'btn sm primary', href: '#onboarding', style: 'margin-top:10px' }, 'Find my projects'));
+  if (!repos.length) return emptyState({ icon: 'ide', title: 'No projects yet', text: 'The IDE opens any project autobots knows about.', actions: [{ label: 'Find my projects', href: '#onboarding' }], boxed: true });
   if (st.none) st.repo = '';
   else if (!st.repo || !repos.includes(st.repo)) { st.repo = repos[0]; st.chat = null; st.file = ''; }
   const side = h('aside', { class: 'ide-side' });

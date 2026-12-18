@@ -4,6 +4,8 @@ import { repoTag, showRepo } from '../../components.js';
 import { api, hosted } from '../../lib/api.js';
 import { askDialog, toast } from '../../lib/dialog.js';
 import { $, h, ico } from '../../lib/dom.js';
+import { emptyState } from '../../lib/empty.js';
+import { skeleton } from '../../lib/skeleton.js';
 import { ago, when } from '../../lib/format.js';
 import { view } from '../../shell/nav.js';
 import { render } from '../../shell/render.js';
@@ -176,7 +178,7 @@ async function toggleDetail(name) {
 }
 function detailBody(name) {
   const d = PS.det.get(name);
-  if (!d) return h('span', { class: 'muted' }, 'Reading…');
+  if (!d) return skeleton('text', { label: 'Reading…', count: 3 });
   if (d.error) return h('span', { class: 'bad' }, d.error);
   const list = (title, items, f) => items.length ? h('div', { class: 'det-col' }, h('b', null, title), h('ul', null, items.map((i) => h('li', null, f(i))))) : null;
   const c = (i) => [h('span', { class: 'mono muted' }, i.sha + ' '), i.subject];
@@ -247,19 +249,16 @@ function buildStatus() {
   const on = (k) => colOn(k) && !(far && (k.startsWith('sw:') || FAR_OFF.includes(k)));
   const everyone = far ? statusRows() : S.repos || [];
   if (!everyone.length && far) {
-    statusBox.replaceChildren(...[computerTabs(), PS.err ? h('p', { class: 'bad sm' }, `Could not read the projects on ${PS.computer}: ${PS.err}`) : null, h('div', { class: 'box' }, h('div', { class: 'empty' }, PS.data ? `No projects on ${PS.computer}.` : `Reading the projects on ${PS.computer}…`))].filter(Boolean));
+    statusBox.replaceChildren(...[computerTabs(), PS.err ? h('p', { class: 'bad sm' }, `Could not read the projects on ${PS.computer}: ${PS.err}`) : null, PS.data ? emptyState({ icon: 'computer', title: `No projects on ${PS.computer}`, text: 'That computer has not found any git repo in the folders it scans.', boxed: true }) : skeleton('table', { label: `Reading the projects on ${PS.computer}…`, boxed: true })].filter(Boolean));
     return;
   }
   // The runner starts with no projects until its first scan of the folders ends, so an empty list before then means "not read yet".
   if (!everyone.length && !ro && !S.computer?.scanAt) {
-    statusBox.replaceChildren(h('div', { class: 'box' }, h('div', { class: 'empty' }, ico('running', 'spin', 14), ' Looking for projects…')));
+    statusBox.replaceChildren(h('p', { class: 'muted sm' }, 'Looking for projects…'), skeleton('table', { label: 'Looking for projects…', boxed: true }));
     return;
   }
   if (!everyone.length) {
-    statusBox.replaceChildren(h('div', { class: 'box' }, h('div', { class: 'empty' },
-      h('div', { class: 'empty-t' }, 'No projects yet'),
-      h('p', { class: 'muted sm', style: 'margin:4px 0 0' }, 'autobots adds every git repo it finds in the folders it scans.'),
-      h('a', { class: 'btn sm primary', href: '#onboarding', style: 'margin-top:10px' }, 'Find my projects'))));
+    statusBox.replaceChildren(emptyState({ icon: 'projects', title: 'No projects yet', text: 'autobots adds every git repo it finds in the folders it scans.', actions: [{ label: 'Find my projects', href: '#onboarding' }], boxed: true }));
     return;
   }
   const rows = statusRowsView();
@@ -394,7 +393,7 @@ function buildStatus() {
     ro ? null : computerTabs(),
     PS.job && !PS.job.endedAt ? jobBanner(PS.job) : null,
     PS.err ? h('p', { class: 'bad sm' }, `Could not read project status${PS.computer ? ' on ' + PS.computer : ''}: ${PS.err}`) : null,
-    h('div', { class: 'box ptable-wrap' }, h('table', { class: `ptable${ro ? ' ro' : ''}` }, h('thead', null, h('tr', null, th)), tbody), rows.length ? null : h('div', { class: 'empty' }, 'No project matches.')),
+    h('div', { class: 'box ptable-wrap' }, h('table', { class: `ptable${ro ? ' ro' : ''}` }, h('thead', null, h('tr', null, th)), tbody), rows.length ? null : emptyState({ icon: 'search', title: 'No project matches this filter', text: PS.q ? `Nothing matches “${PS.q}”.` : null, actions: [PS.q ? { label: 'Clear the filter', run: () => { PS.q = ''; paintStatus(); } } : null] })),
     !ro && !canOrder ? h('p', { class: 'muted sm', style: 'margin:6px 0 0' }, 'Reordering is off while the table is sorted by another column or filtered. ', h('button', { type: 'button', class: 'linkbtn', onclick: () => { PS.sort = ['rank', 1]; PS.q = ''; paintStatus(); } }, 'Show in priority order')) : null,
     PS.at ? h('p', { class: 'muted sm', style: 'margin:6px 0 0' }, 'Read ', when(PS.at), '. Ahead and behind compare with the last fetch; GitHub data is cached for 90 seconds.') : null,
   ].filter(Boolean));
@@ -414,7 +413,7 @@ function statusSection() {
       h('div', { class: 'grow' },
         h('h2', null, 'Projects', h('span', { class: 'label', title: S.manualOrder ? 'You set this order by hand' : 'No custom order yet: projects are listed A to Z' }, S.manualOrder ? 'Custom order' : 'A to Z')),
       ),
-      S.manualOrder && !ro ? h('button', { type: 'button', class: 'btn sm', title: 'Forget your order and list projects A to Z', onclick: async () => (await askDialog({ title: 'Reset the project order?', icon: 'undo', message: 'Projects go back to A to Z. The order you set by hand is forgotten.', note: 'Tasks still run by priority; only the tie-break between projects changes.', confirmLabel: 'Reset to A to Z' })) && saveOrder(null, null, 'Back to A to Z') }, 'Reset to A to Z') : null),
+      S.manualOrder && !ro ? h('button', { type: 'button', class: 'btn sm', title: 'Forget your order and list projects A to Z', onclick: () => saveOrder(null, null, 'Back to A to Z') }, 'Reset to A to Z') : null),
     statusBox);
 }
 

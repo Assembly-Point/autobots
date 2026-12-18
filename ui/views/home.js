@@ -5,6 +5,7 @@ import { api } from '../lib/api.js';
 import { copyText } from '../lib/clipboard.js';
 import { askDialog, toast } from '../lib/dialog.js';
 import { h, ico } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
 import { tabIcon } from '../shell/nav.js';
@@ -39,9 +40,9 @@ export function homeView() {
   frag.append(h('h2', null, ico('running', run.length ? 'spin s-running' : ''), 'Running now'));
   frag.append(run.length ? h('div', { class: 'box' }, run.map((t) => taskRow(t))) : h('div', { class: 'box' }, h('div', { class: 'empty' }, S.computer.paused ? 'Paused. Press Resume to continue.' : S.computer.waiting ? [S.computer.waiting.text, S.computer.waiting.until ? [' The first one is back ', when(S.computer.waiting.until, 'in'), '.'] : null] : queued.length ? 'Starting the next task…' : 'Idle. Describe something above, or the scouts will find work.')));
   frag.append(h('h2', null, 'Goals', h('span', { class: 'cnt' }, S.goals.length)));
-  frag.append(S.goals.length ? h('div', { class: 'stack' }, S.goals.map(goalCard)) : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'Nothing yet. Type a request in the box above and the bots will plan it across every repo.')));
+  frag.append(S.goals.length ? h('div', { class: 'stack' }, S.goals.map(goalCard)) : emptyState({ icon: 'send', title: 'No goals yet', text: 'Type a request in the box above and the bots will plan it across every repo.', actions: S.hosted ? [] : [{ label: 'Write a goal', run: () => document.getElementById('goal')?.focus() }], boxed: true }));
   frag.append(h('h2', null, ico('delivered', 's-delivered'), 'Delivered'));
-  if (!delivered.length) frag.append(h('div', { class: 'box' }, h('div', { class: 'empty' }, 'Nothing delivered yet. Finished changes appear here, with screenshots when there are any.')));
+  if (!delivered.length) frag.append(emptyState({ icon: 'delivered', title: 'Nothing delivered yet', text: 'Finished changes appear here, with screenshots when there are any.', boxed: true }));
   if (shots.length)
     frag.append(
       h(

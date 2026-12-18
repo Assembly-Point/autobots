@@ -1,5 +1,11 @@
 # Changelog
 ## 2026-12-17
+- Settings has a Display section: text size, density and fewer animations, remembered in this browser.
+  fr: Les réglages ont une section Affichage : taille du texte, densité et moins d’animations, mémorisés dans ce navigateur.
+- The dashboard reopens where you left it: same page, same scroll position, same task filters and search.
+  fr: Le tableau de bord rouvre là où vous l’aviez laissé : même page, même position, mêmes filtres et recherche de tâches.
+- Lists that are loading show their shape instead of a blank or a “Reading…” line, empty lists say what to do next with a button, and cancelling a queued task or removing a saved prompt can be undone from the notice.
+  fr: Les listes en chargement montrent leur forme au lieu d’un vide ou d’une ligne « Lecture… », les listes vides disent quoi faire avec un bouton, et annuler une tâche en file ou retirer une invite enregistrée peut se défaire depuis l’avis.
 - Free tiers (Groq, Cerebras, NVIDIA, Mistral and `:free` models) now report a cost of 0 $ to your tools.
   fr: Les forfaits gratuits (Groq, Cerebras, NVIDIA, Mistral et les modèles `:free`) indiquent maintenant un coût de 0 $ à vos outils.
 ## 2026-12-16

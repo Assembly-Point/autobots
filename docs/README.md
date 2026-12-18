@@ -33,6 +33,7 @@ autobots is a runner you leave on. You tell it what you want changed in your git
 | | |
 | --- | --- |
 | **[Development](development.md)** | Set up a dev copy in one command, the project layout, tests, lint and CI. |
+| **[Design system](design-system.md)** | How the dashboard should look and behave: loading, empty states, undo, remembered choices, phone and desktop. |
 | **[Releasing](releasing.md)** | Versioning and how a release is cut. |
 
 ## The ten-second version

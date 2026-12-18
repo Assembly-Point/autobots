@@ -147,7 +147,7 @@ to the API. All paths are relative, so the same files are served by `server.ts` 
 | Folder | What lives there |
 |---|---|
 | `app.js` | Entry point: installs the context menu and calls `boot()`. |
-| `lib/` | Helpers with no view of their own: `dom.js` (`h`, `sv`, `ico`, `$`), `format.js`, `api.js`, `dialog.js` (`askDialog`, `toast`), `progress.js`, `jobs.js`, `clipboard.js`, `drafts.js`, `markdown.js`, `console.js`, `highlight.js`, `context-menu.js`. |
+| `lib/` | Helpers with no view of their own: `dom.js` (`h`, `sv`, `ico`, `$`), `format.js`, `api.js`, `dialog.js` (`askDialog`, `toast`), `progress.js`, `jobs.js`, `clipboard.js`, `drafts.js`, `markdown.js`, `console.js`, `highlight.js`, `context-menu.js`, and the design-system pieces `skeleton.js`, `empty.js` and `prefs.js` (styles in `design.css`; rules in docs/design-system.md). |
 | `state.js` | The runner state `S`, connection status and shared labels. Other modules change `S`, `live`, `lostAt` and `lastOkAt` only through its setters, since an imported binding is read-only. |
 | `components.js` | Pieces several views share: task rows, goal cards, KPI tiles, project tags and pickers, sorting. |
 | `views/` | One module per tab (`home`, `team`, `tasks`, `ideas`, `providers`, `stats`, …); the Projects tab is split under `views/projects/`. |

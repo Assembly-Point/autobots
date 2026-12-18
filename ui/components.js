@@ -2,6 +2,7 @@
 // Building blocks shared by several views: task rows, goal cards, KPI tiles, project tags and pickers, sorting.
 import { copyBtn, copyText } from './lib/clipboard.js';
 import { openTaskDetail } from './dialogs/task-detail.js';
+import { api } from './lib/api.js';
 import { act, toast } from './lib/dialog.js';
 import { h, ico } from './lib/dom.js';
 import { when } from './lib/format.js';
@@ -94,8 +95,25 @@ function pickBox(t, pick) {
 }
 
 // Inline per-row actions, mirroring the drawer and context menu. Clicks never open the drawer.
+// What a task becomes the moment you click, before the runner confirms. The next state push has the real status.
+const AFTER = { approve: 'queued', retry: 'queued', cancel: 'cancelled' };
+/** Show the result of a task action at once, then ask the runner; put the old status back if it refuses. */
+export async function taskAction(t, path, ok) {
+  const was = t.status;
+  if (AFTER[path]) { t.status = AFTER[path]; render(true); }
+  try {
+    await api(`/api/tasks/${t.id}/${path}`, {});
+    // A queued task that you cancel goes back exactly where it was with Retry, so offer that instead of asking first.
+    if (path === 'cancel' && was === 'queued') toast(ok || 'Cancelled', false, { label: 'Undo', icon: 'undo', run: () => taskAction(t, 'retry', 'Back in the queue') });
+    else if (ok) toast(ok);
+  } catch (e) {
+    t.status = was;
+    render(true);
+    toast(e.message, true);
+  }
+}
 function rowActions(t) {
-  const btn = (label, cls, path, ok) => h('button', { class: `btn sm ${cls}`, type: 'button', onclick: async (e) => { e.stopPropagation(); e.currentTarget.disabled = true; await act(`/api/tasks/${t.id}/${path}`, {}, ok); } }, label);
+  const btn = (label, cls, path, ok) => h('button', { class: `btn sm ${cls}`, type: 'button', onclick: async (e) => { e.stopPropagation(); e.currentTarget.disabled = true; e.currentTarget.setAttribute('aria-busy', 'true'); await taskAction(t, path, ok); } }, label);
   const out = [];
   if (S?.hosted) return [copyBtn(() => t.id)]; // the read-only copy refuses every change
   if (t.status === 'inbox') out.push(btn('Approve', 'primary', 'approve', 'Approved'));

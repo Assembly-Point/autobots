@@ -5,6 +5,7 @@
 import { kpi } from '../components.js';
 import { copyBtn } from '../lib/clipboard.js';
 import { h } from '../lib/dom.js';
+import { emptyState } from '../lib/empty.js';
 import { compact, fmtMs, when } from '../lib/format.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
@@ -221,5 +222,5 @@ export function requestsView() {
       ? h('div', { class: 'box req-table' }, h('table', null,
         h('thead', null, h('tr', null, h('th', null, 'When'), h('th', null, 'App'), h('th', null, 'Answered by'), h('th', null, 'Status'), h('th', { class: 'num' }, 'Tokens in → out'), h('th', { class: 'num' }, 'Cost'), h('th', { class: 'num' }, 'Time'))),
         h('tbody', null, rows.flatMap(row))))
-      : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'No requests yet. Point a tool at the address above and its calls will appear here as they happen.')));
+      : emptyState({ icon: 'requests', title: 'No requests yet', text: 'Point a tool at the address above and its calls will appear here as they happen.', boxed: true }));
 }
