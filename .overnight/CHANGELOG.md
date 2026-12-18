@@ -13,3 +13,9 @@
 - feat: the New task dialog keeps what you typed across Esc, Cancel and a reload, until the task is queued.
 - fix: `POST /api/tasks` answers `unknown_repo`, `empty_prompt` and `unknown_engine` instead of a generic `error`, and no longer queues a task for an engine that does not exist.
 - fix: the waiting-for-an-engine banner only shows on a project page when that project has queued work.
+
+## Iteration 3
+- feat: Home opens with "Since you last looked 3h ago" and chips for what was delivered and what waits for you, when you come back after 30 min or more (dismissable; counts only while the tab is visible).
+- feat: cancelling a queued task from the task panel can be undone from the notice, like from a row.
+- fix: the Projects filter says "Filter projects" instead of a cropped list of keywords (they moved to the tooltip).
+- fix: the attention dot on a Settings section is read out by screen readers ("a provider is failing").

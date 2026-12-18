@@ -380,7 +380,7 @@ function buildStatus() {
   statusBox.replaceChildren(...[
     far ? null : factsBar(ro),
     ro ? null : h('div', { class: 'ptools' },
-      h('input', { type: 'search', class: 'ptq', placeholder: 'Filter: name, branch, or dirty / behind / ahead / failing', 'aria-label': 'Filter projects', value: PS.q, oninput: (e) => { PS.q = e.target.value; const pos = e.target.selectionStart; paintStatus(); const el = $('.ptq'); el?.focus(); el?.setSelectionRange(pos, pos); } }),
+      h('input', { type: 'search', class: 'ptq', placeholder: 'Filter projects', title: 'Type a name or a branch, or one of: dirty, behind, ahead, failing', 'aria-label': 'Filter projects', value: PS.q, oninput: (e) => { PS.q = e.target.value; const pos = e.target.selectionStart; paintStatus(); const el = $('.ptq'); el?.focus(); el?.setSelectionRange(pos, pos); } }),
       h('span', { class: 'grow muted sm' }, n ? `${n} selected` : `${rows.length} of ${everyone.length} projects`),
       h('button', { type: 'button', class: 'btn sm primary', 'data-opbtn': 'all', disabled: !PS.data || !!PS.busy || !rows.length, title: 'For every project shown: commit local changes, fetch, pull, fix conflicts (conflicting commits are saved on a branch and a task is queued to reapply them), then push. Never forces.', onclick: () => bulkOp('all', rows.map((x) => x.name)) }, PS.busy === 'all' ? (PS.job ? jobBtnLabel(PS.job) : 'Working…') : 'Update all'),
       menuButton({ title: 'Options for Update all', caret: true, disabled: !PS.data || !!PS.busy, items: [

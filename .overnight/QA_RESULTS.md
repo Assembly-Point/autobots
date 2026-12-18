@@ -10,3 +10,9 @@
 - API: unknown engine → 400 `unknown_engine` (no task created), unknown repo → 400 `unknown_repo`, empty prompt → 400 `empty_prompt`. `test/server.test.ts` 55/55 (1 new test).
 - Screenshots: Home (queued row now one short line), Agents card (new wording), empty project page.
 - DOM scan: 0 stray text on 16 pages x 2 widths.
+
+## Iteration 3
+- `test/away.test.ts` 3/3 (new): counts only changes after the last visit, quiet when nothing changed or never visited, quiet after dismiss.
+- Playwright `qa3.mjs`: card shows with a last visit 3 h ago (desktop, phone, French), disappears on reload (just seen) and on dismiss.
+- Playwright `qa4.mjs`: Cancel in the task panel → task cancelled, notice has Undo → task queued again.
+- DOM scan: no stray text; the only "cropped" hits are the new screen-reader-only text (expected; scanner now skips `.sr-only`).

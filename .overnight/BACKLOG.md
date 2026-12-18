@@ -15,20 +15,20 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 2) Blank submit in the command box does nothing (`ui/shell/command.js:180`); New task accepts whitespace-only text (`ui/dialogs/new-task.js:17-22`).
 - [x] (iter 2) Queued rows repeat the whole engine-wait sentence (`ui/components.js:62`): short line, full text in the title, detail once in the Home banner.
 - [x] (iter 2) `POST /api/tasks` returns code `error` for an unknown repo or empty prompt, and accepts any engine (`src/routes/tasks.ts:83-91`).
-- [ ] SSE heartbeat re-sends the full ~96 KB state every 5 s with no change (`src/server.ts:154-157`); keep the stall check (`ui/shell/render.js:90`) working.
+- [-] (iter 3, deferred: machine CPU/memory numbers change every beat, so a no-change check saves nothing without splitting them out; localhost only) SSE heartbeat re-sends the full ~96 KB state every 5 s with no change (`src/server.ts:154-157`); keep the stall check (`ui/shell/render.js:90`) working.
 
 ## Open, medium
 - [x] (iter 2) Waiting banner showed on a project page with nothing queued there: now only when something is queued.
-- [ ] Cancel from the drawer has no Undo, unlike rows (`ui/panels/drawer.js:159`, `ui/components.js:99-113`).
-- [ ] Blocked task in the drawer: Cancel hidden in the menu (`ui/panels/drawer.js:161,169`).
+- [x] (iter 3) Cancel from the drawer has no Undo, unlike rows (`ui/panels/drawer.js:159`, `ui/components.js:99-113`).
+- [-] (iter 3, by design: "a blocked task has one main action" in components.js) Blocked task in the drawer: Cancel hidden in the menu (`ui/panels/drawer.js:161,169`).
 - [x] (iter 2) New task dialog loses the typed prompt on Esc or Cancel (`ui/lib/drafts.js:18`).
 - [ ] Saved prompts not offered in the New task dialog (`ui/dialogs/new-task.js`, `ui/lib/templates.js`).
-- [ ] Projects filter placeholder cropped (`ui/views/projects/table.js:383`).
+- [x] (iter 3) Projects filter placeholder cropped (`ui/views/projects/table.js:383`).
 - [ ] Ideas can only be vetoed, never started (`ui/views/ideas.js:107`, `src/routes/tasks.ts:171`).
-- [ ] Home: "since you last looked" summary for returning users (`ui/views/home.js`).
+- [x] (iter 3) Home: "since you last looked" summary for returning users (`ui/views/home.js`).
 - [ ] Phone tab bar has no Tasks entry (`ui/shell/tabbar.js:6`).
 - [ ] Carte empty state has no next step (`ui/views/carte.js:266`).
-- [ ] Settings attention dot is colour only, no accessible name (`ui/views/settings-frame.js:13`).
+- [x] (iter 3) Settings attention dot is colour only, no accessible name (`ui/views/settings-frame.js:13`).
 - [ ] Engine error summary cut at 160 chars loses the task title (`src/attempt.ts:158`).
 - [ ] Header and sidebar repaint on every SSE frame before the change check (`ui/shell/render.js:72-113`).
 - [ ] Server: history.json read twice and `summary()` computed twice per state frame (`src/server.ts:64,90-100`).
