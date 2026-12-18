@@ -258,7 +258,10 @@ export function taskRoutes(s: ServerCtx): Route[] {
           r.retryWith(t, { ...(type === 'retry_with_prompt' ? { prompt: String(b.prompt) } : {}), ...(type === 'retry_with_engine' ? { engine: value } : {}) });
         } else if (type === 'approve') r.approve(t);
         else if (type === 'cancel') r.cancel(t);
-        else if (type === 'probe_provider') await r.registry.probe(value);
+        else if (type === 'probe_provider') {
+          if (!r.registry.list().some((x) => x.id === value)) throw new HttpError(404, 'no_such_provider', `no provider "${value}"`);
+          await r.registry.probe(value);
+        }
         else if (type === 'resume_runner') {
           store.mutate((st) => void (st.paused = false));
           void r.tick();

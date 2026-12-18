@@ -425,6 +425,15 @@ describe('autobots server', () => {
       if (r.status === 502) assert.equal((await r.json()).error.code, 'assistant_failed');
     });
 
+    it('probing a provider that does not exist answers 404, not a measured nothing', async () => {
+      const r = await post(h.url, '/api/providers/no-such-provider/probe');
+      assert.equal(r.status, 404);
+      assert.equal((await r.json()).error.code, 'no_such_provider');
+      const t = inbox();
+      const a = await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'probe_provider', value: 'no-such-provider' });
+      assert.equal(a.status, 404);
+    });
+
     it('returns 404 for an unknown task id', async () => {
       for (const action of ['approve', 'cancel', 'retry', 'chat', 'apply']) {
         const r = await post(h.url, `/api/tasks/doesnotexist/${action}`);

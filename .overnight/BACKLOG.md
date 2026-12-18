@@ -100,7 +100,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Lost connection with an expired sign-in only said "Retrying…": "Sign in again" button.
 - [x] (iter 15) Merge that throws was silent (`src/merge.ts:110`): "Merge failed: <reason>" on the task and in the log, with a test.
 - [x] (iter 16) "Still working…" after 15 s on long actions. Found on the way: task panel buttons lost their busy state on every live update (the panel is rebuilt); `busyButton` keeps it by key.
-- [ ] Unknown provider ids answer 200 on probe (`src/routes/accounts.ts:244`).
+- [x] (iter 16) Unknown provider ids answered 200 on probe (`src/routes/accounts.ts:244`, apply `probe_provider`): 404 now, with a test.
 - [-] (iter 16) Server error classification by message text (`src/server.ts:266`): rejected for now. Several domain throws (runner.add, tools, brain) rely on it for 400s; changing them is medium risk for little user gain on a local, single-user tool where the raw message helps "Copy for AI".
 
 ## Iteration 15 (own look: Activity, Branches)

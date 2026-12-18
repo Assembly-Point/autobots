@@ -241,6 +241,8 @@ export function accountRoutes(s: ServerCtx): Route[] {
       method: 'POST',
       path: /^\/api\/providers\/([\w-]+)\/probe$/,
       handle: async ({ res, params: [id] }) => {
+        // A probe of a provider that is not there "succeeded" with nothing measured; say it is unknown instead.
+        if (!r.registry.list().some((x) => x.id === id)) throw new HttpError(404, 'no_such_provider', `no provider "${id}"`);
         await r.registry.probe(id);
         push();
         // Return the measured result so the UI can say whether the provider actually works.

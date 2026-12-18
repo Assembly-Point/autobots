@@ -5,7 +5,7 @@
 3. **Changed:** `busyButton` in `ui/lib/progress.js` keeps busy state by key across rebuilds and shows "Still working…" after 15 s; used for Approve, Retry, Merge, Deploy, Open pull request. Score rule visible in the open idea card and corrected. Plainer project tags. Server error classification rejected (see BACKLOG).
 4. **Why:** a busy state that disappears is no guard; a formula that lies about its weights misleads.
 5. **Files:** `ui/lib/progress.js`, `ui/panels/drawer.js`, `ui/views/task-diff.js`, `ui/views/ideas.js`, `ui/views/project.js`, `src/brain.ts` (comment), i18n.
-6. **Tests:** lint, typecheck, i18n; full suite before merge.
+6. **Tests:** server 57/57 (new: unknown provider probe answers 404), lint, typecheck, i18n; full suite before merge.
 7. **Verified:** see QA_RESULTS.
 8. **Against baseline:** 4 more issues closed, 1 rejected with reasons.
 9. **Regressions:** none seen.
