@@ -134,7 +134,7 @@ const run = async (reg: Registry, mode: 'fast' | 'smart', fanout = 3, graceMs?: 
 };
 
 test('smart mode: fastest answer first, a failure reported, then one merged answer', async () => {
-  const { reg } = fakeRegistry({ a: { delay: 60, text: 'slow answer' }, b: { delay: 10, text: 'quick answer', tool: { name: 'calculate', args: { expression: '2+2' } } }, c: { delay: 5, fail: true, text: '' } });
+  const { reg } = fakeRegistry({ a: { delay: 500, text: 'slow answer' }, b: { delay: 10, text: 'quick answer', tool: { name: 'calculate', args: { expression: '2+2' } } }, c: { delay: 5, fail: true, text: '' } });
   const ev = await run(reg, 'smart');
   const types = ev.map((e) => e.type);
   assert.equal(types[0], 'plan');
