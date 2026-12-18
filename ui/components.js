@@ -11,7 +11,7 @@ import { menuButton } from './lib/popmenu.js';
 import { closeDrawer, drawerId, openTask } from './panels/drawer.js';
 import { view } from './shell/nav.js';
 import { render } from './shell/render.js';
-import { S, askLine, badge, mergeFailed, openKeys, task, taskBadge } from './state.js';
+import { S, askLine, badge, mergeFailed, openKeys, retryingTask, task, taskBadge } from './state.js';
 
 // Which project a task, idea or goal item is about. Always shown first so a card is never ambiguous.
 // Clicking it lists every task for that project.
@@ -62,6 +62,8 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
   // Every queued row carried the same long list of engines and why each is unavailable. Say it short; the full text stays in the tooltip.
   const full = typeof line === 'string' && /^waiting for an engine \(/.test(line) ? line : null;
   if (full) line = 'Waiting for an engine';
+  // A provider's "retry in 3600 seconds", quoted hours later, reads as live: say when that try was.
+  if (line && retryingTask(t) && a?.endedAt) line = [line, ' (', h('span', null, 'last try'), ' ', when(a.endedAt), ')'];
   return h(
     'div',
     {
@@ -82,7 +84,7 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
       { class: 'grow' },
       h('div', { class: 'title' }, repoTag(t.repo), ' ', h('span', { 'data-notr': '' }, t.title), ' ', t.status === 'blocked' && !calm ? taskBadge(t) : null, ' ', t.priority === 1 ? h('span', { class: 'label p1' }, 'p1') : null, ' ', t.source !== 'manual' ? h('span', { class: 'label' }, t.source) : null),
       h('div', { class: 'meta' }, ...meta),
-      line ? h('div', { class: `meta row-note ${t.status === 'blocked' || mergeFailed(t) ? 's-blocked' : ''}`, title: full || [line].flat().map((x) => tr(String(x))).join('') }, line) : null,
+      line ? h('div', { class: `meta row-note ${t.status === 'blocked' || mergeFailed(t) ? 's-blocked' : ''}`, title: full || [line].flat().map((x) => (x instanceof Node ? x.textContent : tr(String(x)))).join('') }, line) : null,
       t.status === 'running' && !stuck ? h('div', { class: 'shimmer' }) : null,
     ),
     h('div', { class: 'row-acts' }, rowActions(t), t.status === 'blocked' ? null : taskBadge(t)),

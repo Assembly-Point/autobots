@@ -1277,7 +1277,10 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .ide { position: relative; } .ide-menu-btn, .ide-new-top, .ide-scrim { display: none; }
 @media (max-width: 900px) { .ide.with-code { grid-template-columns: 220px minmax(0, 1fr); } .ide { grid-template-columns: 220px minmax(0, 1fr); } .ide-code { position: absolute; inset: 0; z-index: 15; background: var(--bg); border-left: 0; } }
 @media (max-width: 760px) {
-  .ide, .ide.with-code { display: block; height: calc(100dvh - var(--hdr-h) - 74px - env(safe-area-inset-bottom)); min-height: 320px; border-radius: 10px; }
+  /* The page's 20px top padding, the 61px tab bar and an 8px gap: the panel ends above the tab bar and the page does
+     not scroll, or the tab bar covers the bottom of the side list and a tap there changes page. */
+  .ide, .ide.with-code { display: block; height: calc(100dvh - var(--hdr-h) - 89px - env(safe-area-inset-bottom)); min-height: 320px; border-radius: 10px; }
+  .wrap:has(.ide) { padding-bottom: calc(69px + env(safe-area-inset-bottom)); }
   .ide-main { height: 100%; }
   .ide-side { position: absolute; z-index: 25; left: 0; top: 0; bottom: 0; width: min(86%, 320px); max-height: none; transform: translateX(-104%); transition: transform .2s ease; box-shadow: var(--shadow); border-right: 1px solid var(--border); }
   .ide.show-side .ide-side { transform: none; }
@@ -1286,6 +1289,7 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
   .ide-tt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ide-menu-btn, .ide-new-top { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--fg); cursor: pointer; }
   .ide-menu-btn:active, .ide-new-top:active { background: var(--btn-h); }
+  .ide-new { width: 40px; height: 40px; } .ide-files > summary { padding: 10px 8px; }
   .ide-row { padding: 10px 10px; font-size: var(--fs-md); } .ide-pn { min-height: 40px; }
   .ide-log { padding: 12px 12px 8px; gap: 14px; }
   .ide-ub { max-width: 92%; }
