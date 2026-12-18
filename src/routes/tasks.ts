@@ -114,6 +114,8 @@ export function taskRoutes(s: ServerCtx): Route[] {
       handle: async ({ res, body: b }) => {
         const repo = String(b.repo ?? '');
         if (!r.repos.some((x) => x.name === repo)) throw new HttpError(404, 'not_found', `no project named "${repo}"`);
+        // Same cap as a task: the text goes into a model prompt and then into the task.
+        if (String(b.text ?? '').length > MAX_PROMPT) throw new HttpError(400, 'too_long', `the description is longer than ${MAX_PROMPT} characters`);
         const answers = (Array.isArray(b.answers) ? b.answers : []).filter((x): x is IntakeAnswer => !!x && typeof x.q === 'string' && typeof x.a === 'string');
         let out;
         try {

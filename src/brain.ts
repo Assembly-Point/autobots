@@ -238,7 +238,8 @@ export interface IntakeAnswer {
   q: string;
   a: string;
 }
-export type IntakeResult = { questions: string[] } | { id: string; title: string; asked: boolean };
+/** `unprepared`: queued exactly as typed because no model is connected, or because the model's answer was unusable. */
+export type IntakeResult = { questions: string[] } | { id: string; title: string; asked: boolean; unprepared?: 'no-model' | 'failed' };
 interface Intake {
   ready: boolean | string;
   questions?: unknown;
@@ -264,13 +265,15 @@ async function intakeIn(r: Runner, o: { repo: string; text: string; answers?: In
   const answers = (o.answers ?? []).filter((x) => x.a?.trim()).map((x) => ({ q: oneLine(String(x.q), 200), a: oneLine(String(x.a), 600) }));
   const asked = answers.length > 0;
   const qa = answers.map((x) => `Q: ${x.q}\nA: ${x.a}`).join('\n');
-  const queue = (title: string, prompt: string): IntakeResult => {
+  const queue = (title: string, prompt: string, unprepared?: 'no-model' | 'failed'): IntakeResult => {
     const t = r.add({ repo: repo.name, prompt: `${title}\n\n${prompt}`, priority: 2, source: 'manual' });
     if (!t) throw new Error('that task already exists');
-    return { id: t.id, title: t.title, asked };
+    return { id: t.id, title: t.title, asked, ...(unprepared ? { unprepared } : {}) };
   };
-  const asWritten = () => queue(oneLine(text.split('\n')[0]!, 90), `${text}${qa ? `\n\nThe owner's answers to follow-up questions:\n${qa}` : ''}`);
-  if (o.skip || r.registry.unavailable()) return asWritten();
+  // The box says when it could not prepare the request, so a plain "Queued" never hides that no model answered.
+  const asWritten = (unprepared?: 'no-model' | 'failed') => queue(oneLine(text.split('\n')[0]!, 90), `${text}${qa ? `\n\nThe owner's answers to follow-up questions:\n${qa}` : ''}`, unprepared);
+  if (o.skip) return asWritten();
+  if (r.registry.unavailable()) return asWritten('no-model');
   try {
     const { value: p } = await askJson(
       r,
@@ -283,12 +286,12 @@ async function intakeIn(r: Runner, o: { repo: string; text: string; answers?: In
     );
     const qs = Array.isArray(p.questions) ? p.questions.map((x) => oneLine(String(x), 240)).filter(Boolean).slice(0, 3) : [];
     if (!asked && (p.ready === false || p.ready === 'false') && qs.length) return { questions: qs };
-    if (!p.prompt?.trim()) return asWritten();
+    if (!p.prompt?.trim()) return asWritten('failed');
     return queue(oneLine(p.title?.trim() || text.split('\n')[0]!, 90), p.prompt);
   } catch (e) {
     if (signal.aborted) throw e;
     r.log.add('warn', `could not prepare "${oneLine(text, 50)}" for ${repo.name}: ${oneLine(String((e as Error).message), 120)}; queued it as written`);
-    return asWritten();
+    return asWritten('failed');
   }
 }
 

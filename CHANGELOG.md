@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- The box at the top of Home says which project it queued in, and says so when no model was available and the request was queued exactly as typed. Very long text gets a clear message, Enter while typing accented or Asian characters no longer sends, and Go to says when there are more results than it shows.
+  fr: La boîte en haut de l’Accueil dit dans quel projet elle a mis la tâche en file, et le dit quand aucun modèle n’était disponible et que la demande a été mise en file telle quelle. Un texte très long reçoit un message clair, Entrée pendant la saisie de caractères accentués ou asiatiques n’envoie plus, et Aller à indique quand il y a plus de résultats qu’affichés.
 - Status chips, project tags, selected options and button counts now meet the WCAG AA contrast ratio in light and dark, so they stay readable on any screen.
   fr: Les pastilles d’état, les étiquettes de projet, les options choisies et les compteurs dans les boutons respectent maintenant le contraste WCAG AA en clair et en sombre, donc ils restent lisibles sur tout écran.
 - Pages with many times on them, such as Activity and Branches, do far less work while you just look at them: "3m ago" labels are rewritten only when they change.
