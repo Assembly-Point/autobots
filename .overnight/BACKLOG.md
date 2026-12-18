@@ -435,7 +435,18 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] MEDIUM: no h1: the current breadcrumb is the h1.
 - [x] MEDIUM: decorative icons read as unnamed images (about 120 on Activity): aria-hidden by default.
 - [x] LOW: pill ignored Space.
-- [ ] MEDIUM: Providers leaderboard rows are role=button inside a table (providers-overview.js:305).
-- [ ] MEDIUM: goal list items (li.click, components.js:178) not reachable by keyboard.
-- [ ] LOW: Projects grip column header has no text; no scope on th.
+- [ ] Rejected for now (iter 105): Providers leaderboard rows as role=button. The row toggles a highlight shared by every chart through [data-s]; moving it into a cell means reworking povFocus and the row styles, for a gain limited to table navigation.
+- [x] (iter 105) Goal list items are pressable (Tab, Enter, Space).
+- [x] (iter 105) Grip column header says "Reorder" to screen readers (thead th are column headers already, no scope needed).
 - Verified OK: no unnamed controls on any page; toasts use role=status/alert; charts named.
+
+## Iteration 106 (Haiku persona: Émilie, French, phone, commuting; 5 goals)
+- [x] HIGH: provider names ran under "Tester maintenant" on phones: the button is its icon alone there.
+- [x] HIGH: blocked note said 'Use "Retry with…"' but the row had no such action: the row ⋯ menu offers it; the note says where.
+- [x] HIGH: Ideas repeated "Scouts are paused" (banner, 3 agent rows, empty state): agents hidden while paused, empty state says "No ideas yet".
+- [x] MEDIUM: engine notes English ("not signed in", "N tasks waiting for an engine", "Paused: …", "Back any moment").
+- [ ] MEDIUM: task panel: disabled Retry gives no reason when every engine is paused.
+- [ ] MEDIUM: Activity first screen reads contradictory at a glance (25 finished, 0% success): a one-line summary first.
+- [ ] MEDIUM: Home command box button label changes ("Envoyer" vs "Mettre la tâche en file d’attente"); saved-prompts select unlabeled.
+- [ ] LOW: phone header title truncated ("Id…") next to Ask AI, the pill and Pause (page h2 repeats the name, so low).
+- Measured: goals completed 4 of 5 (Ideas had no ideas in the sandbox); taps 1 to 4 per goal.

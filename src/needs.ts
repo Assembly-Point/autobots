@@ -69,7 +69,7 @@ function derive(t: Task): Ask | null {
     return { to: `check that this computer can push to ${t.repo}`, why: `pushing the branch failed ${tries(n)}. Git credentials or branch protection may be blocking it.` };
   }
   if (/ timed out$/.test(reason)) {
-    return { to: 'split this task or retry on another engine', why: `${reason} ${tries(n)}. The task may be too big for one run: split it into smaller tasks, or use "Retry with…" to try a faster engine.` };
+    return { to: 'split this task or retry on another engine', why: `${reason} ${tries(n)}. The task may be too big for one run: split it into smaller tasks, or use "Retry with…" in its ⋯ menu to try a faster engine.` };
   }
   if (/ is not signed in/.test(reason)) {
     // attempt.ts adds the command to run, in backticks: keep it, it is the fix.
@@ -81,7 +81,7 @@ function derive(t: Task): Ask | null {
   if (a?.outcome === 'engine-error' && /could not answer|at its limit|times in a row/.test(reason)) {
     return {
       to: `retry on another engine, or fix ${engine}`,
-      why: `${reason.replace(/[.!?]+$/, '')}. The task itself never ran to the end. Use "Retry with…" to pick a different engine, or open Providers to see why ${engine} is failing.`,
+      why: `${reason.replace(/[.!?]+$/, '')}. The task itself never ran to the end. Use "Retry with…" in its ⋯ menu to pick a different engine, or open Providers to see why ${engine} is failing.`,
     };
   }
   if (/unexpected error/.test(reason)) {

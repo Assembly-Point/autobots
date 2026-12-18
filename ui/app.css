@@ -310,6 +310,10 @@ h2 { font-size: var(--fs-xl); font-weight: var(--fw-semi); line-height: 1.25; ma
   .spend-t { white-space: normal; }
   .prow-b { padding-left: 16px; }
   .prow-test { right: 12px; }
+  /* "Test now" is wider in French and Spanish and covered long names ("Bionic (this computer)"): on a phone it is its icon alone, still named for screen readers and hover */
+  .prow-test .test-now:not(.busy) { font-size: 0; gap: 0; padding: 6px 9px; }
+  .prow-test .test-now.busy > span:not(.job-t) { display: none; }
+  .prow-wrap > .prow > .prow-h { padding-right: 60px; }
 }
 .perr { margin: 6px 0; } .perr .raw { margin-top: 4px; } .perr .raw summary { display: inline-flex; } .perr pre { max-height: 180px; white-space: pre-wrap; word-break: break-all; margin: 6px 0 0; }
 .click { cursor: pointer; }

@@ -23,7 +23,8 @@ function scoutsNow() {
   const idle = paused ? 'Paused' : !live && /^Daily limit/.test(sc.waiting || '') ? 'Held by the daily limit' : '';
   return h('div', { class: 'box grow scouts' },
     h('div', { class: `box-h${!live && /^Daily limit/.test(sc.waiting || '') ? ' scout-limit' : ''}` }, live ? spinner(12, 'Scouting') : h('span', { class: 'dot', style: 'margin:0' }), live ? [SCOUT_STAGE[sc.stage] || sc.stage, ' ', repoTag(sc.repo), h('span', { class: 'muted sm', style: 'font-weight:400' }, 'for ', when(sc.since, 'elapsed'))] : h('span', { style: 'font-weight:400' }, sc.waiting || 'Idle', limitResumes(sc.waiting) ? [' Scouts resume ', when(limitResumes(sc.waiting), 'in'), '.'] : null), sc.repo ? null : sc.since ? h('span', { class: 'muted sm', style: 'margin-left:auto;font-weight:400' }, 'last pass ', when(sc.since)) : null),
-    sc.agents.map((a) => h('div', { class: 'row', style: 'align-items:center;padding:6px 16px' },
+    // Paused, every agent would only repeat "Paused": the header line says it once.
+    paused ? null : sc.agents.map((a) => h('div', { class: 'row', style: 'align-items:center;padding:6px 16px' },
       a.state === 'working' ? spinner(12, a.name + ' is working') : h('span', { class: `dot ${a.state === 'failed' ? 'error' : a.state === 'done' ? 'ok' : ''}`, style: 'margin:0' }),
       h('b', { style: 'min-width:130px' }, a.name),
       h('span', { class: `grow${a.state === 'failed' ? ' s-failed' : a.state === 'working' ? '' : ' muted'}` }, idle && a.state !== 'working' && a.state !== 'failed' ? idle : a.doing),
@@ -148,7 +149,7 @@ export function ideasView() {
             ? [h('b', null, 'Daily scout limit reached'), h('div', { class: 'muted sm' }, 'Scouts start again ', when(limitResumes(S.scouts?.waiting), 'in'), '.')]
           : S.computer.scouting
             ? [h('b', null, 'Waiting for the first pass'), h('div', { class: 'muted sm' }, 'Scouts have not proposed anything yet. The first pass starts shortly after the runner boots.')]
-            : [h('b', null, 'Scouts are paused'), h('div', { class: 'muted sm' }, 'Resume scouts to get new ideas.')])),
+            : [h('b', null, 'No ideas yet'), h('div', { class: 'muted sm' }, 'Resume scouts to get new ideas.')])),
     vetoedIdeas(vetoed),
   );
 }

@@ -29,3 +29,5 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-18 claude: overnight iter 101, token form says why it appears; empty Pause button hidden (ui/lib/api.js, ui/app.css, i18n).
 - 2026-12-18 claude: overnight iter 102, Activity page in French and Spanish; pattern order prefers fixed-text starts (ui/lib/i18n.js, ui/views/activity.js, i18n, test/i18n.test.ts).
 - 2026-12-18 claude: overnight iter 103, Settings section dot: reason and count on the row hover (ui/views/settings-frame.js, i18n).
+- 2026-12-18 claude: overnight iter 105, goal list items keyboard reachable, Projects grip header named (ui/components.js, ui/views/projects/table.js, i18n).
+- 2026-12-18 claude: overnight iter 106 (Haiku phone persona in French): provider names under Test now, Retry with in the row menu, Ideas paused repetition, engine notes translated.

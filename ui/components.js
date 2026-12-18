@@ -4,14 +4,14 @@ import { copyBtn, copyText } from './lib/clipboard.js';
 import { openTaskDetail } from './dialogs/task-detail.js';
 import { api } from './lib/api.js';
 import { act, slowNotice, toast } from './lib/dialog.js';
-import { h, ico } from './lib/dom.js';
+import { h, ico, pressable } from './lib/dom.js';
 import { fmtDur, when } from './lib/format.js';
 import { tr } from './lib/i18n.js';
 import { menuButton } from './lib/popmenu.js';
 import { closeDrawer, drawerId, openTask, syncUrl } from './panels/drawer.js';
 import { view } from './shell/nav.js';
 import { render } from './shell/render.js';
-import { S, askLine, badge, mergeFailed, openKeys, retryingTask, task, taskBadge } from './state.js';
+import { S, askLine, badge, engineName, mergeFailed, openKeys, retryingTask, task, taskBadge } from './state.js';
 
 // Which project a task, idea or goal item is about. Always shown first so a card is never ambiguous.
 // Clicking it lists every task for that project.
@@ -154,6 +154,8 @@ function rowActions(t) {
     const gone = S?.repos && !S.repos.some((r) => r.name === t.repo);
     return [gone ? btn('Cancel', 'danger', 'cancel', 'Cancelled') : btn('Retry', 'primary', 'retry', 'Queued again'), menuButton({ icon: 'more', title: 'More actions', caret: false, cls: 'btn sm icon', items: [
       gone ? null : { label: 'Cancel the task', icon: 'cancelled', danger: true, run: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') },
+      // The blocked note often says to try another engine: offer it here, not only in the task panel.
+      ...(gone ? [] : (S?.engines || []).filter((e) => e.ready && e.name !== t.attempts.at(-1)?.engine).map((e) => ({ label: `Retry with ${engineName(e.name)}`, icon: 'retry', run: () => act(`/api/tasks/${t.id}/apply`, { type: 'retry_with_engine', value: e.name }, 'Queued on the new engine') }))),
       { label: 'Copy the ID', icon: 'copy', run: async () => { await copyText(t.id); toast('Copied', false); } },
       { label: 'Open the log', icon: 'external', run: () => openTaskDetail(t) },
     ] })];
@@ -175,7 +177,7 @@ export function goalCard(g) {
     const text = t ? (t.status === 'blocked' && t.ask ? askLine(t) : null) || t.note || t.phase || t.attempts.at(-1)?.reason || it.reason : it.reason;
     return h(
       'li',
-      { class: t ? 'click' : '', onclick: t ? () => openTask(t.id) : null },
+      { class: t ? 'click' : '', ...pressable(t ? () => openTask(t.id) : null) },
       h('span', { class: `s-${st}`, style: 'margin-top:2px' }, ico(st, st === 'running' || st === 'planning' ? 'spin' : '')),
       h('div', { class: 'grow' }, repoTag(it.repo), t ? [' ', h('span', null, t.title)] : null, text ? h('div', { class: 'meta' }, text) : null),
       t ? taskBadge(t) : it.state === 'skipped' ? h('span', { class: 'label' }, 'not needed') : null,

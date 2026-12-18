@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- On a phone, provider names are no longer hidden under "Test now" (it shows as its icon there). A blocked task's ⋯ menu offers "Retry with" another engine, as its note says. Ideas no longer repeats "Scouts are paused" four times, and engine notes ("not signed in", "waiting for an engine", "Back any moment") are translated.
+  fr: Sur un téléphone, les noms des fournisseurs ne sont plus cachés sous « Tester maintenant » (le bouton n’y montre que son icône). Le menu ⋯ d’une tâche bloquée propose « Réessayer avec » un autre moteur, comme l’indique sa note. Idées ne répète plus quatre fois « Les éclaireurs sont en pause », et les notes des moteurs (« pas connecté », « attend un moteur », « Retour d’un instant à l’autre ») sont traduites.
 - Screen readers now hear what changes on its own: a task finishing, failing or waiting for approval, and the connection or runner going down, pausing or coming back. Each page has a heading (the page name in the trail), and icons are no longer read as unnamed images.
   fr: Les lecteurs d’écran entendent maintenant ce qui change de lui-même : une tâche qui se termine, échoue ou attend une approbation, et la connexion ou l’exécuteur qui tombe, se met en pause ou revient. Chaque page a un titre (le nom de la page dans le fil d’Ariane), et les icônes ne sont plus lues comme des images sans nom.
 - The Activity page is in French and Spanish: "Happening now", operation kinds and counts, the runner loop, the event log tiles and the outcome of each attempt ("erreur du moteur : …").
