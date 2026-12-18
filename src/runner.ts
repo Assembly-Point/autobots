@@ -1009,20 +1009,21 @@ export class Runner {
       delete t.phase;
       const counted = () => t.attempts.length - (t.epoch ?? 0);
       if (r.limitUntil && !r.loginNeeded) {
-        // A real usage cap stops every task on the engine, so only hits while the engine works for others count
-        // against this task (src/limithits.ts): a night-long cap no longer blocks the first task in line.
-        const hit = limitHit(t, st.engineWorkedAt?.[engine.name], now());
+        // A real usage cap stops every task on the engine and refuses at once, so only long runs, or hits while the
+        // engine works for others, count against this task (src/limithits.ts): a night-long cap is waited out.
+        const hit = limitHit(t, st.engineWorkedAt?.[engine.name], now(), now() - (a.startedAt ?? now()));
         const { block, ...track } = hit;
         Object.assign(t, track);
         if (block) {
           delete r.limitUntil; // a task that keeps hitting "limits" is the problem, not the engine
-          const why = hit.limitHits > LIMIT_HITS ? `it has stopped ${t.limitHits} times in a row` : 'it has kept hitting a limit for over a day';
+          const why = hit.limitHits > LIMIT_HITS ? `it has stopped ${t.limitHits} times in a row` : 'it has kept hitting a limit for over a week';
           r.reason = `${r.reason ?? `${engine.name} failed`}, and ${why}`;
         }
-      } else if (r.outcome !== 'interrupted') {
-        // The engine answered without a limit: it works, and this task's run of hits (if any) is over.
-        (st.engineWorkedAt ??= {})[engine.name] = now();
+      } else if (!r.limitUntil && r.outcome !== 'interrupted') {
+        // The task finished an attempt some other way: its run of hits is over. A sign-in hold (limitUntil with
+        // loginNeeded) is neither. Only a real run proves the engine works; an engine error may be a failed start.
         clearLimit(t);
+        if (r.outcome !== 'engine-error') (st.engineWorkedAt ??= {})[engine.name] = now();
       }
       if (r.outcome === 'interrupted' || r.limitUntil) {
         t.attempts.pop(); // does not count against the task

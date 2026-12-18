@@ -487,3 +487,12 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 118) Task details of an open task say where its change will go; inbox tasks get Approve in the dialog.
 - [x] (iter 118) Approve all shows its count; across projects the tooltip names each project and count.
 - [ ] LOW: no Settings control for the global deliver or autoqueue.
+
+## Iteration 119 (Haiku review of the code shipped in #169 to #174)
+- [x] HIGH: a sign-in hold (limitUntil + loginNeeded) took the "engine worked" branch: it marked the engine as working and cleared the task's run of hits.
+- [x] MEDIUM: the 24 h ceiling blocked tasks waiting out a weekly cap. Hits now also count when the attempt ran 2+ minutes (a capped CLI refuses at once); the last-resort ceiling is 8 days.
+- [x] LOW: engine errors (failed starts) no longer prove an engine works.
+- [x] LOW: See the changes left focus on a row behind the panel.
+- [ ] LOW: watchdog nudges only delivered "pr"; a branch left after gh failed is not nudged (src/watchdog.ts:182).
+- [ ] LOW: "a pull request is opened" (task details plan, Merge tip) even when gh is missing.
+- [ ] Deferred (iter 119): away card line for engines that were out; needs a server event, moderate gain.

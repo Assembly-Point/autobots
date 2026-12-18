@@ -150,7 +150,8 @@ export function openTaskDetail(initial, row) {
     setDetailUrl(null);
     // Opened from a menu there is no row: fall back to the task's row in the list, if it is shown.
     const target = row?.isConnected ? row : /** @type {HTMLElement | null} */ (document.querySelector(`.row[data-task="${CSS.escape(id)}"][tabindex]`));
-    target?.focus({ preventScroll: true });
+    // Closed by "See the changes" or "Open task panel": the panel now holds focus, so leave it there.
+    if (!document.getElementById('drawer')?.classList.contains('on')) target?.focus({ preventScroll: true });
   });
   document.body.append(dialog);
   dialog.showModal();
