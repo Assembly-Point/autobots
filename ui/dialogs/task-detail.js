@@ -46,6 +46,9 @@ export function openTaskDetail(initial, row) {
       await api(`${path}/retry`, {});
       retryVersion++;
       if (dialog.open) notice.textContent = 'Queued again.';
+      // Back to the quick pace at once: the task is live again.
+      clearTimeout(timer);
+      if (dialog.open) timer = setTimeout(refresh, 300);
     } catch (e) {
       if (dialog.open) {
         retry.disabled = !task.retryable;
@@ -122,7 +125,9 @@ export function openTaskDetail(initial, row) {
     } catch (e) {
       if (dialog.open) notice.textContent = `Could not load task details (${e.message}). Retrying…`;
     } finally {
-      if (dialog.open) timer = setTimeout(refresh, 2000);
+      // A finished task rarely changes: read it again now and then, not every 2 s (each read sends every attempt's log).
+      clearTimeout(timer);
+      if (dialog.open) timer = setTimeout(refresh, ['delivered', 'blocked', 'cancelled'].includes(task.status) ? 15000 : 2000);
     }
   }
   void refresh();

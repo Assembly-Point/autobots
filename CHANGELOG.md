@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- "Delivered in 24h" no longer counts work whose merge failed (it is listed under "could not merge" instead), and the task log window stays light on long finished tasks.
+  fr: « Livrées en 24 h » ne compte plus le travail dont la fusion a échoué (il apparaît plutôt sous « fusion impossible »), et la fenêtre du journal d’une tâche reste légère pour les longues tâches terminées.
 - A task whose project was removed no longer offers Retry in its panel or menu (it could never work), bulk Retry on Tasks skips those tasks and says so, and a task panel that closes because the task left the history now says why.
   fr: Une tâche dont le projet a été retiré n’offre plus Réessayer dans son panneau ou son menu (cela ne pouvait pas marcher), Réessayer en lot dans Tâches saute ces tâches et le dit, et un panneau de tâche qui se ferme parce que la tâche a quitté l’historique dit maintenant pourquoi.
 - Carte and the Request log say "No price" for a model whose price is unknown, instead of calling it free.

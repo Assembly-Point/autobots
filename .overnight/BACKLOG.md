@@ -295,5 +295,5 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Retry with a new request had no length limit.
 - [ ] Cancelling a running task has no undo (Undo exists only for queued) (medium, destructive path: offer Undo that retries).
 - [ ] Select all on Tasks selects only the rows shown ("100 of 100 selected" with 250 matching) (low).
-- [ ] "Delivered" means three things: Home chip counts merge-failed, the Done list adds cancelled, the away card excludes merge-failed (low).
-- [ ] Task log dialog reloads every attempt's full log every 2 s even for finished tasks (low, perf).
+- [x] "Delivered in 24h" now excludes merge-failed everywhere, like the away card (iteration 51). The Done list still shows delivered and cancelled, by design (its label is Done).
+- [x] Task log dialog: 15 s for finished tasks, logs capped at 200 kB per attempt (iteration 51).

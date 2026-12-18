@@ -162,6 +162,10 @@ describe('delivery stats', () => {
     assert.equal(s.delivered7d, 2);
     assert.equal(s.attempts24h, 1);
   });
+  it('does not count a delivery whose merge failed as delivered in the last 24 hours', () => {
+    const tasks = [task({ status: 'delivered', updated: T0 - 1000, merged: true }), task({ status: 'delivered', updated: T0 - 1000, note: 'Merge failed: conflict in a.ts' })];
+    assert.equal(deliveryStats(tasks, T0).delivered24h, 1);
+  });
 });
 
 describe('trimTask and visibleIdeas', () => {
