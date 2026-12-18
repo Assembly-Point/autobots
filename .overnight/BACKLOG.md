@@ -335,3 +335,12 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Attempts per task are not capped (low; capping changes the task history).
 - [-] Rejected: module timers in a hidden tab (browsers throttle them already).
 - [ ] state.json rewritten with fsync up to ~6 times a second while busy (medium).
+
+## Iteration 70
+- [x] Providers: "Connected 3" while all three rows said "Can't reach the server" (seen in my own screenshot): heading "Your providers", count "answering/listed".
+- [x] (iter 71, Haiku audit of Statistics and AI accounts) Engines table cut its last column on a 390 px phone; charts shrank labels to about 5 px: charts keep 600 px and scroll, labels 15 chart units.
+- [x] (iter 72) Headings with a note squeezed title, note and buttons into columns on phone (AI accounts): note wraps under the title on phone; Refresh hidden with no account.
+- [ ] (iter 71 audit) Chart per-day values only in SVG hover titles: no touch or keyboard access (medium).
+- [ ] (iter 71 audit) Token chart with no tokens shows a unitless 0 to 1 axis (low).
+- [ ] (iter 71 audit) Quality chart end labels overlap when both values are close (low).
+- [-] (iter 71 audit) "Statistics buried under the Event log": Activity is the event page by design; #stats lands on it. Left.

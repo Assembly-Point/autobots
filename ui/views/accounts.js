@@ -48,7 +48,8 @@ export function accountsSection() {
     h('h2', null, 'AI accounts', h('span', { class: 'muted sm' }, 'subscription usage; an engine pauses when its account is at 100%'),
       S.hosted ? null : h('span', { style: 'margin-left:auto;display:flex;gap:6px' },
         h('button', { class: 'btn sm', type: 'button', onclick: () => addAccount() }, 'Add account'),
-        h('button', { class: 'btn sm', type: 'button', onclick: () => api('/api/accounts/refresh', {}).then(() => toast('Usage refreshed')).catch((e) => toast(e.message, true)) }, 'Refresh'))));
+        // Nothing to refresh until an account is listed.
+        accts.length ? h('button', { class: 'btn sm', type: 'button', onclick: () => api('/api/accounts/refresh', {}).then(() => toast('Usage refreshed')).catch((e) => toast(e.message, true)) }, 'Refresh') : null)));
   wrap.append(accts.length
     ? h('div', { class: 'grid2' }, accts.map(accountCard))
     : h('div', { class: 'box meta', style: 'padding:12px;display:block' },
