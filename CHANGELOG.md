@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- On Providers, Test now and Install now are separate buttons for screen readers and keyboards instead of being buried in the row header. Every page now passes the automated accessibility check in light and dark.
+  fr: Dans Fournisseurs, Tester maintenant et Installer maintenant sont des boutons distincts pour les lecteurs d’écran et le clavier au lieu d’être enfouis dans l’en-tête de la ligne. Chaque page passe maintenant la vérification automatique d’accessibilité en clair et en sombre.
 - Typing in the Tasks or Projects filter no longer loses the cursor when tasks update live.
   fr: Taper dans le filtre des Tâches ou des Projets ne fait plus perdre le curseur quand les tâches se mettent à jour en direct.
 - When the box at the top of Home asks a question or which project you mean, what you type in the answer is no longer wiped by live updates, the cursor goes straight to it, Esc cancels it, and a project check that failed says so.

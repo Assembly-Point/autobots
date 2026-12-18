@@ -258,7 +258,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 
 ## Iteration 42 (own look: axe-core, WCAG 2 A and AA, 16 pages, light and dark)
 - [x] Colour contrast under 4.5:1 on status chips and project tags (light 5 pages, dark 7), on selected segments in dark (4.07) and on the count inside a green button (3.0): 0 failures in both themes now.
-- [ ] Providers: the Test now button sits inside the row's `<summary>` (`nested-interactive`, 5 rows): move it beside the summary (medium, layout).
+- [x] Providers: Test now and Install now moved out of the row `<summary>` (iteration 46). axe: 0 violations on every page, light and dark.
 
 ## Iteration 43 (fifteenth audit round, Haiku: Sofia, keyboard only, command box and Go to)
 - [x] "Queued: <title>" hid which project a guess picked: "Queued in <project>: <title>".

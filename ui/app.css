@@ -281,6 +281,7 @@ h2 { font-size: var(--fs-xl); font-weight: var(--fw-semi); line-height: 1.25; ma
 .prow-h { flex-wrap: wrap; gap: 8px 10px; padding: 10px 16px; } .prow-name { min-width: 190px; } .prow-state { font-size: var(--fs-xs); min-width: 100px; }
 .prow-model { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prow-b { padding: 4px 16px 14px 42px; border-top: 1px solid var(--border); }
+.prow-wrap { position: relative; } .prow-wrap > .prow > .prow-h { padding-right: 116px; } .prow-test { position: absolute; top: 9px; right: 16px; }
 .spend { flex-basis: 100%; display: flex; align-items: center; gap: 10px; font-weight: 400; padding-left: 26px; }
 .spend .bar { max-width: 320px; } .spend .bar i { background: var(--success); } .spend .bar i.mid { background: var(--attn); } .spend .bar i.low { background: var(--danger); }
 .spend .bar.est i { opacity: .55; background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgb(255 255 255 / .35) 4px 8px); }
@@ -294,6 +295,7 @@ h2 { font-size: var(--fs-xl); font-weight: var(--fw-semi); line-height: 1.25; ma
   .spend { padding-left: 0; flex-wrap: wrap; }
   .spend-t { white-space: normal; }
   .prow-b { padding-left: 16px; }
+  .prow-test { right: 12px; }
 }
 .perr { margin: 6px 0; } .perr .raw { margin-top: 4px; } .perr .raw summary { display: inline-flex; } .perr pre { max-height: 180px; white-space: pre-wrap; word-break: break-all; margin: 6px 0 0; }
 .click { cursor: pointer; }
