@@ -2047,6 +2047,7 @@ export default {
  "errors logged": "errores registrados",
  "all failed": "todos fallaron",
  "{0} failed": "{0} fallaron",
+ "branches, changes, pull requests, update all": "ramas, cambios, pull requests, actualizar todo",
  "Retrying": "Reintentando",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Su motor sigue fallando, así que autobots lo intentará de nuevo más tarde por sí solo. Ábrela para pasarla a otro motor.",
  "Tokens chart": "Gráfico de tokens",
