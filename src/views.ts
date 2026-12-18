@@ -153,10 +153,11 @@ export type GoalRollup = Omit<Goal, 'status'> & { status: Goal['status'] | 'atte
 export function rollup(g: Goal, tasks: readonly Task[]): GoalRollup {
   const mine = g.items.map((i) => (i.taskId ? tasks.find((t) => t.id === i.taskId) : undefined));
   const planned = g.items.filter((i) => i.state === 'task').length;
-  const done = mine.filter((t) => t?.status === 'delivered').length;
+  const done = mine.filter((t) => t?.status === 'delivered' && !mergeFailedTask(t)).length;
   const open = mine.some((t) => t && ['inbox', 'queued', 'running'].includes(t.status));
   // A project whose planning errored did nothing for this goal: that needs a look, it is not "done".
-  const stuck = mine.some((t) => t?.status === 'blocked') || g.items.some((i) => i.state === 'error');
+  // So does a task that was cancelled or whose merge failed: the goal is not reached until its work lands.
+  const stuck = mine.some((t) => t && (t.status === 'blocked' || t.status === 'cancelled' || mergeFailedTask(t))) || g.items.some((i) => i.state === 'error');
   const status = g.status === 'failed' ? 'failed' : g.items.some((i) => i.state === 'planning') ? 'planning' : open ? 'active' : stuck ? 'attention' : 'done';
   return { ...g, status, planned, done };
 }

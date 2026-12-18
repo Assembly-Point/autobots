@@ -133,6 +133,16 @@ describe('rollup', () => {
     const done = task({ status: 'delivered' });
     assert.equal(rollup(goal([{ repo: 'a', state: 'task', taskId: done.id }, { repo: 'b', state: 'error', reason: 'git failed' }]), [done]).status, 'attention');
   });
+  it('is not done while a task was cancelled or its merge failed, and does not count those as done', () => {
+    const done = task({ status: 'delivered' });
+    const cancelled = task({ status: 'cancelled' });
+    const unmerged = task({ status: 'delivered', note: 'Merge failed: conflict in a.ts' });
+    const items = (ids: string[]) => ids.map((taskId) => ({ repo: 'demo', state: 'task' as const, taskId }));
+    const r1 = rollup(goal(items([done.id, cancelled.id])), [done, cancelled]);
+    assert.deepEqual([r1.status, r1.done, r1.planned], ['attention', 1, 2]);
+    const r2 = rollup(goal(items([done.id, unmerged.id])), [done, unmerged]);
+    assert.deepEqual([r2.status, r2.done], ['attention', 1]);
+  });
   it('stays failed when planning failed', () => {
     assert.equal(rollup(goal([], 'failed'), []).status, 'failed');
   });

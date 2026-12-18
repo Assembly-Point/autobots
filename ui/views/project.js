@@ -12,7 +12,7 @@ import { allAgents, branchChip } from './team.js';
 
 /** What autobots may do on its own here: one toggle each, folded away until you want it. */
 function automation(r, open = false) {
-  const on = SWITCHES.filter(([k]) => switchOn(r, k)).length;
+  const on = SWITCHES.filter(([k]) => !r.locked?.[k] && switchOn(r, k)).length;
   return h('details', { class: 'auto box', open: open || null },
     h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('b', null, 'Automation'), h('span', { class: 'muted sm' }, `${on} of ${SWITCHES.length} on`)),
     SWITCHES.map(([k, label, tip]) => {

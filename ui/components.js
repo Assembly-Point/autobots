@@ -158,7 +158,8 @@ export function goalCard(g) {
   const key = `goal:${g.id}`;
   const items = g.items.map((it) => {
     const t = it.taskId ? task(it.taskId) : null;
-    const st = it.state === 'task' ? t?.status || 'queued' : it.state;
+    // Goals saved before a failed plan marked its projects: never spin under a failed goal.
+    const st = it.state === 'task' ? t?.status || 'queued' : g.status === 'failed' && it.state === 'planning' ? 'error' : it.state;
     const text = t ? (t.status === 'blocked' && t.ask ? askLine(t) : null) || t.note || t.phase || t.attempts.at(-1)?.reason || it.reason : it.reason;
     return h(
       'li',
@@ -181,7 +182,7 @@ export function goalCard(g) {
       badge(g.status),
     ),
     // No bar when nothing was planned: a full green bar over "nothing done" read as a finished goal.
-    h('div', { class: 'row', style: 'align-items:center;padding:8px 16px' }, g.planned || g.status === 'planning' ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : h('span', { class: 'muted sm grow' }, 'No task was needed.'), h('span', { class: 'muted sm' }, h('span', null, 'requested'), ' ', when(g.created))),
+    h('div', { class: 'row', style: 'align-items:center;padding:8px 16px' }, g.planned || g.status === 'planning' ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : g.status === 'failed' ? h('span', { class: 'grow' }) : h('span', { class: 'muted sm grow' }, 'No task was needed.'), h('span', { class: 'muted sm' }, h('span', null, 'requested'), ' ', when(g.created))),
     g.error ? h('div', { class: 'row s-failed' }, g.error) : null,
     h('ul', { class: 'tree' }, items),
   );
