@@ -132,6 +132,17 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Request log rows open with Enter or Space and keep focus (`data-refocus` in `ui/shell/render.js`).
 - [ ] Engine attempt rows and the usage chart: keyboard access still to check.
 
+## Iteration 19 (ninth audit round, Haiku: Agents, Carte, Ask AI)
+- [x] Agents page report rows opened a task by mouse only (`ui/views/team.js` reportRow): now `pressable`.
+- [x] Ask AI "Changes" and the file tree stayed stale after an agent turn (`ui/views/ide.js` send): refreshed after each answer.
+- [x] Ask AI: a failed backends load was silent and the menu then said "Nothing is ready yet": now a notice says it could not load.
+- [x] Ask AI: "1 messages" in the outside-chat tooltip: `plural`.
+- [x] Carte: the totals line never updated after the first paint, and an error answer was parsed as a graph: kept current by the polling, `r.ok` checked, "Cannot reach autobots right now" shown.
+- [ ] Carte nodes keyboard access (medium: touches the drag engine).
+- [ ] Ask AI: background wait re-renders the chat and scrolls to the bottom every 2.5 s (medium).
+- [ ] Agents "By computer / By project", Ask AI project and chat, Carte selection not in the address (medium).
+- [-] Agents empty state with zero computers: this computer is always listed, so the list is never empty.
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Reports on the Agents page open with the keyboard, Ask AI refreshes its Changes and file list after each answer and says when it cannot load the agents, and the Carte totals stay current and say when autobots cannot be reached.
+  fr: Les rapports de la page Agents s’ouvrent au clavier, Ask AI actualise ses Modifications et sa liste de fichiers après chaque réponse et indique quand il ne peut pas charger les agents, et les totaux de la Carte restent à jour et indiquent quand autobots est injoignable.
 - An open task's details now show in the page link, closing them from a blocked task's menu no longer breaks the page, Request log rows open with the keyboard, and on a phone the Projects table is titled "Git status and bulk actions" instead of repeating "Projects".
   fr: Les détails d’une tâche ouverte apparaissent maintenant dans le lien de la page, les fermer depuis le menu d’une tâche bloquée ne brise plus la page, les lignes du journal des requêtes s’ouvrent au clavier, et sur téléphone le tableau de Projets s’intitule « État Git et actions groupées » au lieu de répéter « Projets ».
 - Costs in the Request log and the money saved on Providers are now marked as estimates and say how they are worked out, the provider bar is called "Quota left", importing settings names any settings it skipped, the counts on Computers open the matching task list, and the count on a selected filter button is readable.

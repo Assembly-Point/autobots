@@ -92,3 +92,8 @@
 - Request log (injected stream snapshot): Enter on a row expands it, focus stays on that row (`req-r2`), Space collapses it.
 - Projects: phone shows "Git status and bulk actions", desktop "Projects".
 - lint 0 errors, typecheck clean, 909 tests: 908 pass, 1 todo, 0 fail.
+
+## Iteration 19
+- Carte (graph answers intercepted): summary 3 → 6 requests across polls; on HTTP 500 it reads "Cannot reach autobots right now. Showing the last numbers."; no page error.
+- Agents: report row has tabindex 0, Enter opens `#team/c6bd28b7`.
+- Ask AI refresh after a turn and the backends notice: code review only (needs a live agent turn).
