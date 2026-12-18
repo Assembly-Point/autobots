@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Attempt } from '../src/types.ts';
 import { MIN, NOW, task } from './cc-fixtures.ts';
-import { ago, diagnose, findingKey, type WatchInput } from '../src/watchdog.ts';
+import { ago, diagnose, findingKey, stuckTasks, type WatchInput } from '../src/watchdog.ts';
 
 const live = (p: Partial<WatchInput>): WatchInput => ({ now: NOW, tasks: [], paused: false, serverUp: true, tickAt: NOW - 3000, pollMs: 5000, ...p });
 const kinds = (w: WatchInput) => diagnose(w).map((f) => `${f.level}:${f.kind}${f.task ? `:${f.task}` : ''}`);
@@ -55,6 +55,17 @@ describe('watchdog', () => {
       task({ id: 'd', status: 'delivered', deploy: { state: 'failed', commit: 'abc', queuedAt: NOW, reason: 'health check 502' } }),
     ];
     assert.deepEqual(kinds(live({ tasks })), ['crit:ci-failing:ci', 'crit:deploy-failed:d', 'warn:queued-long:old', 'warn:blocked:b', 'warn:blocked:ci', 'info:blocked-retrying:auto']);
+  });
+
+  it('tells the dashboard which tasks look alive but are not moving, and for how long', () => {
+    const a: Attempt = { n: 1, engine: 'codex', startedAt: NOW - 50 * MIN, steps: [{ key: 'engine:codex', label: 'Codex works', state: 'running', startedAt: NOW - 30 * MIN }] };
+    const tasks = [
+      task({ id: 's1', status: 'running', updated: NOW - 30 * MIN, attempts: [a] }),
+      task({ id: 'old', updated: NOW - 8 * 60 * MIN }),
+      task({ id: 'b', status: 'blocked', note: 'tests fail' }),
+      task({ id: 'fresh' }),
+    ];
+    assert.deepEqual(stuckTasks(diagnose(live({ tasks }))), { s1: { kind: 'stalled', for: 30 * MIN }, old: { kind: 'queued-long', for: 8 * 60 * MIN } });
   });
 
   it('counts the inbox once, as a warning when it has been ignored for days', () => {

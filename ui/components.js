@@ -5,7 +5,7 @@ import { openTaskDetail } from './dialogs/task-detail.js';
 import { api } from './lib/api.js';
 import { act, toast } from './lib/dialog.js';
 import { h, ico } from './lib/dom.js';
-import { when } from './lib/format.js';
+import { fmtDur, when } from './lib/format.js';
 import { tr } from './lib/i18n.js';
 import { menuButton } from './lib/popmenu.js';
 import { closeDrawer, drawerId, openTask } from './panels/drawer.js';
@@ -58,6 +58,10 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
   if (t.computer && t.status === 'running') meta.push(h('span', { class: 'mono' }, `autobots/${t.id}`));
   if (t.status === 'running' && a) meta.push(h('span', null, `attempt ${a.n} · `, when(a.startedAt, 'elapsed')));
   else if (t.attempts.length) meta.push(h('span', null, `${t.attempts.length} attempt${t.attempts.length > 1 ? 's' : ''}`));
+  // The watchdog's view (src/watchdog.ts): a spinner for days, or a queue slot for a week, is not progress.
+  const stuck = ['running', 'queued'].includes(t.status) ? S?.stuck?.[t.id] : null;
+  if (stuck) meta.push(h('span', { class: 's-blocked', title: stuck.kind === 'queued-long' ? 'Queued for a long time: check that an engine is free and the project is not paused.' : 'Nothing has moved for a while: open it to look at the log, or cancel and retry.' },
+    stuck.kind === 'running-no-attempt' ? 'Nothing in progress' : [h('span', null, stuck.kind === 'stalled' ? 'No progress for' : 'Waiting for'), ' ', h('span', null, fmtDur(stuck.for ?? 0))]));
   const gone = S?.repos && ['inbox', 'queued', 'blocked'].includes(t.status) && !S.repos.some((r) => r.name === t.repo);
   let line = gone ? 'Project not found on disk or ignored. This task will be cancelled.' : t.status === 'running' ? t.phase : t.status === 'blocked' && t.ask ? [askLine(t), '. ', t.ask.why] : t.note || t.phase || a?.reason;
   // Every queued row carried the same long list of engines and why each is unavailable. Say it short; the full text stays in the tooltip.
@@ -77,14 +81,14 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
       } : null,
     },
     pick ? pickBox(t, pick) : null,
-    h('span', { class: `row-ico s-${t.status}`, 'aria-hidden': 'true' }, ico(t.status, t.status === 'running' ? 'spin' : '')),
+    h('span', { class: `row-ico s-${t.status}`, 'aria-hidden': 'true' }, ico(t.status, t.status === 'running' && !stuck ? 'spin' : '')),
     h(
       'div',
       { class: 'grow' },
       h('div', { class: 'title' }, repoTag(t.repo), ' ', h('span', { 'data-notr': '' }, t.title), ' ', t.status === 'blocked' && !calm ? taskBadge(t) : null, ' ', t.priority === 1 ? h('span', { class: 'label p1' }, 'p1') : null, ' ', t.source !== 'manual' ? h('span', { class: 'label' }, t.source) : null),
       h('div', { class: 'meta' }, ...meta),
       line ? h('div', { class: `meta row-note ${t.status === 'blocked' || mergeFailed(t) ? 's-blocked' : ''}`, title: full || [line].flat().map((x) => tr(String(x))).join('') }, line) : null,
-      t.status === 'running' ? h('div', { class: 'shimmer' }) : null,
+      t.status === 'running' && !stuck ? h('div', { class: 'shimmer' }) : null,
     ),
     h('div', { class: 'row-acts' }, rowActions(t), t.status === 'blocked' ? null : taskBadge(t)),
   );

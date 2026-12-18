@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A task that has not moved for a long time no longer spins like a fresh one: its row says "No progress for 2h 10m" or "Waiting for 3d 0h" in red, with a hint on what to check.
+  fr: Une tâche qui n’a pas bougé depuis longtemps ne tourne plus comme une tâche récente : sa ligne affiche « Aucun progrès depuis 2 h 10 min » ou « En attente depuis 3 j 0 h » en rouge, avec un indice sur quoi vérifier.
 - Back after days away: a change that could not be merged is never dropped from history, the "Since you last looked" card counts it on its own and jumps to it, long durations read "9d 2h" instead of "218h 05m", and the card fits a phone screen.
   fr: De retour après plusieurs jours : un changement qui n’a pas pu être fusionné n’est jamais retiré de l’historique, la carte « Depuis votre dernière visite » le compte à part et y mène, les longues durées s’affichent « 9 j 2 h » au lieu de « 218 h 05 min », et la carte tient sur un écran de téléphone.
 - New task: closing the dialog while it sends and sending again no longer queues the task twice, a refusal says what to do (project gone, text too long), and starting from an earlier task can give your draft back with Undo. Settings: importing the wrong file says so, importing twice does not repeat saved prompts, and the version can be read again if it failed.
