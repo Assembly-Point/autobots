@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Ask AI keeps your message when it could not be sent, and says so if you press Enter while it is still answering. Carte counts every request of the day (it stopped at 300) and says when there is no traffic yet. Agents shows how many tasks really wait for you, Computers' "delivered in 24h" opens only those tasks, Ideas tells a new user to add a project first, and the Request log keeps its app filter in the link.
+  fr: Demander à l’IA garde votre message quand il n’a pas pu être envoyé, et le dit si vous appuyez sur Entrée pendant une réponse. La Carte compte toutes les requêtes de la journée (elle s’arrêtait à 300) et indique quand il n’y a pas encore de trafic. Agents montre combien de tâches vous attendent vraiment, « livrées en 24 h » dans Ordinateurs n’ouvre que ces tâches, Idées invite un nouvel utilisateur à ajouter d’abord un projet, et le Journal des requêtes garde son filtre d’app dans le lien.
 - On Providers, Test now and Install now are separate buttons for screen readers and keyboards instead of being buried in the row header. Every page now passes the automated accessibility check in light and dark.
   fr: Dans Fournisseurs, Tester maintenant et Installer maintenant sont des boutons distincts pour les lecteurs d’écran et le clavier au lieu d’être enfouis dans l’en-tête de la ligne. Chaque page passe maintenant la vérification automatique d’accessibilité en clair et en sombre.
 - Typing in the Tasks or Projects filter no longer loses the cursor when tasks update live.

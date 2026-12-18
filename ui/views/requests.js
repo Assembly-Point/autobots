@@ -11,6 +11,7 @@ import { emptyState } from '../lib/empty.js';
 import { compact, fmtMs, when } from '../lib/format.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
+import { syncUrl } from '../panels/drawer.js';
 
 /** Live state, kept outside the view so the feed keeps running while another tab is open. */
 const REQ = {
@@ -226,7 +227,7 @@ export function requestsView() {
       h('span', { class: 'muted sm', 'data-since': String(x.startedAt) }, fmtMs(Date.now() - x.startedAt))))) : null,
     h('div', { class: 'row', style: 'margin:12px 0 8px' },
       h('h2', { class: 'grow', style: 'margin:0' }, 'Recent requests'),
-      apps.length ? h('select', { class: 'repo-pick', 'aria-label': 'Filter by app', onchange: (/** @type {any} */ e) => { view.app = e.target.value; render(true); } },
+      apps.length ? h('select', { class: 'repo-pick', 'aria-label': 'Filter by app', onchange: (/** @type {any} */ e) => { view.app = e.target.value; syncUrl(); render(true); } },
         h('option', { value: '', selected: !app }, 'All apps'),
         apps.map((a) => h('option', { value: a, selected: a === app }, a))) : null),
     rows.length

@@ -252,6 +252,10 @@ function paintSide() {
   const side = CARTE.side;
   side.replaceChildren();
   const key = CARTE.sel;
+  if (!key && !d.apps.length && !d.providers.length) {
+    side.append(h('b', null, 'No traffic today'), h('div', { class: 'muted sm' }, 'Tasks and tools that call autobots show up here with their first request. ', h('a', { href: '#requests' }, 'Point a tool here'), '.'));
+    return;
+  }
   if (!key) {
     side.append(h('div', { class: 'muted sm' }, 'Click a node (or Tab to it and press Enter) to see its numbers. Drag nodes to arrange them.'));
     return;

@@ -102,8 +102,11 @@ export function orchestratorCard(c, { compact = false } = {}) {
   if (needs.length || reps.length) {
     const k = `rep:${c.name}`;
     const det = h('details', { class: 'reports', 'data-k': k, open: openKeys.has(k) || (!openKeys.has('~' + k) && needs.length > 0) },
-      h('summary', null, ico('chev', 'chev', 12), 'Reports', h('span', { class: 'cnt' }, needs.length + reps.length), needs.length ? h('span', { class: 'cnt attn' }, `${needs.length} need you`) : null),
-      needs.map((x) => reportRow(x, c)), reps.map((x) => reportRow(x, c)));
+      h('summary', null, ico('chev', 'chev', 12), 'Reports', h('span', { class: 'cnt' }, needs.length + reps.length), needs.length ? h('span', { class: 'cnt attn' }, `${Math.max(needs.length, d.blocked || 0)} need you`) : null),
+      needs.map((x) => reportRow(x, c)),
+      // The server sends the newest 5: say how many more wait, so this count agrees with the one at the top.
+      (d.blocked || 0) > needs.length ? h('div', { class: 'meta rep-more' }, c.self ? h('a', { href: '#tasks?f=blocked' }, `${d.blocked - needs.length} more need you`) : `${d.blocked - needs.length} more need you`) : null,
+      reps.map((x) => reportRow(x, c)));
     det.addEventListener('toggle', () => (det.open ? (openKeys.add(k), openKeys.delete('~' + k)) : (openKeys.delete(k), openKeys.add('~' + k))));
     body.push(det);
   }

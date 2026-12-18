@@ -370,7 +370,8 @@ export function ideView() {
   }
   async function send() {
     const text = input.value.trim();
-    if (!text || st.busy) return;
+    if (!text) return;
+    if (st.busy) { toast('Still answering. Your message is kept: send it when the answer ends.'); return; }
     if (!st.chat) await newChat();
     if (!st.chat) return;
     const id = st.chat.id;
@@ -427,7 +428,11 @@ export function ideView() {
           }
         }
       });
-    } catch (e) { toast(e.message, true); step(e.message, 'err'); live.remove(); }
+    } catch (e) {
+      toast(e.message, true); step(e.message, 'err'); live.remove();
+      // Refused before anything started (busy, offline): the message was never stored, so give it back instead of losing it.
+      if (!who && !input.value) { input.value = text; fit(); }
+    }
     clearInterval(tick); status.remove();
     streaming = false; stopping = false; stopBtn.disabled = false;
     st.busy = false;
