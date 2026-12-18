@@ -10,6 +10,7 @@ import { h, ico } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { md } from '../lib/markdown.js';
 import { codeLine, langOf } from '../lib/syntax.js';
+import { plural } from '../lib/format.js';
 import { S } from '../state.js';
 
 const st = { repo: '', chat: /** @type {any} */ (null), file: '', open: /** @type {Set<string>} */ (new Set()), busy: false, none: false };
@@ -106,7 +107,7 @@ export function ideView() {
     {
       chatList.replaceChildren(...(sessions.length
         ? sessions.map((c) => h('button', { type: 'button', class: `ide-row${st.chat?.id === c.id ? ' on' : ''}`, title: c.preview, onclick: () => openChat(c.id) }, c.busy ? h('span', { class: 'spinner', style: 'width:10px;height:10px' }) : null, h('span', { class: 'ide-t' }, c.title || 'New chat')))
-        : [h('div', { class: 'muted', style: 'padding:6px 8px' }, 'No chats yet.')]), ...(other.length ? [h('div', { class: 'ide-mh ide-oh' }, 'From other tools'), ...other.map((c) => h('button', { type: 'button', class: `ide-row${outside === c.id ? ' on' : ''}`, title: `${SRC[c.source] || c.source} · ${c.messages} messages`, onclick: () => viewOutside(c.id) }, h('span', { class: 'ide-t' }, c.title), h('span', { class: 'ide-src' }, SRC[c.source] || c.source)))] : []));
+        : [h('div', { class: 'muted', style: 'padding:6px 8px' }, 'No chats yet.')]), ...(other.length ? [h('div', { class: 'ide-mh ide-oh' }, 'From other tools'), ...other.map((c) => h('button', { type: 'button', class: `ide-row${outside === c.id ? ' on' : ''}`, title: `${SRC[c.source] || c.source} · ${plural(c.messages, 'message')}`, onclick: () => viewOutside(c.id) }, h('span', { class: 'ide-t' }, c.title), h('span', { class: 'ide-src' }, SRC[c.source] || c.source)))] : []));
     }
   }
   /** Show a chat another tool kept, read-only; sending a message continues it as a chat here. */
@@ -247,7 +248,7 @@ export function ideView() {
   main.append(title, log, h('div', { class: 'ide-dock' }, composer, h('div', { class: 'ide-hint muted' }, 'Enter to send · Shift+Enter for a new line · Esc to stop')));
   api('/api/chat/backends').then((r) => {
     backends = r.backends; paintCtl();
-  }).catch(() => {});
+  }).catch((e) => toast(`Could not load the agents and providers: ${e.message}`, true));
 
   /** Engines print their tool use as "→ name args [context ~1k tokens]"; show those as quiet rows, like Claude Code, and the rest as markdown. */
   function body(text) {
@@ -415,6 +416,7 @@ export function ideView() {
     st.busy = false;
     if (st.chat?.id === id) await openChat(id); // reload the stored chat, so the title is current
     if (st.file) openFile(st.file); // an answer may have changed the open file
+    if (st.repo) { refreshChanges(); loadDir('', tree, 0); } // ...and added, changed or removed others
     input.focus();
   }
 

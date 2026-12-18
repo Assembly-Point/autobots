@@ -1,7 +1,7 @@
 // @ts-check
 // The Agents tab: you, one orchestrator per computer, and its agents.
 import { repoTag, showTasks } from '../components.js';
-import { h, ico } from '../lib/dom.js';
+import { h, ico, pressable } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { plural, when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
@@ -59,7 +59,7 @@ function reportRow(x, c) {
   const local = c?.self || S.hosted ? task(x.id) : null;
   const [icon, cls] = REPORT[x.status] || ['queued', 'muted'];
   const how = x.status === 'merged' ? 'Merged' : x.how === 'pr' ? 'PR opened' : x.how === 'branch' ? 'Left on a branch' : x.status === 'blocked' ? askLine(x) : STATUS[x.status] || x.status;
-  return h('div', { class: `report${local ? ' click' : ''}`, onclick: local ? () => openTask(x.id) : null },
+  return h('div', { class: `report${local ? ' click' : ''}`, ...pressable(local ? () => openTask(x.id) : null) },
     h('span', { class: cls }, ico(icon, '', 14)),
     h('div', { class: 'grow' },
       h('div', { class: 'title sm' }, repoTag(x.repo), ' ', h('span', { 'data-notr': '' }, x.title)),

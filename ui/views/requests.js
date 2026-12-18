@@ -126,6 +126,13 @@ function thread(/** @type {any} */ x) {
   return h('div', { class: 'req-thread' }, steps.map((/** @type {any} */ a, /** @type {number} */ i) => step(a, i === steps.length - 1)));
 }
 
+/** @param {string} id */
+function toggleRow(id) {
+  if (REQ.open.has(id)) REQ.open.delete(id);
+  else REQ.open.add(id);
+  render(true);
+}
+
 /** One row of the table: the caller, what answered, the numbers, and the thread when it is opened. */
 function row(/** @type {any} */ x) {
   const status = x.status === 'ok' ? 'ok' : x.status === 'running' ? 'running' : x.status === 'aborted' ? 'muted' : 'err';
@@ -135,7 +142,9 @@ function row(/** @type {any} */ x) {
   const tries = (x.attempts ?? []).length;
   const tokens = x.tokensIn != null || x.tokensOut != null ? `${compact(x.tokensIn ?? 0)} → ${compact(x.tokensOut ?? 0)}` : '–';
   return [
-    h('tr', { class: 'click', onclick: () => { open ? REQ.open.delete(x.id) : REQ.open.add(x.id); render(true); } },
+    // A table row keeps its row role, so it opens with Enter or Space here rather than through pressable().
+    h('tr', { class: 'click', tabindex: '0', 'aria-expanded': String(open), 'data-refocus': `req-${x.id}`, onclick: () => toggleRow(x.id),
+      onkeydown: (/** @type {KeyboardEvent} */ e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ') && !e.repeat) (e.preventDefault(), toggleRow(x.id)); } },
       h('td', null, when(x.endedAt ?? x.startedAt)),
       h('td', null, h('b', null, x.app)),
       h('td', null, x.provider ?? '–', h('div', { class: 'muted sm' }, x.usedModel ?? x.model), tries > 1 ? h('div', { class: 'req-retry sm' }, `↺ retried, ${tries} providers`) : null),

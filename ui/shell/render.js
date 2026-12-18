@@ -121,9 +121,12 @@ export function render(force) {
   const fe = document.activeElement?.closest?.('.proj-row') && /** @type {HTMLElement} */ (document.activeElement);
   const keep = fe && { name: /** @type {HTMLElement} */ (fe.closest('.proj-row')).dataset.name, title: fe.classList.contains('grip') ? null : fe.title };
   const selectedTask = ae.matches('.row[data-task][tabindex]') ? ae.dataset.task : null;
+  // Any control can ask to keep focus across a rebuild by naming itself in data-refocus.
+  const refocusKey = root.contains(ae) ? ae.dataset?.refocus : null;
   root.replaceChildren(inSettings(view.name) ? settingsFrame(VIEWS[view.name]()) : VIEWS[view.name]());
   restoreDrafts(root);
   if (selectedTask) $(`.row[data-task="${CSS.escape(selectedTask)}"][tabindex]`, root)?.focus({ preventScroll: true });
+  if (refocusKey) $(`[data-refocus="${CSS.escape(refocusKey)}"]`, root)?.focus({ preventScroll: true });
   if (typing) {
     const el = [...root.querySelectorAll('textarea, input[type=text]')].find((x) => draftKey(x) === typing.key);
     if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(typing.from, typing.to); } catch { /* not selectable */ } }

@@ -989,12 +989,15 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .btn.wide { width: 100%; justify-content: center; margin-top: 12px; min-height: 42px; }
 .proj-cards .li b { overflow-wrap: anywhere; }
 .phone-only { display: none; }
+.phone-txt { display: none; }
 
 /* phone tab bar and the More sheet */
 .tabbar { display: none; }
 .sheet { display: none; }
 @media (max-width: 760px) {
   .phone-only { display: block; margin-bottom: 24px; }
+  .phone-txt { display: inline; }
+  .desk-txt { display: none; }
   .side, .sidebtn { display: none; }
   .hdr-in { flex-wrap: nowrap; }
   /* The header is tight on a phone: the status word is enough, so the dot goes and Ask AI stays on one line. */
