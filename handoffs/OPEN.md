@@ -29,3 +29,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 - 2026-12-18 claude: check Tasks > Approve all with a project picked approves only that project (sandbox had no inbox tasks). Seed two inbox tasks in two projects, pick one, press Approve all.
 - 2026-12-18 claude: Ask AI, check that Changes and the file tree update after an agent turn on a real computer (iteration 19, verified by code review only).
 - 2026-12-18 claude: a native speaker should check the French added in overnight iterations 99 and 100 (ui/lib/i18n/fr.js, the keys just above "Retrying").
+- 2026-12-18 claude: Activity log lines built on the server ("new manual task in X: …", "watchdog: … has waited … in the queue", "could not route … with a model") stay English in French and Spanish. Add catalog patterns in ui/lib/i18n/fr.js and es.js for src/runner.ts and src/brain.ts log() texts. Also a native speaker should check the iter 99 French.
