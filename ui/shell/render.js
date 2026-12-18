@@ -92,7 +92,7 @@ export function render(force) {
   pause.style.display = S.hosted ? 'none' : ''; // the hosted copy cannot pause the runner
   $('#askbtn').hidden = !!S.hosted; // Ask AI runs on your computer, not on the hosted copy
   const pill = $('#live');
-  pill.className = `pill ${!live ? 'bad' : stalled ? 'warn' : 'ok'}`;
+  pill.className = `pill ${!live ? 'bad' : stalled ? 'warn' : 'ok'}${live && !stalled && S.computer.paused && !S.hosted ? ' is-paused' : ''}`;
   pill.textContent = !live ? 'Reconnecting…' : S.hosted ? (stalled ? 'Copy is out of date' : 'Read-only copy') : stalled ? 'Runner stalled' : S.computer.paused ? 'Paused' : S.computer.running.length ? `${S.computer.running.length} running` : 'Idle';
   const running = live && !stalled && !S.computer.paused && S.computer.running.length > 0;
   pill.onclick = !live ? showConnHelp : running ? () => showTasks('running') : () => (location.hash = '#activity');

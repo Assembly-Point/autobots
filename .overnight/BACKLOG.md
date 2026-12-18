@@ -107,6 +107,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] A project page's Branches link opened another project's branches (`ui/views/branches.js:74` ignored the project you came from).
 - [x] Branches project and Activity level not in the URL: `#branches?repo=`, `#activity?level=`.
 - [x] Log line "retrying a blocked task automatically" did not say which task (`src/runner.ts:722`).
+- [x] Phone header: "Ask AI" wrapped onto two lines and the page name was cut to "Ta…" at 360 px when paused; Ask AI stays on one line and the Paused pill hides on phones (Resume already says it).
+- [x] Providers chart key cut "LM Studio (this computer)"; long names wrap. DOM scan: 0 cropped texts on 16 pages × 2 widths (baseline: 2 places).
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
