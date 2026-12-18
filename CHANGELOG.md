@@ -1,4 +1,8 @@
 # Changelog
+## 2026-12-17
+- The Requests table now has an “Is local” column: Yes when the answer came from a model on this computer.
+  fr: Le tableau des requêtes a maintenant une colonne « Local » : Oui quand la réponse vient d’un modèle sur cet ordinateur.
+
 ## 2026-12-18
 - Chat page: Back returns to the chat you were reading, and each chat reopens where you left it. On a phone, Esc closes the chat list. A search with no match offers "Clear search".
   fr: Page de discussion : Précédent ramène à la discussion que vous lisiez, et chaque discussion se rouvre là où vous l’aviez laissée. Sur téléphone, Échap ferme la liste des discussions. Une recherche sans résultat propose « Effacer la recherche ».

@@ -17,6 +17,8 @@ export interface Attempt {
   provider: string;
   model: string;
   outcome: 'running' | 'ok' | 'error' | 'aborted';
+  /** True when the provider is a server on this computer. */
+  local?: boolean;
   kind?: string;
   message?: string;
   startedAt: number;
@@ -43,6 +45,8 @@ export interface RequestEntry {
   tokensIn?: number;
   tokensOut?: number;
   costUsd?: number;
+  /** True when the answering provider runs on this computer. Absent on entries saved before this existed. */
+  isLocal?: boolean;
   /** The answering model has no known price: costUsd is 0 because it is unknown, not because it was free. */
   unpriced?: boolean;
   /** Last failover note: "groq: rate_limit; trying next". */
@@ -178,7 +182,7 @@ export class RequestJournal extends EventEmitter {
     const e = this.active.get(id);
     if (!e) return;
     if (ev.type === 'start') {
-      e.attempts.push({ provider: ev.provider, model: ev.model, outcome: 'running', startedAt: Date.now() });
+      e.attempts.push({ provider: ev.provider, model: ev.model, outcome: 'running', local: ev.local, startedAt: Date.now() });
     } else {
       const a = [...e.attempts].reverse().find((x) => x.outcome === 'running' && x.provider === ev.provider);
       if (a) Object.assign(a, { outcome: ev.outcome, latencyMs: ev.latencyMs, endedAt: Date.now(), ...(ev.kind ? { kind: ev.kind } : {}), ...(ev.message ? { message: ev.message } : {}) });
@@ -193,6 +197,8 @@ export class RequestJournal extends EventEmitter {
     this.active.delete(id);
     Object.assign(e, r, { endedAt: Date.now(), durationMs: Date.now() - e.startedAt });
     delete e.note;
+    const last = e.attempts[e.attempts.length - 1];
+    if (last?.local !== undefined) e.isLocal = last.local;
     this.recent.push(e);
     if (this.recent.length > RECENT_KEEP) this.recent.shift();
     const day = (this.totals[dayOf(e.startedAt)] ??= {});
