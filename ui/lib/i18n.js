@@ -32,6 +32,8 @@ export function setLang(id) {
 }
 
 /** @type {Record<string, string>} */ let exact = {};
+/** Every whole translation: the page observer sees translated text again, and "Voir la file" must not become "Voir la fichier". */
+let outputs = new Set();
 /** @type {{ re: RegExp, out: string, weak: boolean }[]} */ let patterns = [];
 let lang = 'en';
 
@@ -39,9 +41,10 @@ const esc = (s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 /** @param {Record<string, string>} cat */
 function compile(cat) {
   exact = {}; patterns = [];
+  outputs = new Set();
   for (const [k, v] of Object.entries(cat)) {
     if (!v) continue;
-    if (!/\{\d+\}/.test(k)) { exact[k] = v; continue; }
+    if (!/\{\d+\}/.test(k)) { exact[k] = v; if (v !== k) outputs.add(v); continue; }
     const re = new RegExp('^' + k.split(/\{\d+\}/).map(esc).join('([\\s\\S]*?)') + '$');
     // A key whose fixed text is a word or two ("{0} of {1}", "on {0}") matches far more than it was written for.
     patterns.push({ re, out: v, weak: (k.replace(/\{\d+\}/g, '').match(/\p{L}/gu) || []).length < 6 });
@@ -69,6 +72,7 @@ export function tr(s) {
   if (!m || !m[2]) return s;
   const core = m[2];
   let out = exact[core];
+  if (out === undefined && outputs.has(core)) return s;
   if (out === undefined) {
     for (const p of patterns) {
       const g = p.re.exec(core);

@@ -364,3 +364,13 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 79) Switching chats A to B to A landed at the bottom of A: reading position kept per chat (and across Back).
 - [x] (iter 79) Phone drawer closes with Esc (focus back on its button); unused scrim removed.
 - [x] (iter 79) Chat search no-match offers "Clear search".
+
+## Iteration 80 (Haiku audit of Ideas and Team, phone, laptop, dark)
+- [x] Team said "All quiet" while paused with 6 queued: "Paused, 6 queued" / "6 waiting to start".
+- [x] Vetoed count and cap line used the all-projects total under a project filter.
+- [x] French "Voir la file" re-translated to "Voir la fichier" by the "{0} file{1}" pattern: known translations are left alone.
+- [x] "need you" and "delivered" chips 36 px on touch screens.
+- [ ] Team and picked ideas do not say what runs next (needs the queue head in the state) (medium).
+- [ ] Daily scout limit reads as "paused" with "Resume scouts", no resume time (medium; check with live scout tasks).
+- [ ] Ideas page: header Resume (runner) next to "Resume scouts" (low).
+- [ ] Ideas: an empty tab says "Nothing in this state." with no pointer to the tabs that have ideas (low).

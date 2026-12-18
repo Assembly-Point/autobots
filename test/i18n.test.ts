@@ -19,6 +19,13 @@ describe('translation', () => {
     // A known word captured by a short pattern is still translated.
     assert.equal(tr('Cancel of Cancel'), 'Annuler sur Annuler');
   });
+  it('leaves text that is already translated alone when the page shows it again', async () => {
+    const { tr, useCatalog } = await import(i18n);
+    useCatalog('fr', { 'See the queue': 'Voir la file', '{0} file{1}': '{0} fichier{1}' });
+    assert.equal(tr('See the queue'), 'Voir la file');
+    assert.equal(tr('Voir la file'), 'Voir la file');
+    assert.equal(tr('3 files'), '3 fichiers');
+  });
   it('has French and Spanish for every string of the Subscriptions tab and its dialogs', async () => {
     const { tr, useCatalog } = await import(i18n);
     const samples = [

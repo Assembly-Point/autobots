@@ -121,11 +121,14 @@ function youCard() {
   const need = online.reduce((n, c) => n + (c.data?.blocked || 0), 0);
   const done = online.reduce((n, c) => n + (c.data?.delivered24h || 0), 0);
   const projects = new Set(ag.map((a) => a.repo));
+  const queued = online.reduce((n, c) => n + (c.data?.queued || 0), 0);
+  const paused = online.some((c) => c.data?.paused);
   return h('div', { class: 'you' },
     h('span', { class: 'av you-av', 'aria-hidden': 'true' }, ico('you', '', 18)),
     h('div', { class: 'grow' },
       // "All quiet in 0 projects" next to "3 need you" read as a contradiction: name the projects only when agents work in them.
-      h('div', { class: 'you-t' }, ag.length ? `${plural(ag.length, 'agent')} working` : need ? 'No agent working' : 'All quiet', ' ',
+      // "All quiet" next to a paused computer with work queued answered "is anything stuck?" with no.
+      h('div', { class: 'you-t' }, ag.length ? `${plural(ag.length, 'agent')} working` : paused && queued ? `Paused, ${queued.toLocaleString()} queued` : queued ? `${queued.toLocaleString()} waiting to start` : need ? 'No agent working' : 'All quiet', ' ',
         h('span', { class: 'muted' }, `${ag.length ? `in ${projects.size.toLocaleString()} project${projects.size === 1 ? '' : 's'} ` : ''}on ${online.length}/${comps.length.toLocaleString()} computer${comps.length === 1 ? "" : "s"}`)),
       h('div', { class: 'you-k' },
         h('button', { type: 'button', class: `kchip${need ? ' attn' : ''}`, onclick: () => showTasks('blocked') }, h('b', null, need), ' need you'),

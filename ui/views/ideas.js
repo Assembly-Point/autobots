@@ -66,15 +66,17 @@ function restoreIdea(i, undo = false) {
 /** Ideas you vetoed, collapsed under the list, each with Restore. */
 function vetoedIdeas(list) {
   if (!list.length) return null;
+  // The server's total covers every project; with a project picked, the list it filtered is all we can count.
+  const total = view.repo ? list.length : Math.max(list.length, S.ideasVetoed || 0);
   const key = 'ideas:vetoed';
   const d = h('details', { class: 'box vetoed-ideas', 'data-k': key, open: openKeys.has(key) },
-    h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('span', { class: 'grow' }, 'Vetoed', h('span', { class: 'cnt' }, Math.max(list.length, S.ideasVetoed || 0))), h('span', { class: 'muted sm vetoed-hint' }, 'Never queued, never proposed again')),
+    h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('span', { class: 'grow' }, 'Vetoed', h('span', { class: 'cnt' }, total)), h('span', { class: 'muted sm vetoed-hint' }, 'Never queued, never proposed again')),
     list.map((i) => h('div', { class: 'row vetoed-row' },
       h('div', { class: 'grow vetoed-main' },
         h('div', { class: 'vetoed-title' }, repoTag(i.repo), h('span', { title: i.prompt }, i.title)),
         h('div', { class: 'meta' }, 'proposed by ', h('b', null, i.proposedBy), ' · vetoed ', when(i.vetoed.at))),
       h('button', { type: 'button', class: 'btn sm', title: 'Restore: scouts may pick it again, and a task the veto cancelled goes back to where it was', 'aria-label': `Restore idea: ${i.title}`, onclick: () => restoreIdea(i) }, ico('undo', '', 12), 'Restore'))),
-    (S.ideasVetoed || 0) > list.length ? h('div', { class: 'muted sm ideas-cap' }, `Showing the ${list.length} most recently vetoed of ${S.ideasVetoed}.`) : null);
+    total > list.length ? h('div', { class: 'muted sm ideas-cap' }, `Showing the ${list.length} most recently vetoed of ${total}.`) : null);
   d.addEventListener('toggle', () => (d.open ? openKeys.add(key) : openKeys.delete(key)));
   return d;
 }
