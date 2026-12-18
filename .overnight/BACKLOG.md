@@ -340,7 +340,17 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Providers: "Connected 3" while all three rows said "Can't reach the server" (seen in my own screenshot): heading "Your providers", count "answering/listed".
 - [x] (iter 71, Haiku audit of Statistics and AI accounts) Engines table cut its last column on a 390 px phone; charts shrank labels to about 5 px: charts keep 600 px and scroll, labels 15 chart units.
 - [x] (iter 72) Headings with a note squeezed title, note and buttons into columns on phone (AI accounts): note wraps under the title on phone; Refresh hidden with no account.
-- [ ] (iter 71 audit) Chart per-day values only in SVG hover titles: no touch or keyboard access (medium).
-- [ ] (iter 71 audit) Token chart with no tokens shows a unitless 0 to 1 axis (low).
-- [ ] (iter 71 audit) Quality chart end labels overlap when both values are close (low).
+- [x] (iter 73) Chart per-day values only in SVG hover titles: a readout under each chart, set by tap, hover or arrow keys.
+- [x] (iter 74) Token chart with no tokens showed a unitless 0 to 1 axis: a line saying calls reported no token count.
+- [x] (iter 74) Quality chart end labels overlapped each other and the last day label: pushed apart and kept above the axis.
 - [-] (iter 71 audit) "Statistics buried under the Event log": Activity is the event page by design; #stats lands on it. Left.
+
+## Iteration 75 (Haiku morning-review journey, phone and laptop)
+- [x] Task details showed "Queued null" (replaceChildren wrote a null child as text) (`ui/dialogs/task-detail.js:98`).
+- [x] Queued tasks whose engine keeps failing wore a calm green "Queued": amber "Retrying" badge, and the details show the last reason.
+- [ ] Retry with another engine is only offered for blocked or cancelled tasks; a "Retrying" task can only be cancelled (medium: server `retryable` and `retryWith` semantics).
+- [ ] "Stopped N times" differs between the row (task count) and the attempt line (count at that attempt) (low).
+- [ ] Provider "retry in 3600 seconds" quoted hours later reads as live (low: needs the attempt time beside it).
+- [ ] Long provider errors are cut at the end, losing the action hint ("add funds to your account an…") (medium: `src/attempt.ts` cap).
+- [ ] Phone Projects: a 17-column table as the main content (medium; large change).
+- [-] "Approve all" on phone: unverified scope; left until checked.

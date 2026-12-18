@@ -19,6 +19,36 @@ function chartAxes(days, yTicks, fmtY) {
 }
 // On a phone the 960-wide charts would shrink their labels to a few pixels, so they keep a readable width and scroll sideways.
 const scroller = (chart, label) => h('div', { class: 'st-scroll', tabindex: '0', role: 'region', 'aria-label': label }, chart);
+/**
+ * A chart whose day values can be read without hover: tapping or pointing at a day, or the arrow keys once the chart has
+ * focus, show that day under it. It starts on the latest day.
+ */
+export function readableChart(chart, tips, label) {
+  const out = h('div', { class: 'meta ch-read', 'aria-live': 'polite' });
+  const hits = [...chart.querySelectorAll('.ch-hit')];
+  let cur = tips.length - 1;
+  const show = (i) => {
+    cur = Math.max(0, Math.min(tips.length - 1, i));
+    out.textContent = tips[cur].replace('\n', ' · ');
+    hits.forEach((r, j) => r.classList.toggle('on', j === cur));
+  };
+  hits.forEach((r, i) => {
+    r.addEventListener('pointerenter', () => show(i));
+    r.addEventListener('click', () => show(i));
+  });
+  const box = scroller(chart, label);
+  box.setAttribute('aria-description', 'Arrow keys step through the days');
+  box.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, Home: -tips.length, End: tips.length }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    show(cur + step);
+    // On a phone the chart scrolls sideways: keep the chosen day in view.
+    hits[cur]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+  if (tips.length) show(cur);
+  return h('div', null, box, out);
+}
 function legend(items) {
   return h('div', { class: 'ch-legend' }, items.map(([cls, label]) => h('span', null, h('i', { class: cls }), label)));
 }
@@ -36,13 +66,19 @@ function qualityChart(days) {
     return d;
   };
   const last = (k) => [...days].reverse().find((p) => p[k] != null);
+  // The two end labels sit above and below their points; when the values are close they are pushed apart, and both stay
+  // above the axis so they never cover the last day's label.
+  const lr = last('rate7'), lq = last('quality7');
+  let ya = lr ? y(lr.rate7) - 2 : 0, yq = lq ? y(lq.quality7) + 10 : 0;
+  if (lr && lq && yq - ya < 14) [ya, yq] = [(ya + yq) / 2 - 7, (ya + yq) / 2 + 7];
+  const floor = PT + ih - 3, low = Math.max(lr ? ya : 0, lq ? yq : 0);
+  if (low > floor) [ya, yq] = [ya - (low - floor), yq - (low - floor)];
   const end = (k, cls, name) => {
     const p = last(k);
     if (!p) return null;
     const i = days.indexOf(p);
-    return [sv('circle', { cx: x(i), cy: y(p[k]), r: 4, class: `ch-dot ${cls}` }), sv('text', { x: x(i) + 8, y: y(p[k]) + (k === 'rate7' ? -2 : 10), class: 'ch-lab' }, `${name} ${Math.round(p[k] * 100)}%`)];
+    return [sv('circle', { cx: x(i), cy: y(p[k]), r: 4, class: `ch-dot ${cls}` }), sv('text', { x: x(i) + 8, y: k === 'rate7' ? ya : yq, class: 'ch-lab' }, `${name} ${Math.round(p[k] * 100)}%`)];
   };
-  const pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`);
   return sv('svg', { viewBox: `0 0 ${CW} ${CH}`, class: 'chart', role: 'img', 'aria-label': 'Share of attempts delivered and delivered with passing checks, 7-day windows, last 30 days' },
     chartAxes(days, [[0, 0], [0.5, 0.5], [1, 1]], (v) => `${v * 100}%`),
     sv('path', { d: line('rate7'), class: 'ch-line c1' }),
@@ -50,8 +86,11 @@ function qualityChart(days) {
     end('rate7', 'c1', 'Delivered'),
     end('quality7', 'c2', 'Checked'),
     days.map((p, i) => sv('rect', { x: x(i) - iw / days.length / 2, y: PT, width: iw / days.length, height: ih, class: 'ch-hit' },
-      sv('title', null, `${dayLabel(p.day)}: ${p.runs} attempt${p.runs === 1 ? '' : 's'} that day\n7 days to here: ${pct(p.rate7)} delivered, ${pct(p.quality7)} delivered with checks passing`))));
+      sv('title', null, qualityTip(p)))));
 }
+const pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`);
+const qualityTip = (p) => `${dayLabel(p.day)}: ${p.runs} attempt${p.runs === 1 ? '' : 's'} that day\n7 days to here: ${pct(p.rate7)} delivered, ${pct(p.quality7)} delivered with checks passing`;
+const tokenTip = (d) => `${dayLabel(d.day)}: ${d.tokensEst ? '~' : ''}${(d.tokensIn + d.tokensOut).toLocaleString()} tokens (${d.tokensIn.toLocaleString()} sent, ${d.tokensOut.toLocaleString()} received) in ${d.calls} call${d.calls === 1 ? '' : 's'}${d.tokensEst ? '\nSome counts are estimated' : ''}`;
 function tokenChart(days) {
   const iw = CW - PL - PR, ih = CH - PT - PB;
   const max = Math.max(1, ...days.map((d) => d.tokensIn + d.tokensOut));
@@ -76,14 +115,13 @@ function tokenChart(days) {
         seg(x(i), base - hi, bw, hi, ho === 0, 'c1'),
         seg(x(i), base - hi - ho - gap, bw, ho, true, 'c2'),
         sv('rect', { x: x(i) - 2, y: PT, width: bw + 4, height: ih, class: 'ch-hit' },
-          sv('title', null, `${dayLabel(d.day)}: ${d.tokensEst ? '~' : ''}${(d.tokensIn + d.tokensOut).toLocaleString()} tokens (${d.tokensIn.toLocaleString()} sent, ${d.tokensOut.toLocaleString()} received) in ${d.calls} call${d.calls === 1 ? '' : 's'}${d.tokensEst ? '\nSome counts are estimated' : ''}`)));
+          sv('title', null, tokenTip(d))));
     }));
 }
 export function statsView() {
   const st = S.charts;
   if (!st) return emptyState({ icon: 'stats', title: 'No statistics yet', text: 'Charts fill in once tasks have run.' });
   const t = st.totals;
-  const pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`);
   const days = st.days;
   const frag = h('div', null,
     h('div', { class: 'kpis' },
@@ -95,11 +133,13 @@ export function statsView() {
     h('h2', null, 'Quality over 7-day windows', h('span', { class: 'muted sm' }, 'each point covers that day and the 6 before it')),
     h('div', { class: 'box', style: 'padding:12px' },
       legend([['c1', 'Delivered: attempts that delivered a change'], ['c2', 'Checked: delivered with the repo\'s checks passing']]),
-      days.some((d) => d.rate7 != null) ? scroller(qualityChart(days), 'Quality chart') : h('div', { class: 'meta' }, 'No finished attempts in the last 30 days.')),
+      days.some((d) => d.rate7 != null) ? readableChart(qualityChart(days), days.map(qualityTip), 'Quality chart') : h('div', { class: 'meta' }, 'No finished attempts in the last 30 days.')),
     h('h2', null, 'Tokens per day', h('span', { class: 'muted sm' }, 'the claude and codex CLIs report no tokens, so this covers the built-in agent\'s providers')),
     h('div', { class: 'box', style: 'padding:12px' },
       legend([['c1', 'Sent'], ['c2', 'Received']]),
-      days.some((d) => d.calls) ? scroller(tokenChart(days), 'Tokens chart') : h('div', { class: 'meta' }, 'No model calls in the last 30 days.'),
+      days.some((d) => d.tokensIn + d.tokensOut) ? readableChart(tokenChart(days), days.map(tokenTip), 'Tokens chart')
+        // Calls without token counts would draw an empty chart on a unitless 0 to 1 axis.
+        : h('div', { class: 'meta' }, days.some((d) => d.calls) ? 'Model calls in the last 30 days, but none reported a token count.' : 'No model calls in the last 30 days.'),
       st.callsSince ? h('div', { class: 'meta' }, 'The call log keeps the latest 500 calls per provider. Oldest call on record: ', when(st.callsSince)) : null),
     h('h2', null, 'Engines', h('span', { class: 'muted sm' }, 'ranked by the low end of a 95% interval, so 2 of 2 does not beat 90 of 100')),
     st.engines.length
