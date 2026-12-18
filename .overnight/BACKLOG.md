@@ -1,0 +1,38 @@
+# Backlog
+
+Ranked by user impact, confidence and low risk. `[x]` done (with PR), `[ ]` open, `[-]` rejected (with why).
+Evidence: file:line at commit f38cec0, verified by the orchestrator unless marked (agent).
+
+## Iteration 1
+- [x] Sidebar shows a stray "null" on every page (`ui/shell/sidebar.js:39-51`, replaceChildren stringifies null).
+- [x] Status pill dot invisible in the header: a later `.pill { display: inline-block }` (`ui/app.css:685`) cancels the flex layout.
+- [x] Settings section tabs cropped on phone (`ui/app.css:1632-1634`): wrap instead of hidden horizontal scroll.
+- [x] Subscriptions says "not soon" in green with no data (`ui/views/usage.js:95-96`): show "–, needs a reading".
+
+## Open, high
+- [ ] Agents card: "Starting the next task…" and "All quiet in 0 projects" while tasks are blocked and nothing can start (`ui/views/team.js:76,97`).
+- [ ] Project page empty state says "Describe a change above" but there is no composer (`ui/views/project.js:57`): use `emptyState` with a New task button.
+- [ ] Blank submit in the command box does nothing (`ui/shell/command.js:180`); New task accepts whitespace-only text (`ui/dialogs/new-task.js:17-22`).
+- [ ] Queued rows repeat the whole engine-wait sentence (`ui/components.js:62`): short line, full text in the title, detail once in the Home banner.
+- [ ] `POST /api/tasks` returns code `error` for an unknown repo or empty prompt, and accepts any engine (`src/routes/tasks.ts:83-91`).
+- [ ] SSE heartbeat re-sends the full ~96 KB state every 5 s with no change (`src/server.ts:154-157`); keep the stall check (`ui/shell/render.js:90`) working.
+
+## Open, medium
+- [ ] Cancel from the drawer has no Undo, unlike rows (`ui/panels/drawer.js:159`, `ui/components.js:99-113`).
+- [ ] Blocked task in the drawer: Cancel hidden in the menu (`ui/panels/drawer.js:161,169`).
+- [ ] New task dialog loses the typed prompt on Esc or Cancel (`ui/lib/drafts.js:18`).
+- [ ] Saved prompts not offered in the New task dialog (`ui/dialogs/new-task.js`, `ui/lib/templates.js`).
+- [ ] Projects filter placeholder cropped (`ui/views/projects/table.js:383`).
+- [ ] Ideas can only be vetoed, never started (`ui/views/ideas.js:107`, `src/routes/tasks.ts:171`).
+- [ ] Home: "since you last looked" summary for returning users (`ui/views/home.js`).
+- [ ] Phone tab bar has no Tasks entry (`ui/shell/tabbar.js:6`).
+- [ ] Carte empty state has no next step (`ui/views/carte.js:266`).
+- [ ] Settings attention dot is colour only, no accessible name (`ui/views/settings-frame.js:13`).
+- [ ] Engine error summary cut at 160 chars loses the task title (`src/attempt.ts:158`).
+- [ ] Header and sidebar repaint on every SSE frame before the change check (`ui/shell/render.js:72-113`).
+- [ ] Server: history.json read twice and `summary()` computed twice per state frame (`src/server.ts:64,90-100`).
+- [ ] SSE clients have no backpressure (`src/server.ts:123,167`).
+
+## Rejected
+- [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
+- [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

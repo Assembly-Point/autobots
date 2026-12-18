@@ -1297,6 +1297,7 @@ export default {
  "of the total, est.": "du total, est.",
  "Combined rate: how much of all subscriptions together goes per day, at the current pace (an estimate)": "Rythme combiné : la part de l’ensemble des abonnements consommée par jour au rythme actuel (une estimation)",
  "First runs out": "Premier épuisé",
+ "needs a reading": "aucune donnée pour l’instant",
  "not soon": "pas de sitôt",
  "at this pace": "à ce rythme",
  "Projection: each subscription at its own rate, refilling at its reset": "Projection : chaque abonnement à son propre rythme, rechargé à sa réinitialisation",
