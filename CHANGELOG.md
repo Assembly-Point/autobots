@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Chat page: Back returns to the chat you were reading, and each chat reopens where you left it. On a phone, Esc closes the chat list. A search with no match offers "Clear search".
+  fr: Page de discussion : Précédent ramène à la discussion que vous lisiez, et chaque discussion se rouvre là où vous l’aviez laissée. Sur téléphone, Échap ferme la liste des discussions. Une recherche sans résultat propose « Effacer la recherche ».
 - Chat page: the open file is part of the link, so a reload or a shared link shows it again. On a phone the side list ends above the tab bar (its last files were hidden and a tap there changed page), and its buttons are easier to tap.
   fr: Page de discussion : le fichier ouvert fait partie du lien, donc un rechargement ou un lien partagé le rouvre. Sur téléphone, la liste latérale s’arrête au-dessus de la barre d’onglets (ses derniers fichiers étaient cachés et un toucher changeait de page), et ses boutons sont plus faciles à toucher.
 - A "Retrying" task's reason says when that try was ("last try 6h ago"), so a provider's "retry in 3600 seconds" no longer reads as a live countdown.

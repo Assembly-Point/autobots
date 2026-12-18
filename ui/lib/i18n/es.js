@@ -2029,6 +2029,7 @@ export default {
  "last try": "último intento",
  "No changes yet.": "Aún no hay cambios.",
  "No project selected, so this is a general chat. Pick a project on the left to work in its folder.": "No hay proyecto elegido, así que este es un chat general. Elige un proyecto a la izquierda para trabajar en su carpeta.",
+ "Clear search": "Borrar la búsqueda",
  "Retrying": "Reintentando",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Su motor sigue fallando, así que autobots lo intentará de nuevo más tarde por sí solo. Ábrela para pasarla a otro motor.",
  "Tokens chart": "Gráfico de tokens",
