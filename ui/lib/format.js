@@ -23,11 +23,13 @@ function until(t) {
   if (s < 86400) return `in ${Math.floor(s / 3600)}h ${pad(Math.floor((s % 3600) / 60))}m`;
   return `in ${Math.floor(s / 86400)}d`;
 }
+/** Whole hours past a day: "9d 2h" (always both parts: a bare "9d" would need a catalog pattern that also matches words ending in d). */
+const days = (hours) => `${Math.floor(hours / 24)}d ${hours % 24}h`;
 function elapsed(t) {
   const s = Math.max(0, Math.round((Date.now() - t) / 1000));
   if (s < 3600) return `${Math.floor(s / 60)}m ${pad(s % 60)}s`;
   // Past a day, "216h 12m" is hard to read: days and hours.
-  return s < 86400 ? `${Math.floor(s / 3600)}h ${pad(Math.floor((s % 3600) / 60))}m` : `${Math.floor(s / 86400)}d ${Math.floor((s % 86400) / 3600)}h`;
+  return s < 86400 ? `${Math.floor(s / 3600)}h ${pad(Math.floor((s % 3600) / 60))}m` : days(Math.floor(s / 3600));
 }
 export const fmtWhen = (t, mode) => (mode === 'ago' ? ago(t) : mode === 'in' ? until(t) : elapsed(t));
 /** A time that keeps itself current: "3m ago", "in 42m" or elapsed. @type {(t: number, mode?: 'ago' | 'in' | 'elapsed') => HTMLElement} */
@@ -43,7 +45,7 @@ export function fmtDur(ms) {
   if (s < 60) return `${s}s`;
   const m = Math.floor(s / 60);
   if (m < 60) return `${m}m ${pad(s % 60)}s`;
-  return m < 1440 ? `${Math.floor(m / 60)}h ${pad(m % 60)}m` : `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h`;
+  return m < 1440 ? `${Math.floor(m / 60)}h ${pad(m % 60)}m` : days(Math.floor(m / 60));
 }
 /** @param {number} ms */
 export const fmtMs = (ms) => (ms < 60000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.floor(ms / 60000)}m ${pad(Math.floor((ms % 60000) / 1000))}s`);

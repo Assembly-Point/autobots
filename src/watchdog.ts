@@ -18,6 +18,8 @@ export interface Finding {
   engine?: string;
   /** The exact command that fixes or looks into it, when there is one. */
   fix?: string;
+  /** How long the problem has lasted (a stall, a wait in the queue), for a UI that words it itself. */
+  for?: number;
 }
 
 export interface EngineView {
@@ -127,6 +129,7 @@ export function diagnose(w: WatchInput, o: WatchOptions = {}): Finding[] {
       out.push({
         level: quiet > 2 * limit ? 'crit' : 'warn',
         kind: 'stalled',
+        for: quiet,
         task: t.id,
         repo: t.repo,
         engine: a.engine,
@@ -150,7 +153,7 @@ export function diagnose(w: WatchInput, o: WatchOptions = {}): Finding[] {
   // ── waiting work ──
   for (const t of queued) {
     const waited = now - t.updated;
-    if (waited > queuedMs) out.push({ level: 'warn', kind: 'queued-long', task: t.id, repo: t.repo, text: `"${short(t.title)}" has waited ${ago(waited)} in the queue${t.phase ? `: ${t.phase}` : ''}.`, fix: 'autobots queue' });
+    if (waited > queuedMs) out.push({ level: 'warn', kind: 'queued-long', for: waited, task: t.id, repo: t.repo, text: `"${short(t.title)}" has waited ${ago(waited)} in the queue${t.phase ? `: ${t.phase}` : ''}.`, fix: 'autobots queue' });
   }
   for (const t of tasks.filter((x) => x.status === 'blocked')) {
     const auto = t.retryAt && t.retryAt > now;
@@ -200,4 +203,14 @@ export interface Overview {
 export function overview(tasks: readonly Task[], now: number): Overview {
   const n = (s: Task['status']) => tasks.filter((t) => t.status === s).length;
   return { running: n('running'), queued: n('queued'), blocked: n('blocked'), inbox: n('inbox'), delivered24h: tasks.filter((t) => t.status === 'delivered' && t.updated > now - DAY).length };
+}
+
+/** The kinds a task row shows as "stuck": work that looks alive (a spinner, a queue slot) but is not moving. */
+const STUCK = new Set(['stalled', 'queued-long', 'running-no-attempt']);
+
+/** Per task id, why it looks stuck and for how long: the dashboard's state frame carries this to the rows. */
+export function stuckTasks(fs: readonly Finding[]): Record<string, { kind: string; for?: number }> {
+  const out: Record<string, { kind: string; for?: number }> = {};
+  for (const f of fs) if (f.task && STUCK.has(f.kind)) out[f.task] = { kind: f.kind, ...(f.for !== undefined ? { for: f.for } : {}) };
+  return out;
 }
