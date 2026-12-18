@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- If the first answer from autobots arrives garbled (a proxy or extension changed it), the dashboard no longer hangs on "Building the dashboard": it says what happened and loads as soon as live updates arrive.
+  fr: Si la première réponse d’autobots arrive brouillée (modifiée par un proxy ou une extension), le tableau de bord ne reste plus bloqué sur « Création du tableau de bord » : il explique ce qui s’est passé et se charge dès que les mises à jour en direct arrivent.
 - When autobots answers but live updates are blocked (a proxy, antivirus or extension), the connection screen now says so and stays put, instead of flashing "Reconnected" and "Lost connection" every few seconds.
   fr: Quand autobots répond mais que les mises à jour en direct sont bloquées (proxy, antivirus ou extension), l’écran de connexion le dit et reste stable, au lieu d’alterner « Reconnecté » et « Connexion perdue » toutes les quelques secondes.
 - Double-clicking Cancel on a task row no longer cancels the next task too (the row moves away after the first click, so the second click landed on its neighbour). Double clicks on Pause and Approve all send one request.
