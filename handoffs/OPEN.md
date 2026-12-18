@@ -25,4 +25,4 @@ Delete a line when it is done. Ideas outside a task's scope go here too, with th
 2026-12-17 claude: design system gaps (docs/design-system.md "Not done yet"): customizable shortcuts (`ui/shell/boot.js` keydown table), image drop/paste into New task (needs a server route for attachments), swipe actions on task rows, drag-resizable Ask panel.
 2026-12-17 claude: voice input in the command box: Chrome's speech recognition sends audio to Google. Decision for Alex: allow it (opt-in in Settings > Display) or skip it.
 2026-12-17 claude: 51 hardcoded `font-size: NNpx` in `ui/app.css` ignore Settings > Display > Text size. Replace each with the nearest `--fs-*` token.
-2026-12-17 claude: workspace redesign not looked at on a phone or in light theme, and the new strings (Home, Projects, Add a provider, Automation) have no fr/es entries in `ui/lib/i18n/`. Resize to 375px, then add the catalog lines.
+2026-12-18 claude: the new fr/es workspace strings (Add a provider, Automation, Manage...) were written by me, not a native speaker: have one read `ui/lib/i18n/fr.js` and `es.js` from the end of the file.

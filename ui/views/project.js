@@ -55,7 +55,7 @@ export function projectView() {
     feedSection('Up next', 'queued', '', queued, { max: 6 }),
     done.length ? [h('h2', { class: 's-delivered' }, ico('delivered', 's-delivered'), 'Delivered', h('span', { class: 'cnt' }, done.length), done.length > 6 ? h('a', { class: 'sm feed-all', href: '#tasks', onclick: go('#tasks', 'done') }, 'See all') : null), h('div', { class: 'box' }, done.slice(0, 6).map((t) => taskRow(t)))] : null,
     !tasks.length ? h('div', { class: 'box' }, h('div', { class: 'empty' }, 'No tasks for this project yet. Describe a change above.')) : null,
-    ideas.length ? h('div', { class: 'feed-links' }, h('a', { href: '#ideas', onclick: go('#ideas') }, `${ideas.length} idea${ideas.length === 1 ? '' : 's'} from the scouts`), h('a', { href: '#branches', onclick: go('#branches') }, 'Branches')) : h('div', { class: 'feed-links' }, h('a', { href: '#branches', onclick: go('#branches') }, 'Branches')),
+    ideas.length ? h('div', { class: 'feed-links' }, h('a', { href: '#ideas', onclick: go('#ideas') }, ideas.length === 1 ? '1 idea from the scouts' : `${ideas.length} ideas from the scouts`), h('a', { href: '#branches', onclick: go('#branches') }, 'Branches')) : h('div', { class: 'feed-links' }, h('a', { href: '#branches', onclick: go('#branches') }, 'Branches')),
     r && !S.hosted ? automation(r) : null);
 }
 
