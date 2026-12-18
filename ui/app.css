@@ -1,11 +1,14 @@
 :root {
   --c1: #4493f8; --c2: #db6d28;
   --bg: #0d1117; --subtle: #161b22; --inset: #010409; --border: #30363d; --border-m: #21262d;
-  --fg: #e6edf3; --muted: #8d96a0; --accent: #2f81f7; --accent-bg: #388bfd1a;
+  /* #4493f8, not #2f81f7: the darker blue fell under 4.5:1 on its own tinted backgrounds (selected segments, project tags). */
+  --fg: #e6edf3; --muted: #8d96a0; --accent: #4493f8; --accent-bg: #388bfd1a;
   --success: #3fb950; --done: #a371f7; --danger: #f85149; --attn: #d29922;
   --btn: #21262d; --btn-h: #30363d; --green: #238636; --green-h: #2ea043;
   --shadow: 0 8px 24px #010409b3;
   --field: var(--bg);
+  /* Tint behind status chips and project tags: low enough for 12 px coloured text to keep 4.5:1 contrast. */
+  --tint: 9%;
   --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
   --sans: -apple-system, "Segoe UI", system-ui, "Noto Sans", Helvetica, Arial, sans-serif;
   color-scheme: dark;
@@ -13,18 +16,22 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #fff; --subtle: #f6f8fa; --inset: #eaeef2; --border: #d0d7de; --border-m: #d8dee4; --c1: #0969da; --c2: #bc4c00;
-    --fg: #1f2328; --muted: #59636e; --accent: #0969da; --accent-bg: #ddf4ff;
-    --success: #1a7f37; --done: #8250df; --danger: #d1242f; --attn: #9a6700;
+    --fg: #1f2328; --muted: #59636e; --accent: #0967d6; --accent-bg: #ddf4ff;
+    --success: #197b35; --done: #7e4ed8; --danger: #cd232e; --attn: #916100;
     --btn: #f6f8fa; --btn-h: #eaeef2; --green: #1f883d; --green-h: #1a7f37;
     --shadow: 0 8px 24px #8c959f33; color-scheme: light;
+    /* Status chips and project tags: a 14% tint left 12 px text under 4.5:1 contrast. With a 6% tint the status colours
+       are a shade darker than GitHub's (2 to 6% black) so they keep 4.5:1 on the grey panel too. */
+    --tint: 6%;
   }
 }
 :root[data-theme="light"] {
   --bg: #fff; --subtle: #f6f8fa; --inset: #eaeef2; --border: #d0d7de; --border-m: #d8dee4; --c1: #0969da; --c2: #bc4c00;
-  --fg: #1f2328; --muted: #59636e; --accent: #0969da; --accent-bg: #ddf4ff;
-  --success: #1a7f37; --done: #8250df; --danger: #d1242f; --attn: #9a6700;
+  --fg: #1f2328; --muted: #59636e; --accent: #0967d6; --accent-bg: #ddf4ff;
+  --success: #197b35; --done: #7e4ed8; --danger: #cd232e; --attn: #916100;
   --btn: #f6f8fa; --btn-h: #eaeef2; --green: #1f883d; --green-h: #1a7f37;
   --shadow: 0 8px 24px #8c959f33; color-scheme: light;
+  --tint: 6%;
 }
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
 .theme-opt { display: flex; flex-direction: column; gap: 8px; padding: 8px; text-align: left; cursor: pointer; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-lg); }
@@ -40,10 +47,10 @@
   --fw-med: 500; --fw-semi: 600;
   --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 12px; --r-pill: 999px;
   --ico-sm: 14px; --ico-md: 16px; --ico-lg: 20px;
-  --success-bg: color-mix(in srgb, var(--success) 14%, transparent);
-  --attn-bg: color-mix(in srgb, var(--attn) 14%, transparent);
-  --danger-bg: color-mix(in srgb, var(--danger) 14%, transparent);
-  --done-bg: color-mix(in srgb, var(--done) 14%, transparent);
+  --success-bg: color-mix(in srgb, var(--success) var(--tint, 14%), transparent);
+  --attn-bg: color-mix(in srgb, var(--attn) var(--tint, 14%), transparent);
+  --danger-bg: color-mix(in srgb, var(--danger) var(--tint, 14%), transparent);
+  --done-bg: color-mix(in srgb, var(--done) var(--tint, 14%), transparent);
   --success-line: color-mix(in srgb, var(--success) 45%, transparent);
   --attn-line: color-mix(in srgb, var(--attn) 45%, transparent);
   --danger-line: color-mix(in srgb, var(--danger) 45%, transparent);
@@ -134,7 +141,7 @@ body.side-off .side { display: none; }
 .cnt { background: color-mix(in srgb, var(--muted) 20%, transparent); border-radius: var(--r-xl); padding: 0 7px; font-size: var(--fs-sm); font-weight: var(--fw-med); line-height: 18px; min-width: 20px; text-align: center; color: var(--fg); }
 .cnt.attn { background: var(--danger-bg); color: var(--danger); }
 /* On a filled button the muted pill and dark digits vanish into the green. */
-.btn.primary .cnt { background: color-mix(in srgb, #fff 25%, transparent); color: inherit; }
+.btn.primary .cnt { background: color-mix(in srgb, #000 20%, transparent); color: inherit; } /* white on a lightened green was 3:1 */
 .hdr-r { display: flex; gap: 8px; align-items: center; margin-left: auto; }
 .pill { border: 1px solid var(--border); border-radius: var(--r-pill); padding: 2px 10px; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
 .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
@@ -260,7 +267,7 @@ h2 { font-size: var(--fs-xl); font-weight: var(--fw-semi); line-height: 1.25; ma
 .spinner { display: inline-block; flex: none; box-sizing: border-box; border: 2px solid var(--border-m); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: middle; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
 .label { border: 1px solid var(--border); border-radius: var(--r-pill); padding: 0 8px; font-size: var(--fs-xs); color: var(--muted); line-height: 18px; white-space: nowrap; }
-.repo { display: inline-flex; align-items: center; gap: 4px; vertical-align: 1px; max-width: 100%; font: 600 var(--fs-xs)/18px var(--mono); color: var(--accent, var(--done)); background: color-mix(in srgb, currentColor 12%, transparent); border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: var(--r-sm); padding: 0 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.repo { display: inline-flex; align-items: center; gap: 4px; vertical-align: 1px; max-width: 100%; font: 600 var(--fs-xs)/18px var(--mono); color: var(--accent, var(--done)); background: color-mix(in srgb, currentColor var(--tint, 12%), transparent); border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: var(--r-sm); padding: 0 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .repo:hover { background: color-mix(in srgb, currentColor 22%, transparent); } .repo:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .repo .ico { flex: none; } .repo .repo-r { font-weight: 400; opacity: .75; }
 /* engines */
