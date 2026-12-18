@@ -3,7 +3,7 @@ import { api } from '../lib/api.js';
 import { copyText } from '../lib/clipboard.js';
 import { skeleton } from '../lib/skeleton.js';
 import { h, relabel } from '../lib/dom.js';
-import { openTask } from '../panels/drawer.js';
+import { openTask, setDetailUrl } from '../panels/drawer.js';
 import { S, STATUS } from '../state.js';
 
 function timeline(task) {
@@ -19,6 +19,7 @@ function timeline(task) {
     label, at ? h('small', null, new Date(at).toLocaleString()) : null));
 }
 
+/** @param {any} initial @param {HTMLElement} [row] */
 export function openTaskDetail(initial, row) {
   const id = initial.id;
   const path = `/api/tasks/${encodeURIComponent(id)}`;
@@ -76,11 +77,14 @@ export function openTaskDetail(initial, row) {
   dialog.addEventListener('close', () => {
     clearTimeout(timer);
     dialog.remove();
-    const target = row.isConnected ? row : document.querySelector(`.row[data-task="${CSS.escape(id)}"][tabindex]`);
+    setDetailUrl(null);
+    // Opened from a menu there is no row: fall back to the task's row in the list, if it is shown.
+    const target = row?.isConnected ? row : /** @type {HTMLElement | null} */ (document.querySelector(`.row[data-task="${CSS.escape(id)}"][tabindex]`));
     target?.focus({ preventScroll: true });
   });
   document.body.append(dialog);
   dialog.showModal();
+  setDetailUrl(id);
 
   function showTask() {
     prompt.textContent = task.prompt || 'No prompt available.';

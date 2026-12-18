@@ -642,6 +642,7 @@ export default {
  "Project order saved": "Ordre des projets enregistré",
  "Project sections": "Sections du projet",
  "Project:": "Projet :",
+ "Git status and bulk actions": "État Git et actions groupées",
  "Projects": "Projets",
  "Projects go back to A to Z. The order you set by hand is forgotten.": "Les projets reviennent de A à Z. L’ordre que vous aviez défini à la main est oublié.",
  "Proposing changes for": "Proposition de modifications pour",

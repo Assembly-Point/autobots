@@ -414,7 +414,8 @@ function statusSection() {
   return h('div', { class: 'pstatus-sec' },
     h('div', { class: 'proj-head' },
       h('div', { class: 'grow' },
-        h('h2', null, 'Projects', h('span', { class: 'label', title: S.manualOrder ? 'You set this order by hand' : 'No custom order yet: projects are listed A to Z' }, S.manualOrder ? 'Custom order' : 'A to Z')),
+        // On a phone the cards above already list the projects, so this table is named for what it adds.
+        h('h2', null, h('span', { class: 'desk-txt' }, 'Projects'), h('span', { class: 'phone-txt' }, 'Git status and bulk actions'), h('span', { class: 'label', title: S.manualOrder ? 'You set this order by hand' : 'No custom order yet: projects are listed A to Z' }, S.manualOrder ? 'Custom order' : 'A to Z')),
       ),
       S.manualOrder && !ro ? h('button', { type: 'button', class: 'btn sm', title: 'Forget your order and list projects A to Z', onclick: () => saveOrder(null, null, 'Back to A to Z') }, 'Reset to A to Z') : null),
     statusBox);

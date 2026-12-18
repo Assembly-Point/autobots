@@ -86,3 +86,9 @@
 - Request log KPIs: "est. cost today", "est. cost this month" (Playwright text).
 - Selected filter count pill: white digits on green, light and dark screenshots.
 - lint 0 errors, typecheck clean, 909 tests: 908 pass, 1 todo, 0 fail.
+
+## Iteration 18
+- Task-detail dialog: URL `#tasks/c6bd28b7?f=done` while open, `#tasks?f=done` after Escape; opened without a row, closes with no page error; the link reloads into the task panel.
+- Request log (injected stream snapshot): Enter on a row expands it, focus stays on that row (`req-r2`), Space collapses it.
+- Projects: phone shows "Git status and bulk actions", desktop "Projects".
+- lint 0 errors, typecheck clean, 909 tests: 908 pass, 1 todo, 0 fail.

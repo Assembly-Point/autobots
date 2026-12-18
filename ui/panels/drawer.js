@@ -36,8 +36,16 @@ export function setUrl(name, id) {
 }
 /** A filter change rewrites the address in place: Back should leave the page, not step through every keystroke. */
 export function syncUrl() {
-  const want = urlFor(view.name, drawerId);
+  const want = urlFor(view.name, drawerId ?? detailId);
   if (location.hash !== want) history.replaceState(null, '', want);
+}
+// The task-detail dialog has no route of its own. While it is open the address names its task, so a copied link
+// opens that task (in the panel); it replaces the entry, so Back still leaves the page as before.
+let detailId = null;
+/** @param {string | null} id */
+export function setDetailUrl(id) {
+  detailId = id;
+  syncUrl();
 }
 export function parseUrl() {
   const { path, query } = splitHash(location.hash);

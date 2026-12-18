@@ -79,7 +79,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 10) Toasts with an action were unclickable while any modal dialog was open: toasts now go inside the open modal and move back when it closes (`ui/lib/dialog.js`).
 - [x] (iter 9) Tasks filter, project and search not in the URL (AGENTS.md rule): `#tasks?f=&repo=&q=`, rewritten in place (`ui/lib/listurl.js`).
 - [x] (iter 9) Ctrl+K not shown anywhere in the UI: sidebar "Go to… Ctrl K" opens the palette.
-- [ ] Task-detail dialog (row click) is not in the URL; the drawer is.
+- [x] (iter 18) Task-detail dialog (row click) is not in the URL; the drawer is.
 
 ## Iteration 11 (sixth audit round: Ideas, a new user's first hour on a phone)
 - [x] Home said "Starting the next of N queued tasks" for tasks waiting for approval, which never start (`ui/views/home.js:22`): approval waits counted apart with a link; "1 queued tasks" fixed.
@@ -91,7 +91,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 12) Ideas tab and project in the URL (`#ideas?tab=picked&repo=web`); sort stays a remembered choice.
 - [x] (iter 16) Project tags: "keeps a local branch (no remote)", "deploys after each merge".
 - [x] (iter 16) Ideas score rule shown in the open card; the hover text said 0.7 × risk while `judge()` uses 1.2: corrected.
-- [ ] Phone Projects page shows two "Projects" headings (cards, then the table).
+- [x] (iter 18) Phone Projects page shows two "Projects" headings (cards, then the table).
 
 ## Iteration 14 (seventh audit round: error recovery)
 - [x] Top box: a second Enter while the first was out could queue the task twice (`ui/shell/command.js:201`); the questions form too.
@@ -124,6 +124,13 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Computers "N queued / blocked / delivered" links set the filter in code only: now `#tasks?f=...` links.
 - [x] Count pill inside a selected (green) filter button had dark digits on green (`.cnt` in app.css): white on a light pill.
 - [-] Reset key Undo: the old key never reaches the browser (secrets stay on the server), so there is nothing to restore. Kept as is.
+
+## Iteration 18 (own look: Projects on a phone, task details, Request log keyboard)
+- [x] Phone Projects: the table under the cards is now titled "Git status and bulk actions" (desktop keeps "Projects").
+- [x] Task-detail dialog names its task in the address while open (`#tasks/<id>`), so a copied link opens that task.
+- [x] Closing the task-detail dialog opened from a blocked task's "Open the log" menu threw (`row.isConnected` on undefined, `ui/dialogs/task-detail.js`).
+- [x] Request log rows open with Enter or Space and keep focus (`data-refocus` in `ui/shell/render.js`).
+- [ ] Engine attempt rows and the usage chart: keyboard access still to check.
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
