@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- The access token form says why it appears: the token stopped working, or this autobots is shared on your network and where its token lives. The empty Pause button no longer shows behind it.
+  fr: Le formulaire du jeton d’accès dit pourquoi il apparaît : le jeton ne fonctionne plus, ou cet autobots est partagé sur votre réseau, et où trouver son jeton. Le bouton Pause vide ne s’affiche plus derrière.
 - Activity in French and Spanish: the most common log lines (new task, attempt, retry, waiting in the queue, scouts, merges, deploys) are translated; task titles stay as you wrote them.
   fr: Activité en français et en espagnol : les lignes de journal les plus courantes (nouvelle tâche, tentative, nouvel essai, attente dans la file, éclaireurs, fusions, déploiements) sont traduites; les titres des tâches restent tels que vous les avez écrits.
 - In French and Spanish, sentences no longer come out half translated ("this projet’s task fichiers"): a sentence is translated whole or left as written. About 45 more strings are translated (project status tips, provider limits, Activity labels, text box labels), and the reliability chart says "105 minutes" instead of "1.75 hours".

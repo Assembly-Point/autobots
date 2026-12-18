@@ -2119,6 +2119,8 @@ export default {
  "you vetoed the idea \"{0}\" for {1}": "rechazaste la idea «{0}» para {1}",
  "you restored the idea \"{0}\" for {1}": "restauraste la idea «{0}» para {1}",
  "manual": "manual",
+ "The token stopped working. It may have changed in the config file; enter the new one.": "El token dejó de funcionar. Puede que haya cambiado en el archivo de configuración; introduce el nuevo.",
+ "This autobots is shared on your network, so it asks for its token: \"token\" in its config file, or AUTOBOTS_TOKEN.": "Este autobots está compartido en tu red, así que pide su token: «token» en su archivo de configuración, o AUTOBOTS_TOKEN.",
  "Retrying": "Reintentando",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Su motor sigue fallando, así que autobots lo intentará de nuevo más tarde por sí solo. Ábrela para pasarla a otro motor.",
  "Tokens chart": "Gráfico de tokens",

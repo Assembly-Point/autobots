@@ -68,6 +68,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 /* header */
 .hdr { background: var(--subtle); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top); }
+/* Pause gets its label from the first state; until then (or behind the token form) an empty button is only noise */
+#pause:empty { display: none; }
 /* the thin bar along the bottom of the header while a request takes over 150 ms (api.js busyBar) */
 #busy { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; opacity: 0; transition: opacity .2s; pointer-events: none; }
 #busy::before { content: ''; position: absolute; top: 0; bottom: 0; width: 30%; background: var(--accent); animation: busy-slide 1.1s ease-in-out infinite; }

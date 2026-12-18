@@ -411,7 +411,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 96) Garbled first /api/state no longer hangs the loader; it errors and recovers from the stream.
 - [x] (iter 97) Projects status failure: cells already show "–" with the message; the malformed case now shows its message too (iter 96 readJson). Checked with the QA script.
 - [x] (iter 98) MEDIUM: hanging writes showed no progress: the header busy bar element was missing (restored), and a write unanswered after 3 s now says it is still waiting.
-- [ ] LOW: a 401 swaps the app for the token form with no reason given.
+- [x] (iter 101) A 401 now says why: the token stopped working (after a good answer) or this copy is shared and where the token lives. Empty Pause button hidden.
 - Verified OK: 20 s offline on Home and Tasks shows the lost screen in ~3 s and recovers without a reload.
 
 ## Iteration 99 (own look: French UI scan, every page, desktop and phone, details opened)
