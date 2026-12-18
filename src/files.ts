@@ -1,5 +1,5 @@
 // Read-only file browsing for the IDE view: list a folder, read a text file, always inside one project folder.
-import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { closeSync, openSync, readdirSync, readSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 /** Folders never listed: git internals and installed dependencies. */
@@ -30,7 +30,7 @@ export function safeJoin(root: string, rel: string): string {
   }
   const r = relative(base, real);
   if (r === '..' || r.startsWith('..' + sep) || isAbsolute(r)) throw new FileError('outside', 'that path is outside the project');
-  if (r.split(sep).some((p) => HIDDEN_DIRS.has(p))) throw new FileError('outside', 'that folder is not browsable');
+  if (r.split(sep).some((p) => HIDDEN_DIRS.has(p.toLowerCase()))) throw new FileError('outside', 'that folder is not browsable');
   return real;
 }
 
@@ -43,7 +43,7 @@ export function listDir(root: string, rel = ''): FileEntry[] {
   const base = realpathSync(root);
   const out: FileEntry[] = [];
   for (const d of readdirSync(dir, { withFileTypes: true })) {
-    if (HIDDEN_DIRS.has(d.name)) continue;
+    if (HIDDEN_DIRS.has(d.name.toLowerCase())) continue;
     const full = join(dir, d.name);
     let st;
     try {
@@ -62,7 +62,12 @@ export function readText(root: string, rel: string): FileView {
   const file = safeJoin(root, rel);
   const st = statSync(file);
   if (!st.isFile()) throw new FileError('not_file', `"${rel}" is not a file`);
-  const buf = readFileSync(file);
+  const fd = openSync(file, 'r');
+  let buf: Buffer;
+  try {
+    buf = Buffer.alloc(Math.min(st.size, MAX_READ + 1));
+    buf = buf.subarray(0, readSync(fd, buf, 0, buf.length, 0));
+  } finally { closeSync(fd); }
   const head = buf.subarray(0, Math.min(buf.length, 8000));
   const path = posix(relative(realpathSync(root), file));
   if (head.includes(0)) return { path, size: st.size, binary: true, truncated: false, lines: 0, text: '' };

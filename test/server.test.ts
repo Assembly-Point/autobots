@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request, type IncomingHttpHeaders } from 'node:http';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -197,6 +197,25 @@ describe('autobots server', () => {
       assert.equal((await getState(h.url)).providers.find((p: Json) => p.id === 'groq').modelOverridden, undefined);
     });
 
+    it('answers 404 when stopping a goal that does not exist', async () => {
+      const r = await post(h.url, '/api/goals/nope/stop', {});
+      assert.equal(r.status, 404);
+      assert.equal((await r.json()).error.code, 'no_goal');
+    });
+
+    it('turns a provider off and on again, at once and in config.json', async () => {
+      const status = async () => (await getState(h.url)).providers.find((p: Json) => p.id === 'groq').health.status;
+      const saved = () => JSON.parse(readFileSync(join(h.cfg.home, 'config.json'), 'utf8')).disabledProviders as string[];
+      assert.equal((await post(h.url, '/api/providers/groq/enabled', { on: false })).status, 200);
+      assert.equal(await status(), 'disabled');
+      assert.ok(saved().includes('groq'));
+      assert.equal((await post(h.url, '/api/providers/groq/enabled', { on: true })).status, 200);
+      assert.notEqual(await status(), 'disabled');
+      assert.ok(!saved().includes('groq'));
+      assert.equal((await post(h.url, '/api/providers/nope/enabled', { on: true })).status, 404);
+      assert.equal((await post(h.url, '/api/providers/groq/enabled', { on: 'yes' })).status, 400);
+    });
+
     it('rejects a non-string model and an unknown provider', async () => {
       assert.equal((await post(h.url, '/api/providers/groq/model', { model: 5 })).status, 400);
       assert.equal((await post(h.url, '/api/providers/nope/model', { model: 'x' })).status, 400);
@@ -300,14 +319,33 @@ describe('autobots server', () => {
       const r = await post(h.url, '/api/tasks', { repo: 'nope', prompt: 'x' });
       assert.equal(r.status, 400);
       const body = await r.json();
-      assert.equal(typeof body.error.code, 'string');
+      assert.equal(body.error.code, 'unknown_repo');
       assert.match(body.error.message, /unknown repo/);
     });
 
     it('rejects an empty prompt with 400', async () => {
       const r = await post(h.url, '/api/tasks', { repo: 'demo', prompt: '   ' });
       assert.equal(r.status, 400);
-      assert.match((await r.json()).error.message, /description/);
+      const body = await r.json();
+      assert.equal(body.error.code, 'empty_prompt');
+      assert.match(body.error.message, /description/);
+    });
+
+    it('rejects a description over the cap with its own code', async () => {
+      const r = await post(h.url, '/api/tasks', { repo: 'demo', prompt: 'x'.repeat(20001) });
+      assert.equal(r.status, 400);
+      assert.equal((await r.json()).error.code, 'too_long');
+      const i = await post(h.url, '/api/intake', { repo: 'demo', text: 'x'.repeat(20001) });
+      assert.equal(i.status, 400);
+      assert.equal((await i.json()).error.code, 'too_long', 'the command box has the same cap');
+    });
+
+    it('rejects an unknown engine instead of queueing a task that can never run', async () => {
+      const before = (await getState(h.url)).tasks.length;
+      const r = await post(h.url, '/api/tasks', { repo: 'demo', prompt: 'add a header', engine: 'nope' });
+      assert.equal(r.status, 400);
+      assert.equal((await r.json()).error.code, 'unknown_engine');
+      assert.equal((await getState(h.url)).tasks.length, before);
     });
 
     it('rejects a POST without the x-autobots header with 403 csrf', async () => {
@@ -349,6 +387,18 @@ describe('autobots server', () => {
       assert.equal(h.runner.store.find(t.id)?.status, 'queued');
     });
 
+    it('approve and cancel refuse a task that already moved on, with 409', async () => {
+      const t = inbox();
+      await post(h.url, `/api/tasks/${t.id}/cancel`);
+      const a = await post(h.url, `/api/tasks/${t.id}/approve`);
+      assert.equal(a.status, 409);
+      assert.equal((await a.json()).error.code, 'not_approvable');
+      const c = await post(h.url, `/api/tasks/${t.id}/cancel`);
+      assert.equal(c.status, 409);
+      assert.equal((await c.json()).error.code, 'not_cancellable');
+      assert.equal(h.runner.store.find(t.id)?.status, 'cancelled');
+    });
+
     it('retry refuses an inbox task with 409 and leaves it alone', async () => {
       const t = inbox();
       const r = await post(h.url, `/api/tasks/${t.id}/retry`);
@@ -381,11 +431,28 @@ describe('autobots server', () => {
       assert.equal(x.title, 'a clearer request');
     });
 
+    it('apply retry_with_prompt refuses a request longer than a new task may be, and keeps the old one', async () => {
+      const t = inbox();
+      await post(h.url, `/api/tasks/${t.id}/cancel`);
+      const r = await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'retry_with_prompt', prompt: 'x'.repeat(20001) });
+      assert.equal(r.status, 400);
+      assert.equal((await r.json()).error.code, 'too_long');
+      assert.equal(h.runner.store.find(t.id)?.status, 'cancelled');
+    });
+
     it('apply refuses to retry a task that is not blocked or cancelled', async () => {
       const t = inbox();
       const r = await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'retry_with_prompt', prompt: 'x' });
       assert.equal(r.status, 409);
       assert.equal(h.runner.store.find(t.id)?.status, 'inbox');
+    });
+
+    it('apply refuses to approve a task that is not waiting, or to cancel a finished one', async () => {
+      const t = inbox();
+      await post(h.url, `/api/tasks/${t.id}/cancel`);
+      assert.equal((await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'approve' })).status, 409);
+      assert.equal((await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'cancel' })).status, 409);
+      assert.equal(h.runner.store.find(t.id)?.status, 'cancelled');
     });
 
     it('apply rejects an unknown action and an unknown engine', async () => {
@@ -401,6 +468,15 @@ describe('autobots server', () => {
       const r = await post(h.url, `/api/tasks/${t.id}/chat`, { messages: [{ role: 'user', content: 'why?' }] });
       assert.ok([200, 502].includes(r.status));
       if (r.status === 502) assert.equal((await r.json()).error.code, 'assistant_failed');
+    });
+
+    it('probing a provider that does not exist answers 404, not a measured nothing', async () => {
+      const r = await post(h.url, '/api/providers/no-such-provider/probe');
+      assert.equal(r.status, 404);
+      assert.equal((await r.json()).error.code, 'no_such_provider');
+      const t = inbox();
+      const a = await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'probe_provider', value: 'no-such-provider' });
+      assert.equal(a.status, 404);
     });
 
     it('returns 404 for an unknown task id', async () => {

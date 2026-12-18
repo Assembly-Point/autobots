@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { git, gitRaw } from './git.ts';
 import type { RunnerHost } from './runner.ts';
 import type { Repo, Task } from './types.ts';
-import { appendLog, now, run, tail, which } from './util.ts';
+import { appendLog, now, oneLine, run, tail, which } from './util.ts';
 import { detectChecks, install, linkModules, unlinkModules, usesNode, verifyChange } from './verify.ts';
 
 export interface MergeCtx {
@@ -143,6 +143,16 @@ export async function mergeTask(h: Pick<RunnerHost, 'cfg' | 'log' | 'repo' | 'me
     h.log.add(r.ok ? 'ok' : 'warn', r.ok ? `${r.how}: ${t.title}` : `could not merge "${t.title}": ${r.reason}`, t.id);
     h.tick();
     return r.ok ? { ok: true, reason: r.how } : r;
+  } catch (e) {
+    // Nobody awaits a merge started from the dashboard, so a throw would leave the task looking untouched; say why on it.
+    const reason = oneLine(String((e as Error)?.message ?? e), 300);
+    ended = [false, reason];
+    h.set(t, (x) => {
+      delete x.phase;
+      x.note = `Merge failed: ${reason}`;
+    });
+    h.log.add('warn', `could not merge "${t.title}": ${reason}`, t.id);
+    return { ok: false, reason };
   } finally {
     op?.end(ended[0] ? 'ok' : 'failed', ended[1] || undefined);
     h.merging.delete(t.id);

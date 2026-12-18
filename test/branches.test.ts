@@ -72,3 +72,18 @@ test('a rebased copy of a branch counts as merged', async () => {
   assert.equal(b.state, 'merged');
   assert.equal(b.ahead, 0);
 });
+
+test('a branch git cannot compare is "unknown", never "merged"', async () => {
+  const demo = makeRepo(sb, 'nomain', { 'a.txt': 'a\n' });
+  const p = demo.path;
+  git(p, 'checkout', '-q', '-b', 'autobots/x1');
+  writeFileSync(join(p, 'x.txt'), 'x\n');
+  git(p, 'add', 'x.txt');
+  git(p, 'commit', '-q', '-m', 'unmerged work');
+  // The configured default branch does not exist here, so there is nothing to compare with.
+  const repo: Repo = { name: 'nomain', path: p, defaultBranch: 'trunk', hasOrigin: false, github: false, deliver: 'merge', ci: false };
+  const v = await branchesView(repo, [], []);
+  const b = v.branches.find((x) => x.name === 'autobots/x1')!;
+  assert.equal(b.state, 'unknown');
+  assert.equal(b.ahead, null);
+});

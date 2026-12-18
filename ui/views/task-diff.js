@@ -1,5 +1,7 @@
 // @ts-check
 // The Changes part of the task panel: the diff of a delivered task's branch, per file and folded, and a drafted pull request text.
+import { busyButton } from '../lib/progress.js';
+import { renderDrawer } from '../panels/drawer.js';
 import { api } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
 import { act } from '../lib/dialog.js';
@@ -19,6 +21,7 @@ function ensureDiff(t, refresh) {
   diffs.set(t.id, { ...st, loading: true });
   api(`/api/tasks/${encodeURIComponent(t.id)}/diff`).then(
     (data) => diffs.set(t.id, { key, data }),
+    // Kept on a failure so live updates do not retry in a loop; Try again clears it.
     (e) => diffs.set(t.id, { key, error: String(e?.message || e) }),
   ).finally(refresh);
 }
@@ -39,20 +42,35 @@ function lineStyle(line) {
 }
 
 /** One file: a folded row with its counts, opening to the coloured patch. */
+const SHOW_LINES = 2000;
+/** The coloured lines of one patch, the first SHOW_LINES of them until you ask for the rest. */
+function patchView(f) {
+  const lines = f.patch.split('\n');
+  const pre = h('pre', { class: 'log mono', style: 'max-height:420px;overflow:auto;margin:6px 0;white-space:pre' });
+  const fill = (n) => pre.replaceChildren(...lines.slice(0, n).map((line) => h('div', { style: lineStyle(line) }, line || ' ')),
+    n < lines.length ? h('button', { type: 'button', class: 'btn sm', onclick: () => fill(lines.length) }, h('span', null, 'Show all'), ' ', h('span', null, String(lines.length)), ' ', h('span', null, 'lines')) : null,
+    f.truncated ? h('div', { class: 'muted sm' }, 'Patch cut for size.') : null);
+  fill(SHOW_LINES);
+  return pre;
+}
+/** One file: a folded row with its counts. Its patch is built when the fold first opens: a big change has thousands of lines. */
 function fileBlock(f) {
-  const body = f.patch
-    ? h('pre', { class: 'log mono', style: 'max-height:420px;overflow:auto;margin:6px 0;white-space:pre' }, f.patch.split('\n').map((line) => h('div', { style: lineStyle(line) }, line || ' ')), f.truncated ? h('div', { class: 'muted sm' }, 'Patch cut for size.') : null)
-    : h('div', { class: 'muted sm' }, f.status === 'binary' ? 'Binary file, no preview.' : 'Patch left out for size.');
-  return h('details', { class: 'dfold' },
+  const inner = h('div', { class: 'dfold-b' });
+  const d = h('details', { class: 'dfold', ontoggle: () => {
+    if (!d.open || inner.firstChild) return;
+    inner.append(f.patch ? patchView(f) : h('div', { class: 'muted sm' }, f.status === 'binary' ? 'Binary file, no preview.' : 'Patch left out for size.'));
+  } },
     h('summary', { class: 'mono sm' }, h('span', { style: 'word-break:break-all' }, f.path), ' ', h('span', { class: 's-delivered' }, `+${f.additions}`), ' ', h('span', { class: 's-blocked' }, `−${f.deletions}`), f.status !== 'modified' ? h('span', { class: 'muted' }, ` ${f.status}`) : null),
-    h('div', { class: 'dfold-b' }, body));
+    inner);
+  return d;
 }
 
 /** The list of changed files, or why there is none. */
 export function diffBody(t, refresh) {
   ensureDiff(t, refresh);
   const st = diffs.get(t.id);
-  if (st?.error) return h('div', { class: 's-blocked sm' }, `Could not read the change (${st.error}).`);
+  if (st?.error && !st.loading) return h('div', { class: 's-blocked sm' }, h('span', null, 'Could not read the change.'), ' ',
+    h('button', { type: 'button', class: 'btn sm', title: st.error, onclick: () => { diffs.set(t.id, { key: '' }); ensureDiff(t, refresh); refresh(); } }, 'Try again'));
   if (!st?.data) return h('div', { class: 'muted dempty' }, 'Reading the branch…');
   const d = st.data;
   if (!d.files.length) return h('div', { class: 'muted dempty' }, d.reason || 'No changes on the branch.');
@@ -76,7 +94,7 @@ async function draftPr(t, refresh) {
 function openPrBtn(t, title, body) {
   const last = t.attempts.at(-1);
   if (S.hosted || t.merged || t.status !== 'delivered' || !last?.branch || last.prUrl) return null;
-  return h('button', { class: 'btn primary', type: 'button', title: 'Push the branch and open a pull request on GitHub with this text (needs gh)', onclick: () => act(`/api/tasks/${encodeURIComponent(t.id)}/open-pr`, { title, body }, 'Pull request opened') }, 'Open pull request');
+  return busyButton(`${t.id}:open-pr`, { class: 'btn primary', title: 'Push the branch and open a pull request on GitHub with this text (needs gh)' }, 'Open pull request', () => act(`/api/tasks/${encodeURIComponent(t.id)}/open-pr`, { title, body }, 'Pull request opened'), renderDrawer);
 }
 
 /** The Draft PR text button and, once drafted, the title and description with copy buttons. */

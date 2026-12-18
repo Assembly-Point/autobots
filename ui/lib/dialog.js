@@ -111,6 +111,19 @@ export function askDialog({ title, message, body, items, itemsLabel, note, field
     startDraft?.();
   });
 }
+// A modal dialog makes the rest of the page inert, so a toast's Undo behind it could be seen but not clicked. While one
+// is open, toasts go inside it, and move back to the page when it closes.
+function toastHost() {
+  const modal = [...document.querySelectorAll('dialog[open]')].filter((d) => d.matches(':modal')).pop();
+  if (!modal) return $('#toasts');
+  let host = modal.querySelector(':scope > .toasts');
+  if (!host) {
+    host = h('div', { class: 'toasts', 'aria-live': 'polite' });
+    modal.append(host);
+    modal.addEventListener('close', () => { $('#toasts').append(...host.children); host.remove(); }, { once: true });
+  }
+  return host;
+}
 /** A short notice. `action` adds one button to it (such as Undo), and keeps it up longer so there is time to press it. */
 /** @param {string} msg @param {boolean} [err] @param {{ label: string, run: () => void, icon?: string }} [action] */
 export function toast(msg, err = false, action) {
@@ -119,7 +132,7 @@ export function toast(msg, err = false, action) {
     action ? h('button', { type: 'button', class: 'btn sm toast-act', onclick: () => (t.remove(), action.run()) }, action.icon ? ico(action.icon, '', 12) : null, action.label) : null,
     err ? copyForAiBtn(() => ({ message: msg })) : null,
     h('button', { type: 'button', class: 'toast-x', title: 'Dismiss', 'aria-label': 'Dismiss', onclick: () => t.remove() }, ico('close', '', 12)));
-  $('#toasts').append(t);
+  toastHost().append(t);
   // After a while it blurs and fades out; hovering (or focusing) it brings it back and restarts the wait. Once faded it is removed.
   const wait = action ? 9000 : err ? 7000 : 3500;
   let timer = 0;

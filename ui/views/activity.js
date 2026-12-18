@@ -1,10 +1,10 @@
 // @ts-check
 // The Activity tab: what just happened, then the statistics behind it.
 import { kpi, repoTag } from '../components.js';
-import { h, ico } from '../lib/dom.js';
+import { h, ico, pressable } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { fmtDur, when } from '../lib/format.js';
-import { openTask } from '../panels/drawer.js';
+import { openTask, syncUrl } from '../panels/drawer.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S, task } from '../state.js';
@@ -51,7 +51,7 @@ const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minut
 
 function opRow(o) {
   const open = o.task && task(o.task) ? () => openTask(o.task) : null;
-  return h('div', { class: `row opr${open ? ' click' : ''}${o.depth ? ' sub' : ''}`, style: o.depth ? `--d:${Math.min(o.depth, 4)}` : null, title: open ? 'Open this task' : null, onclick: open },
+  return h('div', { class: `row opr${open ? ' click' : ''}${o.depth ? ' sub' : ''}`, style: o.depth ? `--d:${Math.min(o.depth, 4)}` : null, title: open ? 'Open this task' : null, ...pressable(open) },
     h('span', { class: 'op-ic s-running' }, ico('running', 'spin', o.depth ? 12 : 14)),
     h('div', { class: 'grow' },
       h('div', { class: 'op-t' }, projectOf(o), ' ', h('span', { class: 'op-title' }, o.title), ' ', h('span', { class: 'label' }, opKind(o.kind)[0])),
@@ -63,7 +63,7 @@ const OP_END = { ok: ['check', 's-ok', 'Finished'], failed: ['error', 's-failed'
 function doneOpRow(o) {
   const [icon, cls, word] = OP_END[o.outcome] || OP_END.ok;
   const open = o.task && task(o.task) ? () => openTask(o.task) : null;
-  return h('div', { class: `row opr${open ? ' click' : ''}`, onclick: open },
+  return h('div', { class: `row opr${open ? ' click' : ''}`, ...pressable(open) },
     h('span', { class: `op-ic ${cls}`, title: word }, ico(icon, '', 14)),
     h('div', { class: 'grow' },
       h('div', { class: 'op-t' }, projectOf(o), ' ', h('span', { class: 'op-title' }, o.title), ' ', h('span', { class: 'label' }, opKind(o.kind)[0])),
@@ -92,6 +92,7 @@ function opsPanel() {
 }
 
 export function activityView() {
+  if (view.name === 'activity') syncUrl();
   const f = view.level || 'all';
   const st = activityStats();
   const all = [...S.activity].reverse();
@@ -110,7 +111,7 @@ export function activityView() {
     })),
     h('div', { class: 'haxis' }, h('span', null, '24h ago'), h('span', null, `${st.n} events · last 24h`), h('span', null, 'now')),
   );
-  const seg = (k, label, n) => h('button', { class: `btn sm${f === k ? ' primary' : ''}`, onclick: () => ((view.level = k), render(true)) }, label, ' ', h('span', { class: 'cnt' }, n));
+  const seg = (k, label, n) => h('button', { class: `btn sm${f === k ? ' primary' : ''}`, 'aria-pressed': String(f === k), onclick: () => ((view.level = k), render(true)) }, label, ' ', h('span', { class: 'cnt' }, n));
   const cls = { ok: 's-ok', warn: 's-active', err: 's-failed', info: 'muted' };
   return h('div', null,
     opsPanel(),
@@ -123,12 +124,12 @@ export function activityView() {
       chart),
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center' },
       seg('all', 'All', S.activity.length), seg('err', 'Errors', all.filter((a) => a.level === 'err').length), seg('warn', 'Warnings', all.filter((a) => a.level === 'warn').length), seg('ok', 'Success', all.filter((a) => a.level === 'ok').length), seg('info', 'Info', all.filter((a) => (a.level || 'info') === 'info').length),
-      h('span', { class: 'grow' }), st.last ? h('span', { class: 'muted sm' }, 'last event ', when(st.last)) : null),
+      h('span', { class: 'grow' }), h('span', { class: 'muted sm' }, h('span', null, `the latest ${S.activity.length} events`), st.last ? [' · ', h('span', null, 'last'), ' ', when(st.last)] : null)),
     activityList(ev, cls),
     h('h2', null, 'Statistics'),
     statsView());
 }
 
 export function activityList(ev, cls) {
-  return h('div', { class: 'box' }, ev.length ? ev.map((a) => h('div', { class: 'row click', onclick: a.task && task(a.task) ? () => openTask(a.task) : null }, h('span', { class: cls[a.level] || '', style: 'margin-top:2px' }, ico(a.level === 'ok' ? 'check' : a.level === 'err' ? 'error' : a.level === 'warn' ? 'attention' : 'skipped', '', 14)), h('div', { class: 'grow' }, a.msg), h('span', { class: 'muted sm' }, when(a.t)))) : emptyState({ icon: 'activity', title: 'No activity yet', text: 'Scans, tasks and merges are listed here as they happen.' }));
+  return h('div', { class: 'box' }, ev.length ? ev.map((a) => { const open = a.task && task(a.task) ? () => openTask(a.task) : null; return h('div', { class: `row${open ? ' click' : ''}`, ...pressable(open) }, h('span', { class: cls[a.level] || '', style: 'margin-top:2px' }, ico(a.level === 'ok' ? 'check' : a.level === 'err' ? 'error' : a.level === 'warn' ? 'attention' : 'skipped', '', 14)), h('div', { class: 'grow' }, a.msg), h('span', { class: 'muted sm' }, when(a.t))); }) : emptyState({ icon: 'activity', title: 'No activity yet', text: 'Scans, tasks and merges are listed here as they happen.' }));
 }
