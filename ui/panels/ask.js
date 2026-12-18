@@ -103,7 +103,7 @@ export async function askSend(text) {
     }
   } catch (e) {
     if (ctl.signal.aborted) turn.stopped = true;
-    else turn.error = e.message === 'Failed to fetch' ? 'Could not reach autobots on this computer.' : e.message;
+    else turn.error = e instanceof TypeError ? 'Could not reach autobots on this computer.' : e.message; // Chrome says "Failed to fetch", Safari "Load failed"
   }
   if (turn.status !== 'done') (turn.status = 'done'), (turn.ms = Date.now() - turn.t0);
   ASK.ctl = null;

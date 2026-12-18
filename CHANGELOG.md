@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Connecting a provider is easier on a phone: a key you are pasting is no longer lost when the page updates, Save says when nothing was pasted, lost connections say "Cannot reach autobots" instead of "Failed to fetch", Subscriptions dialogs show they are saving and cannot save twice, the usage chart's details stay up after a tap, and providers ask for "a key" instead of naming environment variables.
+  fr: Connecter un fournisseur est plus simple sur téléphone : une clé en cours de collage n’est plus perdue quand la page se met à jour, Enregistrer indique quand rien n’a été collé, une connexion perdue dit « Impossible de joindre autobots » au lieu de « Failed to fetch », les boîtes de dialogue d’Abonnements montrent qu’elles enregistrent et ne peuvent pas enregistrer deux fois, les détails du graphique d’utilisation restent affichés après un toucher, et les fournisseurs demandent « une clé » au lieu de nommer des variables d’environnement.
 - The "Since you last looked" counts on Home now open only the tasks that changed since then, with a Show all button to see the rest.
   fr: Les compteurs « Depuis votre dernière visite » de l’accueil n’ouvrent maintenant que les tâches qui ont changé depuis, avec un bouton Tout afficher pour voir le reste.
 - Retry in a task's details can be pressed right away and says why when it is off, and Home's link to finished tasks reads "All done", like the filter it opens.

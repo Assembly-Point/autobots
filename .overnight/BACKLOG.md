@@ -153,6 +153,18 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 22) Task-detail Retry stays disabled until the log loads, with no reason when not retryable (low).
 - [x] (iter 22) Tasks "Done" filter also holds cancelled tasks while Home links it as "All delivered": the link now says "All done", like the filter.
 
+## Iteration 24 (tenth audit round, Haiku: Léa connects a provider on a phone)
+- [x] A network failure showed the browser's "Failed to fetch" / "Load failed": `api()` now says "Cannot reach autobots. Check that it is still running, then try again." (browser text kept in the error report).
+- [x] A pasted provider key vanished when the page was rebuilt (password boxes are not restored by the draft keeper): kept in memory per provider and variable until saved.
+- [x] Save and test with nothing pasted did nothing visible: "Paste the key first."
+- [x] Subscriptions "Edit list" and "Email settings" Save could be pressed twice and showed no progress: disabled with "Saving…".
+- [x] Usage chart tooltip vanished as soon as a finger lifted: stays until a tap elsewhere (one document listener for the page's life).
+- [x] "Send test email" explained why it is off only on hover: the reason is shown beside it.
+- [x] "needs GROQ_API_KEY in data/keys.json or env" under a provider: "Needs a key: paste it below." (the names stay in the hover text).
+- [x] Recent attempt rows on a provider were mouse-only: `pressable`.
+- [ ] Claude sign-in from a phone: the dialog says a page opens "on this computer" with no hint for a phone (copy).
+- [ ] More hover-only definitions on Subscriptions tiles (Used, Using, First runs out).
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

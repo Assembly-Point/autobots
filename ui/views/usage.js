@@ -196,8 +196,31 @@ function weekChart(s) {
   const hide = () => { tip.hidden = true; rule.hidden = dot.hidden = true; };
   wrap.addEventListener('pointermove', show);
   wrap.addEventListener('pointerdown', show);
-  wrap.addEventListener('pointerleave', hide);
+  // A finger lifting fires pointerleave at once, so on touch the tip stays until a tap elsewhere.
+  wrap.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hide(); });
+  TOUCH_TIP.wrap = wrap;
+  TOUCH_TIP.hide = hide;
+  if (!TOUCH_TIP.wired) {
+    TOUCH_TIP.wired = true; // one listener for the page's life: the chart is rebuilt on every update
+    document.addEventListener('pointerdown', (e) => { if (TOUCH_TIP.wrap && !TOUCH_TIP.wrap.contains(/** @type {Node} */ (e.target))) TOUCH_TIP.hide?.(); }, { passive: true });
+  }
   return wrap;
+}
+/** The usage chart's touch tip: the latest chart and how to hide its tip. */
+const TOUCH_TIP = { wired: false, /** @type {Element | null} */ wrap: null, /** @type {(() => void) | null} */ hide: null };
+
+/**
+ * Marks a dialog form as saving: its Save button is disabled and says so, and a second submit is ignored.
+ * Returns the function that undoes it, or null when a save is already running.
+ * @param {any} form
+ */
+function saving(form) {
+  const btn = /** @type {HTMLButtonElement | null} */ (form.querySelector('button[type=submit]'));
+  if (!btn || btn.disabled) return btn ? null : () => {};
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  return () => { btn.disabled = false; btn.textContent = label; };
 }
 function bar(w, label) {
   const fresh = w.fresh;
@@ -266,7 +289,8 @@ function mailBox(v) {
       [...v.mail].reverse().slice(0, 4).map((m) => h('div', { class: 'sub-mail-i', title: m.error || '' }, ico(m.ok ? 'done' : 'failed', m.ok ? 's-ok' : 's-failed', 14), h('span', { class: 'grow' }, m.subject, m.ok ? '' : ` · ${m.error}`), h('span', { class: 'muted sm' }, when(m.at))))) : null,
     S.hosted ? null : h('div', { class: 'sub-mail-a' },
       h('button', { class: 'btn sm', type: 'button', onclick: editEmail }, ico('edit', '', 13), ' Email settings'),
-      h('button', { class: 'btn sm', type: 'button', disabled: !e.to || !e.smtp.configured || null, title: ready || (e.to && e.smtp.configured) ? 'Send the update email now' : 'Set an address and a mail server first', onclick: testEmail }, 'Send test email')));
+      h('button', { class: 'btn sm', type: 'button', disabled: !e.to || !e.smtp.configured || null, title: ready || (e.to && e.smtp.configured) ? 'Send the update email now' : 'Set an address and a mail server first', onclick: testEmail }, 'Send test email'),
+      e.to && e.smtp.configured ? null : h('span', { class: 'muted sm' }, 'Set an address and a mail server first.')));
 }
 async function testEmail(ev) {
   const b = ev.currentTarget;
@@ -308,13 +332,15 @@ function editList() {
   const err = h('div', { class: 'meta s-failed', role: 'alert' });
   d.replaceChildren(h('form', { onsubmit: async (e) => {
     e.preventDefault();
+    const done = saving(e.currentTarget);
+    if (!done) return;
     err.textContent = '';
     const expected = PROVIDERS.flatMap((p) => boxes[p].value.split(/[\s,;]+/).filter(Boolean).map((email) => ({ provider: p, email })));
     try {
       await api('/api/subscriptions/expected', { expected });
       d.close();
       toast('Subscription list saved');
-    } catch (x) { err.textContent = x.message; }
+    } catch (x) { err.textContent = x.message; } finally { done(); }
   } },
   h('b', { style: 'font-size:16px' }, 'Your AI subscriptions'),
   h('div', { class: 'meta' }, 'List every account you pay for, one email address per line, under its service.'),
@@ -351,12 +377,14 @@ function editEmail() {
     err.textContent = '';
     const thresholds = f.thresholds.value.split(/[\s,;%]+/).filter(Boolean).map(Number);
     if (thresholds.some((n) => !Number.isFinite(n) || n <= 0 || n > 100)) { err.textContent = 'Warn at: percentages between 1 and 100, separated by commas.'; return; }
+    const done = saving(ev.currentTarget);
+    if (!done) return;
     try {
       await api('/api/subscriptions/email', { to: f.to.value.trim(), enabled: f.enabled.checked, thresholds, digest: f.digest.value, digestHour: Number(f.hour.value), perAccount: f.perAccount.checked });
       if (e.smtp.source !== 'env' && f.host.value.trim()) await api('/api/subscriptions/smtp', { host: f.host.value.trim(), port: Number(f.port.value) || undefined, security: f.security.value, user: f.user.value.trim(), pass: f.pass.value, from: f.from.value.trim() || f.user.value.trim() });
       d.close();
       toast('Email settings saved');
-    } catch (x) { err.textContent = x.message; }
+    } catch (x) { err.textContent = x.message; } finally { done(); }
   } },
   h('b', { style: 'font-size:16px' }, 'Usage emails'),
   check(f.enabled, 'Send usage emails'),
