@@ -124,6 +124,14 @@ export function envRoots(env: NodeJS.ProcessEnv = process.env): string[] | null 
   return list.length ? list.map((r) => resolve(r)) : null;
 }
 
+/** AUTOBOTS_PORT as a TCP port number, or null when it is unset or not a port. */
+export function envPort(env: NodeJS.ProcessEnv = process.env): number | null {
+  const raw = (env.AUTOBOTS_PORT ?? '').trim();
+  if (!/^\d+$/.test(raw)) return null;
+  const n = Number(raw);
+  return n >= 1 && n <= 65535 ? n : null;
+}
+
 export function defaults(home: string): Config {
   return {
     home,
@@ -213,7 +221,8 @@ export function loadConfig(home = process.env.AUTOBOTS_HOME ?? join(PROJECT_ROOT
     retryBlockedMin: num(m.retryBlockedMin, base.retryBlockedMin, 0),
     autoqueue: m.autoqueue ?? base.autoqueue,
     ci: m.ci ?? base.ci,
-    port: typeof m.port === 'number' && m.port >= 0 ? m.port : base.port,
+    // The --port flag wins; AUTOBOTS_PORT wins over the file, as AUTOBOTS_HOST does, so a container can pick its port without editing config.json.
+    port: typeof over.port === 'number' ? m.port as number : envPort() ?? (typeof m.port === 'number' && m.port >= 0 ? m.port : base.port),
     scout: {
       repoHours: num(m.scout?.repoHours, base.scout.repoHours, 0),
       gapMin: num(m.scout?.gapMin, base.scout.gapMin, 0),

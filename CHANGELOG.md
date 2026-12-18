@@ -1,5 +1,11 @@
 # Changelog
 ## 2026-12-18
+- Text size in Settings > Display now also scales the small labels, badges and captions that had fixed sizes before.
+  fr: La taille du texte dans Réglages > Affichage s’applique maintenant aussi aux petites étiquettes, badges et légendes qui avaient une taille fixe.
+- The sidebar no longer shows the word "null" under the project list when no project is found.
+  fr: La barre latérale n’affiche plus le mot « null » sous la liste des projets quand aucun projet n’est trouvé.
+- AUTOBOTS_PORT sets the dashboard port, for people who run autobots in a container or with a script. The --port flag still wins.
+  fr: AUTOBOTS_PORT règle le port du tableau de bord, pour ceux qui font tourner autobots dans un conteneur ou avec un script. L’option --port l’emporte toujours.
 - Provider rows no longer crop their model and spending lines on a phone, and the new Home, Projects, Settings and Add a provider labels are in French and Spanish.
   fr: Les lignes de fournisseurs ne coupent plus leur modèle ni leurs dépenses sur un téléphone, et les nouveaux libellés Accueil, Projets, Paramètres et Ajouter un fournisseur sont en français et en espagnol.
 ## 2026-12-17
