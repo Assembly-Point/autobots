@@ -2033,6 +2033,7 @@ export default {
  "Message": "Message",
  "No changes yet.": "Aucun changement pour l’instant.",
  "No project selected, so this is a general chat. Pick a project on the left to work in its folder.": "Aucun projet choisi, alors cette discussion est générale. Choisissez un projet à gauche pour travailler dans son dossier.",
+ "Clear search": "Effacer la recherche",
  "Retrying": "Nouvel essai",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Son moteur échoue sans cesse, alors autobots réessaiera plus tard de lui-même. Ouvrez-la pour la passer à un autre moteur.",
  "Tokens chart": "Graphique des jetons",

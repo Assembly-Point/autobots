@@ -12,20 +12,30 @@ import { md } from '../lib/markdown.js';
 import { codeLine, langOf } from '../lib/syntax.js';
 import { plural } from '../lib/format.js';
 import { S } from '../state.js';
-import { syncUrl } from '../panels/drawer.js';
+import { drawerId, setUrl, syncUrl } from '../panels/drawer.js';
 import { view } from '../shell/nav.js';
 
 const st = { repo: '', chat: /** @type {any} */ (null), file: '', open: /** @type {Set<string>} */ (new Set()), busy: false, none: false };
+/**
+ * Where each chat was being read, by chat id and message count (a new message drops back to the end). Kept outside the
+ * page so Back, which rebuilds the page, still returns to the same place.
+ */
+const readAt = new Map();
 
 /** Open the IDE fresh, as Ask AI does: no project picked, a blank chat on Auto. */
 export function ideStartBlank() { st.repo = ''; st.none = true; st.chat = null; st.file = ''; st.busy = false; view.ideRepo = ''; view.ideChat = ''; try { sessionStorage.removeItem('ide.chat'); } catch { /* none */ } }
 /** The project and chat ride in the address (#ide?repo=web&chat=c12), so a copied link or a reload opens the same conversation. */
 function toUrl() {
+  const before = view.ideChat;
   view.ideRepo = st.none ? '' : st.repo;
   view.ideChat = st.chat?.id || '';
   // The open file too, so a reload or a shared link shows it again.
   view.ideFile = st.file || '';
-  if (view.name === 'ide') syncUrl();
+  if (view.name !== 'ide') return;
+  // Going from one saved chat to another adds a history entry, so Back returns to the chat you were reading.
+  // A new chat getting its id, a file or a project change rewrites the entry in place.
+  if (before && view.ideChat && before !== view.ideChat) setUrl(view.name, drawerId);
+  else syncUrl();
 }
 
 /**
@@ -64,7 +74,7 @@ export function ideView() {
   const side = h('aside', { class: 'ide-side' });
   const code = h('section', { class: 'ide-code', hidden: true });
   const main = h('section', { class: 'ide-main' });
-  const root = h('div', { class: 'ide' }, side, main, code, h('div', { class: 'ide-scrim', onclick: () => root.classList.remove('nav-on') }));
+  const root = h('div', { class: 'ide' }, side, main, code);
   const q = encodeURIComponent;
   /** @type {string[]} */ const sent = []; // what was typed this visit, for the Up arrow
   let hist = -1;
@@ -126,7 +136,7 @@ export function ideView() {
     {
       chatList.replaceChildren(...(sessions.length
         ? sessions.map((c) => h('button', { type: 'button', class: `ide-row${st.chat?.id === c.id ? ' on' : ''}`, title: c.preview, onclick: () => openChat(c.id) }, c.busy ? h('span', { class: 'spinner', style: 'width:10px;height:10px' }) : null, h('span', { class: 'ide-t' }, c.title || 'New chat')))
-        : [h('div', { class: 'muted', style: 'padding:6px 8px' }, chatQ ? `No chat mentions "${chatQ}".` : 'No chats yet.')]), ...(other.length ? [h('div', { class: 'ide-mh ide-oh' }, 'From other tools'), ...other.map((c) => h('button', { type: 'button', class: `ide-row${outside === c.id ? ' on' : ''}`, title: `${SRC[c.source] || c.source} · ${plural(c.messages, 'message')}`, onclick: () => viewOutside(c.id) }, h('span', { class: 'ide-t' }, c.title), h('span', { class: 'ide-src' }, SRC[c.source] || c.source)))] : []));
+        : [h('div', { class: 'muted', style: 'padding:6px 8px' }, chatQ ? [`No chat mentions "${chatQ}".`, ' ', h('button', { type: 'button', class: 'linkbtn', onclick: () => { chatFind.value = ''; chatQ = ''; refreshChats(); chatFind.focus(); } }, 'Clear search')] : 'No chats yet.')]), ...(other.length ? [h('div', { class: 'ide-mh ide-oh' }, 'From other tools'), ...other.map((c) => h('button', { type: 'button', class: `ide-row${outside === c.id ? ' on' : ''}`, title: `${SRC[c.source] || c.source} · ${plural(c.messages, 'message')}`, onclick: () => viewOutside(c.id) }, h('span', { class: 'ide-t' }, c.title), h('span', { class: 'ide-src' }, SRC[c.source] || c.source)))] : []));
     }
   }
   /** Show a chat another tool kept, read-only; sending a message continues it as a chat here. */
@@ -280,6 +290,13 @@ export function ideView() {
   const newTop = h('button', { class: 'ide-new ide-new-top', type: 'button', title: 'New chat', 'aria-label': 'New chat', onclick: () => { newChat(); root.classList.remove('show-side'); } }, ico('plus'));
   const title = h('div', { class: 'ide-title', hidden: true }, menuBtn, titleText, newTop);
   root.append(h('div', { class: 'ide-scrim', onclick: () => root.classList.remove('show-side') }));
+  // On a phone the chat list slides over the page: Esc closes it like a tap outside does.
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !root.classList.contains('show-side')) return;
+    e.stopPropagation();
+    root.classList.remove('show-side');
+    menuBtn.focus();
+  });
   main.append(title, log, h('div', { class: 'ide-dock' }, composer, h('div', { class: 'ide-hint muted' }, 'Enter to send · Shift+Enter for a new line · Esc to stop')));
   api('/api/chat/backends').then((r) => {
     backends = r.backends; paintCtl();
@@ -371,7 +388,12 @@ export function ideView() {
     toUrl();
     swapDraft();
     const key = st.chat ? `${st.chat.id}:${st.chat.log?.length ?? 0}` : '';
-    const keep = key && key === painted ? log.scrollTop : null;
+    // Leaving a chat remembers where you were reading it (unless at the end); coming back with no new message returns there.
+    if (painted && key !== painted) {
+      if (log.scrollHeight - log.scrollTop - log.clientHeight > 40) readAt.set(painted, log.scrollTop);
+      else readAt.delete(painted);
+    }
+    const keep = key && key === painted ? log.scrollTop : key ? readAt.get(key) ?? null : null;
     painted = key;
     if (st.chat) { sel = st.chat.backend; model = st.chat.model || ''; }
     paintCtl();

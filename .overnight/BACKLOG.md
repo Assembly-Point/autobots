@@ -360,7 +360,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] The open file was not in the address: `&file=`, restored on reload and rebuild.
 - [x] Phone tap sizes: + per project 40 px; Changes and Files headers taller.
 - [x] Missing fr/es keys: "Message…", "No changes yet.", welcome texts.
-- [ ] Back leaves the chat page: choosing a chat replaces the entry (medium: pushState without doubling drawer and task-detail entries).
-- [ ] Switching chats A to B to A lands at the bottom of A: keep scroll per chat (medium; unverified, the sandbox chats are empty).
-- [ ] Phone drawer does not close with Esc; an unused scrim in ide.js (low).
-- [ ] Chat search no-match has no clear button (low).
+- [x] (iter 79) Back leaves the chat page: chat to chat now pushes an entry; Back and Forward step through chats.
+- [x] (iter 79) Switching chats A to B to A landed at the bottom of A: reading position kept per chat (and across Back).
+- [x] (iter 79) Phone drawer closes with Esc (focus back on its button); unused scrim removed.
+- [x] (iter 79) Chat search no-match offers "Clear search".
