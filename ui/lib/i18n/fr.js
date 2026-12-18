@@ -706,6 +706,7 @@ export default {
  "Queued in {0}: {1}": "En file d’attente dans {0} : {1}",
  "Queued as written in {0}: no model is connected, so it was not prepared": "Mise en file telle quelle dans {0} : aucun modèle n’est connecté, elle n’a donc pas été préparée",
  "Queued as written in {0}: the model could not prepare it": "Mise en file telle quelle dans {0} : le modèle n’a pas pu la préparer",
+ "Could not check which project this is. Pick one.": "Impossible de vérifier de quel projet il s’agit. Choisissez-en un.",
  "Queued: {0}": "En file d’attente : {0}",
  "Rate limited": "Limite de débit atteinte",
  "Reachable, but only {0} of its last {1} calls worked. {2}{3}": "Joignable, mais seulement {0} de ses {1} derniers appels ont fonctionné. {2}{3}",

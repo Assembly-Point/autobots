@@ -266,8 +266,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] /api/intake had no length cap: 20,000 characters, `too_long` (test).
 - [x] Enter during input-method composition sent the text (command box, answers, Go to).
 - [x] Go to: "View" and "Task" untranslated; results silently cut at 12: "12 of 130 · Keep typing to narrow it."
-- [ ] Command box: with the project picker open, a new Enter does nothing and focus stays in the text box (low).
-- [ ] A failed /api/route call shows "Could not tell from your text" (low).
+- [x] Command box: with the project picker open, a new Enter did nothing and focus stayed in the text box: Enter re-checks, the picker and questions take focus, Esc cancels (iteration 44). Found on the way: every live update redrew the questions card and wiped typed answers; drawn once per card now.
+- [x] A failed /api/route call showed "Could not tell from your text": "Could not check which project this is. Pick one." (iteration 44).
 - [-] Confirm before queueing a guessed project: naming it in the notice with Open covers it without slowing every send.
 
 ## Rejected
