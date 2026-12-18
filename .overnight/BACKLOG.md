@@ -400,6 +400,6 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Rejected: a bare `#tasks` link resets remembered filters (remembered choices are a design rule; any filter in a link wins).
 - [x] (iter 91) Projects table: Project column sticky, Version and Pushed hidden by default (1588 to 1454 px).
 - [ ] Rejected (iter 91): Tasks "Show all". 1500 rows is about 54,000 nodes rebuilt per update and keystroke; search and filters are the way in.
-- [ ] LOW: "/" focuses the filter only on Tasks; elsewhere it does nothing.
+- [x] (iter 92) "/" focuses the page search, or opens Tasks with the filter focused.
 - [ ] LOW: Tasks search rebuilds the whole view per keystroke (40 ms median at 1500 tasks, under budget).
 - Measured: render(true) at 1500 tasks: home 6.7 ms, tasks 40 ms, done 26.5 ms, activity 12.9 ms, projects 6.2 ms. No cropping found.
