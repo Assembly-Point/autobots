@@ -25,6 +25,8 @@ export const DEFAULT_PRICES: Record<string, Record<string, Price>> = {
     'gemini-1.5-flash': [0.075, 0.3], 'gemini-1.5-pro': [1.25, 5],
   },
   anthropic: {
+    'claude-fable-5': [10, 50], 'claude-fable-5-2': [8, 40], 'claude-opus-5-5': [4, 20], 'claude-opus-5': [5, 25], 'claude-opus-4': [5, 25],
+    'claude-sonnet-5': [2, 10], 'claude-haiku-5': [0.1, 0.5], 'claude-haiku-4-5': [1, 5],
     'claude-opus': [15, 75], 'claude-sonnet': [3, 15], 'claude-haiku': [0.8, 4],
     'claude-3-5-haiku': [0.8, 4], 'claude-3-haiku': [0.25, 1.25], 'claude-3-opus': [15, 75],
   },

@@ -133,6 +133,8 @@
 - Provider rows no longer crop their model and spending lines on a phone, and the new Home, Projects, Settings and Add a provider labels are in French and Spanish.
   fr: Les lignes de fournisseurs ne coupent plus leur modèle ni leurs dépenses sur un téléphone, et les nouveaux libellés Accueil, Projets, Paramètres et Ajouter un fournisseur sont en français et en espagnol.
 ## 2026-12-17
+- Anthropic Claude is now a provider: add an Anthropic API key (`ANTHROPIC_API_KEY`) on the Providers tab and autobots can use Claude, billed to your Console credit.
+  fr: Anthropic Claude est maintenant un fournisseur : ajoutez une clé d’API Anthropic (`ANTHROPIC_API_KEY`) dans l’onglet Fournisseurs et autobots peut utiliser Claude, facturé à votre crédit de la console.
 - The dashboard now works like Claude Code: your projects sit in the sidebar under New task and Home, each project is one feed (needs you, working, up next, delivered), and Providers, Subscriptions, Computers and the request log moved into Settings. Adding a provider is one click and a pasted key.
   fr: Le tableau de bord fonctionne maintenant comme Claude Code : vos projets sont dans la barre latérale sous Nouvelle tâche et Accueil, chaque projet est un seul fil (à traiter, en cours, ensuite, livré), et Fournisseurs, Abonnements, Ordinateurs et le journal des requêtes sont passés dans Réglages. Ajouter un fournisseur se fait en un clic et une clé collée.
 - Settings has a Display section: text size, density and fewer animations, remembered in this browser.
