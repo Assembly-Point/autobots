@@ -124,6 +124,13 @@ export class Registry {
     this.disabled = disabled;
   }
 
+  /** Turn a provider on or off for every call from now on. Returns the new off list, for config.json. */
+  setEnabled(id: string, on: boolean): string[] {
+    if (!this.entries.has(id)) throw new Error(`no provider "${id}"`);
+    this.disabled = on ? this.disabled.filter((x) => x !== id) : this.disabled.includes(id) ? this.disabled : [...this.disabled, id];
+    return [...this.disabled];
+  }
+
   async load() {
     this.entries.clear();
     this.loadErrors.length = 0;

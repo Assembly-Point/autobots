@@ -1,3 +1,4 @@
+import { saveConfigKeys } from '../config.ts';
 import { HttpError, json, type Route } from '../http.ts';
 import { installBusy, startInstall } from '../installer.ts';
 import { parseLimits, readLimits, writeLimits } from '../spend.ts';
@@ -239,8 +240,31 @@ export function accountRoutes(s: ServerCtx): Route[] {
     },
     {
       method: 'POST',
+      path: /^\/api\/providers\/([\w-]+)\/enabled$/,
+      // Turn a provider off (or on again) from the dashboard: takes effect at once and is saved to config.json.
+      handle: ({ res, params: [id], body: b }) => {
+        if (typeof b.on !== 'boolean') throw new HttpError(400, 'bad_switch', 'send {"on": true} or {"on": false}');
+        if (!r.registry.list().some((x) => x.id === id)) throw new HttpError(404, 'no_such_provider', `no provider "${id}"`);
+        const off = r.registry.setEnabled(id!, b.on);
+        try {
+          saveConfigKeys(cfg.home, { disabledProviders: off });
+        } catch (e) {
+          r.registry.setEnabled(id!, !b.on); // not saved: put it back, so the screen and the file agree
+          throw new HttpError(500, 'not_saved', (e as Error).message);
+        }
+        cfg.disabledProviders = off;
+        r.log.add('info', `${id}: turned ${b.on ? 'on' : 'off'}`);
+        push();
+        if (b.on) void r.tick();
+        json(res, 200, { ok: true, disabled: off });
+      },
+    },
+    {
+      method: 'POST',
       path: /^\/api\/providers\/([\w-]+)\/probe$/,
       handle: async ({ res, params: [id] }) => {
+        // A probe of a provider that is not there "succeeded" with nothing measured; say it is unknown instead.
+        if (!r.registry.list().some((x) => x.id === id)) throw new HttpError(404, 'no_such_provider', `no provider "${id}"`);
         await r.registry.probe(id);
         push();
         // Return the measured result so the UI can say whether the provider actually works.

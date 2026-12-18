@@ -1,7 +1,7 @@
 // @ts-check
 // Browser notifications when a task finishes, fails or needs you. Off until you turn it on in Settings; kept per browser.
 const KEY = 'ab-notify';
-const SAY = { delivered: 'Task finished', blocked: 'Task is blocked', inbox: 'Task needs your approval' };
+const SAY = { delivered: 'Task finished', blocked: 'Task failed or needs you', inbox: 'Task needs your approval' };
 /** @type {Map<string, string> | null} */
 let seen = null;
 

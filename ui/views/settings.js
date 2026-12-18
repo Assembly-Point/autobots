@@ -16,8 +16,8 @@ import { S } from '../state.js';
 // Themes. 'system' follows the OS; 'dark'/'light' are built in; the rest are custom (CSS in app.css).
 export const THEMES = [
   { id: 'system', name: 'Match my computer', note: 'Light or dark, whichever your system uses' },
-  { id: 'dark', name: 'Dark', note: 'Easy on the eyes at night', colors: ['#0d1117', '#2f81f7', '#e6edf3'] },
-  { id: 'light', name: 'Light', note: 'Plain white, easy on sunny days', colors: ['#ffffff', '#0969da', '#1f2328'] },
+  { id: 'dark', name: 'Dark', note: 'Easy on the eyes at night', colors: ['#0d1117', '#4493f8', '#e6edf3'] },
+  { id: 'light', name: 'Light', note: 'Plain white, easy on sunny days', colors: ['#ffffff', '#0967d6', '#1f2328'] },
 ];
 export const currentTheme = () => { try { const t = localStorage.getItem('theme'); return THEMES.some((x) => x.id === t) ? t : 'system'; } catch { return 'system'; } };
 export function applyTheme(id) {
@@ -44,11 +44,26 @@ async function importAll(input) {
   const picked = input.files?.[0];
   if (!picked) return;
   try {
-    const file = JSON.parse(await picked.text());
+    let file;
+    // A parser message ("Unexpected token…") tells nobody what went wrong: the file is simply not one of ours.
+    try { file = JSON.parse(await picked.text()); } catch { file = null; }
+    if (!file || typeof file !== 'object' || Array.isArray(file) || !('config' in file || 'templates' in file || 'theme' in file)) {
+      toast('That is not an autobots settings file. Pick the .json file that Export settings saved.', true);
+      input.value = '';
+      return;
+    }
     const r = file.config ? await api('/api/settings/import', { settings: file.config }) : { applied: [], ignored: [] };
-    if (Array.isArray(file.templates)) setTemplates([...templates(), ...file.templates.filter((x) => typeof x === 'string')]);
+    // Importing the same file twice must not list each saved prompt twice.
+    if (Array.isArray(file.templates)) {
+      const have = new Set(templates());
+      setTemplates([...have, ...new Set(file.templates.filter((x) => typeof x === 'string' && x.trim() && !have.has(x)))]);
+    }
     if (THEMES.some((x) => x.id === file.theme)) applyTheme(file.theme);
-    toast(r.applied.length ? 'Settings imported. Restart autobots to apply them.' : 'Settings imported');
+    const skipped = r.ignored?.length ? `${r.ignored.slice(0, 5).join(', ')}${r.ignored.length > 5 ? '…' : ''}` : '';
+    // Settings are read at start-up: say how to restart, and say when the file changed nothing.
+    const restart = 'Restart autobots to apply them: close its window, then start it again.';
+    if (skipped) toast(r.applied.length ? `Settings imported. ${restart} Skipped ${r.ignored.length} unknown settings: ${skipped}.` : `No settings imported. Skipped ${r.ignored.length} unknown settings: ${skipped}.`, !r.applied.length);
+    else toast(r.applied.length ? `Settings imported. ${restart}` : 'Nothing new to apply: the file had no settings.');
     render(true);
   } catch (e) { toast(`Could not import: ${e.message}`, true); }
   input.value = '';
@@ -58,7 +73,7 @@ function transferSection() {
   return [
     h('h3', null, 'Export and import'),
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
-      h('button', { type: 'button', class: 'btn', title: 'Keys, tokens and commands are left out', onclick: exportAll }, 'Export settings'),
+      h('button', { type: 'button', class: 'btn', title: 'Keys, tokens, commands and project folders are left out: add the folders again in Setup on the new computer', onclick: exportAll }, 'Export settings'),
       h('button', { type: 'button', class: 'btn', onclick: () => input.click() }, 'Import settings'),
       input),
   ];
@@ -78,12 +93,16 @@ function displaySection() {
 /** @type {{ version: string, commit: string, builtAt: string, startedAt: string } | null} */
 let about = null;
 let aboutAsked = false;
+let aboutFailed = false;
 /** Version and build stamp of the running server (GET /api/health), read once when Settings first opens. */
 function aboutSection() {
   if (!aboutAsked) {
     aboutAsked = true;
-    api('/api/health').then((i) => { about = i; if (view.name === 'settings') render(true); }, () => { aboutAsked = false; });
+    aboutFailed = false;
+    api('/api/health').then((i) => { about = i; if (view.name === 'settings') render(true); }, () => { aboutFailed = true; if (view.name === 'settings') render(true); });
   }
+  if (!about && aboutFailed) return [h('h3', null, 'About'), h('div', { class: 'box empty' }, h('span', { class: 's-failed' }, 'Could not read the version.'), ' ',
+    h('button', { type: 'button', class: 'btn sm', onclick: () => { aboutAsked = false; render(true); } }, 'Try again'))];
   if (!about) return [h('h3', null, 'About'), skeleton('list', { label: 'Reading the version…', count: 4, boxed: true })];
   const repo = 'https://github.com/AldeRoberge/autobots';
   const rows = [
@@ -123,7 +142,7 @@ export function settingsView() {
       const want = !notifyOn();
       if ((await setNotify(want)) !== want) toast('The browser refused notifications for this page', true);
       redraw();
-    } }, notifyOn() ? 'Turn notifications off' : 'Notify me when tasks finish, fail or need me'),
+    } }, notifyOn() ? 'Turn notifications off' : 'Notify me when tasks finish, fail or need me (while this page is open)'),
   ] : null;
   const saved = templates();
   const draft = h('input', { type: 'text', placeholder: 'A prompt you use often', 'aria-label': 'New saved prompt', style: 'flex:1 1 240px' });

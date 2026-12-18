@@ -27,9 +27,17 @@ Run commands from the autobots folder with `node src/cli.ts <command>`, or throu
 | `search "<query>" [--repo <name>]` | Search the local code index, indexing first if needed. |
 | `signin claude\|codex` | Sign in to another Claude or ChatGPT account in the browser so its usage is tracked. |
 | `mcp` | Serve the code search tools over MCP on stdio. The engines start this themselves. |
+| `status [--json]` | Is autobots alive, what runs, and every problem now (stalled agents, a stuck scheduler, failing CI, failed deploys, blocked or waiting work). Reads the state from disk when the server is down. Exits with 2 on a critical problem. See [Command center](command-center.md). |
+| `watch [--every <s>]` | `status`, refreshed, with a desktop notification for each new critical problem. |
+| `queue` | The execution queue in the order it runs, and why each task waits. |
+| `insights [--days <n>] [--json] [--propose]` | Recurring inefficiencies: engine delivery rates, checks failing across tasks, churn, slow stages, escalation suggestions. `--propose` puts a root-cause fix for each recurring failure in the inbox, once. |
+| `escalate <id> [engine]` | Retry a blocked task with another engine (the best untried one when none is named). |
+| `pause`, `resume` | Stop starting new tasks, or start again. |
+| `ops-mcp` | Serve the command center as MCP tools on stdio, for Claude Code or another agent. |
+| `selftest [--keep]` | Start a throwaway, paused autobots on a free port, drive its API, stop it and check its saved state. Never touches your data. |
 | `--version`, `--help` | Print the version or the help. |
 
-Task ids can be shortened to any unique prefix. Commands other than `start`, `up`, `onboard`, `doctor`, `search`, `signin`, `mcp` and `agents` talk to the running server, so start it first.
+Task ids can be shortened to any unique prefix. Commands other than `start`, `up`, `onboard`, `doctor`, `search`, `signin`, `mcp` and `agents` talk to the running server, so start it first (`status`, `queue` and `insights` fall back to the state on disk).
 
 ### Examples
 

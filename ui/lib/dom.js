@@ -94,3 +94,18 @@ export function sv(tag, a, ...kids) {
 /** Replaces an element's children; like h(), skips null and flattens arrays. */
 /** @type {(el: Element, ...kids: any[]) => Element} */
 export const fill = (el, ...kids) => (el.replaceChildren(), add(el, kids));
+
+/**
+ * Props that make a clickable row reachable by keyboard: focusable, announced as a button, and opened with Enter or
+ * Space. Spread into h()'s attributes. With no handler it adds nothing, so the row stays a plain row.
+ * @param {((e: Event) => void) | null | undefined} fn
+ */
+export function pressable(fn) {
+  if (!fn) return {};
+  return {
+    tabindex: '0', role: 'button', onclick: fn,
+    onkeydown: (/** @type {KeyboardEvent} */ e) => {
+      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ') && !e.repeat) (e.preventDefault(), fn(e));
+    },
+  };
+}

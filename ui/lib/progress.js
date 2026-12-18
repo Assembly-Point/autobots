@@ -74,11 +74,38 @@ export async function busy(btn, fn) {
   btn.disabled = true;
   const sp = spinner(12, 'Working');
   btn.prepend(sp, ' ');
+  // Some actions (merge, opening a pull request) take a minute; after a while, say it is still going rather than look stuck.
+  const still = h('span', { class: 'muted sm still', role: 'status' }, 'Still working…');
+  const later = setTimeout(() => btn.after(still), 15000);
   try {
     return await fn();
   } finally {
+    clearTimeout(later);
+    still.remove();
     delete btn.dataset.busy;
     sp.remove();
     btn.disabled = false;
   }
+}
+
+// Buttons in views that are rebuilt on every update (the task panel) cannot keep their own busy state: the button is
+// replaced a second later. Their state lives here, by key, and each rebuild draws it again.
+const RUNNING = new Map(); // key -> when it started
+/**
+ * A button that runs `run` once at a time, shows a spinner while it runs (and "Still working…" after 15 s), and
+ * survives the view being rebuilt. `repaint` redraws the view when it starts and ends.
+ * @param {string} key @param {Record<string, any>} attrs @param {any} label @param {() => Promise<any>} run @param {() => void} repaint
+ */
+export function busyButton(key, attrs, label, run, repaint) {
+  const at = RUNNING.get(key);
+  const onclick = async () => {
+    if (RUNNING.has(key)) return;
+    RUNNING.set(key, Date.now());
+    repaint();
+    const later = setTimeout(repaint, 15100); // nothing else may redraw while it waits
+    try { await run(); } finally { clearTimeout(later); RUNNING.delete(key); repaint(); }
+  };
+  return h('button', { type: 'button', ...attrs, disabled: at ? true : attrs.disabled, onclick },
+    at ? [spinner(12, 'Working'), ' '] : null,
+    at && Date.now() - at > 15000 ? h('span', { role: 'status' }, 'Still working…') : label);
 }
