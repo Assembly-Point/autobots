@@ -1,5 +1,9 @@
 # Changelog
 ## 2026-12-18
+- Projects: the Merge switch's tooltip ends with what the project does now (merged, a pull request, or a branch), so a project set to open pull requests no longer reads as "waits on its own branch".
+  fr: Projets : l’infobulle de l’interrupteur Fusionner se termine par ce que fait le projet maintenant (fusion, pull request ou branche), pour qu’un projet réglé sur les pull requests ne semble plus « attendre sur sa propre branche ».
+- Delivery: when a project is set to open pull requests but the GitHub CLI is missing or fails, the task now says On branch instead of PR open for a pull request that does not exist. Its branch is pushed, so Open pull request in the task panel can open one later.
+  fr: Livraison : quand un projet est réglé pour ouvrir des pull requests mais que la CLI GitHub manque ou échoue, la tâche affiche maintenant Sur la branche au lieu de PR ouverte pour une pull request qui n’existe pas. Sa branche est poussée, donc Ouvrir la pull request dans le panneau de la tâche peut en ouvrir une plus tard.
 - Tasks: when you tick queued or blocked tasks, a Move to… menu hands them all to another engine that is ready, such as a local model while your subscriptions are capped. Queued ones take it on their next turn, blocked ones are retried on it.
   fr: Tâches : quand vous cochez des tâches en file ou bloquées, un menu Déplacer vers… les confie toutes à un autre moteur disponible, par exemple un modèle local pendant que vos abonnements sont plafonnés. Celles en file le prennent à leur prochain tour, celles bloquées sont relancées dessus.
 - Header: when queued tasks are held because every engine is out (a usage cap, a sign-in), the status pill says Waiting in amber instead of Idle. Its tooltip says why and when engines come back, and a click opens Providers.

@@ -255,11 +255,13 @@ export async function attempt(c: AttemptCtx): Promise<AttemptResult> {
       const push = await gitRaw(wt, ['push', '--no-verify', '--force', 'origin', `HEAD:refs/heads/${branch}`]);
       if (push.code !== 0) return { outcome: 'engine-error', reason: 'could not push the branch', detail: tail(push.out, 1500), files, verified };
       const commit = await git(wt, ['rev-parse', 'HEAD']);
-      if (!which('gh')) return { outcome: 'delivered', reason: `pushed ${branch}; install gh to open PRs. ${why}`.trim(), branch, commit, files, verified, delivered: 'pr' };
+      // No pull request was opened in these two cases: say "branch", or the task would read "PR open" for nothing.
+      // The branch is on origin, so "Open pull request" in the task panel can still open one later.
+      if (!which('gh')) return { outcome: 'delivered', reason: `pushed ${branch}; install gh to open PRs. ${why}`.trim(), branch, commit, files, verified, delivered: 'branch' };
       const body = `${tail(task.prompt, 3000)}\n\n— Autobots task \`${task.id}\`. ${verified ? 'Checks passed.' : known.length ? `Checks already fail on ${repo.defaultBranch} without this change, and it adds no new failures: ${known.join('; ')}.` : 'Not verified: this repo has no checks.'}${flakyNote()}`;
       const r = await run('gh', ['pr', 'create', '--base', repo.defaultBranch, '--head', branch, '--title', task.title.slice(0, 200), '--body', withCoAuthor(body)], { cwd: wt, timeoutMs: 60_000 });
       const url = r.stdout.trim().split('\n').pop() ?? '';
-      return { outcome: 'delivered', reason: r.code === 0 ? `opened a pull request. ${why}`.trim() : `pushed ${branch}, but gh pr create failed`, branch, commit, files, verified, delivered: 'pr', ...(r.code === 0 ? { prUrl: url } : { detail: tail(r.out, 800) }) };
+      return { outcome: 'delivered', reason: r.code === 0 ? `opened a pull request. ${why}`.trim() : `pushed ${branch}, but gh pr create failed`, branch, commit, files, verified, delivered: r.code === 0 ? 'pr' : 'branch', ...(r.code === 0 ? { prUrl: url } : { detail: tail(r.out, 800) }) };
     };
 
     const keepOnBranch = async (detail?: string): Promise<AttemptResult> => {

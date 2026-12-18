@@ -478,3 +478,12 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] MEDIUM: the 30-minute hold ignores the reset time the CLI prints (parse "resets at"; risk of holding too long if misparsed).
 - [ ] Unverified: an account whose usage poll fails keeps reading as available (accounts.ts:578). Needs a closer look before acting.
 - [ ] Rejected: dropping the paid api engine from the default order. It is a cost choice for Alex, not a bug; it only runs when a key is set.
+
+## Iteration 116-117 (Haiku journey: per-project delivery and approval)
+- [x] HIGH: deliver "pr" without gh, or with gh pr create failing, recorded delivered "pr" with no URL, so the task read "PR open". Now "branch" (src/attempt.ts, test/runner-nogh.test.ts; the test fails before the fix).
+- [x] MEDIUM: the Merge switch tooltip ends with what the project does now (merge, pull request, branch).
+- [ ] HIGH: no UI to choose pull requests per project (only Merge on/off; "pr" is config.json only). Needs a stored per-project mode and its precedence over config: a design choice, ask Alex.
+- [ ] HIGH: no per-project "wait for my approval" (autoqueue is global). Needs a new switch threaded through runner, scouts, goals and CI tasks.
+- [ ] MEDIUM: the delivery mode is not shown on a task before it runs.
+- [ ] MEDIUM: "Approve all" with no project filter approves every project's inbox without saying how many per project.
+- [ ] LOW: no Settings control for the global deliver or autoqueue.

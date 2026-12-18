@@ -25,13 +25,18 @@ export async function setSwitch(name, key, on) {
 }
 
 /** One table cell per switch: a toggle. On wide screens the column header names it; on narrow ones its own label does. */
+/** What a finished task does in a project, by its effective delivery mode (the server's deliverFor). */
+const NOW = { merge: 'Now: merged once its checks pass.', pr: 'Now: each finished task opens a pull request.', branch: 'Now: each finished task waits on its own branch.' };
+
 export function switchCells(r, ro) {
   return SWITCHES.map(([k, label, tip]) => {
     const lock = r.locked?.[k];
     const on = !lock && switchOn(r, k);
     const why = lock ? `${label}\n${tip}.\n${lock}.` : `${label}\n${tip}.\n${on ? 'On' : 'Off'}${ro ? '' : `. Click to turn ${on ? 'off' : 'on'}`}.`;
+    // The Merge tip names what "off" falls back to in general; say what this project does now, a pull request included.
+    const now = k === 'merge' ? NOW[r.deliver] : '';
     return h('td', { class: 'p-sw', 'data-col': k },
-      h('button', { type: 'button', role: 'switch', class: `sw${on ? ' on' : ''}${lock ? ' locked' : ''}`, 'data-switch': k, 'aria-checked': String(on), 'aria-label': `${label} for ${r.name}`, title: why, disabled: ro || !!lock || null,
+      h('button', { type: 'button', role: 'switch', class: `sw${on ? ' on' : ''}${lock ? ' locked' : ''}`, 'data-switch': k, 'aria-checked': String(on), 'aria-label': `${label} for ${r.name}`, title: now ? `${why}\n${now}` : why, disabled: ro || !!lock || null,
         onclick: () => setSwitch(r.name, k, !on) },
         h('span', { class: 'sw-knob' })));
   });
