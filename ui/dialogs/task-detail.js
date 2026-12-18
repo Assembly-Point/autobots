@@ -1,4 +1,5 @@
 // @ts-check
+import { taskAction } from '../components.js'; // used in a click handler only, so the import cycle is harmless
 import { api } from '../lib/api.js';
 import { copyText } from '../lib/clipboard.js';
 import { skeleton } from '../lib/skeleton.js';
@@ -58,6 +59,17 @@ export function openTaskDetail(initial, row) {
       retrying = false;
     }
   } }, 'Retry');
+  // Cancel lives here too: someone reading why a task is stuck should not have to go back to the row to stop it.
+  // The toast offers Undo for a queued task, as on the row.
+  const cancel = h('button', { class: 'btn danger', type: 'button', onclick: async () => {
+    cancel.disabled = true;
+    const t = taskOf(id) || task;
+    const was = t.status;
+    await taskAction(t, 'cancel', 'Cancelled');
+    // taskAction puts the status back when the runner refused: then stay, so the reason stays readable.
+    if (t.status === was) cancel.disabled = false;
+    else if (dialog.open) dialog.close();
+  } }, 'Cancel task');
   const download = h('button', { class: 'btn', type: 'button', disabled: true, onclick: () => {
     const { prompt, retryable, ...result } = task;
     const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2) + '\n'], { type: 'application/json' }));
@@ -75,7 +87,7 @@ export function openTaskDetail(initial, row) {
     h('h4', null, 'Status timeline'), status, steps,
     h('div', { class: 'dlg-head' }, h('h4', null, 'Logs'), h('label', null, follow, ' Auto-scroll')),
     logs, notice,
-    h('div', { class: 'dlg-acts' }, retry, download, copy,
+    h('div', { class: 'dlg-acts' }, retry, readOnly ? null : cancel, download, copy,
       readOnly ? null : h('button', { class: 'btn', type: 'button', onclick: () => { dialog.close(); openTask(id); } }, 'Open task panel')),
   );
   dialog.addEventListener('close', () => {
@@ -92,6 +104,10 @@ export function openTaskDetail(initial, row) {
 
   function showTask() {
     prompt.textContent = task.prompt || 'No prompt available.';
+    // Retry only means something once a task has stopped; Cancel only while it can still run.
+    const st = (taskOf(id) || task).status;
+    retry.hidden = !['blocked', 'cancelled'].includes(st);
+    cancel.hidden = !!S.hosted || !['queued', 'running', 'blocked', 'inbox'].includes(st);
     // The status alone ("Blocked") does not say what to do: give the reason here too, as the row and the panel do.
     const now = taskOf(id) || task;
     const lastWhy = now.note || now.attempts?.at(-1)?.reason;

@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Task details: Retry appears only once a task has stopped, instead of sitting greyed out, and Cancel task is right there while the task can still run.
+  fr: Détails de la tâche : Réessayer n’apparaît qu’une fois la tâche arrêtée, au lieu de rester grisé, et Annuler la tâche est à portée de main tant que la tâche peut encore s’exécuter.
 - On a phone, provider names are no longer hidden under "Test now" (it shows as its icon there). A blocked task's ⋯ menu offers "Retry with" another engine, as its note says. Ideas no longer repeats "Scouts are paused" four times, and engine notes ("not signed in", "waiting for an engine", "Back any moment") are translated.
   fr: Sur un téléphone, les noms des fournisseurs ne sont plus cachés sous « Tester maintenant » (le bouton n’y montre que son icône). Le menu ⋯ d’une tâche bloquée propose « Réessayer avec » un autre moteur, comme l’indique sa note. Idées ne répète plus quatre fois « Les éclaireurs sont en pause », et les notes des moteurs (« pas connecté », « attend un moteur », « Retour d’un instant à l’autre ») sont traduites.
 - Screen readers now hear what changes on its own: a task finishing, failing or waiting for approval, and the connection or runner going down, pausing or coming back. Each page has a heading (the page name in the trail), and icons are no longer read as unnamed images.
