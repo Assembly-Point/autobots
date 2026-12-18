@@ -20,6 +20,8 @@ const BRANCH_STATE = {
   open: ['Waiting to merge', 's-active'],
   conflict: ['Conflict', 's-failed'],
   merged: ['Merged', 's-delivered'],
+  // git could not compare it with the default branch (a timeout, a missing ref): never shown as merged.
+  unknown: ['Could not check', 'muted'],
 };
 async function loadBranches() {
   if (view.name !== 'branches' || !BR.repo || BR.loading || S?.hosted) return;
@@ -103,7 +105,13 @@ export function branchesView() {
     h('span', { class: 'br-subj', title: n.subject }, n.subject),
     h('span', { class: 'muted sm mono' }, n.short), h('span', { class: 'muted sm br-when' }, ago(n.at))));
   const graph = h('div', { class: 'box br-graph' }, h('div', { class: 'br-scroll' }, graphSvg(d.graph, d.merging), h('div', { class: 'br-rows' }, rows)));
-  const list = d.branches.map((b) => {
+  // Which branches are safe to clean up and which still hold work: a filter by state, kept in the link (?show=).
+  const SHOW = { all: () => true, open: (b) => b.state === 'open' || b.state === 'conflict' || b.state === 'merging' || b.state === 'unknown', merged: (b) => b.state === 'merged' };
+  const show = SHOW[view.brShow] ? view.brShow : 'all';
+  const mine = d.branches.filter((b) => b.state !== 'default');
+  const chip = (k, label) => h('button', { type: 'button', class: `btn sm${show === k ? ' primary' : ''}`, 'aria-pressed': String(show === k), onclick: () => { view.brShow = k === 'all' ? '' : k; render(true); } }, label, ' ', h('span', { class: 'cnt' }, mine.filter(SHOW[k]).length));
+  const chips = mine.length ? h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px' }, chip('all', 'All'), chip('open', 'Not merged'), chip('merged', 'Merged')) : null;
+  const list = d.branches.filter((b) => show === 'all' || (b.state !== 'default' && SHOW[show](b))).map((b) => {
     const [label, cls] = BRANCH_STATE[b.state];
     const open = b.taskId && task(b.taskId) ? () => openTask(b.taskId) : null;
     return h('div', { class: `row${open ? ' click' : ''}`, ...pressable(open) },
@@ -117,7 +125,8 @@ export function branchesView() {
       graph,
       h('div', null,
         h('h2', { style: 'margin-top:0' }, 'Branches', h('span', { class: 'muted sm' }, 'merged counts rebased copies too')),
-        h('div', { class: 'box' }, list.length ? list : emptyState({ icon: 'branch', title: 'No branches yet', text: 'Branches that tasks open show up here, with whether they merged.' })),
+        chips,
+        h('div', { class: 'box' }, list.length ? list : show !== 'all' ? h('div', { class: 'empty' }, 'No branch in this state.') : emptyState({ icon: 'branch', title: 'No branches yet', text: 'Branches that tasks open show up here, with whether they merged.' })),
         h('h2', null, 'Activity'),
         activityList(d.events, levelCls))));
 }

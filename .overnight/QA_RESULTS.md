@@ -153,3 +153,6 @@
 
 ## Iteration 33
 - Sandbox runner restart: activity 120 events at start. qa54 (390 px): Activity count line, Home 24 h link and since bar, 0 page errors.
+
+## Iteration 34
+- Branches (qa55, real git in the sandbox): states and chips correct, link keeps `show`, 0 page errors. Ideas changes: code review and lint only (the sandbox has no scout ideas).

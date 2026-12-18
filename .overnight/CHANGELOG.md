@@ -62,3 +62,7 @@
 ## Iteration 33
 - fix: Activity keeps its events across a restart.
 - fix: Home "delivered in 24h" opens those tasks; Retry all names the task that could not be retried.
+
+## Iteration 34
+- fix: a branch git could not check says "Could not check" instead of "Merged".
+- feat: Branches filter by state (Not merged, Merged); Dropped ideas can be vetoed; reviewer scores out of 10.

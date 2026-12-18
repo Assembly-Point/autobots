@@ -207,6 +207,15 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Activity was emptied by every restart (the ring was never reloaded from `events.jsonl`): the newest 200 events are read back at start (test added); the chips say "the latest N events" (iteration 33).
 - [x] Retry all toast showed a task id: names the task and says how many could not be retried or cancelled (iteration 33).
 
+## Iteration 34 (twelfth audit round, Haiku: Inès reviews ideas, Tom cleans branches)
+- [x] A branch git could not compare (timeout, missing ref, no default branch) showed as "Merged", inviting a delete; the failure was also cached: now "Could not check", not cached (test added).
+- [x] Dropped ideas had no Veto, so scouts could propose them again once out of their 25-title memory: Veto on Dropped too.
+- [x] Ideas heading counted every project while the tabs counted the selected one: same set.
+- [x] Reviewer scores were bare numbers: "value 7/10 · risk 3/10 · effort 4/10"; a missing reason showed the word "proposed": "No reason given."
+- [x] Branches had no way to see which are safe to clean up: All / Not merged / Merged chips with counts, in the link (`?show=`).
+- [ ] Ideas: no approve step before a picked idea becomes a task (needs a new endpoint and a decision on autoQueue: Alex's call).
+- [ ] Branches: raw git error text on a failed read (low).
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

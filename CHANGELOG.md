@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Branches: a branch git could not check says "Could not check" instead of looking merged, and All / Not merged / Merged chips show which branches still hold work. Ideas: dropped ideas can be vetoed so they never come back, the count matches the tabs, and reviewer scores read "out of 10".
+  fr: Branches : une branche que git n’a pas pu vérifier affiche « Impossible à vérifier » au lieu de paraître fusionnée, et les puces Toutes / Non fusionnées / Fusionné montrent quelles branches contiennent encore du travail. Idées : les idées écartées peuvent être refusées pour ne jamais revenir, le compte correspond aux onglets, et les notes des réviseurs sont sur 10.
 - Activity keeps the night's events after autobots restarts, Home's "delivered in 24h" opens exactly those tasks, and Retry all names a task it could not retry.
   fr: Activité garde les événements de la nuit après un redémarrage d’autobots, « livrées en 24 h » dans l’Accueil ouvre exactement ces tâches, et Tout réessayer nomme une tâche qu’il n’a pas pu relancer.
 - Morning after: a change that could not be merged is listed on Home under "Could not merge" with a Merge again button, the task details say why a task is blocked, the full reason shows on a phone, an engine that is not signed in says how to sign in, and a timed-out task suggests splitting it or another engine.
