@@ -180,13 +180,17 @@ export function deliveredByDay(tasks: readonly Task[], t0: number): number[] {
   return days;
 }
 
-/** The delivery counts on the Overview: 24 hours, 7 days, per day, and attempts that ended in the last 24 hours. */
+/** Attempt outcomes that are failures. No change, cancelled and interrupted are not: nothing went wrong in the work. */
+const FAILED = new Set(['engine-error', 'verify-failed', 'conflict']);
+/** The delivery counts on the Overview: 24 hours, 7 days, per day, and attempts that ended (and failed) in the last 24 hours. */
 export function deliveryStats(tasks: readonly Task[], t0: number) {
   return {
     delivered24h: deliveredSince(tasks, t0 - DAY),
     delivered7d: deliveredSince(tasks, t0 - 7 * DAY),
     days: deliveredByDay(tasks, t0),
     attempts24h: tasks.reduce((n, t) => n + t.attempts.filter((a) => (a.endedAt ?? 0) > t0 - DAY).length, 0),
+    // The event log only counts what was logged as an error, so a night of failed attempts read "0 errors" there.
+    failed24h: tasks.reduce((n, t) => n + t.attempts.filter((a) => (a.endedAt ?? 0) > t0 - DAY && FAILED.has(a.outcome ?? '')).length, 0),
   };
 }
 

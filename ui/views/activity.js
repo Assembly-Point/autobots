@@ -119,8 +119,9 @@ export function activityView() {
     h('div', { class: 'kpis' },
       kpi('events in 24h', st.n),
       kpi('success rate', rate == null ? '–' : `${rate}%`, rate == null ? '' : rate >= 80 ? 's-delivered' : rate >= 50 ? 's-active' : 's-failed'),
-      kpi('errors', st.tot.err, st.tot.err ? 's-failed' : ''),
-      kpi('attempts in 24h', S.stats.attempts24h),
+      kpi('errors logged', st.tot.err, st.tot.err ? 's-failed' : ''),
+      // Failed attempts are not log errors (an engine error re-queues the task), so the tile says how many failed.
+      attemptsKpi(S.stats.attempts24h, S.stats.failed24h ?? 0),
       chart),
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center' },
       seg('all', 'All', S.activity.length), seg('err', 'Errors', all.filter((a) => a.level === 'err').length), seg('warn', 'Warnings', all.filter((a) => a.level === 'warn').length), seg('ok', 'Success', all.filter((a) => a.level === 'ok').length), seg('info', 'Info', all.filter((a) => (a.level || 'info') === 'info').length),
@@ -128,6 +129,13 @@ export function activityView() {
     activityList(ev, cls),
     h('h2', null, 'Statistics'),
     statsView());
+}
+
+/** Attempts that ended in the last 24 hours, with how many failed in red under the label. */
+function attemptsKpi(n, failed) {
+  const el = kpi('attempts in 24h', n);
+  if (failed) el.append(h('span', { class: 'kpi-bad' }, failed === n ? 'all failed' : `${failed} failed`));
+  return el;
 }
 
 export function activityList(ev, cls) {

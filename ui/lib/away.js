@@ -46,6 +46,8 @@ export function awaySummary(tasks, at = since) {
   const delivered = tasks.filter((t) => t.status === 'delivered' && !failedMerge(t) && after(t)).length;
   const unmerged = tasks.filter((t) => failedMerge(t) && after(t)).length;
   const blocked = tasks.filter((t) => t.status === 'blocked' && after(t)).length;
-  if (!delivered && !blocked && !unmerged) return null;
-  return { at, delivered, blocked, unmerged };
+  // Back in the queue after its engine failed: neither delivered nor blocked, so a night of failures used to read as a quiet one.
+  const failing = tasks.filter((t) => { const a = t.status === 'queued' ? t.attempts?.at(-1) : null; return a?.outcome === 'engine-error' && (a.endedAt || 0) > at; }).length;
+  if (!delivered && !blocked && !unmerged && !failing) return null;
+  return { at, delivered, blocked, unmerged, failing };
 }
