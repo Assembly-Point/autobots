@@ -4,7 +4,7 @@ Run started 2026-12-18 01:32 Québec time at commit `f38cec0`. This report is re
 
 ## Final state (iteration 123, 13:00)
 
-The night window is over, so the loop stops here. Merged on main: #87 to #177 (89 pull requests, 277 commits since `f38cec0`). Last one, #178 (iteration 123, Ask AI), merges once CI is green.
+The night window is over, so the loop stops here. Merged on main: 77 pull requests from #87 to #178 (iterations 1 to 123, plus #162, which fixed main).
 Nothing was deployed, no folder was renamed or moved, and no test was skipped or disabled.
 
 ## Against the baseline and the previous report (measured)
