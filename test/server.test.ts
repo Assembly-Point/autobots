@@ -315,6 +315,23 @@ describe('autobots server', () => {
       assert.equal(t.repo, 'demo');
     });
 
+    it('the same task sent twice in a row is created once', async () => {
+      const before = (await getState(h.url)).tasks.length;
+      const [a, b] = await Promise.all([post(h.url, '/api/tasks', { repo: 'demo', prompt: 'add a share button' }), post(h.url, '/api/tasks', { repo: 'demo', prompt: 'add a share button ' })]);
+      const ids = [(await a.json()).id, (await b.json()).id];
+      assert.equal(ids[0], ids[1]);
+      assert.deepEqual([a.status, b.status].sort(), [200, 201]);
+      assert.equal((await getState(h.url)).tasks.length, before + 1);
+      const other = await post(h.url, '/api/tasks', { repo: 'demo', prompt: 'add a share button too' });
+      assert.notEqual((await other.json()).id, ids[0]);
+    });
+
+    it('refuses a goal longer than a task may be', async () => {
+      const r = await post(h.url, '/api/goals', { text: 'x'.repeat(20001) });
+      assert.equal(r.status, 400);
+      assert.equal((await r.json()).error.code, 'too_long');
+    });
+
     it('rejects an unknown repo with a JSON error envelope', async () => {
       const r = await post(h.url, '/api/tasks', { repo: 'nope', prompt: 'x' });
       assert.equal(r.status, 400);

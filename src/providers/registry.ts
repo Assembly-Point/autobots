@@ -60,6 +60,8 @@ export interface ProviderView {
   modelOverridden?: boolean;
   /** The model is detected from the local server unless overridden. */
   autoModel?: boolean;
+  /** A model server on this computer (Ollama, LM Studio): no key, and only useful while it runs. */
+  local?: boolean;
   source: 'builtin' | 'plugin';
   health: Health;
   /** Which env/keys vars are missing, when status is no-key. */
@@ -287,6 +289,7 @@ export class Registry {
           model: this.modelOverride(e.plugin) || e.plugin.model,
           ...(this.modelOverride(e.plugin) ? { modelOverridden: true } : {}),
           ...(e.plugin.autoModel ? { autoModel: true } : {}),
+          ...(e.plugin.local ? { local: true } : {}),
           priority: e.plugin.priority ?? 50,
           ...(e.plugin.limits ? { limits: e.plugin.limits } : {}),
           ...(e.plugin.quota ? { quota: e.plugin.quota } : {}),

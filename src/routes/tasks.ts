@@ -6,7 +6,7 @@ import { HttpError, json, type Route } from '../http.ts';
 import { noPrReason, openPr } from '../openpr.ts';
 import { draftPrText } from '../prtext.ts';
 import { taskDiff } from '../taskdiff.ts';
-import { oneLine, which } from '../util.ts';
+import { now, oneLine, which } from '../util.ts';
 import type { ServerCtx } from './context.ts';
 
 // Longest task description accepted; the dialog's textarea uses the same number (ui/dialogs/new-task.js).
@@ -18,6 +18,9 @@ const openingPr = new Set<string>();
 
 export function taskRoutes(s: ServerCtx): Route[] {
   const { r, cfg, store, need, push } = s;
+  // Two identical requests this close together are one click sent twice, not two tasks wanted.
+  const TWIN_MS = 10_000;
+  const recentTwin = (repo: string, prompt: string) => r.store.state.tasks.find((t) => t.repo === repo && t.prompt === prompt.trim() && t.key.startsWith('manual:') && now() - t.created < TWIN_MS);
   return [
     {
       method: 'GET',
@@ -104,6 +107,9 @@ export function taskRoutes(s: ServerCtx): Route[] {
         if (b.engine && !r.engines.has(String(b.engine))) throw new HttpError(400, 'unknown_engine', `unknown engine "${String(b.engine)}"`);
         // `inbox` waits for your approval; an `insight:` key (autobots insights --propose) is never proposed twice.
         const key = typeof b.key === 'string' && /^insight:/.test(b.key) ? b.key.slice(0, 200) : undefined;
+        // A double click, or a retry after a slow answer, sends the same task twice: give back the one just made.
+        const twin = key ? undefined : recentTwin(String(b.repo ?? ''), String(b.prompt ?? ''));
+        if (twin) return json(res, 200, { id: twin.id, duplicate: true });
         const t = r.add({ repo: String(b.repo ?? ''), prompt: String(b.prompt ?? ''), priority: ([1, 2, 3].includes(prio) ? prio : 2) as 1 | 2 | 3, ...(b.engine ? { engine: String(b.engine) } : {}), ...(b.inbox === true ? { status: 'inbox' as const } : {}), ...(key ? { key } : {}) });
         void r.tick();
         json(res, 201, { id: t?.id });
@@ -132,7 +138,13 @@ export function taskRoutes(s: ServerCtx): Route[] {
       method: 'POST',
       path: '/api/goals',
       handle: ({ res, body: b }) => {
-        const g = createGoal(r, String(b.text ?? ''));
+        const text = String(b.text ?? '');
+        // Same cap as a task: the goal goes into one planning prompt per project.
+        if (text.length > MAX_PROMPT) throw new HttpError(400, 'too_long', `the goal is longer than ${MAX_PROMPT} characters`);
+        // The same goal sent twice in a few seconds would plan every project twice (one model call each).
+        const twin = r.store.state.goals.find((g) => g.text === text.trim() && now() - g.created < TWIN_MS);
+        if (twin) return json(res, 200, { id: twin.id, duplicate: true });
+        const g = createGoal(r, text);
         json(res, 201, { id: g.id });
       },
     },

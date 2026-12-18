@@ -50,6 +50,10 @@ export interface OnboardingView {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** Engines that run on the providers (API keys or a local model server) rather than on an installed coding tool. */
+const PROVIDER_ENGINES = ['api', 'bionic'];
+const ENGINE_LABELS: Record<string, string> = { api: 'Built-in agent', bionic: 'Bionic' };
+
 /**
  * `opts.tasks` overrides the number of tasks ever queued (the terminal wizard works on a throwaway state);
  * `opts.basics` lets tests fake the installed tools.
@@ -59,20 +63,27 @@ export function onboardingStatus(r: Runner, opts: { tasks?: number; basics?: Bas
   const platform = opts.platform ?? platformOf();
   const basics = opts.basics ?? checkBasics({ platform });
   const engines = r.engineStatus();
-  const readyEngines = engines.filter((e) => e.ready);
   const providers = r.registry.list();
-  const keyed = providers.filter((p) => p.health.status !== 'disabled' && p.missing.length === 0);
+  // A local server (Ollama, LM Studio) needs no key, so it only counts once it answered: listing it as ready while nothing runs
+  // on this computer sent people to "queue a first task" that then waited on a dead server.
+  const keyed = providers.filter((p) => p.health.status !== 'disabled' && p.missing.length === 0 && (!p.local || p.health.status === 'ok'));
+  const localDown = providers.filter((p) => p.local && p.health.status === 'error');
+  // The built-in agents run on those providers: with none of them answering, they are not ready either.
+  const readyEngines = engines.filter((e) => e.ready && (!PROVIDER_ENGINES.includes(e.name) || keyed.length));
+  const engineName = (n: string) => engineGuide(n)?.label ?? ENGINE_LABELS[n] ?? n;
   const accounts = (r.accounts?.list() ?? []).filter((a) => a.status === 'ok');
   const missingRoots = cfg.roots.filter((d) => !isDir(d));
   const folders: OnboardingStep = r.repos.length
     ? { id: 'folders', label: 'Project folders', status: missingRoots.length ? 'warn' : 'ok', detail: `${plural(r.repos.length, 'project')} found in ${plural(cfg.roots.length, 'folder')}${cfg.rootsChosen ? '' : ' (default folder: the one that holds autobots)'}${missingRoots.length ? `; missing: ${missingRoots.join(', ')}` : ''}` }
     : { id: 'folders', label: 'Project folders', status: 'todo', detail: `No git projects found in ${cfg.roots.join(', ')}. Scan this computer or pick the folder that holds your clones.` };
   const eng: OnboardingStep = readyEngines.length
-    ? { id: 'engines', label: 'AI engines', status: 'ok', detail: `Ready: ${readyEngines.map((e) => e.name).join(', ')}` }
+    ? { id: 'engines', label: 'AI engines', status: 'ok', detail: `Ready: ${readyEngines.map((e) => engineName(e.name)).join(', ')}` }
     : { id: 'engines', label: 'AI engines', status: 'todo', detail: 'No coding engine is ready. Install and sign in to Claude Code, Codex or Antigravity, or add an API key below.' };
   const prov: OnboardingStep = keyed.length
     ? { id: 'providers', label: 'API keys', status: 'ok', detail: `${plural(keyed.length, 'provider')} with a key: ${keyed.slice(0, 5).map((p) => p.name).join(', ')}${keyed.length > 5 ? ', …' : ''}` }
-    : { id: 'providers', label: 'API keys', status: readyEngines.length ? 'warn' : 'todo', detail: 'No provider has a key yet. Several have a free tier; add one to let autobots plan and answer questions.' };
+    : { id: 'providers', label: 'API keys', status: readyEngines.length ? 'warn' : 'todo', detail: localDown.length
+      ? `${localDown.map((p) => p.name).join(' and ')} did not answer: start it on this computer, then Test it in Providers. Or add a key: several providers have a free tier.`
+      : 'No provider has a key yet. Several have a free tier; add one to let autobots plan and answer questions. No key? Start Ollama or LM Studio on this computer, then Test it in Providers.' };
   const acc: OnboardingStep = accounts.length
     ? { id: 'accounts', label: 'Subscriptions', status: 'ok', detail: `Signed in: ${accounts.map((a) => a.label).slice(0, 4).join(', ')}` }
     : { id: 'accounts', label: 'Subscriptions', status: 'warn', detail: 'Optional: sign in to Claude or ChatGPT to track subscription usage and spend.' };

@@ -329,7 +329,7 @@ export function ideView() {
   function errorCard(m, text) {
     const raw = String(m.content || 'The turn failed.');
     const failed = backends.find((b) => b.id === (m.backend || st.chat?.backend));
-    const unavailable = /not ready|paused|limit|no key|not signed in|not installed|quota|rate.?limit|too many requests|\b429\b/i.test(raw);
+    const unavailable = /not ready|paused|limit|no key|not signed in|not installed|quota|rate.?limit|too many requests|\b429\b|connection refused|econnrefused|not running|can't be reached/i.test(raw);
     const alts = backends.filter((b) => b.ready && b.id !== failed?.id).sort((a, b) => Number(b.kind === 'engine') - Number(a.kind === 'engine')).slice(0, 3);
     const fix = [];
     const isAuto = st.chat?.backend === 'auto';

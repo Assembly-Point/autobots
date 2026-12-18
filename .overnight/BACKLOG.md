@@ -319,4 +319,9 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 
 ## Iteration 62 audit (Haiku: adversarial read of the API routes)
 - [x] Broken keys.json or subscriptions.json overwritten on save; BOM files ignored; duplicate projects in a git job; `/apply` ok for wrong states; `.GIT` guard; async FileError 500; negative budget deleted the cap.
-- [ ] Double-submitted tasks and goals create duplicates (client key), goal text has no length cap (medium).
+- [x] Double-submitted tasks and goals made once (10 s window), goal length cap (iteration 63).
+
+## Iteration 64 story round (Haiku: Priya, local model only)
+- [x] Setup called a stopped Ollama ready; Ask AI offered it; Providers silent on what local servers need; raw engine names.
+- [ ] "Queued" toast when intake failed because the local server is down: say "start your local model server" with a Providers link (low).
+- [ ] LM Studio auto-load uses the placeholder model id when none is picked, so nothing loads (medium, load path).
