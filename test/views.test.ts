@@ -116,13 +116,17 @@ describe('rollup', () => {
   it('is planning while any item is still being planned', () => {
     assert.equal(rollup(goal([{ repo: 'a', state: 'planning' }]), []).status, 'planning');
   });
-  it('is active while a task is open, attention when one is stuck, and done otherwise', () => {
+  it('is active while a task is open, attention when one is blocked (even with others still running), and done otherwise', () => {
     const open = task({ status: 'running' });
     const stuck = task({ status: 'blocked' });
     const done = task({ status: 'delivered' });
     const items = (ids: string[]) => ids.map((taskId) => ({ repo: 'demo', state: 'task' as const, taskId }));
     const all = [open, stuck, done];
-    assert.equal(rollup(goal(items([open.id, stuck.id])), all).status, 'active');
+    assert.equal(rollup(goal(items([open.id])), all).status, 'active');
+    assert.equal(rollup(goal(items([open.id, stuck.id])), all).status, 'attention');
+    // A cancelled task does not interrupt a goal that is still running.
+    const cancelled = task({ status: 'cancelled' });
+    assert.equal(rollup(goal(items([open.id, cancelled.id])), [...all, cancelled]).status, 'active');
     assert.equal(rollup(goal(items([stuck.id, done.id])), all).status, 'attention');
     const r = rollup(goal([...items([done.id]), { repo: 'b', state: 'skipped' }]), all);
     assert.equal(r.status, 'done');

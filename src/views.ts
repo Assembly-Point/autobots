@@ -158,7 +158,10 @@ export function rollup(g: Goal, tasks: readonly Task[]): GoalRollup {
   // A project whose planning errored did nothing for this goal: that needs a look, it is not "done".
   // So does a task that was cancelled or whose merge failed: the goal is not reached until its work lands.
   const stuck = mine.some((t) => t && (t.status === 'blocked' || t.status === 'cancelled' || mergeFailedTask(t))) || g.items.some((i) => i.state === 'error');
-  const status = g.status === 'failed' ? 'failed' : g.items.some((i) => i.state === 'planning') ? 'planning' : open ? 'active' : stuck ? 'attention' : 'done';
+  // A blocked task or a failed merge needs you even while other tasks of the goal still run: say so on the card
+  // instead of "In progress". A task you cancelled yourself waits for nothing, so it only shows once the rest is over.
+  const needsYou = mine.some((t) => t && (t.status === 'blocked' || mergeFailedTask(t)));
+  const status = g.status === 'failed' ? 'failed' : g.items.some((i) => i.state === 'planning') ? 'planning' : needsYou ? 'attention' : open ? 'active' : stuck ? 'attention' : 'done';
   return { ...g, status, planned, done };
 }
 

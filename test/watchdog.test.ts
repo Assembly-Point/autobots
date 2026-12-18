@@ -83,6 +83,16 @@ describe('watchdog', () => {
     assert.deepEqual(diagnose(live({ tasks: [{ ...t, merged: { commit: 'c', at: NOW, branch: 'main', by: 'you', how: 'pr' } }] })), []);
   });
 
+  it('flags a branch whose pull request was never opened, but not a branch kept on purpose', () => {
+    const at = { n: 1, engine: 'claude', startedAt: NOW - 4 * 24 * 60 * MIN, endedAt: NOW - 3 * 24 * 60 * MIN, outcome: 'delivered' as const, delivered: 'branch' as const, branch: 'autobots/b' };
+    const failed = task({ id: 'b', status: 'delivered', attempts: [{ ...at, reason: 'pushed autobots/b; install gh to open PRs.' }] });
+    const [f] = diagnose(live({ tasks: [failed] }));
+    assert.equal(f!.kind, 'unmerged');
+    assert.match(f!.text, /pushed to autobots\/b .* no pull request was opened/);
+    const kept = task({ id: 'k', status: 'delivered', attempts: [{ ...at, reason: 'kept on branch autobots/b: delivery is set to branch' }] });
+    assert.deepEqual(diagnose(live({ tasks: [kept] })), []);
+  });
+
   it('keys and durations are stable and short', () => {
     assert.equal(findingKey({ level: 'warn', kind: 'stalled', task: 't1', text: '' }), 'stalled:t1');
     assert.equal(ago(30_000), '30 s');

@@ -493,6 +493,15 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] MEDIUM: the 24 h ceiling blocked tasks waiting out a weekly cap. Hits now also count when the attempt ran 2+ minutes (a capped CLI refuses at once); the last-resort ceiling is 8 days.
 - [x] LOW: engine errors (failed starts) no longer prove an engine works.
 - [x] LOW: See the changes left focus on a row behind the panel.
-- [ ] LOW: watchdog nudges only delivered "pr"; a branch left after gh failed is not nudged (src/watchdog.ts:182).
-- [ ] LOW: "a pull request is opened" (task details plan, Merge tip) even when gh is missing.
+- [x] (iter 120) Watchdog also flags a branch whose pull request was never opened (reason says install gh or gh pr create failed).
+- [ ] Rejected (iter 120): the page cannot tell reliably whether gh is installed (ciGh is "unknown" with CI off); the attempt reason already says "install gh".
 - [ ] Deferred (iter 119): away card line for engines that were out; needs a server event, moderate gain.
+
+## Iteration 121 (Haiku journey: goals)
+- [x] HIGH: a goal with a blocked task read "In progress" while others ran; blocked or failed-merge tasks now make it "Needs you" (src/views.ts rollup, test updated: cancelled tasks still do not interrupt a running goal).
+- [x] HIGH: no way to stop a goal's remaining work: "Cancel the rest" on the goal card (waiting and blocked tasks; running ones finish; Undo).
+- [ ] HIGH: goal vs single task is a regex on "all/every ... projects"; "Add dark mode to the whole site" becomes one task in one project. Consider a "Plan across all projects?" chip (design choice).
+- [ ] MEDIUM: the goal card shows no "n of m decided" while planning (text is only in Activity).
+- [ ] MEDIUM: a done goal has no summary of what changed.
+- [ ] MEDIUM: task rows do not say which goal they come from.
+- [ ] LOW: only the newest 30 goals are sent, with no "30 of N".
