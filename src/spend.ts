@@ -49,7 +49,8 @@ export function parseLimits(raw: unknown): Limits {
   const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const caps = r.monthlyUsd && typeof r.monthlyUsd === 'object' ? (r.monthlyUsd as Record<string, unknown>) : {};
   const monthlyUsd: Record<string, number> = {};
-  for (const [k, v] of Object.entries(caps)) if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && k.trim()) monthlyUsd[k.trim().toLowerCase()] = v;
+  // A cap of 0 read as "reached" at once and paused the engine until next month; an empty box is how you say "no cap".
+  for (const [k, v] of Object.entries(caps)) if (typeof v === 'number' && Number.isFinite(v) && v > 0 && k.trim()) monthlyUsd[k.trim().toLowerCase()] = v;
   const w = r.warnPercent;
   return { monthlyUsd, warnPercent: typeof w === 'number' && w > 0 && w <= 100 ? w : DEFAULT_WARN };
 }

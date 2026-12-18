@@ -8,12 +8,13 @@ import { draftKey, restoreDrafts } from '../lib/drafts.js';
 import { loadView, saveView } from '../lib/prefs.js';
 import { when } from '../lib/format.js';
 import { closeDrawer, drawerId, openTask, paintCrumbs, parseUrl, renderDrawer, setUrl } from '../panels/drawer.js';
+import { applyPageQuery } from '../lib/listurl.js';
 import { CMD } from './command.js';
 import { TABS, inSettings, view } from './nav.js';
 import { paintSidebar } from './sidebar.js';
 import { paintTabbar } from './tabbar.js';
 import { settingsFrame } from '../views/settings-frame.js';
-import { HOSTED_STALE_MS, S, isOpen, lastOkAt, live, lostAt, pageStart, task } from '../state.js';
+import { HOSTED_STALE_MS, S, isOpen, lastOkAt, live, lostAt, mergeFailed, pageStart, task } from '../state.js';
 import { activityView, busyOps } from '../views/activity.js';
 import { branchesView, watchBranches } from '../views/branches.js';
 import { computersView } from '../views/computers.js';
@@ -32,6 +33,15 @@ import { setupView } from '../views/setup.js';
 import { tasksView } from '../views/tasks.js';
 import { usageView } from '../views/usage.js';
 import { allAgents, teamView } from '../views/team.js';
+/** Names a text-like input (search, filter, number) so the same box can be found after a rebuild. */
+const fieldName = (el) => el.id || el.name || el.getAttribute('aria-label') || el.placeholder || el.className;
+function fieldKey(el) {
+  if (el?.tagName !== 'INPUT' || !['text', 'search', 'number', 'url', 'email'].includes(el.type)) return null;
+  const name = fieldName(el);
+  if (!name) return null;
+  const same = [...(el.closest('#view')?.querySelectorAll('input') || [])].filter((x) => fieldName(x) === name);
+  return `${name}|${same.indexOf(el)}`;
+}
 
 export const VIEWS = { home: homeView, team: teamView, project: projectView, tasks: tasksView, projects: projectsView, ide: ideView, branches: branchesView, ideas: ideasView, providers: providersView, usage: usageView, requests: requestsView, carte: carteView, computers: computersView, activity: activityView, onboarding: setupView, settings: settingsView, notfound: notFoundView };
 let lastSig = '';
@@ -80,20 +90,23 @@ export function render(force) {
   // header
   const open = S.tasks.filter(isOpen).length;
   const blocked = S.tasks.filter((t) => t.status === 'blocked').length;
-  paintTabbar({ home: blocked || '', tasks: blocked || open });
+  const needYou = blocked + S.tasks.filter(mergeFailed).length; // what Home lists as needing you
+  paintTabbar({ home: needYou || '', tasks: blocked || open });
   paintSidebar();
   paintCrumbs();
   sizeHeader();
   const pause = $('#pause');
   relabel(pause, S.computer.paused ? 'Resume' : 'Pause');
   pause.className = `btn sm${S.computer.paused ? ' primary' : ''}`;
+  // Pause stops new work only: say so, so nobody pauses to stop spending and leaves tasks running.
+  pause.title = S.computer.paused ? 'Let tasks start again' : 'Stop starting new tasks. Running ones finish unless you cancel them.';
   const stalled = S.hosted ? Date.now() - (S.pushedAt ?? 0) > HOSTED_STALE_MS : Date.now() - S.computer.tickAt > 30000 && S.computer.tickAt > 0;
   pause.style.display = S.hosted ? 'none' : ''; // the hosted copy cannot pause the runner
   $('#askbtn').hidden = !!S.hosted; // Ask AI runs on your computer, not on the hosted copy
   const pill = $('#live');
-  pill.className = `pill ${!live ? 'bad' : stalled ? 'warn' : 'ok'}`;
-  pill.textContent = !live ? 'Reconnecting…' : S.hosted ? (stalled ? 'Copy is out of date' : 'Read-only copy') : stalled ? 'Runner stalled' : S.computer.paused ? 'Paused' : S.computer.running.length ? `${S.computer.running.length} running` : 'Idle';
-  const running = live && !stalled && !S.computer.paused && S.computer.running.length > 0;
+  pill.className = `pill ${!live ? 'bad' : stalled ? 'warn' : 'ok'}${live && !stalled && S.computer.paused && !S.hosted ? ' is-paused' : ''}`;
+  pill.textContent = !live ? 'Reconnecting…' : S.hosted ? (stalled ? 'Copy is out of date' : 'Read-only copy') : stalled ? 'Runner stalled' : S.computer.paused ? (S.computer.running.length ? `Paused · ${S.computer.running.length} still running` : 'Paused') : S.computer.running.length ? `${S.computer.running.length} running` : 'Idle';
+  const running = live && !stalled && S.computer.running.length > 0;
   pill.onclick = !live ? showConnHelp : running ? () => showTasks('running') : () => (location.hash = '#activity');
   pill.onkeydown = (e) => e.key === 'Enter' && pill.onclick();
   pill.setAttribute('role', 'button');
@@ -116,16 +129,26 @@ export function render(force) {
   // Rebuilding the view empties every text box in it. Remember what was being typed and where the cursor was.
   const ae = /** @type {HTMLInputElement} */ (document.activeElement);
   const typing = root.contains(ae) && draftKey(ae) ? { key: draftKey(ae), from: ae.selectionStart, to: ae.selectionEnd } : null;
+  // Filter and search boxes keep no draft (their text lives in the URL), but they must keep focus and the cursor too.
+  const field = !typing && root.contains(ae) ? fieldKey(ae) : null;
+  const fieldAt = field && { from: ae.selectionStart, to: ae.selectionEnd };
   // Keep keyboard focus on the same control across a rebuild, so ↑ ↓ on a project keep working.
   const fe = document.activeElement?.closest?.('.proj-row') && /** @type {HTMLElement} */ (document.activeElement);
   const keep = fe && { name: /** @type {HTMLElement} */ (fe.closest('.proj-row')).dataset.name, title: fe.classList.contains('grip') ? null : fe.title };
   const selectedTask = ae.matches('.row[data-task][tabindex]') ? ae.dataset.task : null;
+  // Any control can ask to keep focus across a rebuild by naming itself in data-refocus.
+  const refocusKey = root.contains(ae) ? ae.dataset?.refocus : null;
   root.replaceChildren(inSettings(view.name) ? settingsFrame(VIEWS[view.name]()) : VIEWS[view.name]());
   restoreDrafts(root);
   if (selectedTask) $(`.row[data-task="${CSS.escape(selectedTask)}"][tabindex]`, root)?.focus({ preventScroll: true });
+  if (refocusKey) $(`[data-refocus="${CSS.escape(refocusKey)}"]`, root)?.focus({ preventScroll: true });
   if (typing) {
-    const el = [...root.querySelectorAll('textarea, input[type=text]')].find((x) => draftKey(x) === typing.key);
+    const el = [...root.querySelectorAll('textarea, input')].find((x) => draftKey(x) === typing.key);
     if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(typing.from, typing.to); } catch { /* not selectable */ } }
+  }
+  if (field) {
+    const el = [...root.querySelectorAll('input')].find((x) => fieldKey(x) === field);
+    if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(fieldAt.from, fieldAt.to); } catch { /* not selectable */ } }
   }
   scrollTo(0, y);
   if (keep) {
@@ -133,12 +156,13 @@ export function render(force) {
     if (btn && !btn.disabled) btn.focus({ preventScroll: true });
     else refocus(keep.name);
   }
-  if (drawerId) renderDrawer();
+  if (drawerId) renderDrawer(true);
 }
 
 export function route() {
-  const { name, id, project } = parseUrl();
+  const { name, id, project, query } = parseUrl();
   view.name = name;
+  applyPageQuery(name, view, query);
   watchBranches();
   if (project) view.project = project;
   if (name === 'project' && project) CMD.set?.(project);

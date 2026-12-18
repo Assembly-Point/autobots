@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { askAssistant, type ChatTurn } from '../assistant.ts';
-import { createGoal, intakeTask, type IntakeAnswer } from '../brain.ts';
+import { createGoal, stopGoal, intakeTask, type IntakeAnswer } from '../brain.ts';
 import { HttpError, json, type Route } from '../http.ts';
 import { noPrReason, openPr } from '../openpr.ts';
 import { draftPrText } from '../prtext.ts';
@@ -9,7 +9,13 @@ import { taskDiff } from '../taskdiff.ts';
 import { oneLine, which } from '../util.ts';
 import type { ServerCtx } from './context.ts';
 
+// Longest task description accepted; the dialog's textarea uses the same number (ui/dialogs/new-task.js).
+const MAX_PROMPT = 20000;
+
 // Tasks, goals, ideas and the inbox.
+/** Tasks whose pull request is being opened right now (push + gh pr create take seconds). */
+const openingPr = new Set<string>();
+
 export function taskRoutes(s: ServerCtx): Route[] {
   const { r, cfg, store, need, push } = s;
   return [
@@ -26,7 +32,8 @@ export function taskRoutes(s: ServerCtx): Route[] {
         if (url.searchParams.get('full') === '1') {
           const { id, repo, title, prompt, status, attempts, updated, note, merged } = t;
           const task = { id, repo, title, prompt, status, attempts, updated, note, merged, retryable: r.retryable(t) };
-          const logs = (attempts.length ? attempts.map((a) => a.n) : [n]).map((attempt) => ({ attempt, text: readLog(attempt) }));
+          // The newest 200 kB of each attempt: enough to read, and a runaway log cannot make every poll megabytes.
+          const logs = (attempts.length ? attempts.map((a) => a.n) : [n]).map((attempt) => ({ attempt, text: readLog(attempt).slice(-200_000) }));
           return json(res, 200, { task, logs });
         }
         json(res, 200, { attempt: n, text: readLog(n).slice(-30_000) });
@@ -63,12 +70,17 @@ export function taskRoutes(s: ServerCtx): Route[] {
         const repo = r.repos.find((x) => x.name === t.repo);
         const why = noPrReason(repo, t, !!which('gh'));
         if (why) throw new HttpError(409, 'no_pr', why);
+        // A second click while gh is still pushing would try to open the same pull request again and fail.
+        if (openingPr.has(t.id)) throw new HttpError(409, 'pr_in_progress', 'the pull request is already being opened');
         const title = String(b.title ?? '').trim() || t.title;
         let url: string;
+        openingPr.add(t.id);
         try {
           ({ url } = await openPr(repo!, t, title, String(b.body ?? '')));
         } catch (e) {
           throw new HttpError(502, 'pr_failed', oneLine(String((e as Error).message), 300));
+        } finally {
+          openingPr.delete(t.id);
         }
         store.mutate(() => {
           const a = t.attempts.at(-1)!;
@@ -84,7 +96,15 @@ export function taskRoutes(s: ServerCtx): Route[] {
       path: '/api/tasks',
       handle: ({ res, body: b }) => {
         const prio = Number(b.priority ?? 2);
-        const t = r.add({ repo: String(b.repo ?? ''), prompt: String(b.prompt ?? ''), priority: ([1, 2, 3].includes(prio) ? prio : 2) as 1 | 2 | 3, ...(b.engine ? { engine: String(b.engine) } : {}) });
+        // User mistakes get their own codes, so a client can tell them from a server fault (they all came back as "error").
+        if (!r.repos.some((x) => x.name === String(b.repo ?? ''))) throw new HttpError(400, 'unknown_repo', `unknown repo "${String(b.repo ?? '')}"`);
+        if (!String(b.prompt ?? '').trim()) throw new HttpError(400, 'empty_prompt', 'the task needs a description');
+        // Same cap as the dialog's textarea (ui/dialogs/new-task.js MAX_PROMPT): a pasted log is not a task.
+        if (String(b.prompt ?? '').length > MAX_PROMPT) throw new HttpError(400, 'too_long', `the description is longer than ${MAX_PROMPT} characters`);
+        if (b.engine && !r.engines.has(String(b.engine))) throw new HttpError(400, 'unknown_engine', `unknown engine "${String(b.engine)}"`);
+        // `inbox` waits for your approval; an `insight:` key (autobots insights --propose) is never proposed twice.
+        const key = typeof b.key === 'string' && /^insight:/.test(b.key) ? b.key.slice(0, 200) : undefined;
+        const t = r.add({ repo: String(b.repo ?? ''), prompt: String(b.prompt ?? ''), priority: ([1, 2, 3].includes(prio) ? prio : 2) as 1 | 2 | 3, ...(b.engine ? { engine: String(b.engine) } : {}), ...(b.inbox === true ? { status: 'inbox' as const } : {}), ...(key ? { key } : {}) });
         void r.tick();
         json(res, 201, { id: t?.id });
       },
@@ -95,6 +115,8 @@ export function taskRoutes(s: ServerCtx): Route[] {
       handle: async ({ res, body: b }) => {
         const repo = String(b.repo ?? '');
         if (!r.repos.some((x) => x.name === repo)) throw new HttpError(404, 'not_found', `no project named "${repo}"`);
+        // Same cap as a task: the text goes into a model prompt and then into the task.
+        if (String(b.text ?? '').length > MAX_PROMPT) throw new HttpError(400, 'too_long', `the description is longer than ${MAX_PROMPT} characters`);
         const answers = (Array.isArray(b.answers) ? b.answers : []).filter((x): x is IntakeAnswer => !!x && typeof x.q === 'string' && typeof x.a === 'string');
         let out;
         try {
@@ -116,11 +138,27 @@ export function taskRoutes(s: ServerCtx): Route[] {
     },
     {
       method: 'POST',
+      path: /^\/api\/goals\/([^/]+)\/stop$/,
+      // Stop planning a goal that fans out to many projects: the ones not decided yet are skipped.
+      handle: ({ res, params: [id] }) => {
+        if (!r.store.state.goals.some((g) => g.id === id)) throw new HttpError(404, 'no_goal', `no goal "${id}"`);
+        if (!stopGoal(id!)) throw new HttpError(409, 'not_planning', 'this goal is not being planned any more');
+        json(res, 200, { ok: true });
+      },
+    },
+    {
+      method: 'POST',
       path: /^\/api\/tasks\/([^/]+)\/(approve|cancel|retry)$/,
       handle: ({ res, params: [id, action] }) => {
         const t = need(id!);
-        if (action === 'approve') r.approve(t);
-        else if (action === 'cancel') r.cancel(t);
+        // A click on a button the page has not repainted yet must not get a green "Approved" or "Cancelled" for nothing.
+        if (action === 'approve') {
+          if (t.status !== 'inbox') throw new HttpError(409, 'not_approvable', `this task is ${t.status}; only tasks waiting for approval can be approved`);
+          r.approve(t);
+        } else if (action === 'cancel') {
+          if (!['inbox', 'queued', 'running', 'blocked'].includes(t.status)) throw new HttpError(409, 'not_cancellable', `this task is already ${t.status}`);
+          r.cancel(t);
+        }
         else {
           if (!r.retryable(t)) throw new HttpError(409, 'not_retryable', r.ideaOf(t)?.vetoed ? 'you vetoed the idea this task came from; restore the idea on the Ideas tab first' : r.repos.some((x) => x.name === t.repo) ? `this task is ${t.status}; only blocked or cancelled tasks can be retried` : `${t.repo} is no longer on disk or is ignored, so its tasks cannot be retried`);
           r.retry(t);
@@ -161,7 +199,7 @@ export function taskRoutes(s: ServerCtx): Route[] {
         const given = String(b.commit ?? url.searchParams.get('commit') ?? '').trim();
         const commit = /^[\w./-]{4,200}$/.test(given) && !given.startsWith('-') ? given : undefined;
         const note = String(b.note ?? url.searchParams.get('note') ?? '').trim();
-        void r.reportDone(t, { ...(commit ? { commit } : {}), ...(note ? { note } : {}) }).then(() => push());
+        void r.reportDone(t, { ...(commit ? { commit } : {}), ...(note ? { note } : {}) }).then(() => push(), (e) => (r.log.add('warn', `could not check the reported fix: ${String((e as Error)?.message ?? e)}`, t.id), push()));
         push();
         json(res, 202, { ok: true, task: t.id, message: `autobots is looking for the fix of "${t.title}" and will run the repo's checks on it` });
       },
@@ -234,11 +272,15 @@ export function taskRoutes(s: ServerCtx): Route[] {
         if (type === 'retry_with_prompt' || type === 'retry_with_engine' || type === 'retry') {
           if (!retryable) throw new HttpError(409, 'not_retryable', `this task is ${t.status}, so it cannot be retried`);
           if (type === 'retry_with_prompt' && !String(b.prompt ?? '').trim()) throw new HttpError(400, 'bad_action', 'the new request is empty');
+          if (type === 'retry_with_prompt' && String(b.prompt).length > MAX_PROMPT) throw new HttpError(400, 'too_long', `the new request is longer than ${MAX_PROMPT} characters`);
           if (type === 'retry_with_engine' && !r.engines.has(value)) throw new HttpError(400, 'bad_action', `unknown engine "${value}"`);
           r.retryWith(t, { ...(type === 'retry_with_prompt' ? { prompt: String(b.prompt) } : {}), ...(type === 'retry_with_engine' ? { engine: value } : {}) });
         } else if (type === 'approve') r.approve(t);
         else if (type === 'cancel') r.cancel(t);
-        else if (type === 'probe_provider') await r.registry.probe(value);
+        else if (type === 'probe_provider') {
+          if (!r.registry.list().some((x) => x.id === value)) throw new HttpError(404, 'no_such_provider', `no provider "${value}"`);
+          await r.registry.probe(value);
+        }
         else if (type === 'resume_runner') {
           store.mutate((st) => void (st.paused = false));
           void r.tick();

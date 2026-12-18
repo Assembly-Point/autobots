@@ -3,6 +3,7 @@
 // the three bulk operations at the bottom, which never force, never rewrite history and never touch a
 // dirty tree they cannot fast-forward.
 
+import { plainGit } from './gitwhy.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gitRaw } from './git.ts';
@@ -128,6 +129,8 @@ export const emptyStatus = (repo: Repo): ProjectStatus => ({ name: repo.name, br
 
 export async function projectStatus(repo: Repo): Promise<ProjectStatus> {
   const s = emptyStatus(repo);
+  // Without these checks a vanished folder or a broken clone read as "clean, no upstream": hidden from every triage filter.
+  if (!existsSync(repo.path)) return { ...s, error: `Folder not found on disk: ${repo.path}` };
   try {
     const [br, up, st, lg, hd, ds, un, mid] = await Promise.all([
       gitRaw(repo.path, ['branch', '--show-current'], 15_000),
@@ -139,6 +142,10 @@ export async function projectStatus(repo: Repo): Promise<ProjectStatus> {
       gitRaw(repo.path, ['diff', '--name-only', '--diff-filter=U'], 15_000),
       midway(repo.path),
     ]);
+    if (st.code !== 0) {
+      const why = st.timedOut ? 'git took too long to answer' : st.out.trim().split('\n')[0]?.slice(0, 200) || 'git could not read it';
+      return { ...s, error: `Could not read this clone: ${why}` };
+    }
     s.branch = br.stdout.trim() || '(detached)';
     s.onDefault = s.branch === repo.defaultBranch;
     if (hd.code === 0) s.head = hd.stdout.trim() || null;
@@ -275,6 +282,8 @@ export interface JobRow {
   startedAt: number | null;
   endedAt: number | null;
   ok?: boolean;
+  /** git's own text when `step` is a plain sentence made from it. */
+  raw?: string;
   /** The steps it finished before the current one, newest last (a few at most). */
   trail?: string[];
   /** Milliseconds left, from git's own progress or from how long this project took before. null = no idea yet. */
@@ -383,7 +392,10 @@ export function startGitJob(repos: Repo[], op: GitOp, message: string | Record<s
       row.endedAt = Date.now();
       row.state = out.ok ? 'done' : 'failed';
       row.ok = out.ok;
-      row.step = out.detail;
+      // A refusal reads as a sentence with the next step; git's own words stay in `raw` for the details.
+      const plain = out.ok ? null : plainGit(out.detail);
+      row.step = plain ?? out.detail;
+      if (plain) row.raw = out.detail;
       row.pct = null;
       if (out.ok) {
         const key = `${op}:${repo.name}`;

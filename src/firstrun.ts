@@ -34,17 +34,17 @@ export type Tool = 'node' | 'git' | 'gh';
 
 const TOOL_HINTS: Record<Tool, Record<Platform, string>> = {
   node: {
-    win32: 'winget install OpenJS.NodeJS.LTS   (or download it from https://nodejs.org)',
+    win32: 'winget install OpenJS.NodeJS.LTS   (or download it from https://nodejs.org), then restart autobots so it sees it',
     darwin: 'brew install node   (or download it from https://nodejs.org)',
     linux: 'install Node 22 or newer from https://nodejs.org/en/download (distribution packages are often too old), or use nvm: nvm install --lts',
   },
   git: {
-    win32: 'winget install Git.Git   (or download it from https://git-scm.com)',
+    win32: 'winget install Git.Git   (or download it from https://git-scm.com), then restart autobots so it sees it',
     darwin: 'xcode-select --install   (or brew install git)',
     linux: 'sudo apt install git   (Fedora: sudo dnf install git, Arch: sudo pacman -S git)',
   },
   gh: {
-    win32: 'winget install GitHub.cli, then gh auth login',
+    win32: 'winget install GitHub.cli, then gh auth login, then restart autobots so it sees it',
     darwin: 'brew install gh, then gh auth login',
     linux: 'see https://github.com/cli/cli#installation, then gh auth login',
   },

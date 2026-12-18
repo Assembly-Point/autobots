@@ -79,7 +79,7 @@ describe('engine quota', () => {
 
 describe('spend caps', () => {
   test('limits: bad entries dropped, keys lower-cased, warn default 80', () => {
-    assert.deepEqual(parseLimits({ monthlyUsd: { Claude: 50, bad: -1, x: 'y', total: 100 }, warnPercent: 500 }), { monthlyUsd: { claude: 50, total: 100 }, warnPercent: 80 });
+    assert.deepEqual(parseLimits({ monthlyUsd: { Claude: 50, bad: -1, zero: 0, x: 'y', total: 100 }, warnPercent: 500 }), { monthlyUsd: { claude: 50, total: 100 }, warnPercent: 80 });
   });
   test('over, warn, unknown; last month figures ignored', () => {
     const accounts = [

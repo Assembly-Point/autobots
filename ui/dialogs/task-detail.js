@@ -3,8 +3,8 @@ import { api } from '../lib/api.js';
 import { copyText } from '../lib/clipboard.js';
 import { skeleton } from '../lib/skeleton.js';
 import { h, relabel } from '../lib/dom.js';
-import { openTask } from '../panels/drawer.js';
-import { S, STATUS } from '../state.js';
+import { openTask, setDetailUrl } from '../panels/drawer.js';
+import { S, STATUS, askLine, mergeFailed, task as taskOf } from '../state.js';
 
 function timeline(task) {
   const attempt = task.attempts.at(-1);
@@ -19,6 +19,7 @@ function timeline(task) {
     label, at ? h('small', null, new Date(at).toLocaleString()) : null));
 }
 
+/** @param {any} initial @param {HTMLElement} [row] */
 export function openTaskDetail(initial, row) {
   const id = initial.id;
   const path = `/api/tasks/${encodeURIComponent(id)}`;
@@ -38,12 +39,16 @@ export function openTaskDetail(initial, row) {
   let retrying = false;
   let retryVersion = 0;
 
-  const retry = h('button', { class: 'btn', type: 'button', disabled: true, onclick: async () => {
+  // Usable at once for a task that looks retryable; the first log read then gives the server's answer.
+  const retry = h('button', { class: 'btn', type: 'button', disabled: S.hosted || !['blocked', 'cancelled'].includes(initial.status), onclick: async () => {
     retrying = retry.disabled = true;
     try {
       await api(`${path}/retry`, {});
       retryVersion++;
       if (dialog.open) notice.textContent = 'Queued again.';
+      // Back to the quick pace at once: the task is live again.
+      clearTimeout(timer);
+      if (dialog.open) timer = setTimeout(refresh, 300);
     } catch (e) {
       if (dialog.open) {
         retry.disabled = !task.retryable;
@@ -76,15 +81,21 @@ export function openTaskDetail(initial, row) {
   dialog.addEventListener('close', () => {
     clearTimeout(timer);
     dialog.remove();
-    const target = row.isConnected ? row : document.querySelector(`.row[data-task="${CSS.escape(id)}"][tabindex]`);
+    setDetailUrl(null);
+    // Opened from a menu there is no row: fall back to the task's row in the list, if it is shown.
+    const target = row?.isConnected ? row : /** @type {HTMLElement | null} */ (document.querySelector(`.row[data-task="${CSS.escape(id)}"][tabindex]`));
     target?.focus({ preventScroll: true });
   });
   document.body.append(dialog);
   dialog.showModal();
+  setDetailUrl(id);
 
   function showTask() {
     prompt.textContent = task.prompt || 'No prompt available.';
-    status.textContent = STATUS[task.status] || task.status;
+    // The status alone ("Blocked") does not say what to do: give the reason here too, as the row and the panel do.
+    const now = taskOf(id) || task;
+    const why = now.status === 'blocked' && now.ask ? [h('b', null, askLine(now)), '. ', h('span', null, now.ask.why)] : mergeFailed(now) || (now.status === 'blocked' && now.note) ? h('span', null, now.note) : null;
+    status.replaceChildren(h('span', null, STATUS[now.status] || now.status), why ? h('span', { class: 's-blocked task-detail-why' }, why) : null);
     steps.replaceChildren(...timeline(task));
   }
   showTask();
@@ -109,11 +120,14 @@ export function openTaskDetail(initial, row) {
         logs.textContent = logText = text;
         logs.scrollTop = follow.checked ? logs.scrollHeight : scrollTop;
       }
-      notice.textContent = '';
+      // Say why Retry is off when the task looks like it could be retried.
+      notice.textContent = !task.retryable && ['blocked', 'cancelled'].includes(task.status) ? 'Retry is off: this task\'s project is no longer on disk, or you vetoed the idea it came from.' : '';
     } catch (e) {
       if (dialog.open) notice.textContent = `Could not load task details (${e.message}). Retrying…`;
     } finally {
-      if (dialog.open) timer = setTimeout(refresh, 2000);
+      // A finished task rarely changes: read it again now and then, not every 2 s (each read sends every attempt's log).
+      clearTimeout(timer);
+      if (dialog.open) timer = setTimeout(refresh, ['delivered', 'blocked', 'cancelled'].includes(task.status) ? 15000 : 2000);
     }
   }
   void refresh();
