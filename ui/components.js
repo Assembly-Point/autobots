@@ -8,7 +8,7 @@ import { h, ico } from './lib/dom.js';
 import { fmtDur, when } from './lib/format.js';
 import { tr } from './lib/i18n.js';
 import { menuButton } from './lib/popmenu.js';
-import { closeDrawer, drawerId, openTask } from './panels/drawer.js';
+import { closeDrawer, drawerId, openTask, syncUrl } from './panels/drawer.js';
 import { view } from './shell/nav.js';
 import { render } from './shell/render.js';
 import { S, askLine, badge, mergeFailed, openKeys, retryingTask, task, taskBadge } from './state.js';
@@ -216,7 +216,16 @@ const SORTS = {
   tasks: [['new', 'Newest first', (a, b) => b.created - a.created], ['updated', 'Recently updated', (a, b) => b.updated - a.updated], ['old', 'Oldest first', (a, b) => a.created - b.created], ['priority', 'Priority', (a, b) => a.priority - b.priority || b.created - a.created]],
   ideas: [['new', 'Newest first', (a, b) => b.created - a.created], ['old', 'Oldest first', (a, b) => a.created - b.created], ['score', 'Highest score', (a, b) => (b.score ?? -99) - (a.score ?? -99) || b.created - a.created]],
 };
-const sortKey = (k) => { try { return localStorage.getItem('sort:' + k) || 'new'; } catch { return 'new'; } };
+// The order rides in the address (#tasks?sort=old, see lib/listurl.js) so a shared link shows the same list. The last
+// choice in this browser is the default for a list opened without one, and is copied into the view so a link carries it.
+const SORT_FIELD = { tasks: 'sortTasks', ideas: 'sortIdeas' };
+const sortKey = (k) => {
+  if (!view[SORT_FIELD[k]]) {
+    try { view[SORT_FIELD[k]] = localStorage.getItem('sort:' + k) || ''; } catch { /* storage blocked */ }
+    if (view[SORT_FIELD[k]] && view.name === k) syncUrl(); // the address was written before this was known
+  }
+  return view[SORT_FIELD[k]] || 'new';
+};
 export const sortFn = (k) => (SORTS[k].find((x) => x[0] === sortKey(k)) || SORTS[k][0])[2];
-export const sortPicker = (k) => h('select', { class: 'repo-pick', 'aria-label': 'Sort', title: 'Sort order', onchange: (e) => { try { localStorage.setItem('sort:' + k, e.target.value); } catch {} render(true); } },
+export const sortPicker = (k) => h('select', { class: 'repo-pick', 'aria-label': 'Sort', title: 'Sort order', onchange: (e) => { view[SORT_FIELD[k]] = e.target.value; try { localStorage.setItem('sort:' + k, e.target.value); } catch {} render(true); } },
   SORTS[k].map(([v, label]) => h('option', { value: v, selected: sortKey(k) === v }, label)));

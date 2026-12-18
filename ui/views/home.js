@@ -41,12 +41,13 @@ export function statusLine(run, queued, { project = '', paused = false, blocked 
 }
 
 /** A feed section: a heading with a count, then rows. Nothing is drawn for an empty section. */
-export function feedSection(title, icon, cls, list, { more = null, max = 8 } = {}) {
+// The "N more" line opens the full list on Tasks (the filter named like the icon: running or queued), for one project when given.
+export function feedSection(title, icon, cls, list, { more = null, max = 8, repo = '' } = {}) {
   if (!list.length) return null;
   return [
     h('h2', { class: cls }, ico(icon, cls === 's-running' ? 'spin' : ''), title, h('span', { class: 'cnt' }, list.length), more),
     h('div', { class: 'box' }, list.slice(0, max).map((t) => taskRow(t))),
-    list.length > max ? h('div', { class: 'feed-more muted sm' }, `${list.length - max} more`) : null,
+    list.length > max ? h('div', { class: 'feed-more sm' }, h('a', { href: '#tasks', onclick: (e) => { e.preventDefault(); showTasks(icon, repo); } }, `${list.length - max} more`)) : null,
   ].filter(Boolean);
 }
 

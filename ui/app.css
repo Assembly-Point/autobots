@@ -1710,8 +1710,8 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 @media (pointer: coarse) {
   /* Small controls that sit in a line of text or a table row: growing them would reflow the row, so an invisible
      overlay makes the place a finger lands on at least 32px tall instead. */
-  .repo, .sw, .p-exp, .th-btn, .feed-all, .feed-links a, .imp-row .who a, .box .meta a, .p-row td a, .box .row a:not(.btn), .tb[tabindex], .pov-lg, .pov-kr, .set-body form a.sm { position: relative; }
-  :is(.repo, .sw, .p-exp, .th-btn, .feed-all, .feed-links a, .imp-row .who a, .box .meta a, .p-row td a, .box .row a:not(.btn), .tb[tabindex], .pov-lg, .pov-kr, .set-body form a.sm)::after { content: ''; position: absolute; inset: -8px -3px; }
+  .repo, .sw, .p-exp, .th-btn, .feed-all, .feed-more a, .feed-links a, .imp-row .who a, .box .meta a, .p-row td a, .box .row a:not(.btn), .tb[tabindex], .pov-lg, .pov-kr, .set-body form a.sm { position: relative; }
+  :is(.repo, .sw, .p-exp, .th-btn, .feed-all, .feed-more a, .feed-links a, .imp-row .who a, .box .meta a, .p-row td a, .box .row a:not(.btn), .tb[tabindex], .pov-lg, .pov-kr, .set-body form a.sm)::after { content: ''; position: absolute; inset: -8px -3px; }
   /* .repo cuts long names with an ellipsis; clip with a margin keeps that and still lets the overlay reach a finger. */
   .repo { overflow: clip; overflow-clip-margin: 8px; }
   select { min-height: 36px; }
