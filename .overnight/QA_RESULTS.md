@@ -97,3 +97,12 @@
 - Carte (graph answers intercepted): summary 3 → 6 requests across polls; on HTTP 500 it reads "Cannot reach autobots right now. Showing the last numbers."; no page error.
 - Agents: report row has tabindex 0, Enter opens `#team/c6bd28b7`.
 - Ask AI refresh after a turn and the backends notice: code review only (needs a live agent turn).
+
+## Iteration 20
+- Ask AI (intercepted busy chat, 40 messages): scrollTop 300 before, 300 after two background polls (max 5931); no page error.
+- Agents: `#team` → `?by=computer`; clicking By project → `?by=project`; a fresh browser on `#team?by=project` shows By project.
+- listurl tests 5/5; full suite 910: 909 pass, 1 todo, 0 fail.
+
+## Iteration 21
+- Home (injected: 3 blocked, 1 in a missing project, runner not paused): "Idle: 3 tasks need you below." desktop and phone; links show Branches.
+- Retry all: dialog lists 2 tasks, 2 retry requests sent, notice "Skipped 1 task: old-gone-project is no longer on disk. Cancel it instead."

@@ -36,4 +36,11 @@ describe('list filters in the address', () => {
     applyPageQuery('ideas', view, splitHash('#ideas?tab=rejected').query);
     assert.deepEqual(view, { ideaTab: 'rejected', repo: '', filter: 'done' });
   });
+
+  it('keeps the Agents grouping in the link', () => {
+    assert.equal(pageQuery('team', { teamBy: 'project', repo: 'web' }), '?by=project');
+    const view: Record<string, string> = { teamBy: 'computer' };
+    applyPageQuery('team', view, splitHash('#team?by=project').query);
+    assert.equal(view.teamBy, 'project');
+  });
 });

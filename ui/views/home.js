@@ -17,9 +17,9 @@ import { S, byNew, openKeys } from '../state.js';
 /**
  * One line saying what the runner is doing, so Home answers "is anything happening?" at a glance.
  * Tasks waiting for approval never start on their own, so they are counted apart from the queue, with a way to approve.
- * @param {any[]} run @param {any[]} queued queued and inbox tasks @param {{ project?: string, paused?: boolean }} [opts]
+ * @param {any[]} run @param {any[]} queued queued and inbox tasks @param {{ project?: string, paused?: boolean, blocked?: number }} [opts]
  */
-export function statusLine(run, queued, { project = '', paused = false } = {}) {
+export function statusLine(run, queued, { project = '', paused = false, blocked = 0 } = {}) {
   const ready = queued.filter((t) => t.status !== 'inbox');
   const inbox = queued.length - ready.length;
   const approve = inbox ? h('a', { href: '#tasks', onclick: () => showTasks('queued', project) }, inbox === 1 ? '1 waiting for your approval' : `${inbox} waiting for your approval`) : null;
@@ -30,6 +30,7 @@ export function statusLine(run, queued, { project = '', paused = false } = {}) {
     : S.computer.waiting && ready.length ? [S.computer.waiting.text, S.computer.waiting.until ? [' Back ', when(S.computer.waiting.until, 'in'), '.'] : null, ' ', h('a', { href: '#providers' }, 'Open Providers')]
     : ready.length ? [ready.length === 1 ? 'Starting the queued task…' : `Starting the next of ${ready.length} queued tasks…`, approve ? [' ', approve] : null]
     : approve ? ['Nothing starts until you approve: ', approve]
+    : blocked ? (blocked === 1 ? 'Idle: 1 task needs you below.' : `Idle: ${blocked} tasks need you below.`)
     : 'Idle. Describe a change above to get started.';
   const today = S.stats.delivered24h;
   return h('div', { class: 'feed-status' },
@@ -58,7 +59,7 @@ export function homeView() {
   const frag = h('div', { class: 'feed' });
   const away = awayCard(); // coming back after a while: what changed comes first
   if (away) frag.append(away);
-  frag.append(statusLine(run, queued));
+  frag.append(statusLine(run, queued, { blocked: blocked.length }));
   if (blocked.length) frag.append(...attention(blocked.sort(byNew)));
   frag.append(...(feedSection('Working now', 'running', 's-running', run) || []));
   frag.append(...(feedSection('Up next', 'queued', '', queued, { max: 5, more: h('a', { class: 'sm feed-all', href: '#tasks', onclick: () => showTasks('queued') }, 'All tasks') }) || []));
@@ -69,7 +70,7 @@ export function homeView() {
       frag.append(h('div', { class: 'shots' }, shots.map((t) => h('div', { class: 'card', 'data-task': t.id, ...pressable(() => openTask(t.id)) }, h('img', { src: `evidence/${t.evidence.at(-1)}`, alt: `Screenshot for ${t.title}`, loading: 'lazy' }), h('div', { class: 'cb' }, h('div', { class: 'title' }, repoTag(t.repo), ' ', t.title), h('div', { class: 'meta' }, when(t.updated), ' · ', t.note || ''))))));
     if (rest.length) frag.append(h('div', { class: 'box', style: shots.length ? 'margin-top:12px' : '' }, rest.map((t) => taskRow(t))));
   } else if (!run.length && !queued.length && !blocked.length) frag.append(emptyState({ icon: 'delivered', title: 'Nothing yet', text: 'Finished changes appear here, with screenshots when there are any.', boxed: true }));
-  frag.append(h('div', { class: 'feed-links' }, h('a', { href: '#activity' }, 'Activity'), h('a', { href: '#tasks' }, 'All tasks'), h('a', { href: '#ideas' }, `Ideas (${S.ideas.filter((i) => !i.vetoed).length})`), h('a', { href: '#team' }, 'Agents')));
+  frag.append(h('div', { class: 'feed-links' }, h('a', { href: '#activity' }, 'Activity'), h('a', { href: '#tasks' }, 'All tasks'), h('a', { href: '#ideas' }, `Ideas (${S.ideas.filter((i) => !i.vetoed && i.status === 'debating').length})`), h('a', { href: '#branches' }, 'Branches'), h('a', { href: '#team' }, 'Agents')));
   return frag;
 }
 
@@ -171,6 +172,13 @@ function causeGroup(label, list, rowOf, only) {
 /** Retry or cancel a list of blocked tasks, one request at a time like Retry all, then say how it went. */
 async function run(op, list) {
   if (!list.length || PICK.busy) return;
+  // A task whose project is gone can never be retried: leave it out and say so, instead of a raw refusal per task.
+  const gone = op === 'retry' && S.repos ? list.filter((t) => !S.repos.some((r) => r.name === t.repo)) : [];
+  if (gone.length) {
+    list = list.filter((t) => !gone.includes(t));
+    toast(gone.length === 1 ? `Skipped 1 task: ${gone[0].repo} is no longer on disk. Cancel it instead.` : `Skipped ${gone.length} tasks whose project is no longer on disk. Cancel them instead.`);
+    if (!list.length) return;
+  }
   const n = list.length;
   if (op === 'cancel' && n > 1 && !(await askDialog({
     title: `Cancel ${n} tasks?`, icon: 'cancelled', tone: 'danger', items: list.map((t) => `${t.repo}: ${t.title}`), itemsLabel: `Applies to ${n} tasks`,
