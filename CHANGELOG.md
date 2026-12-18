@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Queued and Blocked tasks can be ticked and cancelled or retried together from the Tasks tab, with Undo, and a notice's Undo can be pressed even while a dialog is open.
+  fr: Les tâches en file et bloquées peuvent être cochées puis annulées ou relancées ensemble depuis l’onglet Tâches, avec Annuler, et le bouton Annuler d’un avis fonctionne même quand une boîte de dialogue est ouverte.
 - The Tasks list keeps its filter, project and search in the address, so a copied link opens the same list, a "Go to…" entry in the sidebar opens the quick finder (Ctrl+K), and saved prompts are offered in New task and can be undone when they replace what you typed.
   fr: La liste des tâches garde son filtre, son projet et sa recherche dans l’adresse, donc un lien copié ouvre la même liste, une entrée « Aller à… » dans la barre latérale ouvre la recherche rapide (Ctrl+K), et les requêtes enregistrées sont offertes dans Nouvelle tâche et peuvent être annulées quand elles remplacent ce que vous aviez tapé.
 - A task can be started again from an earlier one with "Edit as a new task", New task can no longer be queued twice by a double click, "Approve all" approves only the project you are looking at and says how many, and the Tasks filter keeps the cursor where you type.

@@ -49,3 +49,8 @@
 - Playwright `qa13.mjs`/`qa14.mjs`: Blocked gives `#tasks?f=blocked`; typing "dark" gives `#tasks?f=blocked&q=dark` with no new history entries, and Back returns to `#home`; `#tasks/<id>?f=blocked&q=dark` opens the drawer and closing keeps the filters; a fresh browser on `#tasks?f=done&repo=notes-api` selects Done and notes-api; `#home`, `#project/demo-web`, `#projects`, `#settings`, `#nope` unchanged; 0 page errors.
 - `qa15.mjs`: sidebar "Go to… Ctrl K" looked at in light and dark; a click opens the palette.
 - `qa16.mjs` (1400 and 390 px): New task with typed text, pick a saved prompt: text replaced, "Replaced what you typed  Undo" in the dialog, Undo restores it. Same on the Home command box with the toast Undo. 0 page errors. Found on the way: a toast's button cannot be clicked under an open modal dialog (backlog).
+
+## Iteration 10
+- Playwright `qa18.mjs`: with New task open, a toast with Undo shows inside the dialog and its button works (before: "dialog intercepts pointer events"); closing the dialog moves remaining toasts back to the page; without a dialog toasts go to `#toasts` as before.
+- Playwright `qa19.mjs` (sandbox, runner paused, 3 queued tasks): `#tasks?f=queued` shows 3 tick boxes; click + shift-click selects 3; Cancel 3 cancels all 3 (checked through `/api/state`); Undo puts 3 of 3 back in the queue. Looked at 390 px light (touch) and 1400 px dark. 0 page errors.
+- lint 513 files 0 errors, typecheck, i18n tests.
