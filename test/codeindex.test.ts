@@ -139,15 +139,24 @@ test('the MCP server speaks the protocol over stdio and answers a search', async
     assert.equal(bad.result.isError, true);
   } finally {
     // Windows keeps index.db locked until the server process has really exited, so wait for that before cleaning up.
+    // Closing stdin lets the server finish its pending work and close the index itself; kill only if it hangs.
     if (child.exitCode === null && child.signalCode === null) {
       const exited = new Promise((r) => child.once('exit', r));
-      child.kill();
+      child.stdin.end();
+      const timer = setTimeout(() => child.kill(), 5000);
       await exited;
+      clearTimeout(timer);
     }
-    // Windows can hold a folder for a moment after its last process exits (a git child, the indexer), so retry the delete.
+    // Windows can hold a folder for a while after its last process exits (antivirus, the search indexer), so retry,
+    // and leave a still-locked temp folder behind on Windows rather than fail a test whose checks all passed.
     const retry = { recursive: true, force: true, maxRetries: 10, retryDelay: 200 };
-    rmSync(parent, retry);
-    rmSync(home, retry);
+    for (const d of [parent, home]) {
+      try {
+        rmSync(d, retry);
+      } catch (e) {
+        if (process.platform !== 'win32' || (e as NodeJS.ErrnoException).code !== 'EBUSY') throw e;
+      }
+    }
   }
 });
 
