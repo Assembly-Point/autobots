@@ -2,7 +2,7 @@
 
 Run started 2026-12-18 01:32 Québec time at commit `f38cec0`. This report is rewritten as the run goes; the latest numbers are at the top.
 
-## Where it stands (iteration 67, 10:15)
+## Where it stands (iteration 67, 08:00)
 
 Merged on main: #87 to #140 (55 pull requests). Open: #141 (iterations 63 and 64, CI almost done), then iterations 65 to 67 on their branches.
 Nothing was deployed, no folder was renamed or moved, and no test was skipped or disabled.

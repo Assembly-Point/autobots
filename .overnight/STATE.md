@@ -19,6 +19,7 @@ Authoritative state of the overnight product improvement loop (started 2026-12-1
 3. Branch from `origin/main`, change, `npm run lint; npm run typecheck`, the tests for what changed, screenshots, PR, merge on green.
 
 ## Lessons
+- Handoff file times drifted ahead of the real clock twice (iterations 54 to 58 and 59 to 67 are named up to two hours late). Read `TZ=America/Toronto date` before naming a handoff; never count forward from the last one.
 - `concurrency: 0` in config.json is ignored (minimum 1), so the sandbox runner does try tasks: the built-in `bionic` and `api` engines fail at once with no keys. Harmless, and it gives blocked tasks to look at. Use the Pause button if a quiet runner is needed.
 - Check agent findings on a screenshot before acting: the "Project page has no composer" finding was false.
 - Main moves fast (other threads merge every few minutes) and GitHub cannot apply `merge=union` to CHANGELOG.md, so every PR conflicts there. Recipe: worktree on the PR branch, `git merge origin/main` (union merges locally), run lint + typecheck + full tests, push, merge right away.
