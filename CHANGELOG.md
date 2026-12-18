@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Home says how many tasks need you instead of calling itself idle, the Ideas link counts the ideas under review, Branches is linked from Home, and Retry all skips tasks whose project is gone and says so.
+  fr: L’accueil indique combien de tâches ont besoin de vous au lieu de se dire au repos, le lien Idées compte les idées en examen, Branches est accessible depuis l’accueil, et Tout relancer ignore les tâches dont le projet a disparu et le dit.
 - Ask AI no longer jumps to the bottom every few seconds while an answer runs in the background, and the Agents page keeps "By computer" or "By project" in the link.
   fr: Ask AI ne saute plus en bas toutes les quelques secondes pendant qu’une réponse s’exécute en arrière-plan, et la page Agents garde « Par ordinateur » ou « Par projet » dans le lien.
 - Reports on the Agents page open with the keyboard, Ask AI refreshes its Changes and file list after each answer and says when it cannot load the agents, and the Carte totals stay current and say when autobots cannot be reached.
