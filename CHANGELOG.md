@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Header: when queued tasks are held because every engine is out (a usage cap, a sign-in), the status pill says Waiting in amber instead of Idle. Its tooltip says why and when engines come back, and a click opens Providers.
+  fr: En-tête : quand des tâches en file sont retenues parce qu’aucun moteur n’est disponible (un plafond d’utilisation, une connexion), la pastille d’état affiche En attente en ambre au lieu d’Inactif. Son infobulle dit pourquoi et quand les moteurs reviennent, et un clic ouvre Fournisseurs.
 - Usage limits: when an engine runs out of quota for the night, the task first in line now waits with the others instead of being blocked after a few hours as if it were broken. A task is only blocked for limits when the engine keeps working for other tasks, or after a full day.
   fr: Limites d’utilisation : quand un moteur épuise son quota pour la nuit, la tâche en tête de file attend maintenant avec les autres au lieu d’être bloquée après quelques heures comme si elle était défectueuse. Une tâche n’est bloquée pour des limites que si le moteur continue de fonctionner pour d’autres tâches, ou après une journée entière.
 - Task lists: a delivered task that has screenshots says so on its row ("2 screenshots"), so the quickest work to review stands out.

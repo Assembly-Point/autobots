@@ -78,6 +78,9 @@ export function initSidebar() {
 
 /** The last state announced for the header pill, so each change is said once. */
 let pillMood = '';
+/** A time of day, with the weekday when it is not within the next day (a weekly cap). */
+const clockAt = (t) => new Date(t).toLocaleString([], t - Date.now() > 20 * 3600_000 ? { weekday: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' });
+
 export function render(force) {
   if (!S) return;
   launchInfo(); // remember where autobots runs from, for the connection help
@@ -107,22 +110,24 @@ export function render(force) {
   pause.style.display = S.hosted ? 'none' : ''; // the hosted copy cannot pause the runner
   $('#askbtn').hidden = !!S.hosted; // Ask AI runs on your computer, not on the hosted copy
   const pill = $('#live');
-  pill.className = `pill ${!live ? 'bad' : stalled ? 'warn' : 'ok'}${live && !stalled && S.computer.paused && !S.hosted ? ' is-paused' : ''}`;
-  pill.textContent = !live ? 'Reconnecting…' : S.hosted ? (stalled ? 'Copy is out of date' : 'Read-only copy') : stalled ? 'Runner stalled' : S.computer.paused ? (S.computer.running.length ? `Paused · ${S.computer.running.length} still running` : 'Paused') : S.computer.running.length ? `${S.computer.running.length} running` : 'Idle';
+  // Queued work held because every engine is out (a usage cap overnight, a sign-in): "Idle" would read as nothing to do.
+  const waiting = live && !stalled && !S.hosted && !S.computer.paused && !S.computer.running.length ? S.computer.waiting : null;
+  pill.className = `pill ${!live ? 'bad' : stalled || waiting ? 'warn' : 'ok'}${live && !stalled && S.computer.paused && !S.hosted ? ' is-paused' : ''}`;
+  pill.textContent = !live ? 'Reconnecting…' : S.hosted ? (stalled ? 'Copy is out of date' : 'Read-only copy') : stalled ? 'Runner stalled' : S.computer.paused ? (S.computer.running.length ? `Paused · ${S.computer.running.length} still running` : 'Paused') : S.computer.running.length ? `${S.computer.running.length} running` : waiting ? 'Waiting' : 'Idle';
   const running = live && !stalled && S.computer.running.length > 0;
   // The pill changes colour and words as the connection and the runner change; say it once per kind of change.
-  const mood = !live ? 'Lost connection to autobots. Retrying.' : stalled ? (S.hosted ? 'The read-only copy is out of date.' : 'The runner seems stuck.') : S.computer.paused ? 'Work is paused.' : running ? 'Tasks are running.' : 'Autobots is idle.';
+  const mood = !live ? 'Lost connection to autobots. Retrying.' : stalled ? (S.hosted ? 'The read-only copy is out of date.' : 'The runner seems stuck.') : S.computer.paused ? 'Work is paused.' : running ? 'Tasks are running.' : waiting ? 'Tasks are waiting for an engine.' : 'Autobots is idle.';
   // Nothing is said until the page has been live once: the first state is where things stand, not a change.
   if (live || pillMood) {
     if (pillMood && mood !== pillMood) announce(mood);
     pillMood = mood;
   }
-  pill.onclick = !live ? showConnHelp : running ? () => showTasks('running') : () => (location.hash = '#activity');
+  pill.onclick = !live ? showConnHelp : running ? () => showTasks('running') : waiting ? () => (location.hash = '#providers') : () => (location.hash = '#activity');
   // A block body: an arrow that returns false for Tab cancels it, and keyboard users were stuck on this pill.
   pill.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pill.onclick(); } };
   pill.setAttribute('role', 'button');
   pill.tabIndex = 0;
-  pill.title = !live ? 'Connection lost: click for causes and how to fix' : running ? 'Show the running tasks' : S.computer.paused && live ? 'Work is paused. Press Resume in the header to continue.' : 'Show recent activity';
+  pill.title = !live ? 'Connection lost: click for causes and how to fix' : running ? 'Show the running tasks' : waiting ? [waiting.text, waiting.until ? `Back at ${clockAt(waiting.until)}.` : '', 'Click to open Providers.'].filter(Boolean).join('\n') : S.computer.paused && live ? 'Work is paused. Press Resume in the header to continue.' : 'Show recent activity';
   const b = [];
   syncLost(); // while disconnected this is the full-screen notice; the thin banner is only for the other states
   if (!live) {

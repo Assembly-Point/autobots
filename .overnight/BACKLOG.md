@@ -472,7 +472,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 
 ## Iteration 113 (Haiku journey: engines out of quota overnight)
 - [x] HIGH: the task first in line collected every hit of a real usage cap (30-minute holds) and was blocked after about 3.5 h as "stopped 7 times in a row"; the counter also never reset. Now a hit counts only when the engine worked for something else since the task's last hit, any normal outcome clears it, and a day of hits blocks anyway (src/limithits.ts, test/limithits.test.ts).
-- [ ] HIGH: header pill never says engines are out of quota or when they return (ui/shell/render.js:111).
+- [x] (iter 114) Header pill says Waiting (amber) when every engine is out; tooltip has the reason and the time engines return; click opens Providers.
 - [ ] MEDIUM: no bulk "move N to engine" in the Tasks selection bar (per task only).
 - [ ] MEDIUM: the away card does not say engines were out and came back.
 - [ ] MEDIUM: the 30-minute hold ignores the reset time the CLI prints (parse "resets at"; risk of holding too long if misparsed).
