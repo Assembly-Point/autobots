@@ -5,6 +5,7 @@ import { insights } from './insights.ts';
 import { notifyCommand } from './notify.ts';
 import { escalate, opsTools, type OpsEnv } from './opstools.ts';
 import { serveMcp } from './mcp.ts';
+import { formatCheck, selftest } from './selftest.ts';
 import { findingKey, type Finding } from './watchdog.ts';
 
 /**
@@ -22,6 +23,8 @@ export const CC_HELP = `Command center:
                          and which engine to escalate each blocked task to (--json for scripts)
   escalate <id> [engine] Retry a blocked task with another engine (the best untried one when none is named)
   pause | resume         Stop starting new tasks, or start again
+  selftest [--keep]      Start a throwaway autobots (own data folder, own port, paused), drive its API, stop it and
+                         check what it saved; never touches your data (--keep leaves the temp folder to look at)
   ops-mcp                Serve the command center as MCP tools (stdio) for Claude Code or another agent
 `;
 
@@ -132,6 +135,13 @@ export async function commandCenter(cmd: string, rest: string[], cfg: Config): P
     case 'resume': {
       const r = (await env.post('/api/runner', { paused: cmd === 'pause' })) as { paused: boolean };
       console.log(r.paused ? 'Paused: running tasks finish, nothing new starts. Resume with: autobots resume' : 'Resumed: queued tasks start again.');
+      return true;
+    }
+    case 'selftest': {
+      console.log('Starting a throwaway autobots to test it end to end…');
+      const r = await selftest({ keep: rest.includes('--keep'), log: (c) => console.log(formatCheck(c)) });
+      console.log(r.ok ? `Self-test passed in ${(r.ms / 1000).toFixed(1)} s.` : `Self-test FAILED: ${r.checks.filter((c) => !c.ok).length} of ${r.checks.length} checks.`);
+      if (!r.ok) process.exitCode = 1;
       return true;
     }
     case 'ops-mcp': {
