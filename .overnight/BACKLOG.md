@@ -232,7 +232,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Durations had no day unit ("attempt 1 · 218h 05m"): "9d 2h", fr "9 j 2 h".
 - [x] The card squeezed its sentence to one word per line on a phone with three chips: chips wrap under it.
 - [x] Tasks stuck for days (running, queued) looked like fresh ones: rows now carry the watchdog's stalled and long-queued findings (iteration 37, test).
-- [ ] Home "Needs your attention" and "Could not merge" have no "Show N more" cap (medium, batch selection makes it delicate).
+- [ ] Rejected (iter 109): a "Show N more" cap on Home "Needs your attention". The list is already grouped by cause in folds, with Retry per group; a cap would hide ticked rows from the batch bar.
 - [-] Activity chart from 120 events: already labelled "the latest N events" (iteration 33).
 
 ## Iteration 38 (fourteenth audit round, Haiku: Providers, Subscriptions, Statistics)
@@ -382,7 +382,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] KPI tiles had the same handler bug; now Enter and Space open them.
 - [x] Providers leaderboard rows: focusable, Enter pins the provider across every chart.
 - [x] Selected Appearance option had no visible focus ring.
-- [ ] New task dialog: check that focus cannot escape to the page behind (unverified).
+- [x] New task dialog: focus stays inside (native modal; checked iter 109 with 30 Tab presses).
 
 ## Iteration 84 (Haiku audit: returning user in the morning, laptop and phone)
 - [x] Paused runner showed "Retrying" and a red "Waiting for 6h" on queued tasks: now "Retry on resume", no alarm.
@@ -450,3 +450,14 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Rejected (iter 108): the Home send button names what will happen (Send, Queue task, Ask question, Plan it) on purpose; the saved-prompts select has an aria-label and its first option reads "Saved prompts".
 - [ ] LOW: phone header title truncated ("Id…") next to Ask AI, the pill and Pause (page h2 repeats the name, so low).
 - Measured: goals completed 4 of 5 (Ideas had no ideas in the sandbox); taps 1 to 4 per goal.
+
+## Iteration 109 (Haiku journey: reviewing delivered work in the morning)
+- [x] Task details showed nothing of a delivered task's result: added a Result block (where it landed, PR, files, checks, screenshot) and See the changes, which opens the panel with Changes unfolded.
+- [x] `.btn { display: inline-flex }` beat the `hidden` attribute: hidden buttons (task details Retry/Cancel, connection Retry now) still showed. Added `.btn[hidden]`.
+- [x] Task details dialog half English in French (Prompt, Status timeline, Logs, Download result...).
+- [ ] MEDIUM: nothing helps undo a merged task. Idea: a "Copy revert command" in the panel's Merged fact (copy only; check merge commit vs squash first).
+- [ ] MEDIUM: "Open pull request" only after drafting PR text (ui/views/task-diff.js). Offer it straight away, with the title as body.
+- [ ] LOW: Edit as a new task does not say it follows up the delivered one ("Follow-up: " prefix).
+- [ ] LOW: Tasks rows do not show that a delivered task has a screenshot.
+- [ ] Rejected: confirm before Merge to main. It is an explicit, labelled action that rebases and re-runs the checks; design rule is undo over confirm.
+- [ ] Rejected: Done filter mixes delivered and cancelled. Said in its empty hint and used by the away card; changing it breaks remembered filters.

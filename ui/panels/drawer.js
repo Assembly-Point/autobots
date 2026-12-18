@@ -90,7 +90,8 @@ export function closeDrawer() {
   }
   returnTo = { el: null, id: null };
 }
-export function openTask(id) {
+/** @param {string} id @param {{ fold?: string }} [opts] fold: a section to open at once, such as 'changes' when the task is opened to review its result. */
+export function openTask(id, opts = {}) {
   const from = document.activeElement;
   if (!drawerId && from && from !== document.body && !$('#drawer').contains(from)) returnTo = { el: from, id };
   drawerId = id;
@@ -100,6 +101,7 @@ export function openTask(id) {
   // Fold state starts fresh for each task: the output is open only while the task is running.
   dOpen.clear();
   if (task(id)?.status === 'running') dOpen.add('output');
+  if (opts.fold) dOpen.add(opts.fold);
   $('#drawer').classList.add('on');
   $('#scrim').classList.add('on');
   $('#drawer').setAttribute('aria-hidden', 'false');

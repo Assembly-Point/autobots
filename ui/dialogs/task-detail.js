@@ -3,9 +3,35 @@ import { taskAction } from '../components.js'; // used in a click handler only, 
 import { api } from '../lib/api.js';
 import { copyText } from '../lib/clipboard.js';
 import { skeleton } from '../lib/skeleton.js';
+import { when } from '../lib/format.js';
 import { h, relabel } from '../lib/dom.js';
 import { openTask, setDetailUrl } from '../panels/drawer.js';
 import { S, STATUS, askLine, mergeFailed, retryingTask, task as taskOf } from '../state.js';
+
+/**
+ * What a delivered task produced, for someone reviewing it: where it landed, how big it is, whether the checks passed,
+ * and its screenshot. The diff itself stays in the task panel; "See the changes" opens it there.
+ * @param {any} t @param {() => void} review
+ */
+export function resultBlock(t, review) {
+  if (t.status !== 'delivered') return null;
+  const last = t.attempts?.findLast?.((a) => a.outcome === 'delivered') || t.attempts?.at(-1);
+  const pr = last?.prUrl ? h('a', { href: last.prUrl, target: '_blank', rel: 'noreferrer' }, h('span', null, 'Pull request'), ' #' + (last.prUrl.match(/\/pull\/(\d+)/)?.[1] || '')) : null;
+  const where = t.merged
+    ? [h('span', { class: 's-delivered' }, `Merged into ${t.merged.branch}`), t.merged.commit ? [' · ', h('span', { class: 'mono' }, t.merged.commit.slice(0, 7))] : null, t.merged.at ? [' · ', when(t.merged.at)] : null]
+    : pr || (last?.branch ? [h('span', null, 'Not merged yet'), ' · ', h('span', { class: 'mono' }, last.branch)] : null);
+  const size = last?.files ? `${last.files} file${last.files > 1 ? 's' : ''} changed` : null;
+  const checks = last?.verified === true ? h('span', { class: 's-delivered' }, 'Checks passed') : last?.verified === false ? h('span', { class: 's-blocked' }, 'Checks failed') : h('span', { class: 'muted' }, 'Not verified: this repo has no checks');
+  const facts = [where, size, checks].filter(Boolean);
+  const shot = t.evidence?.length ? h('a', { class: 'task-detail-shot', href: `evidence/${t.evidence.at(-1)}`, target: '_blank', rel: 'noreferrer' }, h('img', { src: `evidence/${t.evidence.at(-1)}`, alt: 'Result screenshot', loading: 'lazy' })) : null;
+  return h('section', { class: 'task-detail-result', 'aria-labelledby': 'task-detail-result-h' },
+    h('h4', { id: 'task-detail-result-h' }, 'Result'),
+    h('p', { class: 'meta' }, h('span', null, facts.flatMap((f, i) => (i ? [' · ', f] : [f])))), // one span: .meta is a flex row with gaps
+    shot,
+    h('div', { class: 'dlg-acts' },
+      S.hosted ? null : h('button', { class: 'btn primary', type: 'button', onclick: review }, 'See the changes'),
+      pr && !t.merged ? h('a', { class: 'btn', href: last.prUrl, target: '_blank', rel: 'noreferrer' }, 'Open PR') : null));
+}
 
 function timeline(task) {
   const attempt = task.attempts.at(-1);
@@ -80,9 +106,13 @@ export function openTaskDetail(initial, row) {
     relabel(copy, await copyText(`autobots logs ${id}`) ? 'Copied CLI command' : 'Copy failed');
   } }, 'Copy CLI command');
   const close = h('button', { class: 'btn', type: 'button', autofocus: true, onclick: () => dialog.close() }, 'Close');
+  // Filled for a delivered task, and refreshed with it: a merge from the panel changes where it landed.
+  const result = h('div');
+  const review = () => { dialog.close(); openTask(id, { fold: 'changes' }); };
   dialog.append(
     h('div', { class: 'dlg-head' }, h('h3', { id: 'task-detail-title' }, initial.title), h('span', { class: 'grow' }), close),
     h('p', { class: 'meta' }, h('span', { class: 'mono' }, id), h('span', null, initial.repo)),
+    result,
     h('h4', null, 'Prompt'), prompt,
     h('h4', null, 'Status timeline'), status, steps,
     h('div', { class: 'dlg-head' }, h('h4', null, 'Logs'), h('label', null, follow, ' Auto-scroll')),
@@ -115,6 +145,8 @@ export function openTaskDetail(initial, row) {
     // replaceChildren writes a null child as the text "null", so leave it out.
     status.replaceChildren(...[h('span', null, STATUS[now.status] || now.status), why ? h('span', { class: 's-blocked task-detail-why' }, why) : null].filter(Boolean));
     steps.replaceChildren(...timeline(task));
+    const res = resultBlock(now, review);
+    result.replaceChildren(...(res ? [res] : []));
   }
   showTask();
   if (readOnly) {

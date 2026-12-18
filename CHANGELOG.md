@@ -1,5 +1,9 @@
 # Changelog
 ## 2026-12-18
+- Task details: buttons that should be hidden really are now. Retry and Cancel no longer show on a finished task, and other hidden buttons stay out of sight.
+  fr: Détails de la tâche : les boutons censés être cachés le sont vraiment. Réessayer et Annuler n’apparaissent plus sur une tâche terminée, et les autres boutons cachés restent invisibles.
+- Task details: a delivered task now shows its result first: where it landed (merged commit, pull request or branch), how many files changed, whether the checks passed, its screenshot, and a See the changes button that opens the diff. The dialog is also fully in French.
+  fr: Détails de la tâche : une tâche livrée montre d’abord son résultat : où elle a abouti (commit fusionné, pull request ou branche), combien de fichiers ont changé, si les vérifications ont réussi, sa capture d’écran, et un bouton Voir les modifications qui ouvre le diff. La fenêtre est aussi entièrement en français.
 - Activity: the "success rate" tile now says what it counts, "0% of attempts worked", so it no longer reads as contradicting the finished operations above it.
   fr: Activité : la tuile « taux de réussite » dit maintenant ce qu’elle compte, « 0% des tentatives ont réussi », et ne semble plus contredire les opérations terminées au-dessus.
 - Task details: Retry appears only once a task has stopped, instead of sitting greyed out, and Cancel task is right there while the task can still run.
