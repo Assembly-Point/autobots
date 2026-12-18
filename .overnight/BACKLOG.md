@@ -393,3 +393,13 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 87) Phone touch targets: 132 under 32px to 4 (checkboxes at 24px), with invisible overlays on touch screens.
 - [x] (iter 88) Phone Projects: Git table behind a "Git status and bulk actions" heading.
 - [ ] LOW: Settings Providers tab dot has no visible meaning; sidebar Home count has no title.
+
+## Iteration 90 (Haiku audit: power user, 1500 tasks over 40 projects, 1440 px, shares links)
+- [x] Tasks and Ideas sort was only in localStorage: now `sort=` in the link.
+- [x] Home and project "N more" was plain text: now opens the matching Tasks list.
+- [ ] Rejected: a bare `#tasks` link resets remembered filters (remembered choices are a design rule; any filter in a link wins).
+- [ ] MEDIUM: Projects table shows about 7 of 22 columns at 1440 px (scrollWidth 1588 vs 1118); default columns should fit, Project column sticky.
+- [ ] MEDIUM: Tasks "Show 100 more" only; no "Show all", and the count is not in the link.
+- [ ] LOW: "/" focuses the filter only on Tasks; elsewhere it does nothing.
+- [ ] LOW: Tasks search rebuilds the whole view per keystroke (40 ms median at 1500 tasks, under budget).
+- Measured: render(true) at 1500 tasks: home 6.7 ms, tasks 40 ms, done 26.5 ms, activity 12.9 ms, projects 6.2 ms. No cropping found.

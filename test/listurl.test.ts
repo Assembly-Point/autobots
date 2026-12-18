@@ -16,7 +16,15 @@ describe('list filters in the address', () => {
     const qs = pageQuery('tasks', { filter: 'blocked', repo: 'my web', q: 'a&b' });
     const view: Record<string, string> = { filter: 'open', repo: 'x', q: 'old' };
     applyPageQuery('tasks', view, splitHash(`#tasks${qs}`).query);
-    assert.deepEqual(view, { filter: 'blocked', repo: 'my web', q: 'a&b', since: '' });
+    assert.deepEqual(view, { filter: 'blocked', repo: 'my web', q: 'a&b', since: '', sortTasks: '' });
+  });
+
+  it('keeps the Tasks and Ideas sort order in the link, so a shared list comes out in the same order', () => {
+    assert.equal(pageQuery('tasks', { filter: 'done', sortTasks: 'old' }), '?f=done&sort=old');
+    assert.equal(pageQuery('ideas', { ideaTab: 'approved', sortIdeas: 'score' }), '?tab=approved&sort=score');
+    const view: Record<string, string> = { sortTasks: 'new' };
+    applyPageQuery('tasks', view, splitHash('#tasks?sort=priority').query);
+    assert.equal(view.sortTasks, 'priority');
   });
 
   it('keeps the Projects filter and sort in the link', () => {
@@ -31,7 +39,7 @@ describe('list filters in the address', () => {
     applyPageQuery('tasks', view, splitHash('#tasks').query);
     assert.deepEqual(view, { filter: 'done', repo: 'web', q: 'x' });
     applyPageQuery('tasks', view, splitHash('#tasks?f=queued').query);
-    assert.deepEqual(view, { filter: 'queued', repo: '', q: '', since: '' });
+    assert.deepEqual(view, { filter: 'queued', repo: '', q: '', since: '', sortTasks: '' });
   });
 
   it('keeps each page to its own keys', () => {
@@ -41,7 +49,7 @@ describe('list filters in the address', () => {
     assert.equal(pageQuery('branches', { repo: 'web', level: 'warn' }), '?repo=web');
     const view: Record<string, string> = { ideaTab: '', repo: '', filter: 'done' };
     applyPageQuery('ideas', view, splitHash('#ideas?tab=rejected').query);
-    assert.deepEqual(view, { ideaTab: 'rejected', repo: '', filter: 'done' });
+    assert.deepEqual(view, { ideaTab: 'rejected', repo: '', filter: 'done', sortIdeas: '' });
   });
 
   it('keeps the "since you last looked" limit in the Tasks link', () => {

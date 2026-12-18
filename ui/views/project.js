@@ -54,8 +54,8 @@ export function projectView() {
       movedTo(name) ? movedLabel(name) : null) : null,
     statusLine(run, queued, { project: name, paused: !!paused }),
     blocked.length ? attention(blocked) : null,
-    feedSection('Working now', 'running', 's-running', run),
-    feedSection('Up next', 'queued', '', queued, { max: 6 }),
+    feedSection('Working now', 'running', 's-running', run, { repo: name }),
+    feedSection('Up next', 'queued', '', queued, { max: 6, repo: name }),
     done.length ? [h('h2', { class: 's-delivered' }, ico('delivered', 's-delivered'), 'Delivered', h('span', { class: 'cnt' }, done.length), done.length > 6 ? h('a', { class: 'sm feed-all', href: '#tasks', onclick: go('#tasks', 'done') }, 'See all') : null), h('div', { class: 'box' }, done.slice(0, 6).map((t) => taskRow(t)))] : null,
     // With no tasks, say which switch explains it: ideas off means the scouts propose nothing here.
     !tasks.length && r ? h('div', { class: 'box' }, h('div', { class: 'empty' }, idle.length ? [h('span', null, 'No tasks for this project yet. Off under Automation below:'), ' ', idle.flatMap((l, i) => [i ? ', ' : '', h('span', null, l)])] : 'No tasks for this project yet. Describe a change above.')) : null,

@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- The sort order of Tasks and Ideas is now part of the link, so a shared list opens in the same order. On Home and on a project, "N more" under Working now and Up next opens the full list.
+  fr: L’ordre de tri des tâches et des idées fait maintenant partie du lien : une liste partagée s’ouvre dans le même ordre. Sur l’accueil et dans un projet, « N de plus » sous En cours et À suivre ouvre la liste complète.
 - Activity's success rate is now the share of attempts in the last 24 hours that did not fail, so it agrees with the attempts tile instead of showing "–" after a night of failures.
   fr: Le taux de réussite de l’activité est maintenant la part des essais des dernières 24 heures qui n’ont pas échoué : il concorde avec la tuile des essais au lieu d’afficher « – » après une nuit d’échecs.
 - On a phone, Projects no longer ends with a 19-column table that does not fit: Git status and bulk actions open from a heading under the project cards.
