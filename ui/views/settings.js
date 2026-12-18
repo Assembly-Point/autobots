@@ -48,7 +48,9 @@ async function importAll(input) {
     const r = file.config ? await api('/api/settings/import', { settings: file.config }) : { applied: [], ignored: [] };
     if (Array.isArray(file.templates)) setTemplates([...templates(), ...file.templates.filter((x) => typeof x === 'string')]);
     if (THEMES.some((x) => x.id === file.theme)) applyTheme(file.theme);
-    toast(r.applied.length ? 'Settings imported. Restart autobots to apply them.' : 'Settings imported');
+    const skipped = r.ignored?.length ? `${r.ignored.slice(0, 5).join(', ')}${r.ignored.length > 5 ? '…' : ''}` : '';
+    if (skipped) toast(r.applied.length ? `Settings imported. Restart autobots to apply them. Skipped ${r.ignored.length} unknown settings: ${skipped}.` : `No settings imported. Skipped ${r.ignored.length} unknown settings: ${skipped}.`, !r.applied.length);
+    else toast(r.applied.length ? 'Settings imported. Restart autobots to apply them.' : 'Settings imported');
     render(true);
   } catch (e) { toast(`Could not import: ${e.message}`, true); }
   input.value = '';

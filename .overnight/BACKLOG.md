@@ -117,6 +117,14 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Phone header: "Ask AI" wrapped onto two lines and the page name was cut to "Ta…" at 360 px when paused; Ask AI stays on one line and the Paused pill hides on phones (Resume already says it).
 - [x] Providers chart key cut "LM Studio (this computer)"; long names wrap. DOM scan: 0 cropped texts on 16 pages × 2 widths (baseline: 2 places).
 
+## Iteration 17 (eighth audit round: Settings and Providers)
+- [x] Request log "cost today / this month" and Providers "money saved" shown as facts, but they are list-price estimates (`src/pricing.ts` costUsd): now "est." with the source on hover; "money saved" no longer green.
+- [x] Provider bar labelled "Spending" while it shows quota left (`ui/views/providers.js` spendBar): now "Quota left".
+- [x] Settings import silently dropped unknown keys (`importSettings` returns `ignored`): the notice now names them.
+- [x] Computers "N queued / blocked / delivered" links set the filter in code only: now `#tasks?f=...` links.
+- [x] Count pill inside a selected (green) filter button had dark digits on green (`.cnt` in app.css): white on a light pill.
+- [-] Reset key Undo: the old key never reaches the browser (secrets stay on the server), so there is nothing to restore. Kept as is.
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

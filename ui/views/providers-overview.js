@@ -330,7 +330,7 @@ export function providersOverview() {
       Object.assign(kpi('worked', pctOf(t.rate), rateCls), { title: 'Calls that worked, last 30 days. Green from 80%, amber from 50%, red below.' }),
       kpi('typical reply', t.avgMs == null ? '–' : niceMs(t.avgMs)),
       kpi('tokens', compact(t.tokens)),
-      Object.assign(kpi('money saved', usd(t.saved), 's-delivered'), { title: "What these tokens would have cost on OpenAI instead. Each provider's model is priced as the closest of gpt-5-nano, gpt-5-mini or gpt-5 (list prices, last 30 days)." }),
+      Object.assign(kpi('est. money saved', usd(t.saved)), { title: "What these tokens would have cost on OpenAI instead. Each provider's model is priced as the closest of gpt-5-nano, gpt-5-mini or gpt-5 (list prices, last 30 days)." }),
       kpi('providers used', String(real.length))),
     failedLine,
     h('div', { class: 'pov-grid' },

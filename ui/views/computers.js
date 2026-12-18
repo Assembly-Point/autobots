@@ -6,7 +6,6 @@ import { act, askDialog, toast } from '../lib/dialog.js';
 import { h, ico, pressable, relabel } from '../lib/dom.js';
 import { when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
-import { view } from '../shell/nav.js';
 import { newTask } from '../dialogs/new-task.js';
 import { S, task } from '../state.js';
 import { actOn } from './peer-tasks.js';
@@ -133,7 +132,7 @@ export function computersView() {
       c.online && d
         ? [h('div', { class: 'meta' }, h('span', { class: d.paused ? 's-running' : 's-ok', style: 'font-weight:600' }, d.paused ? 'Paused' : 'Running'), ' · loop ', when(d.tickAt), ' · up ', when(d.startedAt, 'elapsed')),
            h('div', { class: 'meta' }, ...(c.self
-             ? [`${d.repos} repos · `,h('a', { href: '#tasks', onclick: () => ((view.filter = 'queued'), (view.q = '')) }, `${d.queued} queued`), ' · ', h('a', { href: '#tasks', onclick: () => ((view.filter = 'blocked'), (view.q = '')) }, `${d.blocked} blocked`), ' · ', h('a', { href: '#tasks', onclick: () => ((view.filter = 'done'), (view.q = '')) }, `${d.delivered24h} delivered in 24h`)]
+             ? [`${d.repos} repos · `,h('a', { href: '#tasks?f=queued' }, `${d.queued} queued`), ' · ', h('a', { href: '#tasks?f=blocked' }, `${d.blocked} blocked`), ' · ', h('a', { href: '#tasks?f=done' }, `${d.delivered24h} delivered in 24h`)]
              : [`${d.repos} repos · ${d.queued} queued · ${d.blocked} blocked · ${d.delivered24h} delivered in 24h`])),
            d.machine ? machineStats(d.machine, c) : null,
            d.running.length ? h('div', { class: 'stack', style: 'margin-top:8px' }, d.running.map((r) => { const open = (c.self || S.hosted) && task(r.id); return h('div', { class: open ? 'click' : null, title: open ? 'Open this task' : null, ...pressable(open ? () => openTask(r.id) : null) }, ico('running', 'spin s-running', 12), ' ', repoTag(r.repo), ' ', r.title, h('div', { class: 'meta' }, r.branch ? h('span', { class: 'mono' }, r.branch) : null, r.branch && r.phase ? ' · ' : null, r.phase || null)); })) : h('div', { class: 'meta' }, 'idle')]

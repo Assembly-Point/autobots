@@ -442,7 +442,7 @@ function spendBar(p) {
   const tip = q?.windows?.map((x) => `${x.remaining.toLocaleString()} of ${x.limit.toLocaleString()} ${x.label} left${x.resetAt ? ', resets ' + new Date(x.resetAt).toLocaleTimeString() : ''}`).join('\n') || est?.tip || '';
   const text = q?.exhausted ? 'none left (out of credit)' : w ? `${pct}% left · ${w.remaining.toLocaleString()} of ${w.limit.toLocaleString()} ${w.label}` : p.health.status === 'no-key' ? 'no key' : est ? est.text : 'not used yet';
   return h('div', { class: 'spend', title: tip || 'Read from the rate-limit headers of the last answer. Most free tiers report per-minute limits only.' },
-    h('span', { class: 'muted sm', style: 'min-width:62px' }, 'Spending'),
+    h('span', { class: 'muted sm', style: 'min-width:62px' }, 'Quota left'),
     h('div', { class: `bar${pct == null ? ' unk' : ''}${est ? ' est' : ''}` }, h('i', { class: pct != null && pct < 15 ? 'low' : pct != null && pct < 40 ? 'mid' : '', style: `width:${pct ?? 0}%` })),
     h('span', { class: 'muted sm spend-t' }, text));
 }

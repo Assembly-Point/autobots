@@ -3,6 +3,8 @@
 // when a provider fails, the thread shows the retry on the next one. Under it, each provider's slots (running, waiting,
 // current limit) show how the work is spread and how far the concurrency has grown.
 import { kpi } from '../components.js';
+
+const COST_TIP = "Estimated from each model's list price per token. Free tiers and unknown models count as $0.";
 import { copyBtn } from '../lib/clipboard.js';
 import { h } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
@@ -202,8 +204,8 @@ export function requestsView() {
       kpi('requests today', day.requests),
       kpi('errors today', day.errors, day.errors ? 's-failed' : ''),
       kpi('tokens today', compact(day.tokensIn + day.tokensOut)),
-      kpi('cost today', money(day.costUsd)),
-      kpi('cost this month', money(month.costUsd))),
+      Object.assign(kpi('est. cost today', money(day.costUsd)), { title: COST_TIP }),
+      Object.assign(kpi('est. cost this month', money(month.costUsd)), { title: COST_TIP })),
     lanesBox(),
     connectBox(),
     active.length ? h('h2', null, 'Running now') : null,
