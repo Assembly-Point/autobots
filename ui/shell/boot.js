@@ -116,9 +116,16 @@ export function boot() {
     if (/** @type {Element} */ (e.target).matches('input,textarea,select') || e.metaKey || e.ctrlKey) return;
     // Single-key shortcuts belong to the page, not to whatever dialog is open on top of it.
     if (document.querySelector('dialog[open]')) return;
+    // "/" searches: the page's own search box (Tasks, Projects, Ask AI), or the Tasks filter from any other page.
     if (e.key === '/') {
-      const q = $('#tq');
-      if (q && !$('#newtask').open) (e.preventDefault(), q.focus(), q.select());
+      if ($('#newtask').open) return;
+      const here = /** @type {HTMLInputElement | null} */ ($('#tq') || document.querySelector('#view input[type="search"]:not([disabled])'));
+      if (here && here.offsetParent) (e.preventDefault(), here.focus(), here.select());
+      else if (S) {
+        e.preventDefault();
+        location.hash = '#tasks';
+        setTimeout(() => /** @type {HTMLInputElement | null} */ ($('#tq'))?.focus(), 0);
+      }
       return;
     }
     if (e.key === 'c' && S) (e.preventDefault(), newTask());

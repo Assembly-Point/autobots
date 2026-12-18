@@ -1,5 +1,9 @@
 # Changelog
 ## 2026-12-18
+- Pressing / now works on every page: it focuses the page's own search box, or opens Tasks with its filter ready to type.
+  fr: La touche / fonctionne maintenant sur toutes les pages : elle place le curseur dans la recherche de la page, ou ouvre les tâches avec le filtre prêt à la saisie.
+- The Projects table keeps the project name in view while you scroll sideways to the switches, and starts with Version and Pushed hidden (turn them back on under Columns).
+  fr: Le tableau des projets garde le nom du projet visible pendant le défilement horizontal vers les interrupteurs, et masque d’emblée Version et Poussé (à réactiver sous Colonnes).
 - The sort order of Tasks and Ideas is now part of the link, so a shared list opens in the same order. On Home and on a project, "N more" under Working now and Up next opens the full list.
   fr: L’ordre de tri des tâches et des idées fait maintenant partie du lien : une liste partagée s’ouvre dans le même ordre. Sur l’accueil et dans un projet, « N de plus » sous En cours et À suivre ouvre la liste complète.
 - Activity's success rate is now the share of attempts in the last 24 hours that did not fail, so it agrees with the attempts tile instead of showing "–" after a night of failures.

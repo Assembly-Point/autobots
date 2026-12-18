@@ -683,6 +683,12 @@ body.ask-on .drawer:not(.on) { visibility: hidden; } /* slid off its right edge,
 .ptable .p-chk { width: 28px; padding-right: 0; }
 .ptable tr.p-note td { border-top: 0; padding-top: 0; font-size: var(--fs-xs); white-space: normal; }
 /* A line under a row stays in view when the table scrolls sideways on a phone, and wraps at the screen's width. */
+/* The project name stays in view while the table scrolls sideways to the switches. Sticky cells need their own
+   background, matching the row's state. */
+.ptable th.p-name, .ptable td.p-name { position: sticky; left: 0; z-index: 1; background: var(--bg); box-shadow: inset -1px 0 0 var(--border-m); }
+.ptable thead th.p-name { background: var(--subtle); }
+.ptable tbody tr:not(.p-note):hover td.p-name { background: var(--subtle); }
+.ptable tr.sel td.p-name, .ptable tr.working td.p-name { background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg); }
 .ptable .under-in { position: sticky; left: 0; max-width: min(100%, calc(100vw - 56px)); }
 .git-raw { margin-top: 4px; }
 .git-raw summary { cursor: pointer; color: var(--muted); }
