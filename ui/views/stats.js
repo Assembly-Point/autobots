@@ -66,11 +66,18 @@ function qualityChart(days) {
     return d;
   };
   const last = (k) => [...days].reverse().find((p) => p[k] != null);
+  // The two end labels sit above and below their points; when the values are close they are pushed apart, and both stay
+  // above the axis so they never cover the last day's label.
+  const lr = last('rate7'), lq = last('quality7');
+  let ya = lr ? y(lr.rate7) - 2 : 0, yq = lq ? y(lq.quality7) + 10 : 0;
+  if (lr && lq && yq - ya < 14) [ya, yq] = [(ya + yq) / 2 - 7, (ya + yq) / 2 + 7];
+  const floor = PT + ih - 3, low = Math.max(lr ? ya : 0, lq ? yq : 0);
+  if (low > floor) [ya, yq] = [ya - (low - floor), yq - (low - floor)];
   const end = (k, cls, name) => {
     const p = last(k);
     if (!p) return null;
     const i = days.indexOf(p);
-    return [sv('circle', { cx: x(i), cy: y(p[k]), r: 4, class: `ch-dot ${cls}` }), sv('text', { x: x(i) + 8, y: y(p[k]) + (k === 'rate7' ? -2 : 10), class: 'ch-lab' }, `${name} ${Math.round(p[k] * 100)}%`)];
+    return [sv('circle', { cx: x(i), cy: y(p[k]), r: 4, class: `ch-dot ${cls}` }), sv('text', { x: x(i) + 8, y: k === 'rate7' ? ya : yq, class: 'ch-lab' }, `${name} ${Math.round(p[k] * 100)}%`)];
   };
   return sv('svg', { viewBox: `0 0 ${CW} ${CH}`, class: 'chart', role: 'img', 'aria-label': 'Share of attempts delivered and delivered with passing checks, 7-day windows, last 30 days' },
     chartAxes(days, [[0, 0], [0.5, 0.5], [1, 1]], (v) => `${v * 100}%`),
