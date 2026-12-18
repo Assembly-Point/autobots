@@ -315,4 +315,4 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 ## Iteration 59 audit (Haiku: Ask AI, Home command box)
 - [x] Draft followed you to another chat; "Edit and resend" only copied; diff turned into the file; deleted file error after every answer; false "no files were changed"; huge files read whole; command box dropped edits made while questions were open.
 - [ ] Two chats answering at once share one busy flag: Stop can do nothing in the second (medium, per-chat state).
-- [ ] Ask AI has no chat search although the server takes `q`; chats are not in Ctrl K (low).
+- [x] Ask AI chat search and chats in Ctrl K (iteration 60).

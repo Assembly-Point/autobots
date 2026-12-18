@@ -70,6 +70,11 @@ export function ideView() {
   // ───────── left: project, chats, files ─────────
   const tree = h('div', { class: 'ide-tree' });
   const chatList = h('div', { class: 'ide-chats' });
+  // Find an older chat by its title or anything said in it (the server searches both); shown once the list is long.
+  let chatQ = '', findT = 0;
+  const chatFind = h('input', { type: 'search', class: 'ide-find', placeholder: 'Search chats', 'aria-label': 'Search chats', 'data-nodraft': '', hidden: true });
+  chatFind.addEventListener('input', () => { clearTimeout(findT); findT = setTimeout(() => { chatQ = chatFind.value.trim(); refreshChats(); }, 200); });
+  chatFind.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chatFind.value) { e.preventDefault(); e.stopPropagation(); chatFind.value = ''; chatQ = ''; refreshChats(); } });
   const filesBox = h('details', { class: 'ide-files' }, h('summary', null, 'Files'), tree);
   const changeList = h('div', { class: 'ide-tree' });
   const changesBox = h('details', { class: 'ide-files', open: true }, h('summary', null, 'Changes'), changeList);
@@ -105,20 +110,21 @@ export function ideView() {
   async function refreshChats() {
     const repo = st.repo, mine = ++chatsAsk; // a slower answer for a project we already left must not overwrite this one
     try {
-      const { sessions } = await api(`/api/chat/sessions?${repo ? `repo=${q(repo)}` : 'none=1'}`);
+      const { sessions } = await api(`/api/chat/sessions?${repo ? `repo=${q(repo)}` : 'none=1'}${chatQ ? `&q=${q(chatQ)}` : ''}`);
       if (mine !== chatsAsk) return;
       paintChatList(sessions, []);
-      if (!repo) return;
+      if (!repo || chatQ) return; // chats from other tools are not searched: listing them under a search would read as matches
       const other = await api(`/api/chat/external?repo=${q(repo)}`).then((r) => r.chats, () => []);
       if (mine === chatsAsk) paintChatList(sessions, other);
     } catch (e) { if (mine === chatsAsk) chatList.replaceChildren(h('div', { class: 'muted', style: 'padding:6px 8px' }, e.message)); }
   }
   let chatsAsk = 0;
   function paintChatList(sessions, other) {
+    chatFind.hidden = !chatQ && sessions.length < 6;
     {
       chatList.replaceChildren(...(sessions.length
         ? sessions.map((c) => h('button', { type: 'button', class: `ide-row${st.chat?.id === c.id ? ' on' : ''}`, title: c.preview, onclick: () => openChat(c.id) }, c.busy ? h('span', { class: 'spinner', style: 'width:10px;height:10px' }) : null, h('span', { class: 'ide-t' }, c.title || 'New chat')))
-        : [h('div', { class: 'muted', style: 'padding:6px 8px' }, 'No chats yet.')]), ...(other.length ? [h('div', { class: 'ide-mh ide-oh' }, 'From other tools'), ...other.map((c) => h('button', { type: 'button', class: `ide-row${outside === c.id ? ' on' : ''}`, title: `${SRC[c.source] || c.source} · ${plural(c.messages, 'message')}`, onclick: () => viewOutside(c.id) }, h('span', { class: 'ide-t' }, c.title), h('span', { class: 'ide-src' }, SRC[c.source] || c.source)))] : []));
+        : [h('div', { class: 'muted', style: 'padding:6px 8px' }, chatQ ? `No chat mentions "${chatQ}".` : 'No chats yet.')]), ...(other.length ? [h('div', { class: 'ide-mh ide-oh' }, 'From other tools'), ...other.map((c) => h('button', { type: 'button', class: `ide-row${outside === c.id ? ' on' : ''}`, title: `${SRC[c.source] || c.source} · ${plural(c.messages, 'message')}`, onclick: () => viewOutside(c.id) }, h('span', { class: 'ide-t' }, c.title), h('span', { class: 'ide-src' }, SRC[c.source] || c.source)))] : []));
     }
   }
   /** Show a chat another tool kept, read-only; sending a message continues it as a chat here. */
@@ -133,7 +139,7 @@ export function ideView() {
   // Projects are collapsible groups like Claude's sidebar: the open one shows its chats, a + starts a new chat in it.
   let folded = false;
   let outside = ''; // a chat from another tool being shown: the next message continues it here
-  function selectRepo(n) { outside = ''; chatList.replaceChildren(); st.none = false; st.repo = n; st.chat = null; st.busy = false; folded = false; sel = 'auto'; model = ''; st.file = ''; st.open.clear(); paintSide(); refreshChanges(); loadDir('', tree, 0); refreshChats(); paintChat(); paintCode(null); }
+  function selectRepo(n) { chatFind.value = ''; chatQ = ''; outside = ''; chatList.replaceChildren(); st.none = false; st.repo = n; st.chat = null; st.busy = false; folded = false; sel = 'auto'; model = ''; st.file = ''; st.open.clear(); paintSide(); refreshChanges(); loadDir('', tree, 0); refreshChats(); paintChat(); paintCode(null); }
   function blankChat() { outside = ''; root.classList.remove('show-side'); if (st.chat || st.busy) { st.chat = null; st.busy = false; sel = 'auto'; model = ''; paintChat(); refreshChats(); } input.focus(); }
   function selectNone() { ideStartBlank(); outside = ''; chatList.replaceChildren(); folded = false; sel = 'auto'; model = ''; st.open.clear(); paintSide(); refreshChats(); paintChat(); paintCode(null); input.focus(); }
   function paintSide() {
@@ -144,7 +150,7 @@ export function ideView() {
       const head = h('div', { class: `ide-proj${on ? ' on' : ''}` },
         h('button', { class: 'ide-pn', type: 'button', 'aria-expanded': String(open), title: label, onclick: () => { if (on) { folded = !folded; paintSide(); } else if (n) selectRepo(n); else selectNone(); } }, h('span', { class: 'ide-t' }, label), ico('chevron', `ide-cv${open ? ' open' : ''}`)),
         h('button', { class: 'ide-new', type: 'button', title: `New chat in ${label}`, 'aria-label': `New chat in ${label}`, onclick: () => { if (on) { folded = false; paintSide(); blankChat(); } else if (n) { selectRepo(n); input.focus(); } else selectNone(); } }, ico('plus')));
-      return open ? h('div', { class: 'ide-group' }, head, chatList) : head;
+      return open ? h('div', { class: 'ide-group' }, head, chatFind, chatList) : head;
     }), ...(st.repo ? [changesBox, filesBox] : []));
   }
   paintSide();
