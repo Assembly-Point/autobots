@@ -36,10 +36,19 @@ export function notifyCommand(title: string, body: string, platform: string = pr
 
 /** Best effort: a failed notification (no notify-send, no desktop session) never affects the runner. */
 export function toast(a: Alert): void {
-  if (process.env.NOTIFY === 'off') return;
   const { title, body } = toastText(a);
+  notify(title, body);
+}
+
+/** Any desktop notification, with the same rules as `toast` (NOTIFY=off silences it, failures are ignored). */
+export function notify(title: string, body: string): void {
+  if (process.env.NOTIFY === 'off') return;
   const c = notifyCommand(title, body);
   if (!c) return;
-  const child = spawn(c.cmd, c.args, { env: { ...process.env, ...c.env }, stdio: 'ignore', windowsHide: true });
-  child.on('error', () => {});
+  try {
+    const child = spawn(c.cmd, c.args, { env: { ...process.env, ...c.env }, stdio: 'ignore', windowsHide: true });
+    child.on('error', () => {});
+  } catch {
+    /* best effort */
+  }
 }

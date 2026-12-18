@@ -44,7 +44,8 @@
     "openapi": "node scripts/gen-openapi.ts",
     "check": "npm run lint && npm run typecheck && npm test",
     "setup": "node scripts/setup.mjs",
-    "handoff": "node scripts/handoff.mjs"
+    "handoff": "node scripts/handoff.mjs",
+    "command": "node src/command.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

@@ -27,6 +27,13 @@ describe('what a blocked task needs from you', () => {
     assert.equal(askFor(blocked([a], 'the repo\'s checks failed: `npm run lint` already fails on main without this change'))!.to, 'fix `npm run lint` on the main branch of Hexalt');
   });
 
+  it('says how to sign in when the engine is not signed in', () => {
+    const reason = 'claude is not signed in (run `claude` once in a terminal and sign in)';
+    const ask = askFor(blocked([at({ outcome: 'engine-error', reason })], reason))!;
+    assert.equal(ask.to, 'sign in to claude on this computer');
+    assert.match(ask.why, /run `claude` once in a terminal and sign in\)\. Then press Retry\.$/);
+  });
+
   it('finds the check in the detail of older attempts', () => {
     const a = at({ outcome: 'verify-failed', reason: 'the repo\'s checks failed', detail: '`dotnet test` timed out:\n...' });
     assert.equal(askFor(blocked([a], a.reason))!.to, 'look at why `dotnet test` times out');
@@ -35,7 +42,7 @@ describe('what a blocked task needs from you', () => {
   });
 
   it('covers engine failures and falls back to the reason', () => {
-    assert.equal(askFor(blocked([at({ outcome: 'engine-error', reason: 'claude timed out' })], 'claude timed out'))!.to, 'split this task or give it more time');
+    assert.equal(askFor(blocked([at({ outcome: 'engine-error', reason: 'claude timed out' })], 'claude timed out'))!.to, 'split this task or retry on another engine');
     assert.equal(askFor(blocked([at({ outcome: 'engine-error', reason: 'codex failed', engine: 'codex' })], 'codex failed'))!.to, 'check that codex works on this computer');
     assert.deepEqual(askFor(blocked([], 'something odd')), { to: 'look at what went wrong', why: 'Something odd.' });
   });

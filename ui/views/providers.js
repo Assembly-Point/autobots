@@ -4,10 +4,12 @@ import { repoTag } from '../components.js';
 import { api } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
 import { askDialog, toast } from '../lib/dialog.js';
-import { NS, h, ico } from '../lib/dom.js';
+import { NS, h, ico, pressable } from '../lib/dom.js';
+import { explainable } from '../lib/explain.js';
 import { cap, compact, fmtMs, niceMs, plural, when } from '../lib/format.js';
 import { jobButton } from '../lib/jobs.js';
 import { openTask } from '../panels/drawer.js';
+import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { PROVIDER_ICONS, S, engineInfo, openKeys } from '../state.js';
 import { accountsSection } from './accounts.js';
@@ -20,6 +22,16 @@ export const probeExpectMs = (hl) => (hl?.latencyMs ? Math.min(PROBE_TIMEOUT_MS,
 // The last test of each provider this page session, so "Make them better" can keep saying what it found.
 // A test does not touch the call history those rows are judged on, so without this a test looks like it did nothing.
 export const probeSeen = new Map(); // provider id -> { ok, at, text }
+/** Turn a provider on or off for every call. Off offers Undo instead of asking first. @param {any} p @param {boolean} on */
+export async function setProviderOn(p, on) {
+  try {
+    await api(`/api/providers/${encodeURIComponent(p.id)}/enabled`, { on });
+    if (on) toast(`${p.name} is on again`);
+    else toast(`${p.name} is off. Nothing is sent to it.`, false, { label: 'Undo', icon: 'undo', run: () => void setProviderOn(p, true) });
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
 export async function testProvider(p) {
   const t0 = Date.now();
   const { health: hl } = await api(`/api/providers/${p.id}/probe`, {});
@@ -54,22 +66,30 @@ function rejectedKeyBox(p) {
     providerKeyForm(p, p.vars));
 }
 
+// A key being pasted, by "<provider>:<variable>". The page is rebuilt on every live update, and a password box is never
+// restored by the draft keeper, so without this a key typed while a provider's health changes would vanish. Memory only.
+const TYPED = new Map();
+
 export function providerKeyForm(p, names = p.missing) {
-  const fields = names.map((name) => ({
-    name,
-    inp: h('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', 'data-nodraft': '', placeholder: 'paste it here', 'aria-label': `${p.name} ${name}`, style: 'flex:1;min-width:160px' }),
-  }));
+  const fields = names.map((name) => {
+    const k = `${p.id}:${name}`;
+    return { name, k, inp: h('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', 'data-nodraft': '', 'data-refocus': `key:${k}`, placeholder: 'paste it here', 'aria-label': `${p.name} ${name}`, value: TYPED.get(k) || '', style: 'flex:1;min-width:160px', oninput: (/** @type {any} */ e) => { if (e.target.value) TYPED.set(k, e.target.value); else TYPED.delete(k); msg.textContent = ''; } }) };
+  });
   const go = h('button', { class: 'btn sm primary', type: 'submit' }, 'Save and test');
+  const msg = h('div', { class: 'meta s-failed', role: 'alert' });
   return h('form', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px', onsubmit: async (e) => {
     e.preventDefault();
     const filled = fields.filter((f) => f.inp.value.trim());
-    if (!filled.length) return fields[0].inp.focus();
+    if (!filled.length) {
+      msg.textContent = 'Paste the key first.';
+      return fields[0].inp.focus();
+    }
     go.disabled = true;
     go.textContent = 'Saving…';
     try {
       let last = null;
       for (const f of filled) last = await api(`/api/providers/${p.id}/key`, { var: f.name, value: f.inp.value });
-      for (const f of filled) f.inp.value = '';
+      for (const f of filled) (f.inp.value = ''), TYPED.delete(f.k);
       const hl = last?.health;
       if (hl?.status === 'ok') toast(`${p.name} works: ${hl.latencyMs} ms`);
       else if (last?.missing?.length) toast(`${p.name}: saved, still needs ${last.missing.join(', ')}`);
@@ -82,6 +102,7 @@ export function providerKeyForm(p, names = p.missing) {
     go.textContent = 'Save and test';
   } },
   ...fields.map((f) => h('div', { style: 'display:flex;gap:8px;align-items:center' }, h('span', { class: 'mono muted sm', style: 'min-width:120px' }, f.name), f.inp)),
+  msg,
   h('div', null, go));
 }
 
@@ -143,20 +164,6 @@ function statTile(pid, key, o) {
     panel.hidden = !on;
   });
   return h('div', { class: 'pstat' }, btn, panel);
-}
-
-/** Inline text that opens a short explanation when clicked. */
-function explainable(k, text, explain) {
-  const open = openKeys.has(k);
-  const panel = h('span', { class: 'explain', hidden: !open || null }, explain);
-  const b = h('button', { class: 'linkish', type: 'button', 'aria-expanded': String(open) }, text, ' ', h('span', { class: 'pstat-q', 'aria-hidden': 'true' }, '?'));
-  b.addEventListener('click', () => {
-    const on = !openKeys.has(k);
-    if (on) openKeys.add(k); else openKeys.delete(k);
-    b.setAttribute('aria-expanded', String(on));
-    panel.hidden = !on;
-  });
-  return [b, panel];
 }
 
 /** Tiles for a provider's request log. Totals cover every logged request (up to STATS_CAP); the trend lines cover the last 24 hours. */
@@ -307,7 +314,8 @@ function engineReadyDetail(e) {
   return null;
 }
 
-export function engineHead(e) {
+/** @param {any} e @param {{ install?: boolean }} [o] install: false when the caller shows the install button itself (a button may not sit inside a <summary>). */
+export function engineHead(e, { install = true } = {}) {
   const info = engineInfo(e.name);
   // Server reasons name the engine by id ("claude is at its limit"): use its label, but leave `command` names alone.
   const id = new RegExp(`(?<![\\w\`])${e.name.replace(/[.*+?^$|()[\]{}\\]/g, '\\$&')}(?![\\w\`])`, 'g');
@@ -327,7 +335,7 @@ export function engineHead(e) {
         : h('div', { class: 'meta' }, h('span', { class: e.ready ? 's-ok' : 's-failed', style: 'font-weight:600' }, e.ready ? 'Ready' : 'Not available', detail ? [' · ', detail] : null)),
     ),
     e.fails ? h('span', { class: 'label' }, `${e.fails} recent failure${e.fails === 1 ? '' : 's'}`) : null,
-    installBtn(e),
+    install ? installBtn(e) : null,
   );
 }
 
@@ -386,7 +394,7 @@ function engineRow(e) {
   const live = runs.filter((x) => !x.a.outcome).length;
   const repos = (S.repos || []).filter((r) => r.engines?.includes?.(e.name)).map((r) => r.name);
   const d = h('details', { class: 'box prow', 'data-k': key, 'data-engine': e.name, open: openKeys.has(key) },
-    h('summary', { class: 'box-h prow-h', style: 'flex-wrap:nowrap' }, ico('chev', 'chev'), engineHead(e),
+    h('summary', { class: 'box-h prow-h', style: 'flex-wrap:nowrap' }, ico('chev', 'chev'), engineHead(e, { install: false }),
       live ? h('span', { class: 'label' }, `${live} running`) : null,
       week.length ? h('span', { class: 'muted sm', style: 'font-weight:400;white-space:nowrap' }, `${ok}/${week.length} delivered this week`) : null),
     h('div', { class: 'prow-b' },
@@ -396,13 +404,14 @@ function engineRow(e) {
       e.quota?.state === 'low' ? h('div', { class: 'meta s-active' }, 'Close to its limit: ', e.quota.reason, '. Other engines go first while one has room.') : null,
       h('div', { class: 'meta' }, `${runs.length} attempt${runs.length === 1 ? '' : 's'} on record · ${week.length} this week (${ok} delivered, ${bad} failed)`, runs[0] ? [' · last used ', when(runs[0].a.startedAt)] : ''),
       repos.length ? h('div', { class: 'meta' }, 'Preferred by: ', repos.join(', ')) : null,
-      runs.length ? h('div', { style: 'margin-top:6px' }, runs.slice(0, 6).map(({ t, a }) => h('div', { class: 'row click', style: 'padding:4px 0;border:0', onclick: () => openTask(t.id) },
+      runs.length ? h('div', { style: 'margin-top:6px' }, runs.slice(0, 6).map(({ t, a }) => h('div', { class: 'row click', style: 'padding:4px 0;border:0', ...pressable(() => openTask(t.id)) },
         h('span', { class: a.outcome === 'delivered' ? 's-delivered' : a.outcome ? 's-blocked' : 's-running' }, ico(a.outcome === 'delivered' ? 'delivered' : a.outcome ? 'blocked' : 'running', a.outcome ? '' : 'spin', 14)),
         h('div', { class: 'grow' }, repoTag(t.repo), ' ', h('span', { 'data-notr': '' }, t.title), h('div', { class: 'meta' }, `attempt ${a.n} · ${a.outcome || 'running'}`, a.reason ? [' · ', a.reason] : '')),
         h('span', { class: 'muted sm' }, when(a.startedAt))))) : h('div', { class: 'meta' }, 'Not used yet.'),
     ));
   d.addEventListener('toggle', () => (d.open ? openKeys.add(key) : openKeys.delete(key)));
-  return d;
+  const inst = installBtn(e);
+  return inst ? h('div', { class: 'prow-wrap' }, d, h('span', { class: 'prow-test' }, inst)) : d;
 }
 
 // Provider errors arrive as "HTTP 402 CODE: message". Turn them into a headline, the message, a link, and the raw body on click.
@@ -442,7 +451,7 @@ function spendBar(p) {
   const tip = q?.windows?.map((x) => `${x.remaining.toLocaleString()} of ${x.limit.toLocaleString()} ${x.label} left${x.resetAt ? ', resets ' + new Date(x.resetAt).toLocaleTimeString() : ''}`).join('\n') || est?.tip || '';
   const text = q?.exhausted ? 'none left (out of credit)' : w ? `${pct}% left · ${w.remaining.toLocaleString()} of ${w.limit.toLocaleString()} ${w.label}` : p.health.status === 'no-key' ? 'no key' : est ? est.text : 'not used yet';
   return h('div', { class: 'spend', title: tip || 'Read from the rate-limit headers of the last answer. Most free tiers report per-minute limits only.' },
-    h('span', { class: 'muted sm', style: 'min-width:62px' }, 'Spending'),
+    h('span', { class: 'muted sm', style: 'min-width:62px' }, 'Quota left'),
     h('div', { class: `bar${pct == null ? ' unk' : ''}${est ? ' est' : ''}` }, h('i', { class: pct != null && pct < 15 ? 'low' : pct != null && pct < 40 ? 'mid' : '', style: `width:${pct ?? 0}%` })),
     h('span', { class: 'muted sm spend-t' }, text));
 }
@@ -454,8 +463,6 @@ const stateOf = (hl) => PSTATE[hl.status] || 'Not checked yet';
 function providerRow(p) {
   const hl = p.health;
   const key = `prov:${p.id}`;
-  // Clicks on controls inside the summary must not toggle the row.
-  const noToggle = (el) => h('span', { onclick: (e) => { e.stopPropagation(); if (e.target !== e.currentTarget) e.preventDefault(); } }, el);
   const failing = hl.lastError && hl.status === 'error';
   const d = h('details', { class: 'box prow', 'data-k': key, 'data-provider': p.id, 'data-pname': p.name, 'data-signup': p.signup || null, open: openKeys.has(key) },
     h('summary', { class: 'box-h prow-h' },
@@ -469,24 +476,28 @@ function providerRow(p) {
       h('span', { class: 'grow' }),
       hl.latencyMs ? h('span', { class: 'muted sm mono' }, `${hl.latencyMs} ms`) : null,
       hl.checkedAt ? h('span', { class: 'muted sm' }, 'checked ', when(hl.checkedAt)) : null,
-      noToggle(jobButton({ key: `probe:${p.id}`, label: 'Test now', cls: 'btn sm test-now', disabled: hl.status === 'no-key' || hl.status === 'disabled', expectMs: probeExpectMs(hl), run: () => testProvider(p) })),
       spendBar(p),
     ),
     h('div', { class: 'prow-b' },
       modelPicker(p),
       providerBadge(hl),
       hl.lastError ? prettyError(hl.lastError, hl.holdUntil) : null,
-      p.missing.length ? h('div', { class: 'meta' }, `needs ${p.missing.join(', ')} in data/keys.json or env`) : null,
+      p.missing.length ? h('div', { class: 'meta', title: `${p.missing.join(', ')}, kept in data/keys.json (or set as an environment variable)` }, p.missing.length === 1 ? 'Needs a key: paste it below.' : `Needs ${p.missing.length} keys: paste them below.`) : null,
       p.missing.length && p.signup ? h('div', { style: 'margin-top:6px' }, h('a', { class: 'btn sm', href: p.signup, target: '_blank', rel: 'noopener noreferrer' }, ico('key'), ' Open API key page')) : null,
       p.missing.length ? providerKeyForm(p) : null,
       !p.missing.length && hl.lastError?.kind === 'auth' && p.vars?.length ? rejectedKeyBox(p) : null,
       p.limits ? h('div', { class: 'meta' }, p.limits) : null,
+      S.hosted ? null : h('div', { style: 'margin-top:8px' }, hl.status === 'disabled'
+        ? h('button', { type: 'button', class: 'btn sm', onclick: () => setProviderOn(p, true) }, 'Turn on')
+        : h('button', { type: 'button', class: 'btn sm', title: 'Stop sending anything to this provider. Its key stays saved.', onclick: () => setProviderOn(p, false) }, 'Turn off')),
       hl.calls ? h('div', { class: 'meta' }, explainable(`pcalls:${p.id}`, `${hl.calls.toLocaleString()} calls since start`, `Calls this provider has handled since autobots started (not saved across restarts). ${hl.failures.toLocaleString()} of them failed, which is ${Math.round((100 * hl.failures) / hl.calls)}%.`)) : null,
       providerStatsView(p.stats, p.id),
     ),
   );
   d.addEventListener('toggle', () => (d.open ? openKeys.add(key) : openKeys.delete(key)));
-  return d;
+  // Test now sits over the header, not inside it: a button inside <summary> is a control inside a control for screen readers.
+  return h('div', { class: 'prow-wrap' }, d,
+    h('span', { class: 'prow-test' }, jobButton({ key: `probe:${p.id}`, label: 'Test now', cls: 'btn sm test-now', disabled: hl.status === 'no-key' || hl.status === 'disabled', expectMs: probeExpectMs(hl), run: () => testProvider(p) })));
 }
 
 /** Which provider the "Add a provider" card has open for a key. */
@@ -509,13 +520,21 @@ function addProviderCard() {
 export function providersView() {
   const frag = h('div', { class: 'set-page' }, h('h2', null, 'Providers'));
   for (const e of S.pluginErrors) frag.append(h('div', { class: 'bn', style: 'border-radius:6px;margin-bottom:8px' }, `Plugin ${e.file} failed to load: ${e.message}`));
-  frag.append(addProviderCard());
   const connected = S.providers.filter((p) => p.health.status !== 'no-key');
+  // Once one provider works, it comes first and the chips to add more go below it. Until then, adding one is the next step
+  // (the built-in local servers count as connected even when nothing answers on them).
+  const working = connected.some((p) => p.health.status === 'ok');
+  if (!working) frag.append(addProviderCard());
   frag.append(h('h3', null, 'Connected', h('span', { class: 'cnt' }, connected.length)));
   frag.append(connected.length ? h('div', { class: 'stack' }, connected.map(providerRow)) : h('div', { class: 'box' }, h('div', { class: 'empty' }, 'No provider connected yet. Add one above.')));
+  if (working) {
+    const add = addProviderCard();
+    if (add) frag.append(h('h3', null, 'Add another'), add);
+  }
   frag.append(h('h3', null, 'Engines'), h('div', { class: 'stack' }, S.engines.map(engineRow)));
   frag.append(accountsSection());
-  const stats = h('details', { class: 'box', 'data-k': 'prov-stats', open: openKeys.has('prov-stats') },
+  // A link with a chosen share (#providers?share=tokens) is about these charts: open them.
+  const stats = h('details', { class: 'box', 'data-k': 'prov-stats', open: openKeys.has('prov-stats') || !!view.provShare },
     h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('b', null, 'Reliability and usage'), h('span', { class: 'muted sm' }, 'charts, savings and how to improve them')),
     h('div', { class: 'prow-b' }, providersOverview(), improvementSection()));
   stats.addEventListener('toggle', () => (stats.open ? openKeys.add('prov-stats') : openKeys.delete('prov-stats')));

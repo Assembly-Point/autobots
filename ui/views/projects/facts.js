@@ -41,7 +41,7 @@ export function factsBar(ro) {
   const summary = h('span', { class: 'facts-sum' },
     bad ? h('span', { class: 'tb t-bad' }, ico('blocked', '', 12), `${bad} failing`) : repos.some((r) => r.view?.status?.tone === 'ok') ? h('span', { class: 'tb t-ok' }, ico('check', '', 12), 'nothing failing') : null,
     prs ? h('span', { class: 'muted' }, `${prs} open PR${prs === 1 ? '' : 's'}`) : null);
-  const checked = f.busy ? h('span', { class: 'muted facts-at' }, spinner(12, 'Checking projects'), ' checking GitHub…') : f.at ? h('span', { class: 'muted facts-at' }, 'checked ', when(f.at)) : h('span', { class: 'muted facts-at' }, 'not checked yet');
+  const checked = f.busy ? h('span', { class: 'muted facts-at' }, spinner(12, 'Checking projects'), ' ', h('span', null, 'checking GitHub…')) : f.at ? h('span', { class: 'muted facts-at' }, h('span', null, 'checked'), ' ', when(f.at)) : h('span', { class: 'muted facts-at' }, 'not checked yet');
   const btn = ro ? null : h('button', { type: 'button', class: 'btn sm', disabled: f.busy || null, title: 'Read CI, deployments and pull requests from GitHub again now (it also happens every 30 minutes)',
     onclick: (e) => busy(e.currentTarget, async () => {
       try {

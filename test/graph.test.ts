@@ -49,4 +49,30 @@ describe('buildGraph (the Carte)', () => {
     assert.equal(g.providers.find((p) => p.id === 'idle'), undefined);
     assert.equal(g.totals.requests, 2);
   });
+  it('takes the header and caller totals from the full day when the request log was trimmed', () => {
+    const t = (requests: number, errors: number, costUsd: number) => ({ requests, errors, costUsd, tokensIn: requests * 10, tokensOut: requests });
+    const g = buildGraph({
+      now: NOW,
+      entries: [entry({ provider: 'good', costUsd: 0.5 })],
+      day: { all: t(900, 30, 12.25), apps: { demo: t(850, 30, 12), older: t(50, 0, 0.25) } },
+      active: [],
+      providers: [{ id: 'good', name: 'Good', model: 'm', status: 'ok' }],
+      lanes: [],
+    });
+    assert.deepEqual([g.totals.requests, g.totals.costUsd], [900, 12.25]);
+    const demo = g.apps.find((a) => a.id === 'demo')!;
+    assert.deepEqual([demo.requests, demo.errors, demo.ok, demo.costUsd], [850, 30, 820, 12]);
+    assert.equal(g.apps.find((a) => a.id === 'older')?.requests, 50);
+    assert.equal(g.edges.find((e) => e.app === 'demo')?.requests, 1); // edges stay what the log shows
+  });
+  it('counts requests on models with no known price, so the map never calls them free', () => {
+    const g = buildGraph({
+      now: NOW,
+      entries: [entry({ provider: 'p', costUsd: 0, unpriced: true }), entry({ id: 'b', provider: 'p', costUsd: 0 })],
+      active: [],
+      providers: [{ id: 'p', name: 'P', model: 'm', status: 'ok' }],
+      lanes: [],
+    });
+    assert.equal(g.providers[0]!.unpriced, 1);
+  });
 });

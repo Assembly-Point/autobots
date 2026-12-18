@@ -87,6 +87,7 @@ Providers are OpenAI-compatible chat endpoints. They are tried in priority order
 | `meganova` | [MegaNova](https://console.meganova.ai/apiKeys) | `MEGANOVA_API_KEY` | free models on the free tier |
 | `pollinations` | [Pollinations](https://enter.pollinations.ai) | `POLLINATIONS_API_KEY` | free pollen grant, then pay as you go |
 | `vercel` | [Vercel AI Gateway](https://vercel.com/dashboard/ai-gateway) | `AI_GATEWAY_API_KEY` | monthly credit |
+| `anthropic` | [Anthropic Claude](https://platform.claude.com/settings/keys) (Console API key) | `ANTHROPIC_API_KEY` | paid, billed to your Console credit. Calls Anthropic's own Messages API; default model `claude-haiku-4-5`, with `claude-haiku-5-5` as the fallback (change it on the **Providers** tab). `AUTOBOTS_ANTHROPIC_BASE_URL` points it at a proxy. |
 | `deepseek` | [DeepSeek](https://platform.deepseek.com/api_keys) | `DEEPSEEK_API_KEY` | paid, cheap |
 | `huggingface` | [Hugging Face](https://huggingface.co/settings/tokens) | `HF_TOKEN` | pay as you go |
 | `llm7` | [LLM7](https://token.llm7.io) | none | anonymous; reliability varies |

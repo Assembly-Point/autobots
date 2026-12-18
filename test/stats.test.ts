@@ -39,4 +39,5 @@ test('quality over 7-day windows, tokens per day, engines ranked; cancelled atte
   assert.equal(s.days[0]!.rate7, null);
   assert.deepEqual(s.engines.map((e) => e.engine), ['codex', 'claude'], '1 of 1 ranks above 1 of 2');
   assert.equal(s.totals.tokensIn, 150);
+  assert.equal(s.totals.tokensEst, true, 'one call was estimated, so the total is too');
 });

@@ -62,7 +62,12 @@ export async function api(path, body, progress) {
     return j;
   } catch (e) {
     // A network failure (the runner is down) never reaches the !r.ok branch: note it here too.
-    if (e instanceof TypeError) noteApiError(Object.assign(e, { report: { method: body !== undefined ? 'POST' : 'GET', url: path } }));
+    // The browser's own words ("Failed to fetch", "Load failed") say nothing useful, so say what happened and what to do.
+    if (e instanceof TypeError) {
+      const net = Object.assign(new Error('Cannot reach autobots. Check that it is still running, then try again.'), { cause: e, report: { method: body !== undefined ? 'POST' : 'GET', url: path, browser: e.message } });
+      noteApiError(net);
+      throw net;
+    }
     throw e;
   } finally {
     inflight--;

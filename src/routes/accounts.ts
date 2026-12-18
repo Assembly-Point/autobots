@@ -1,3 +1,4 @@
+import { saveConfigKeys } from '../config.ts';
 import { HttpError, json, type Route } from '../http.ts';
 import { installBusy, startInstall } from '../installer.ts';
 import { parseLimits, readLimits, writeLimits } from '../spend.ts';
@@ -9,6 +10,13 @@ import type { ServerCtx } from './context.ts';
 // The Providers tab: subscription accounts, spend caps, model providers (keys, models, probes) and installing engines.
 export function accountRoutes(s: ServerCtx): Route[] {
   const { r, cfg, store, push } = s;
+  const subsForUpdate = () => {
+    try {
+      return readSubscriptions(cfg.home, true);
+    } catch (e) {
+      throw new HttpError(409, 'bad_file', (e as Error).message);
+    }
+  };
   const accounts = () => {
     if (!r.accounts) throw new HttpError(409, 'no_accounts', 'account tracking is not running');
     return r.accounts;
@@ -110,7 +118,7 @@ export function accountRoutes(s: ServerCtx): Route[] {
         if (badProvider.length) throw new HttpError(400, 'bad_provider', `not a subscription provider: ${[...new Set(badProvider)].join(', ')} (use ${SUB_PROVIDERS.join(', ')})`);
         const bad = items.map((e) => e.email.trim()).filter((e) => e && !isEmail(e));
         if (bad.length) throw new HttpError(400, 'bad_emails', `not an email address: ${bad.join(', ')}`);
-        const f = readSubscriptions(cfg.home);
+        const f = subsForUpdate();
         f.expected = parseSubscriptions({ expected: items.filter((e) => e.email.trim()) }).expected;
         writeSubscriptions(cfg.home, f);
         r.log.add('info', `subscriptions: watching ${f.expected.length} account${f.expected.length === 1 ? '' : 's'}`);
@@ -124,7 +132,7 @@ export function accountRoutes(s: ServerCtx): Route[] {
       handle: ({ res, body: b }) => {
         const to = typeof b.to === 'string' ? b.to.trim() : '';
         if (to && !isEmail(to)) throw new HttpError(400, 'bad_email', 'send to one address, like you@example.com');
-        const f = readSubscriptions(cfg.home);
+        const f = subsForUpdate();
         const next = parseSubscriptions({ ...f, email: { ...f.email, ...b, to } });
         f.email = next.email;
         writeSubscriptions(cfg.home, f);
@@ -138,7 +146,7 @@ export function accountRoutes(s: ServerCtx): Route[] {
       method: 'POST',
       path: '/api/subscriptions/smtp',
       handle: ({ res, body: b }) => {
-        const f = readSubscriptions(cfg.home);
+        const f = subsForUpdate();
         if (b.clear === true) f.smtp = null;
         else {
           // An empty password keeps the saved one, so the form never has to show it.
@@ -239,8 +247,31 @@ export function accountRoutes(s: ServerCtx): Route[] {
     },
     {
       method: 'POST',
+      path: /^\/api\/providers\/([\w-]+)\/enabled$/,
+      // Turn a provider off (or on again) from the dashboard: takes effect at once and is saved to config.json.
+      handle: ({ res, params: [id], body: b }) => {
+        if (typeof b.on !== 'boolean') throw new HttpError(400, 'bad_switch', 'send {"on": true} or {"on": false}');
+        if (!r.registry.list().some((x) => x.id === id)) throw new HttpError(404, 'no_such_provider', `no provider "${id}"`);
+        const off = r.registry.setEnabled(id!, b.on);
+        try {
+          saveConfigKeys(cfg.home, { disabledProviders: off });
+        } catch (e) {
+          r.registry.setEnabled(id!, !b.on); // not saved: put it back, so the screen and the file agree
+          throw new HttpError(500, 'not_saved', (e as Error).message);
+        }
+        cfg.disabledProviders = off;
+        r.log.add('info', `${id}: turned ${b.on ? 'on' : 'off'}`);
+        push();
+        if (b.on) void r.tick();
+        json(res, 200, { ok: true, disabled: off });
+      },
+    },
+    {
+      method: 'POST',
       path: /^\/api\/providers\/([\w-]+)\/probe$/,
       handle: async ({ res, params: [id] }) => {
+        // A probe of a provider that is not there "succeeded" with nothing measured; say it is unknown instead.
+        if (!r.registry.list().some((x) => x.id === id)) throw new HttpError(404, 'no_such_provider', `no provider "${id}"`);
         await r.registry.probe(id);
         push();
         // Return the measured result so the UI can say whether the provider actually works.

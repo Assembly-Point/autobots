@@ -44,6 +44,12 @@ test('oneLine collapses whitespace and trims', () => {
   assert.equal(oneLine(''), '');
 });
 
+test('oneLine never cuts an emoji in half', () => {
+  const out = oneLine('abcdefgh\u{1F600}xyz', 10);
+  assert.equal(out, 'abcdefgh…');
+  assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(out));
+});
+
 test('oneLine truncates to n characters, ending with an ellipsis', () => {
   assert.equal(oneLine('hello big world again', 10), 'hello big…');
   assert.equal(oneLine('hello big world again', 10).length, 10);

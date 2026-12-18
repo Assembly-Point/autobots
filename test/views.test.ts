@@ -129,6 +129,20 @@ describe('rollup', () => {
     assert.equal(r.planned, 1);
     assert.equal(r.done, 1);
   });
+  it('needs attention, not done, when a project could not be planned', () => {
+    const done = task({ status: 'delivered' });
+    assert.equal(rollup(goal([{ repo: 'a', state: 'task', taskId: done.id }, { repo: 'b', state: 'error', reason: 'git failed' }]), [done]).status, 'attention');
+  });
+  it('is not done while a task was cancelled or its merge failed, and does not count those as done', () => {
+    const done = task({ status: 'delivered' });
+    const cancelled = task({ status: 'cancelled' });
+    const unmerged = task({ status: 'delivered', note: 'Merge failed: conflict in a.ts' });
+    const items = (ids: string[]) => ids.map((taskId) => ({ repo: 'demo', state: 'task' as const, taskId }));
+    const r1 = rollup(goal(items([done.id, cancelled.id])), [done, cancelled]);
+    assert.deepEqual([r1.status, r1.done, r1.planned], ['attention', 1, 2]);
+    const r2 = rollup(goal(items([done.id, unmerged.id])), [done, unmerged]);
+    assert.deepEqual([r2.status, r2.done], ['attention', 1]);
+  });
   it('stays failed when planning failed', () => {
     assert.equal(rollup(goal([], 'failed'), []).status, 'failed');
   });
@@ -157,6 +171,10 @@ describe('delivery stats', () => {
     assert.equal(s.delivered24h, 1);
     assert.equal(s.delivered7d, 2);
     assert.equal(s.attempts24h, 1);
+  });
+  it('does not count a delivery whose merge failed as delivered in the last 24 hours', () => {
+    const tasks = [task({ status: 'delivered', updated: T0 - 1000 }), task({ status: 'delivered', updated: T0 - 1000, note: 'Merge failed: conflict in a.ts' })];
+    assert.equal(deliveryStats(tasks, T0).delivered24h, 1);
   });
 });
 

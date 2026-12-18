@@ -11,6 +11,8 @@ describe('files', () => {
   mkdirSync(join(root, 'src'));
   mkdirSync(join(root, '.git'));
   mkdirSync(join(root, 'node_modules'));
+  mkdirSync(join(root, '.GIT')); // on Windows and macOS this is the .git folder
+  writeFileSync(join(root, '.GIT', 'config'), 'url = https://token@example.com/x.git');
   writeFileSync(join(root, 'src', 'a.ts'), 'one\ntwo\n');
   writeFileSync(join(root, 'README.md'), '# hi');
   writeFileSync(join(root, 'bin.dat'), Buffer.from([1, 0, 2]));
@@ -35,6 +37,8 @@ describe('files', () => {
   test('refuses paths outside the project', () => {
     assert.throws(() => safeJoin(root, '../'), (e) => e instanceof FileError && e.code === 'outside');
     assert.throws(() => readText(root, '.git/config'), FileError);
+    assert.throws(() => readText(root, '.GIT/config'), (e) => e instanceof FileError && e.code === 'outside');
+    assert.ok(!listDir(root).some((e) => e.name === '.GIT'));
     if (linked) assert.throws(() => readText(root, 'link/secret.txt'), (e) => e instanceof FileError && e.code === 'outside');
     assert.throws(() => readText(root, 'nope.txt'), (e) => e instanceof FileError && e.code === 'missing');
     assert.throws(() => listDir(root, 'README.md'), (e) => e instanceof FileError && e.code === 'not_dir');

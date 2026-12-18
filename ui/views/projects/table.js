@@ -16,13 +16,14 @@ import { factCell, factsBar } from './facts.js';
 import { dragging, moveTo, saveOrder, startDrag } from './order.js';
 import { switchCells } from './switches.js';
 import { menuButton } from '../../lib/popmenu.js';
+import { syncUrl } from '../../panels/drawer.js';
 
 // ───────── projects: live status table ─────────
 // One row per project: branch, what is waiting to push or pull, local changes, pull requests, CI. Tick rows
 // (shift-click for a range) to fetch, pull or push them together. Pull is fast-forward only and push never
 // forces, so a bulk action cannot damage a clone; a row that cannot do it says why.
 /** Everything the projects table knows and remembers between redraws. `sort` is [column, 1 ascending | -1 descending]. */
-export const PS = { data: null, at: 0, loading: false, err: '', sel: new Set(), last: null, sort: /** @type {[string, number]} */ (['rank', 1]), q: '', busy: '', notes: new Map(), timer: 0, open: new Set(), det: new Map(), job: null, jobTimer: 0, sig: '', skew: 0,
+export const PS = { data: null, at: 0, loading: false, err: '', sel: new Set(), last: null, sort: /** @type {[string, number]} */ (['rank', 1]), q: '', busy: '', notes: new Map(), timer: 0, open: new Set(), det: new Map(), job: null, jobTimer: 0, jobFails: 0, sig: '', skew: 0,
   /** '' for this computer, else the name of the linked computer whose projects the table shows. */
   computer: '',
   /** Options for Update and Sync: save conflicting local commits for a task to reapply, and land other branches on the default branch. */
@@ -41,7 +42,10 @@ export async function loadStatus(force, again) {
     if (cp !== PS.computer) return; // switched computers while it was reading
     const flags = (d) => d.map((x) => (x.github?.archived ? x.name + '!' : '') + (x.github?.movedTo ? x.name + '>' + x.github.movedTo : '')).join();
     const before = PS.data ? flags(PS.data) : null;
+    const was = new Map((PS.data || []).map((x) => [x.name, gitSig(x)]));
     if (j.at) { PS.data = j.repos; PS.at = j.at; }
+    // An open detail was read before a commit, pull or push: read it again when that row's git state moved.
+    if (j.at) for (const x of PS.data) if (PS.open.has(x.name) && was.has(x.name) && was.get(x.name) !== gitSig(x)) readDetail(x.name);
     PS.err = '';
     clearTimeout(PS.again);
     if (j.refreshing || !j.at) PS.again = setTimeout(() => (view.name === 'projects' && !document.hidden ? loadStatus(false, true) : 0), 3000);
@@ -49,6 +53,9 @@ export async function loadStatus(force, again) {
     if (PS.data && before !== flags(PS.data) && view.name === 'projects') queueMicrotask(() => render(true));
   } catch (e) {
     PS.err = e.message;
+    // Nothing else would ask again, and with no data the page stays on a skeleton: try again in a while.
+    clearTimeout(PS.again);
+    PS.again = setTimeout(() => (view.name === 'projects' && !document.hidden ? loadStatus(false, true) : 0), 10000);
   } finally {
     PS.loading = false;
     paintStatus();
@@ -148,7 +155,13 @@ function repoCell(x, k) {
   if (k === 'pushed') return h('td', { class: 'p-meta', title: 'Last push to GitHub' }, r.view?.pushedAt ? when(r.view.pushedAt) : h('span', { class: 'muted' }, '–'));
   return h('td', { class: 'p-meta' }, !r.hasOrigin ? 'local branch (no origin)' : { merge: 'merges to ' + (r.defaultBranch || 'main') + ' when checks pass', pr: 'opens pull requests', branch: 'keeps a local branch' }[r.deliver] || r.deliver);
 }
-const openCell = (x) => h('td', null, x.open ? h('a', { href: '#tasks', onclick: (e) => (e.preventDefault(), showRepo(x.name)) }, x.open) : h('span', { class: 'muted' }, '0'));
+/** Tasks of a project that wait for you (blocked): the reason most people open the Projects table. */
+const needYou = (/** @type {string} */ name) => (S.tasks || []).filter((t) => t.repo === name && t.status === 'blocked').length;
+const openCell = (x) => {
+  const need = needYou(x.name);
+  return h('td', null, x.open ? h('a', { href: '#tasks', onclick: (e) => (e.preventDefault(), showRepo(x.name)) }, x.open) : h('span', { class: 'muted' }, '0'),
+    need ? [' ', h('a', { class: 'cnt attn', href: `#tasks?f=blocked&repo=${encodeURIComponent(x.name)}`, title: 'Tasks waiting for you' }, `${need} need you`)] : null);
+};
 /** The git and GitHub cells (branch to last commit); a row whose status is not read yet shows dashes. */
 function statusCells(x) {
   if (!x.loaded) return PS_STATUS.map(() => h('td', { class: 'muted' }, PS.data || PS.err ? '–' : '…'));
@@ -173,7 +186,16 @@ async function toggleDetail(name) {
   if (PS.open.has(name)) { PS.open.delete(name); return paintStatus(); }
   PS.open.add(name);
   paintStatus();
-  try { PS.det.set(name, await api('/api/repos/detail?name=' + encodeURIComponent(name) + onComputer('&'))); } catch (e) { PS.det.set(name, { error: e.message }); }
+  await readDetail(name);
+}
+const gitSig = (x) => [x.branch, x.changed, x.ahead, x.behind, x.lastCommit, x.error].join('|');
+/** Reads one row's detail; the old one stays on screen until the new one is in. */
+async function readDetail(name) {
+  const cp = PS.computer;
+  let d;
+  try { d = await api('/api/repos/detail?name=' + encodeURIComponent(name) + onComputer('&')); } catch (e) { d = { error: e.message }; }
+  if (cp !== PS.computer) return;
+  PS.det.set(name, d);
   paintStatus();
 }
 function detailBody(name) {
@@ -189,11 +211,11 @@ function detailBody(name) {
     list('Recent commits', d.recent, (i) => [h('span', { class: 'mono muted' }, i.sha + ' '), i.subject, ' ', h('span', { class: 'muted' }, ago(i.at))]),
     !d.files.length && !d.outgoing.length && !d.incoming.length && !d.recent.length ? h('span', { class: 'muted' }, 'Nothing to show.') : null);
 }
-function statusRowsView() {
+export function statusRowsView() {
   const q = PS.q.trim().toLowerCase();
   const [key, dir] = PS.sort;
   return statusRows()
-    .filter((x) => !q || `${x.name} ${x.branch || ''}`.toLowerCase().includes(q) || (q === 'dirty' && x.changed) || (q === 'failing' && x.github?.ci === 'failure') || (q === 'behind' && x.behind) || (q === 'ahead' && x.ahead))
+    .filter((x) => !q || `${x.name} ${x.branch || ''}`.toLowerCase().includes(q) || (q === 'dirty' && x.changed) || (q === 'failing' && x.github?.ci === 'failure') || (q === 'behind' && x.behind) || (q === 'ahead' && x.ahead) || (q === 'blocked' && needYou(x.name) > 0))
     .sort((a, b) => { const A = SCOL[key](a), B = SCOL[key](b); return (A < B ? -1 : A > B ? 1 : 0) * dir || a.rank - b.rank; });
 }
 export let statusBox = null;
@@ -201,6 +223,27 @@ export let statusBox = null;
 export function paintStatus() {
   if (!statusBox || !statusBox.isConnected || dragging) return;
   buildStatus();
+  toUrl();
+}
+// The filter and the sort ride in the link (#projects?q=dirty&sort=-pushed), so a copied link or a reload shows the same table.
+const sortText = () => (PS.sort[0] === 'rank' && PS.sort[1] > 0 ? '' : `${PS.sort[1] < 0 ? '-' : ''}${PS.sort[0]}`);
+let fromUrl = { q: '', sort: '' };
+function toUrl() {
+  if (view.name !== 'projects') return;
+  view.projQ = PS.q;
+  view.projSort = sortText();
+  fromUrl = { q: view.projQ, sort: view.projSort };
+  syncUrl();
+}
+/** Take the filter and sort from the link when it names other ones than the table shows (a pasted link, Back). */
+function fromLink() {
+  const q = view.projQ || '';
+  const sort = view.projSort || '';
+  if (q === fromUrl.q && sort === fromUrl.sort) return;
+  fromUrl = { q, sort };
+  PS.q = q;
+  const k = sort.replace(/^-/, '');
+  PS.sort = k && k in SCOL ? [k, sort.startsWith('-') ? -1 : 1] : ['rank', 1];
 }
 const orderBtn = (kind, label, onclick, disabled) => h('button', { type: 'button', class: 'btn sm icon', title: label, 'aria-label': label, disabled, onclick }, ico(kind === 'top' ? 'arrowTop' : kind === 'up' ? 'arrowUp' : 'arrowDown', '', 14));
 /** @type {[string, string[][]][]} */
@@ -217,7 +260,7 @@ const COL_CHOICES = COL_GROUPS.flatMap(([, list]) => list);
 function columnMenu() {
   const box = h('div', { class: 'colmenu', role: 'group', 'aria-label': 'Columns to show' },
     COL_GROUPS.map(([title, list]) => h('div', { class: 'colgrp' }, h('div', { class: 'colh' }, title),
-      list.map(([k, label]) => h('label', null, h('input', { type: 'checkbox', checked: colOn(k), onchange: (e) => { e.target.checked ? colsHidden.delete(k) : colsHidden.add(k); saveCols(); paintStatus(); } }), h('span', null, label))))),
+      list.map(([k, label]) => h('label', null, h('input', { type: 'checkbox', checked: colOn(k), onchange: (e) => { e.target.checked ? colsHidden.delete(k) : colsHidden.add(k); if (!colOn(PS.sort[0]) && PS.sort[0] !== 'rank' && PS.sort[0] !== 'name') PS.sort = ['rank', 1]; saveCols(); paintStatus(); } }), h('span', null, label))))),
     h('div', { class: 'colfoot' }, h('button', { type: 'button', class: 'linkbtn', onclick: () => { COL_CHOICES.forEach(([k]) => colsHidden.delete(k)); saveCols(); paintStatus(); } }, 'Show all'), h('button', { type: 'button', class: 'linkbtn', onclick: () => { COL_DEFAULT_OFF.forEach((k) => colsHidden.add(k)); COL_CHOICES.forEach(([k]) => { if (!COL_DEFAULT_OFF.includes(k)) colsHidden.delete(k); }); saveCols(); paintStatus(); } }, 'Reset')));
   return h('span', { class: 'colwrap' },
     h('button', { type: 'button', class: 'btn sm', 'aria-expanded': String(colMenuOpen), title: 'Choose which columns to show', onclick: (e) => { e.stopPropagation(); colMenuOpen = !colMenuOpen; paintStatus(); } }, 'Columns'),
@@ -249,7 +292,7 @@ function buildStatus() {
   const on = (k) => colOn(k) && !(far && (k.startsWith('sw:') || FAR_OFF.includes(k)));
   const everyone = far ? statusRows() : S.repos || [];
   if (!everyone.length && far) {
-    statusBox.replaceChildren(...[computerTabs(), PS.err ? h('p', { class: 'bad sm' }, `Could not read the projects on ${PS.computer}: ${PS.err}`) : null, PS.data ? emptyState({ icon: 'computer', title: `No projects on ${PS.computer}`, text: 'That computer has not found any git repo in the folders it scans.', boxed: true }) : skeleton('table', { label: `Reading the projects on ${PS.computer}…`, boxed: true })].filter(Boolean));
+    statusBox.replaceChildren(...[computerTabs(), PS.err ? h('p', { class: 'bad sm' }, `Could not read the projects on ${PS.computer}: ${PS.err}`) : null, PS.data ? emptyState({ icon: 'computer', title: `No projects on ${PS.computer}`, text: 'That computer has not found any git repo in the folders it scans.', boxed: true }) : PS.err ? emptyState({ icon: 'computer', title: `${PS.computer} did not answer`, text: 'Trying again every 10 seconds.', actions: [{ label: 'Try again now', run: () => void loadStatus(true) }], boxed: true }) : skeleton('table', { label: `Reading the projects on ${PS.computer}…`, boxed: true })].filter(Boolean));
     return;
   }
   // The runner starts with no projects until its first scan of the folders ends, so an empty list before then means "not read yet".
@@ -285,9 +328,11 @@ function buildStatus() {
   ];
   const lead = ro ? 1 : 3; // columns before the project name: tick box, grip, rank
   const span = lead + 1 + REPO_COLS.filter(([k]) => on(k)).length + PS_FACTS.filter(([k]) => on(k)).length + (ro ? 0 : PS_STATUS.filter(([k]) => on(k)).length) + (on('open') ? 1 : 0) + SWITCHES.filter(([k]) => on('sw:' + k)).length + (ro || !on('order') ? 0 : 1); // every shown column
-  const n = PS.sel.size;
   // What each button would do to the ticked projects right now: how many it touches, and a tooltip that says what happens.
-  const picked = statusRows().filter((x) => PS.sel.has(x.name));
+  // Only the ticked rows the filter shows count: an action never reaches a project you cannot see.
+  const picked = rows.filter((x) => PS.sel.has(x.name));
+  const n = picked.length;
+  const hiddenSel = PS.sel.size - n;
   const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
   const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
   const effect = {
@@ -325,7 +370,7 @@ function buildStatus() {
   });
   const jobRows = new Map((PS.job?.rows || []).map((r) => [r.name, r]));
   let tbody = null; // the drag handlers below need it, and it is created once the rows exist
-  const under = (cls, content, name) => h('tr', { class: cls, 'data-name': name }, h('td', { colspan: lead }), h('td', { colspan: span - lead }, content)); // a line under a project's row
+  const under = (cls, content, name) => h('tr', { class: cls, 'data-name': name }, h('td', { colspan: lead }), h('td', { colspan: span - lead }, h('div', { class: 'under-in' }, content))); // a line under a project's row
   const body = rows.map((x) => {
     const note = PS.notes.get(x.name);
     const jr = jobRows.get(x.name);
@@ -374,14 +419,18 @@ function buildStatus() {
       return [tr, det, under('p-prog', progBody(jr), x.name)];
     }
     if (!note && !x.error) return det ? [tr, det] : tr;
-    return [tr, det, under('p-note', x.error ? h('span', { class: 'bad' }, x.error) : h('span', { class: note.ok ? 'ok' : 'bad' }, `${{ fetch: 'Fetch', pull: 'Pull', push: 'Push', commit: 'Commit', sync: 'Sync', update: 'Update', all: 'Update all' }[note.op]}: ${note.text}`))];
+    return [tr, det, under('p-note', x.error ? h('span', { class: 'bad' }, x.error) : // Separate spans so each part (the operation, git's outcome, the time) is translated on its own.
+      [h('span', { class: note.ok ? 'ok' : 'bad' }, h('span', null, { fetch: 'Fetch:', pull: 'Pull:', push: 'Push:', commit: 'Commit:', sync: 'Sync:', update: 'Update:', all: 'Update all:' }[note.op]), ' ', h('span', null, note.text), note.took ? [' ', h('span', null, note.took)] : null),
+      // One failed project can be tried again on its own, without ticking it and finding the menu again.
+      !note.ok && note.op !== 'commit' && !S.hosted ? [' ', h('button', { type: 'button', class: 'btn sm', disabled: !!PS.busy || null, onclick: () => bulkOp(note.op, [x.name]) }, 'Try again')] : null,
+      note.raw ? h('details', { class: 'git-raw' }, h('summary', null, 'What git said'), h('pre', null, note.raw)) : null])];
   });
   tbody = h('tbody', null, body);
   statusBox.replaceChildren(...[
     far ? null : factsBar(ro),
     ro ? null : h('div', { class: 'ptools' },
-      h('input', { type: 'search', class: 'ptq', placeholder: 'Filter: name, branch, or dirty / behind / ahead / failing', 'aria-label': 'Filter projects', value: PS.q, oninput: (e) => { PS.q = e.target.value; const pos = e.target.selectionStart; paintStatus(); const el = $('.ptq'); el?.focus(); el?.setSelectionRange(pos, pos); } }),
-      h('span', { class: 'grow muted sm' }, n ? `${n} selected` : `${rows.length} of ${everyone.length} projects`),
+      h('input', { type: 'search', class: 'ptq', placeholder: 'Filter: name, branch, dirty, blocked…', title: 'Type a name or a branch, or one of: dirty, behind, ahead, failing, blocked', 'aria-label': 'Filter projects', value: PS.q, oninput: (e) => { PS.q = e.target.value; const pos = e.target.selectionStart; paintStatus(); const el = $('.ptq'); el?.focus(); el?.setSelectionRange(pos, pos); } }),
+      h('span', { class: 'grow muted sm' }, n ? (hiddenSel ? `${n} selected (${hiddenSel} more hidden by the filter)` : `${n} selected`) : hiddenSel ? `${rows.length} of ${everyone.length} projects (${hiddenSel} selected, hidden by the filter)` : `${rows.length} of ${everyone.length} projects`),
       h('button', { type: 'button', class: 'btn sm primary', 'data-opbtn': 'all', disabled: !PS.data || !!PS.busy || !rows.length, title: 'For every project shown: commit local changes, fetch, pull, fix conflicts (conflicting commits are saved on a branch and a task is queued to reapply them), then push. Never forces.', onclick: () => bulkOp('all', rows.map((x) => x.name)) }, PS.busy === 'all' ? (PS.job ? jobBtnLabel(PS.job) : 'Working…') : 'Update all'),
       menuButton({ title: 'Options for Update all', caret: true, disabled: !PS.data || !!PS.busy, items: [
         { label: 'Merge other branches into main', checked: PS.merge, title: 'Update, for a project on another branch: commit its work, push the branch, merge it into the default branch, push that, then stay on the default branch. Off: just stash the changes and switch.', run: () => { PS.merge = !PS.merge; paintStatus(); } },
@@ -395,7 +444,7 @@ function buildStatus() {
     PS.err ? h('p', { class: 'bad sm' }, `Could not read project status${PS.computer ? ' on ' + PS.computer : ''}: ${PS.err}`) : null,
     h('div', { class: 'box ptable-wrap' }, h('table', { class: `ptable${ro ? ' ro' : ''}` }, h('thead', null, h('tr', null, th)), tbody), rows.length ? null : emptyState({ icon: 'search', title: 'No project matches this filter', text: PS.q ? `Nothing matches “${PS.q}”.` : null, actions: [PS.q ? { label: 'Clear the filter', run: () => { PS.q = ''; paintStatus(); } } : null] })),
     !ro && !canOrder ? h('p', { class: 'muted sm', style: 'margin:6px 0 0' }, 'Reordering is off while the table is sorted by another column or filtered. ', h('button', { type: 'button', class: 'linkbtn', onclick: () => { PS.sort = ['rank', 1]; PS.q = ''; paintStatus(); } }, 'Show in priority order')) : null,
-    PS.at ? h('p', { class: 'muted sm', style: 'margin:6px 0 0' }, 'Read ', when(PS.at), '. Ahead and behind compare with the last fetch; GitHub data is cached for 90 seconds.') : null,
+    PS.at ? h('p', { class: 'muted sm', style: 'margin:6px 0 0' }, h('span', null, 'Last read'), ' ', when(PS.at), '. ', h('span', null, 'Ahead and behind compare with the last fetch; GitHub data is cached for 90 seconds.')) : null,
   ].filter(Boolean));
 }
 /** The one projects table: priority order, live git status, and what autobots may do on its own, per project. */
@@ -411,13 +460,16 @@ function statusSection() {
   return h('div', { class: 'pstatus-sec' },
     h('div', { class: 'proj-head' },
       h('div', { class: 'grow' },
-        h('h2', null, h('span', { class: 'desk-only' }, 'Projects'), h('span', { class: 'label', title: S.manualOrder ? 'You set this order by hand' : 'No custom order yet: projects are listed A to Z' }, S.manualOrder ? 'Custom order' : 'A to Z')),
+        // On a phone the cards above already list the projects, so this table is named for what it adds.
+        h('h2', null, h('span', { class: 'desk-txt' }, 'Projects'), h('span', { class: 'phone-txt' }, 'Git status and bulk actions'), h('span', { class: 'label', title: S.manualOrder ? 'You set this order by hand' : 'No custom order yet: projects are listed A to Z' }, S.manualOrder ? 'Custom order' : 'A to Z')),
       ),
       S.manualOrder && !ro ? h('button', { type: 'button', class: 'btn sm', title: 'Forget your order and list projects A to Z', onclick: () => saveOrder(null, null, 'Back to A to Z') }, 'Reset to A to Z') : null),
     statusBox);
 }
 
 export function projectsView() {
+  fromLink();
+  toUrl();
   return h('div', null,
     h('div', { class: 'phone-only' }, h('h2', null, 'Projects', h('span', { class: 'cnt' }, (S.repos || []).length)), projectCards()),
     statusSection());

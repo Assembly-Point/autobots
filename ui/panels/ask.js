@@ -103,7 +103,7 @@ export async function askSend(text) {
     }
   } catch (e) {
     if (ctl.signal.aborted) turn.stopped = true;
-    else turn.error = e.message === 'Failed to fetch' ? 'Could not reach autobots on this computer.' : e.message;
+    else turn.error = e instanceof TypeError ? 'Could not reach autobots on this computer.' : e.message; // Chrome says "Failed to fetch", Safari "Load failed"
   }
   if (turn.status !== 'done') (turn.status = 'done'), (turn.ms = Date.now() - turn.t0);
   ASK.ctl = null;
@@ -167,7 +167,9 @@ function drawAsk(full) {
   ta.addEventListener('input', fit);
   const send = () => {
     const v = ta.value;
-    if (!v.trim() || ASK.ctl) return;
+    if (!v.trim()) return;
+    // Enter while an answer is still coming did nothing at all; the text stays in the box for when it is done.
+    if (ASK.ctl) return void toast('Still answering. Press Stop to cancel, or wait for the answer.');
     ta.value = '';
     void askSend(v);
   };
@@ -179,7 +181,13 @@ function drawAsk(full) {
   const hist = ASK.hist ? h('div', { class: 'ask-hist', role: 'menu' },
     ASK.chats.length ? ASK.chats.map((x) => h('div', { class: `ask-hi${x.id === ASK.cur ? ' on' : ''}` },
       h('button', { type: 'button', class: 'grow', role: 'menuitem', onclick: () => { ASK.cur = x.id; ASK.hist = false; drawAsk(true); } }, h('span', null, x.title), h('span', { class: 'muted sm' }, ago(x.at))),
-      h('button', { type: 'button', class: 'btn sm icon', 'aria-label': 'Delete this chat', title: 'Delete', onclick: () => { ASK.chats = ASK.chats.filter((y) => y !== x); if (ASK.cur === x.id) ASK.cur = null; askSave(); drawAsk(true); } }, ico('close'))))
+      h('button', { type: 'button', class: 'btn sm icon', 'aria-label': 'Delete this chat', title: 'Delete', onclick: () => {
+        // Undo over confirm: the chat comes back where it was, and reopens if it was the one on screen.
+        const at = ASK.chats.indexOf(x);
+        const wasCur = ASK.cur === x.id;
+        ASK.chats = ASK.chats.filter((y) => y !== x); if (wasCur) ASK.cur = null; askSave(); drawAsk(true);
+        toast('Chat deleted', false, { label: 'Undo', icon: 'undo', run: () => { if (!ASK.chats.includes(x)) ASK.chats.splice(Math.min(at, ASK.chats.length), 0, x); if (wasCur) ASK.cur = x.id; askSave(); drawAsk(true); } });
+      } }, ico('close'))))
       : h('div', { class: 'muted sm', style: 'padding:10px' }, 'No earlier chats yet.')) : null;
   askEl.replaceChildren(
     h('div', { class: 'ask-h' },

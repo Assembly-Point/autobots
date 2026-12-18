@@ -138,10 +138,16 @@ test('the MCP server speaks the protocol over stdio and answers a search', async
     const bad = await ask(4, 'tools/call', { name: 'read_repo_file', arguments: { repo: 'zzz', path: 'x' } });
     assert.equal(bad.result.isError, true);
   } finally {
-    child.kill();
-    await new Promise((r) => setTimeout(r, 200));
-    rmSync(parent, { recursive: true, force: true });
-    rmSync(home, { recursive: true, force: true });
+    // Windows keeps index.db locked until the server process has really exited, so wait for that before cleaning up.
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((r) => child.once('exit', r));
+      child.kill();
+      await exited;
+    }
+    // Windows can hold a folder for a moment after its last process exits (a git child, the indexer), so retry the delete.
+    const retry = { recursive: true, force: true, maxRetries: 10, retryDelay: 200 };
+    rmSync(parent, retry);
+    rmSync(home, retry);
   }
 });
 

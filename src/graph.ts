@@ -22,6 +22,8 @@ export interface GraphProvider {
   requests: number;
   errors: number;
   costUsd: number;
+  /** Requests today whose model has no known price (their cost counts as 0). */
+  unpriced: number;
   inFlight: number;
   waiting: number;
   limit: number;
@@ -43,6 +45,8 @@ export interface GraphInput {
   now: number;
   /** Finished requests (the journal's recent ring). Only today's count. */
   entries: RequestEntry[];
+  /** Today's full totals (the request log keeps only the newest entries): when given, they set the header and the caller nodes. */
+  day?: { all: { requests: number; errors: number; costUsd: number; tokensIn: number; tokensOut: number }; apps: Record<string, { requests: number; errors: number; costUsd: number; tokensIn: number; tokensOut: number }> };
   /** Requests in progress right now. */
   active: RequestEntry[];
   providers: { id: string; name: string; model: string; status: string }[];
@@ -56,7 +60,7 @@ export function buildGraph(input: GraphInput) {
   const done = input.entries.filter((e) => dayOf(e.startedAt) === today);
   const apps = new Map<string, GraphApp>();
   const edges = new Map<string, GraphEdge>();
-  const provs = new Map<string, { requests: number; errors: number; costUsd: number }>();
+  const provs = new Map<string, { requests: number; errors: number; costUsd: number; unpriced: number }>();
 
   const app = (id: string): GraphApp => {
     let a = apps.get(id);
@@ -71,7 +75,7 @@ export function buildGraph(input: GraphInput) {
   };
   const prov = (id: string) => {
     let p = provs.get(id);
-    if (!p) provs.set(id, (p = { requests: 0, errors: 0, costUsd: 0 }));
+    if (!p) provs.set(id, (p = { requests: 0, errors: 0, costUsd: 0, unpriced: 0 }));
     return p;
   };
 
@@ -92,6 +96,7 @@ export function buildGraph(input: GraphInput) {
       p.requests++;
       if (e.status === 'error') p.errors++;
       p.costUsd = round(p.costUsd + (e.costUsd ?? 0));
+      if (e.unpriced) p.unpriced++;
     }
     // Every provider that failed this request gets a failed mark on its edge.
     for (const at of e.attempts ?? []) {
@@ -99,6 +104,12 @@ export function buildGraph(input: GraphInput) {
       edge(e.app, at.provider).failed++;
       prov(at.provider).errors++;
     }
+  }
+
+  for (const [id, t] of Object.entries(input.day?.apps ?? {})) {
+    const a = app(id);
+    if (t.requests < a.requests) continue; // never show less than what the entries already prove
+    Object.assign(a, { requests: t.requests, errors: t.errors, ok: Math.max(a.ok, t.requests - t.errors), costUsd: round(t.costUsd), tokensIn: t.tokensIn, tokensOut: t.tokensOut });
   }
 
   for (const e of input.active) {
@@ -109,14 +120,14 @@ export function buildGraph(input: GraphInput) {
   const lanes = new Map(input.lanes.map((l) => [l.id, l]));
   const providers: GraphProvider[] = [];
   for (const p of input.providers) {
-    const s = provs.get(p.id) ?? { requests: 0, errors: 0, costUsd: 0 };
+    const s = provs.get(p.id) ?? { requests: 0, errors: 0, costUsd: 0, unpriced: 0 };
     const l = lanes.get(p.id);
     // The map shows traffic: a provider that answered, failed or is answering today. Ready but unused ones stay off it.
     const busy = s.requests > 0 || s.errors > 0 || !!(l && (l.inFlight || l.waiting));
     if (!busy) continue;
     providers.push({
       id: p.id, name: p.name, model: p.model, status: p.status,
-      requests: s.requests, errors: s.errors, costUsd: s.costUsd,
+      requests: s.requests, errors: s.errors, costUsd: s.costUsd, unpriced: s.unpriced,
       inFlight: l?.inFlight ?? 0, waiting: l?.waiting ?? 0, limit: l?.limit ?? 0, max: l?.max ?? 0,
     });
   }
@@ -124,7 +135,7 @@ export function buildGraph(input: GraphInput) {
   for (const [id, s] of provs) {
     if (providers.some((p) => p.id === id)) continue;
     const l = lanes.get(id);
-    providers.push({ id, name: id, model: '', status: 'unknown', requests: s.requests, errors: s.errors, costUsd: s.costUsd, inFlight: l?.inFlight ?? 0, waiting: l?.waiting ?? 0, limit: l?.limit ?? 0, max: l?.max ?? 0 });
+    providers.push({ id, name: id, model: '', status: 'unknown', requests: s.requests, errors: s.errors, costUsd: s.costUsd, unpriced: s.unpriced, inFlight: l?.inFlight ?? 0, waiting: l?.waiting ?? 0, limit: l?.limit ?? 0, max: l?.max ?? 0 });
   }
 
   return {
@@ -133,8 +144,8 @@ export function buildGraph(input: GraphInput) {
     providers,
     edges: [...edges.values()].sort((a, b) => a.app.localeCompare(b.app) || a.provider.localeCompare(b.provider)),
     totals: {
-      requests: done.length,
-      costUsd: round(done.reduce((s, e) => s + (e.costUsd ?? 0), 0)),
+      requests: Math.max(done.length, input.day?.all.requests ?? 0),
+      costUsd: round(Math.max(done.reduce((s, e) => s + (e.costUsd ?? 0), 0), input.day?.all.costUsd ?? 0)),
       running: input.active.length,
     },
   };

@@ -8,9 +8,10 @@ import type { ServerCtx } from './context.ts';
 // Read-only project browsing for the IDE view's code viewer (docs/chat-api.md#files).
 export function fileRoutes(s: ServerCtx): Route[] {
   const { r } = s;
-  const run = <T>(f: () => T): T => {
+  // Async too: fileDiff rejects with a FileError, which must become a 400 or 404 and not a 500.
+  const run = async <T>(f: () => T | Promise<T>): Promise<T> => {
     try {
-      return f();
+      return await f();
     } catch (e) {
       if (e instanceof FileError) throw new HttpError(e.code === 'missing' ? 404 : 400, e.code === 'missing' ? 'no_such_file' : 'bad_path', e.message);
       throw e;
@@ -26,8 +27,8 @@ export function fileRoutes(s: ServerCtx): Route[] {
     return repo.path;
   };
   return [
-    { method: 'GET', path: '/api/files/tree', handle: ({ res, url }) => json(res, 200, { entries: run(() => listDir(repoPath(url.searchParams.get('repo')), url.searchParams.get('path') ?? '')) }) },
-    { method: 'GET', path: '/api/files/read', handle: ({ res, url }) => json(res, 200, run(() => readText(repoPath(url.searchParams.get('repo')), url.searchParams.get('path') ?? ''))) },
+    { method: 'GET', path: '/api/files/tree', handle: async ({ res, url }) => json(res, 200, { entries: await run(() => listDir(repoPath(url.searchParams.get('repo')), url.searchParams.get('path') ?? '')) }) },
+    { method: 'GET', path: '/api/files/read', handle: async ({ res, url }) => json(res, 200, await run(() => readText(repoPath(url.searchParams.get('repo')), url.searchParams.get('path') ?? ''))) },
     { method: 'GET', path: '/api/files/changes', handle: async ({ res, url }) => json(res, 200, { files: await changedFiles(repoPath(url.searchParams.get('repo'), url.searchParams.get('task'))) }) },
     { method: 'GET', path: '/api/files/diff', handle: async ({ res, url }) => json(res, 200, { diff: await run(() => fileDiff(repoPath(url.searchParams.get('repo'), url.searchParams.get('task')), url.searchParams.get('path') ?? '')) }) },
   ];

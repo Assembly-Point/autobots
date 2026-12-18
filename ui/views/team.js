@@ -1,10 +1,11 @@
 // @ts-check
 // The Agents tab: you, one orchestrator per computer, and its agents.
 import { repoTag, showTasks } from '../components.js';
-import { h, ico } from '../lib/dom.js';
+import { h, ico, pressable } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { plural, when } from '../lib/format.js';
-import { openTask } from '../panels/drawer.js';
+import { openTask, syncUrl } from '../panels/drawer.js';
+import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S, STATUS, askLine, askWhy, engineInfo, openKeys, task } from '../state.js';
 
@@ -59,7 +60,7 @@ function reportRow(x, c) {
   const local = c?.self || S.hosted ? task(x.id) : null;
   const [icon, cls] = REPORT[x.status] || ['queued', 'muted'];
   const how = x.status === 'merged' ? 'Merged' : x.how === 'pr' ? 'PR opened' : x.how === 'branch' ? 'Left on a branch' : x.status === 'blocked' ? askLine(x) : STATUS[x.status] || x.status;
-  return h('div', { class: `report${local ? ' click' : ''}`, onclick: local ? () => openTask(x.id) : null },
+  return h('div', { class: `report${local ? ' click' : ''}`, ...pressable(local ? () => openTask(x.id) : null) },
     h('span', { class: cls }, ico(icon, '', 14)),
     h('div', { class: 'grow' },
       h('div', { class: 'title sm' }, repoTag(x.repo), ' ', h('span', { 'data-notr': '' }, x.title)),
@@ -70,13 +71,14 @@ function reportRow(x, c) {
 /** One line an orchestrator would say to you about its computer. */
 function orchSentence(c) {
   const d = c.data;
-  if (!c.online || !d) return c.error ? `Offline: ${c.error}` : 'Offline';
+  // The raw network error ("connect ETIMEDOUT 192.168…") stays in the hover text; the sentence says what it means.
+  if (!c.online || !d) return [h('span', { title: c.error || null }, c.error ? 'Not reachable' : 'Offline'), c.seenAt ? [' · last seen ', when(c.seenAt)] : null];
   if (d.paused) return [h('span', { class: 's-attn' }, 'Paused'), ` · ${d.queued} queued`];
   const n = (d.running || []).length + (d.scouts?.agents?.filter((x) => x.state === 'working').length || 0);
   const parts = [n ? h('span', { class: 's-running' }, plural(n, 'agent') + ' working') : 'Idle'];
   if (d.blocked) parts.push(h('b', { class: 's-blocked' }, `${d.blocked} need${d.blocked === 1 ? 's' : ''} you`));
   if (d.queued) parts.push(`${d.queued} queued`);
-  parts.push(`${d.delivered24h} delivered today`);
+  parts.push(`${d.delivered24h} delivered in 24h`);
   return parts.flatMap((p, i) => (i ? [' · ', p] : [p]));
 }
 
@@ -94,14 +96,17 @@ export function orchestratorCard(c, { compact = false } = {}) {
   if (compact) return h('a', { class: 'orch compact', href: '#team' }, head, say);
   const body = [head, say];
   if (ag.length) body.push(h('div', { class: 'tree-l' }, ag.map((a) => agentRow(a))));
-  else if (c.online && d) body.push(h('div', { class: 'meta orch-empty' }, d.paused ? 'All work on this computer is paused.' : d.queued ? 'Starting the next task…' : 'No agent is working right now.'));
+  else if (c.online && d) body.push(h('div', { class: 'meta orch-empty' }, d.paused ? 'All work on this computer is paused.' : d.waiting || (c.self && S.computer?.waiting) ? 'Waiting for an engine before the next task.' : d.queued ? 'Starting the next task…' : 'No agent is working right now.'));
   const needs = d?.needsYou || [];
   const reps = d?.reports || [];
   if (needs.length || reps.length) {
     const k = `rep:${c.name}`;
     const det = h('details', { class: 'reports', 'data-k': k, open: openKeys.has(k) || (!openKeys.has('~' + k) && needs.length > 0) },
-      h('summary', null, ico('chev', 'chev', 12), 'Reports', h('span', { class: 'cnt' }, needs.length + reps.length), needs.length ? h('span', { class: 'cnt attn' }, `${needs.length} need you`) : null),
-      needs.map((x) => reportRow(x, c)), reps.map((x) => reportRow(x, c)));
+      h('summary', null, ico('chev', 'chev', 12), 'Reports', h('span', { class: 'cnt' }, needs.length + reps.length), needs.length ? h('span', { class: 'cnt attn' }, `${Math.max(needs.length, d.blocked || 0)} need you`) : null),
+      needs.map((x) => reportRow(x, c)),
+      // The server sends the newest 5: say how many more wait, so this count agrees with the one at the top.
+      (d.blocked || 0) > needs.length ? h('div', { class: 'meta rep-more' }, c.self ? h('a', { href: '#tasks?f=blocked' }, `${d.blocked - needs.length} more need you`) : `${d.blocked - needs.length} more need you`) : null,
+      reps.map((x) => reportRow(x, c)));
     det.addEventListener('toggle', () => (det.open ? (openKeys.add(k), openKeys.delete('~' + k)) : (openKeys.delete(k), openKeys.add('~' + k))));
     body.push(det);
   }
@@ -119,16 +124,21 @@ function youCard() {
   return h('div', { class: 'you' },
     h('span', { class: 'av you-av', 'aria-hidden': 'true' }, ico('you', '', 18)),
     h('div', { class: 'grow' },
-      h('div', { class: 'you-t' }, ag.length ? `${plural(ag.length, 'agent')} working` : 'All quiet', ' ', h('span', { class: 'muted' }, `in ${projects.size.toLocaleString()} project${projects.size === 1 ? '' : 's'} on ${online.length}/${comps.length.toLocaleString()} computer${comps.length === 1 ? "" : "s"}`)),
+      // "All quiet in 0 projects" next to "3 need you" read as a contradiction: name the projects only when agents work in them.
+      h('div', { class: 'you-t' }, ag.length ? `${plural(ag.length, 'agent')} working` : need ? 'No agent working' : 'All quiet', ' ',
+        h('span', { class: 'muted' }, `${ag.length ? `in ${projects.size.toLocaleString()} project${projects.size === 1 ? '' : 's'} ` : ''}on ${online.length}/${comps.length.toLocaleString()} computer${comps.length === 1 ? "" : "s"}`)),
       h('div', { class: 'you-k' },
         h('button', { type: 'button', class: `kchip${need ? ' attn' : ''}`, onclick: () => showTasks('blocked') }, h('b', null, need), ' need you'),
-        h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done') }, h('b', null, done), ' delivered today'))));
+        h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done', '', Date.now() - 864e5) }, h('b', null, done), ' delivered in 24h'))));
 }
 
-const teamBy = () => { try { return localStorage.getItem('teamBy') || 'computer'; } catch { return 'computer'; } };
+// A link's ?by= wins; otherwise the last choice on this browser.
+const teamBy = () => { if (view.teamBy === 'project' || view.teamBy === 'computer') return view.teamBy; try { return localStorage.getItem('teamBy') || 'computer'; } catch { return 'computer'; } };
 export function teamView() {
   const by = teamBy();
-  const seg = (k, label) => h('button', { type: 'button', class: `seg-b${by === k ? ' on' : ''}`, 'aria-pressed': String(by === k), onclick: () => { try { localStorage.setItem('teamBy', k); } catch {} render(true); } }, label);
+  view.teamBy = by;
+  if (view.name === 'team') syncUrl();
+  const seg = (k, label) => h('button', { type: 'button', class: `seg-b${by === k ? ' on' : ''}`, 'aria-pressed': String(by === k), onclick: () => { view.teamBy = k; try { localStorage.setItem('teamBy', k); } catch {} render(true); } }, label);
   const top = [youCard(), h('div', { class: 'seg', role: 'group', 'aria-label': 'Group agents by' }, seg('computer', 'By computer'), seg('project', 'By project'))];
   if (by === 'project') {
     const ag = allAgents();
