@@ -9,6 +9,7 @@ import { subscriptionsView, UsageMail } from './usagemail.ts';
 import { CodeIndex } from './codeindex.ts';
 import { loadConfig, loadEnv } from './config.ts';
 import { checkConfig, checkDisk, checkPort, formatReport, type Check } from './doctor.ts';
+import { describeStatus, orchestratorLiveness } from './command-center.ts';
 import { checkBasics, engineGuide, platformOf } from './firstrun.ts';
 import { addInstallDirsToPath } from './installer.ts';
 import { localAgents } from './fleet.ts';
@@ -24,6 +25,7 @@ import { startServer } from './server.ts';
 import { Log, Store } from './store.ts';
 import { localTools } from './tools.ts';
 import { run, which } from './util.ts';
+import type { Task } from './types.ts';
 
 loadEnv();
 process.on('unhandledRejection', (e) => console.error('unhandled rejection (continuing):', e));
@@ -63,6 +65,7 @@ Commands:
   why <id>               Every attempt at a task and why it ended that way
   logs <id|latest> [-f]  A task's log lines from the runner's event log; -f, --follow keeps printing new ones (Ctrl+C to stop)
   runs [n]               The latest attempts (default 20)
+  status                 Is the orchestrator alive, the queue counts, and any running tasks that have gone quiet
   repos                  The projects found, their branch and delivery
   spend                  This month's spend against the caps
   usage                  AI account usage, with estimated trends
@@ -284,6 +287,22 @@ async function main() {
       if (!id || !['1', '2', '3'].includes(p ?? '')) return usageError('priority needs a task id and 1, 2 or 3.', 'autobots priority <id> <1|2|3>');
       await api(`/api/tasks/${encodeURIComponent(id)}/priority`, { priority: Number(p) });
       console.log(`priority of ${id} set to ${p}`);
+      break;
+    }
+    case 'status': {
+      // Reads the running server only; exits 1 unless the orchestrator ticked recently, so scripts can check it.
+      const { cfg } = await boot();
+      let summary: { tickAt?: number; startedAt?: number } | undefined;
+      let tasks: Task[] = [];
+      try {
+        summary = (await api('/api/summary')) as { tickAt?: number; startedAt?: number };
+        tasks = ((await api('/api/state')) as unknown as CliState).tasks;
+      } catch {
+        summary = undefined;
+      }
+      const liveness = orchestratorLiveness({ reachable: summary !== undefined, tickAt: summary?.tickAt, startedAt: summary?.startedAt, now: Date.now() });
+      console.log(describeStatus({ liveness, port: cfg.port, tasks, now: Date.now() }).join('\n'));
+      if (liveness.state !== 'alive') process.exitCode = 1;
       break;
     }
     case 'repos':
