@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { after, afterEach, describe, it } from 'node:test';
-import { envRoots, loadConfig, SCOUT_MAX_PER_DAY_CEILING } from '../src/config.ts';
+import { envPort, envRoots, loadConfig, SCOUT_MAX_PER_DAY_CEILING } from '../src/config.ts';
 
 describe('scout.maxPerDay', () => {
   const homes: string[] = [];
@@ -39,7 +39,7 @@ describe('scout.maxPerDay', () => {
 
 describe('container settings from the environment', () => {
   const homes: string[] = [];
-  const keys = ['AUTOBOTS_HOST', 'AUTOBOTS_ROOTS', 'AUTOBOTS_NAME'] as const;
+  const keys = ['AUTOBOTS_HOST', 'AUTOBOTS_ROOTS', 'AUTOBOTS_NAME', 'AUTOBOTS_PORT'] as const;
   const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
   const home = (config?: unknown) => {
     const h = mkdtempSync(join(tmpdir(), 'autobots-cfg-'));
@@ -80,6 +80,21 @@ describe('container settings from the environment', () => {
     assert.equal(loadConfig(home({ host: '127.0.0.1' })).host, '0.0.0.0');
     delete process.env.AUTOBOTS_HOST;
     assert.equal(loadConfig(home({ host: '127.0.0.1' })).host, '127.0.0.1');
+  });
+
+  it('lets AUTOBOTS_PORT win over port in config.json, and --port win over both', () => {
+    process.env.AUTOBOTS_PORT = '4800';
+    assert.equal(loadConfig(home({ port: 4790 })).port, 4800);
+    assert.equal(loadConfig(home({ port: 4790 }), { port: 4801 }).port, 4801);
+    delete process.env.AUTOBOTS_PORT;
+    assert.equal(loadConfig(home({ port: 4790 })).port, 4790);
+  });
+
+  it('ignores an AUTOBOTS_PORT that is not a TCP port', () => {
+    assert.equal(envPort({ AUTOBOTS_PORT: '4800' }), 4800);
+    assert.equal(envPort({ AUTOBOTS_PORT: ' 65535 ' }), 65535);
+    for (const bad of ['', '0', '65536', '-1', '48a0', '4800.5']) assert.equal(envPort({ AUTOBOTS_PORT: bad }), null, bad);
+    assert.equal(envPort({}), null);
   });
 
   it('takes the computer name from AUTOBOTS_NAME', () => {

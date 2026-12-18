@@ -221,7 +221,7 @@ The notice after a veto has **Undo**. Vetoed ideas are listed, however old, in t
 
 Providers are OpenAI-compatible chat endpoints. The registry tries usable providers in priority order (lower runs first), and fails over on any error. A provider that fails is held for a time chosen by its error kind. `lmlink` at priority 8 is a linked computer's model through Bionic and LM Link, `bionic` at priority 10 is the local model; hosted free tiers follow.
 
-Built-in providers: `lmlink` (see below), `bionic` (keyless, `http://localhost:1235/v1` by default; override with the `BIONIC_BASE_URL` env var or `vars.BIONIC_BASE_URL` for `bionic` in `data/keys.json`; it uses whichever model the local server has loaded, or the one you name with `BIONIC_MODEL`), `groq`, `cerebras`, `nvidia`, `gemini`, `mistral`, `zai`, `openrouter`, `cloudflare`, `deepseek`, `sambanova`, `vercel`, `ollama` (keyless, `http://localhost:11434/v1`; `OLLAMA_BASE_URL`, `OLLAMA_MODEL`), `ollamacloud`, `modelscope`, `siliconflow`, `requesty`, `meganova`, `pollinations`, `llm7`.
+Built-in providers: `lmlink` (see below), `bionic` (keyless, `http://localhost:1235/v1` by default; override with the `BIONIC_BASE_URL` env var or `vars.BIONIC_BASE_URL` for `bionic` in `data/keys.json`; it uses whichever model the local server has loaded, or the one you name with `BIONIC_MODEL`), `groq`, `cerebras`, `nvidia`, `gemini`, `mistral`, `zai`, `openrouter`, `cloudflare`, `deepseek`, `anthropic`, `sambanova`, `vercel`, `ollama` (keyless, `http://localhost:11434/v1`; `OLLAMA_BASE_URL`, `OLLAMA_MODEL`), `ollamacloud`, `modelscope`, `siliconflow`, `requesty`, `meganova`, `pollinations`, `llm7`.
 
 ### LM Link
 

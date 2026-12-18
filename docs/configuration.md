@@ -187,6 +187,7 @@ Set them in your shell, or as `KEY=VALUE` lines in a `.env` file in the autobots
 | `AUTOBOTS_HOST` | Bind address. Wins over `host` in the config file; the [Docker](docker.md) setup sets it to `0.0.0.0`. |
 | `AUTOBOTS_ROOTS` | Default `roots`, separated like `PATH` (`:` on Linux and macOS, `;` on Windows). `roots` in the config file wins. |
 | `AUTOBOTS_NAME` | Default `name`. `name` in the config file wins. |
+| `AUTOBOTS_PORT` | Same as `port`, for the dashboard and API. `--port` on the command line wins. Ignored unless it is a whole number from 1 to 65535. |
 | `AUTOBOTS_PUBLISH_URL`, `AUTOBOTS_PUBLISH_TOKEN` | Same as `publish.url` and `publish.token`. |
 | `AUTOBOTS_SKIP_DEPLOY` | `1` stops `run.bat` from redeploying the hosted dashboard (Windows). |
 | `NOTIFY` | `off` turns off Windows notifications about usage limits. |
