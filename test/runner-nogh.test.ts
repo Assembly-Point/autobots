@@ -38,3 +38,31 @@ test('no checks and no gh: delivered to a kept local branch, main is not touched
     cleanup(sb);
   }
 });
+
+test('deliver "pr" without gh: the branch is pushed, and the task says branch, not "PR open"', T, async () => {
+  const sb = sandbox();
+  const restorePath = withoutGh();
+  let hx: Harness | undefined;
+  try {
+    const demo = makeRepo(sb, 'demo', { 'README.md': 'demo\n' });
+    hx = await harness(sb, [demo.origin], { deliver: 'pr' });
+    const before = headOf(demo.origin);
+
+    const task = hx.runner.add({ repo: 'demo', prompt: 'Add a note. FILE=note.txt' })!;
+    await hx.runner.drain();
+
+    const t = hx.taskOf(task.id);
+    const a = t.attempts.at(-1)!;
+    assert.equal(t.status, 'delivered');
+    assert.equal(a.delivered, 'branch');
+    assert.equal(a.prUrl, undefined);
+    assert.match(t.note ?? a.reason ?? '', /install gh to open PRs/);
+    // The change is on origin under its branch, ready for a pull request later; main is untouched.
+    assert.equal(fileAt(demo.origin, `autobots/${task.id}`, 'note.txt'), 'written by the fake engine');
+    assert.equal(headOf(demo.origin), before);
+  } finally {
+    restorePath();
+    await hx?.close();
+    cleanup(sb);
+  }
+});
