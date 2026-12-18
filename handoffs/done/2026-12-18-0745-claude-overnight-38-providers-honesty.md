@@ -15,9 +15,10 @@ Fourteenth audit round: Providers, Subscriptions, Usage and Statistics against "
 - [x] Statistics token total: "~" and "partly estimated" when any call was estimated (test)
 - [x] Providers "Share of" toggle in the link (`#providers?share=tokens`), and such a link opens the charts (test)
 - [x] Playwright: toggle, URL, reload keeps it
+- [x] French and Spanish for the usage lines and spend notes built on the server
 
 ## Decisions
-- Server-built usage sentences ("nothing sent in 24 h", "no published limit") stay English in French: a real fix sends structured fields for the client to word. Backlog.
+- Server-built usage lines ("nothing sent in 24 h", "no published limit", spend notes): catalog patterns for each form, since the translator already translates captured parts; checked in the browser. Multi-line tooltips stay English.
 - Hard-coded OpenAI list prices for "money saved": no as-of date in the repo to show, backlog.
 
 ## Files touched

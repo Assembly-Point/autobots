@@ -239,7 +239,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] A spend cap of 0 counted as reached at once: engine "exhausted" until next month. Caps must be above 0 (test).
 - [x] Statistics token total shown as measured when some calls were estimated: "~" and "partly estimated" (test).
 - [x] Providers "Share of" (calls, tokens, failures) was lost on reload: `#providers?share=`, and the link opens the charts (test).
-- [ ] Usage text built in English on the server (`src/usage.ts` estimateSpend, `src/spend.ts` notes) stays English in French: send structured fields, word them in the client (medium).
+- [x] Usage text built in English on the server (`src/usage.ts` estimateSpend, `src/spend.ts` notes) stayed English in French: catalog patterns for every form the line takes ("nothing sent in 24 h · no published limit", "~12k tokens (est.) · 3 calls in 24 h", spend notes), checked with `tr()` in the browser. Tooltips (multi-line) still English (low).
 - [ ] "Money saved" uses hard-coded OpenAI list prices with no as-of date (low).
 - [ ] Subscription week chart: the dashed projection has no "projected (est.)" label on the chart itself, only in the tooltip (low).
 

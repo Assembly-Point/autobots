@@ -1,7 +1,7 @@
 # Changelog
 ## 2026-12-18
-- A monthly spend cap of $0 no longer pauses an engine until next month (leave the box empty for no cap), the Statistics token total is marked "~" when part of it is estimated, and the Providers chart choice (calls, tokens, failures) is kept in the link.
-  fr: Un plafond de dépenses mensuel de 0 $ ne met plus un moteur en pause jusqu’au mois suivant (laissez la case vide pour aucun plafond), le total de jetons des Statistiques est marqué « ~ » quand une partie est estimée, et le choix du graphique des fournisseurs (appels, jetons, échecs) est gardé dans le lien.
+- A monthly spend cap of $0 no longer pauses an engine until next month (leave the box empty for no cap), the Statistics token total is marked "~" when part of it is estimated, and the Providers chart choice (calls, tokens, failures) is kept in the link. Provider usage lines and spend notes are translated.
+  fr: Un plafond de dépenses mensuel de 0 $ ne met plus un moteur en pause jusqu’au mois suivant (laissez la case vide pour aucun plafond), le total de jetons des Statistiques est marqué « ~ » quand une partie est estimée, et le choix du graphique des fournisseurs (appels, jetons, échecs) est gardé dans le lien. Les lignes d’utilisation des fournisseurs et les notes de dépenses sont traduites.
 - A task that has not moved for a long time no longer spins like a fresh one: its row says "No progress for 2h 10m" or "Waiting for 3d 0h" in red, with a hint on what to check.
   fr: Une tâche qui n’a pas bougé depuis longtemps ne tourne plus comme une tâche récente : sa ligne affiche « Aucun progrès depuis 2 h 10 min » ou « En attente depuis 3 j 0 h » en rouge, avec un indice sur quoi vérifier.
 - Back after days away: a change that could not be merged is never dropped from history, the "Since you last looked" card counts it on its own and jumps to it, long durations read "9d 2h" instead of "218h 05m", and the card fits a phone screen.
