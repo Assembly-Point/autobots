@@ -484,6 +484,6 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] MEDIUM: the Merge switch tooltip ends with what the project does now (merge, pull request, branch).
 - [ ] HIGH: no UI to choose pull requests per project (only Merge on/off; "pr" is config.json only). Needs a stored per-project mode and its precedence over config: a design choice, ask Alex.
 - [ ] HIGH: no per-project "wait for my approval" (autoqueue is global). Needs a new switch threaded through runner, scouts, goals and CI tasks.
-- [ ] MEDIUM: the delivery mode is not shown on a task before it runs.
-- [ ] MEDIUM: "Approve all" with no project filter approves every project's inbox without saying how many per project.
+- [x] (iter 118) Task details of an open task say where its change will go; inbox tasks get Approve in the dialog.
+- [x] (iter 118) Approve all shows its count; across projects the tooltip names each project and count.
 - [ ] LOW: no Settings control for the global deliver or autoqueue.

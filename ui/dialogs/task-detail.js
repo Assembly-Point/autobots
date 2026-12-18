@@ -33,6 +33,17 @@ export function resultBlock(t, review) {
       pr && !t.merged ? h('a', { class: 'btn', href: last.prUrl, target: '_blank', rel: 'noreferrer' }, 'Open PR') : null));
 }
 
+/** For a task still to run: where its change will go, from the project's delivery mode as it is now. */
+export function planLine(t) {
+  if (!['inbox', 'queued', 'running'].includes(t.status)) return null;
+  const r = S.repos?.find((x) => x.name === t.repo);
+  if (!r) return null;
+  const text = r.deliver === 'merge' ? `When it finishes: merged into ${r.defaultBranch} once its checks pass, otherwise kept on a branch.`
+    : r.deliver === 'pr' ? 'When it finishes: a pull request is opened for you to review.'
+    : 'When it finishes: the change waits on its own branch for you to merge.';
+  return h('p', { class: 'meta task-detail-plan' }, text);
+}
+
 function timeline(task) {
   const attempt = task.attempts.at(-1);
   const finished = ['delivered', 'blocked', 'cancelled'].includes(task.status);
@@ -96,6 +107,19 @@ export function openTaskDetail(initial, row) {
     if (t.status === was) cancel.disabled = false;
     else if (dialog.open) dialog.close();
   } }, 'Cancel task');
+  // A task waiting for approval is opened to decide on it: approving belongs here, next to Cancel.
+  const approve = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+    approve.disabled = true;
+    try {
+      await api(`/api/tasks/${encodeURIComponent(id)}/approve`, {});
+      if (dialog.open) notice.textContent = 'Approved: it is in the queue.';
+      clearTimeout(timer);
+      if (dialog.open) timer = setTimeout(refresh, 300);
+    } catch (e) {
+      approve.disabled = false;
+      if (dialog.open) notice.textContent = e.message;
+    }
+  } }, 'Approve');
   const download = h('button', { class: 'btn', type: 'button', disabled: true, onclick: () => {
     const { prompt, retryable, ...result } = task;
     const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2) + '\n'], { type: 'application/json' }));
@@ -117,7 +141,7 @@ export function openTaskDetail(initial, row) {
     h('h4', null, 'Status timeline'), status, steps,
     h('div', { class: 'dlg-head' }, h('h4', null, 'Logs'), h('label', null, follow, ' Auto-scroll')),
     logs, notice,
-    h('div', { class: 'dlg-acts' }, retry, readOnly ? null : cancel, download, copy,
+    h('div', { class: 'dlg-acts' }, readOnly ? null : approve, retry, readOnly ? null : cancel, download, copy,
       readOnly ? null : h('button', { class: 'btn', type: 'button', onclick: () => { dialog.close(); openTask(id); } }, 'Open task panel')),
   );
   dialog.addEventListener('close', () => {
@@ -137,6 +161,7 @@ export function openTaskDetail(initial, row) {
     // Retry only means something once a task has stopped; Cancel only while it can still run.
     const st = (taskOf(id) || task).status;
     retry.hidden = !['blocked', 'cancelled'].includes(st);
+    approve.hidden = st !== 'inbox';
     cancel.hidden = !!S.hosted || !['queued', 'running', 'blocked', 'inbox'].includes(st);
     // The status alone ("Blocked") does not say what to do: give the reason here too, as the row and the panel do.
     const now = taskOf(id) || task;
@@ -145,7 +170,7 @@ export function openTaskDetail(initial, row) {
     // replaceChildren writes a null child as the text "null", so leave it out.
     status.replaceChildren(...[h('span', null, STATUS[now.status] || now.status), why ? h('span', { class: 's-blocked task-detail-why' }, why) : null].filter(Boolean));
     steps.replaceChildren(...timeline(task));
-    const res = resultBlock(now, review);
+    const res = resultBlock(now, review) || planLine(now);
     result.replaceChildren(...(res ? [res] : []));
   }
   showTask();
