@@ -261,6 +261,7 @@ export function taskRoutes(s: ServerCtx): Route[] {
         if (type === 'retry_with_prompt' || type === 'retry_with_engine' || type === 'retry') {
           if (!retryable) throw new HttpError(409, 'not_retryable', `this task is ${t.status}, so it cannot be retried`);
           if (type === 'retry_with_prompt' && !String(b.prompt ?? '').trim()) throw new HttpError(400, 'bad_action', 'the new request is empty');
+          if (type === 'retry_with_prompt' && String(b.prompt).length > MAX_PROMPT) throw new HttpError(400, 'too_long', `the new request is longer than ${MAX_PROMPT} characters`);
           if (type === 'retry_with_engine' && !r.engines.has(value)) throw new HttpError(400, 'bad_action', `unknown engine "${value}"`);
           r.retryWith(t, { ...(type === 'retry_with_prompt' ? { prompt: String(b.prompt) } : {}), ...(type === 'retry_with_engine' ? { engine: value } : {}) });
         } else if (type === 'approve') r.approve(t);

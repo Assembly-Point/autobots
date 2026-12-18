@@ -4,7 +4,7 @@ import { repoTag, taskAction } from '../components.js';
 import { api } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
 import { makeConsole } from '../lib/console.js';
-import { act } from '../lib/dialog.js';
+import { act, toast } from '../lib/dialog.js';
 import { $, h, ico, relabel } from '../lib/dom.js';
 import { compact, when } from '../lib/format.js';
 import { savedOf, usd } from '../views/providers-overview.js';
@@ -186,11 +186,18 @@ let menuWired = false;
 // What the panel was last drawn from. Live updates arrive every few seconds; rebuilding an unchanged panel detached its
 // buttons between press and release (a slow click did nothing) and rebuilt every diff line each time.
 let drawnFrom = '';
+/** The task the panel last showed, to tell a task that disappeared from a link to one that never loaded. */
+let drawnId = '';
 /** @param {boolean} [ifChanged] from a live update: skip when nothing the panel shows has changed */
 export function renderDrawer(ifChanged = false) {
   const t = drawerId && task(drawerId);
   const el = $('#drawer');
-  if (!t) return drawerId && closeDrawer();
+  if (!t) {
+    if (drawerId && drawnId === drawerId) toast('That task left the history (only the newest finished tasks are kept), so its panel closed.');
+    drawnId = '';
+    return drawerId && closeDrawer();
+  }
+  drawnId = t.id;
   const sig = JSON.stringify([t, S.repos?.find((r) => r.name === t.repo), S.hosted, S.engines, view.name]);
   if (ifChanged && sig === drawnFrom) return;
   drawnFrom = sig;
@@ -207,13 +214,15 @@ export function renderDrawer(ifChanged = false) {
   const acts = [];
   const menu = [];
   if (t.status === 'inbox') acts.push(busyButton(`${t.id}:approve`, { class: 'btn primary' }, 'Approve', () => act(`/api/tasks/${t.id}/approve`, {}, 'Approved'), renderDrawer));
-  if (t.status === 'blocked' || t.status === 'cancelled') acts.push(busyButton(`${t.id}:retry`, { class: 'btn primary' }, 'Retry', () => act(`/api/tasks/${t.id}/retry`, {}, 'Queued again'), renderDrawer));
+  // Retrying a task whose project is gone can never work (the server refuses it), so it is not offered.
+  const gone = !!S.repos && !S.repos.some((r) => r.name === t.repo);
+  if ((t.status === 'blocked' || t.status === 'cancelled') && !gone) acts.push(busyButton(`${t.id}:retry`, { class: 'btn primary' }, 'Retry', () => act(`/api/tasks/${t.id}/retry`, {}, 'Queued again'), renderDrawer));
   if (t.status === 'delivered' && !t.merged && last && (last.delivered === 'branch' || last.delivered === 'pr')) acts.push(busyButton(`${t.id}:merge`, { class: 'btn primary', title: 'Rebase on the newest default branch, run the checks again and merge' }, `Merge to ${base}`, () => act(`/api/tasks/${t.id}/merge`, {}, 'Merging…'), renderDrawer));
   if (t.merged && S.repos.find((r) => r.name === t.repo)?.deploy && !['pending', 'running'].includes(t.deploy?.state)) acts.push(busyButton(`${t.id}:deploy`, { class: 'btn' }, t.deploy ? 'Deploy again' : 'Deploy', () => act(`/api/tasks/${t.id}/deploy`, {}, 'Deploy queued'), renderDrawer));
   // Same path as the row's Cancel, so cancelling a queued task here can be undone from the notice too.
   const cancel = h('button', { class: 'btn danger', onclick: () => taskAction(t, 'cancel', 'Cancelled') }, 'Cancel');
   const canCancel = ['inbox', 'queued', 'running', 'blocked'].includes(t.status);
-  if (canCancel && t.status !== 'blocked') acts.push(cancel);
+  if (canCancel && (t.status !== 'blocked' || gone)) acts.push(cancel);
   if (S.hosted) acts.length = 0; // the read-only copy refuses every change, so offer none
   if (last?.prUrl) acts.push(h('a', { class: 'btn', href: last.prUrl, target: '_blank', rel: 'noreferrer', title: last.prUrl }, 'Open PR'));
   const promptBtn = (cls) => h('button', { class: cls, type: 'button', title: 'Copy a prompt that asks an agent to fix this issue', onclick: (e) => copyFixPrompt(t, e.currentTarget) }, 'Copy prompt');
@@ -223,9 +232,9 @@ export function renderDrawer(ifChanged = false) {
   // Asking again with a tweak is common after a miss or a success; start a new task from this one's request.
   if (!S.hosted && S.repos?.some((r) => r.name === t.repo)) menu.push(h('button', { class: 'dmenu-i', type: 'button', onclick: () => newTask(t.repo, undefined, t.prompt) }, 'Edit as a new task'));
   menu.push(h('button', { class: 'dmenu-i', type: 'button', title: 'Copy the task id', onclick: async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(t.id); relabel(b, 'Copied!'); } catch { relabel(b, 'Copy failed'); } setTimeout(() => relabel(b, 'Copy task id'), 1500); } }, 'Copy task id'));
-  if (canCancel && t.status === 'blocked' && !S.hosted) menu.push(h('button', { class: 'dmenu-i danger', type: 'button', onclick: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') }, 'Cancel task'));
+  if (canCancel && t.status === 'blocked' && !gone && !S.hosted) menu.push(h('button', { class: 'dmenu-i danger', type: 'button', onclick: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') }, 'Cancel task'));
   // A stuck task can be handed to a different engine than the one that failed it.
-  if (['blocked', 'cancelled'].includes(t.status) && !S.hosted) {
+  if (['blocked', 'cancelled'].includes(t.status) && !gone && !S.hosted) {
     for (const e of (S.engines || []).filter((x) => x.ready && x.name !== last?.engine)) {
       menu.push(h('button', { class: 'dmenu-i', type: 'button', onclick: () => act(`/api/tasks/${t.id}/apply`, { type: 'retry_with_engine', value: e.name }, 'Queued on the new engine') }, `Retry with ${engineName(e.name)}`));
     }

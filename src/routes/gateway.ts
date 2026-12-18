@@ -166,6 +166,7 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
       const calls = out.message.tool_calls?.map((t) => t.function.name).join(', ');
       requests.finish(entry.id, {
         status: 'ok', provider: out.provider, usedModel, tokensIn, tokensOut, costUsd: cost,
+        ...(priceFor(out.provider, usedModel, overrides) ? {} : { unpriced: true }),
         ...(previews && (text || calls) ? { reply: preview(text ?? `[tool call: ${calls}]`) } : {}),
       });
       // Time saved is estimated in the background by a fast model: it never delays the answer or fails it.

@@ -281,8 +281,19 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Carte empty day had no next step; details panel covered the callers on phones.
 - [x] Team "need you" capped at 5 in Reports; Computers "delivered in 24h" link unbounded; Paused shown in the running colour.
 - [x] Ideas with no project said "Resume scouts"; Request log app filter not in the link.
-- [ ] Carte shows "Free" for a provider whose model has no price (needs a `priced` flag from the server) (medium).
-- [ ] Ideas list capped at the newest 40 with no note; "Highest score" sorts only those (medium, payload).
-- [ ] Request log has no sign that the server stopped answering (Carte has one) (low).
-- [ ] Ideas tab chosen automatically is not in the link (low).
+- [x] Carte showed "Free" for a provider whose model has no price: "No price" now, Request log too (iteration 49).
+- [x] Ideas list capped at the newest 40 with no note: says "Showing the newest 40 of N" (iteration 48).
+- [ ] Ideas "Highest score" sorts only the newest 40 (server would need to send the top-scored too) (low).
+- [-] Request log offline marker: covered by the header's Reconnecting pill and the lost-connection banner (iteration 49).
+- [x] Ideas tab chosen automatically is now in the link (iteration 48).
 - [ ] Team: blocked work on an offline computer drops out of the headline (check peer data retention first) (medium).
+
+## Iteration 50 audit (Haiku: Home, Tasks, task panel)
+- [x] Task panel and row menu offered Retry for a task whose project is gone (server 409).
+- [x] Tasks bulk Retry did not skip gone-project tasks (Home did).
+- [x] Task panel closed silently when its task was pruned from history.
+- [x] Retry with a new request had no length limit.
+- [ ] Cancelling a running task has no undo (Undo exists only for queued) (medium, destructive path: offer Undo that retries).
+- [ ] Select all on Tasks selects only the rows shown ("100 of 100 selected" with 250 matching) (low).
+- [ ] "Delivered" means three things: Home chip counts merge-failed, the Done list adds cancelled, the away card excludes merge-failed (low).
+- [ ] Task log dialog reloads every attempt's full log every 2 s even for finished tasks (low, perf).

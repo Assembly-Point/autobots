@@ -412,6 +412,15 @@ describe('autobots server', () => {
       assert.equal(x.title, 'a clearer request');
     });
 
+    it('apply retry_with_prompt refuses a request longer than a new task may be, and keeps the old one', async () => {
+      const t = inbox();
+      await post(h.url, `/api/tasks/${t.id}/cancel`);
+      const r = await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'retry_with_prompt', prompt: 'x'.repeat(20001) });
+      assert.equal(r.status, 400);
+      assert.equal((await r.json()).error.code, 'too_long');
+      assert.equal(h.runner.store.find(t.id)?.status, 'cancelled');
+    });
+
     it('apply refuses to retry a task that is not blocked or cancelled', async () => {
       const t = inbox();
       const r = await post(h.url, `/api/tasks/${t.id}/apply`, { type: 'retry_with_prompt', prompt: 'x' });

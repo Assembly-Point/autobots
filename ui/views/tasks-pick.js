@@ -6,6 +6,7 @@ import { api } from '../lib/api.js';
 import { toast } from '../lib/dialog.js';
 import { h, ico } from '../lib/dom.js';
 import { render } from '../shell/render.js';
+import { S } from '../state.js';
 
 // Kept at module level so a selection survives the list being rebuilt by runner updates.
 const PICK = { ids: /** @type {Set<string>} */ (new Set()), last: '', busy: false, filter: '' };
@@ -27,6 +28,13 @@ async function each(op, list) {
 /** @param {string} op @param {any[]} list */
 async function act(op, list) {
   if (!list.length || PICK.busy) return;
+  // A task whose project is gone can never be retried: leave it out and say so, instead of a refusal per task.
+  const gone = op === 'retry' && S.repos ? list.filter((t) => !S.repos.some((r) => r.name === t.repo)) : [];
+  if (gone.length) {
+    list = list.filter((t) => !gone.includes(t));
+    toast(gone.length === 1 ? `Skipped 1 task: ${gone[0].repo} is no longer on disk. Cancel it instead.` : `Skipped ${gone.length} tasks whose project is no longer on disk. Cancel them instead.`);
+    if (!list.length) return;
+  }
   PICK.busy = true;
   render(true);
   const done = await each(op, list);
