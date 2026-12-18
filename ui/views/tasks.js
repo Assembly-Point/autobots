@@ -25,6 +25,21 @@ async function approveAll(repo) {
   } catch (e) { toast(e.message, true); } finally { approving = false; }
 }
 
+/**
+ * Approve all, with the count on the button. Across projects its tip names each one, so nobody approves work in a
+ * project they did not mean to by pressing it on an unfiltered list.
+ */
+function approveButton() {
+  const inbox = S.tasks.filter((t) => t.status === 'inbox' && (!view.repo || t.repo === view.repo));
+  if (!inbox.length) return null;
+  const by = new Map();
+  for (const t of inbox) by.set(t.repo, (by.get(t.repo) || 0) + 1);
+  const n = inbox.length;
+  const where = [...by].map(([r, k]) => `${r} (${k})`).join(', ');
+  const tip = by.size > 1 ? `Queue the ${n} tasks waiting for approval in ${by.size} projects: ${where}` : 'Queue every task waiting for approval';
+  return h('button', { class: 'btn', title: tip, onclick: () => approveAll(view.repo) }, view.repo ? `Approve all ${n} in ${view.repo}` : n === 1 ? 'Approve 1' : `Approve all ${n}`);
+}
+
 // Empty-state text per filter: say what the list is for and what to do next.
 const EMPTY_HINT = {
   open: ['Nothing open right now', 'New tasks, and the ones bots are working on, show up here.'],
@@ -71,7 +86,7 @@ export function tasksView() {
   return h(
     'div',
     null,
-    h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center' }, seg('open', 'Open'), seg('running', 'Running'), seg('queued', 'Queued'), seg('blocked', 'Blocked'), seg('done', 'Done'), seg('all', 'All'), repoPicker(S.tasks.filter(sets[f])), sortPicker('tasks'), h('input', { id: 'tq', type: 'search', 'data-nodraft': '', placeholder: 'Filter… (press /)', title: 'Filter by title, project, id or source',value: view.q || '', style: 'flex:1;min-width:140px;width:auto', oninput: (e) => { const at = e.target.selectionStart; view.q = e.target.value; render(true); const q = /** @type {HTMLInputElement|null} */ ($('#tq')); q?.focus(); q?.setSelectionRange(at, at); } }), S.tasks.some((t) => t.status === 'inbox' && (!view.repo || t.repo === view.repo)) ? h('button', { class: 'btn', title: 'Queue every task waiting for approval', onclick: () => approveAll(view.repo) }, view.repo ? `Approve all in ${view.repo}` : 'Approve all') : null, h('button', { class: 'btn primary', onclick: () => newTask(view.repo || undefined) }, 'New task')),
+    h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center' }, seg('open', 'Open'), seg('running', 'Running'), seg('queued', 'Queued'), seg('blocked', 'Blocked'), seg('done', 'Done'), seg('all', 'All'), repoPicker(S.tasks.filter(sets[f])), sortPicker('tasks'), h('input', { id: 'tq', type: 'search', 'data-nodraft': '', placeholder: 'Filter… (press /)', title: 'Filter by title, project, id or source',value: view.q || '', style: 'flex:1;min-width:140px;width:auto', oninput: (e) => { const at = e.target.selectionStart; view.q = e.target.value; render(true); const q = /** @type {HTMLInputElement|null} */ ($('#tq')); q?.focus(); q?.setSelectionRange(at, at); } }), approveButton(), h('button', { class: 'btn primary', onclick: () => newTask(view.repo || undefined) }, 'New task')),
     since ? h('div', { class: 'since-bar muted sm' }, h('span', null, 'Only tasks changed after'), h('span', null, new Date(since).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })), h('span', null, '(', when(since), ')'), h('button', { type: 'button', class: 'btn sm', onclick: () => ((view.since = ''), render(true)) }, 'Show all')) : null,
     pickable(f) && list.length > 1 && !S.hosted
       ? pickRows(list.slice(0, limitFor(`${f}|${view.repo || ''}|${q}`)), f, list)

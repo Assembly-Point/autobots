@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Tasks: Approve all shows how many tasks it will queue, and on an unfiltered list its tooltip names each project and its count. Task details of a task waiting for approval have an Approve button, and every open task says where its change will go when it finishes (merged, a pull request, or a branch).
+  fr: Tâches : Tout approuver indique combien de tâches seront mises en file, et sur une liste non filtrée son infobulle nomme chaque projet et son nombre. Les détails d’une tâche en attente d’approbation ont un bouton Approuver, et chaque tâche ouverte dit où ira sa modification à la fin (fusion, pull request ou branche).
 - Projects: the Merge switch's tooltip ends with what the project does now (merged, a pull request, or a branch), so a project set to open pull requests no longer reads as "waits on its own branch".
   fr: Projets : l’infobulle de l’interrupteur Fusionner se termine par ce que fait le projet maintenant (fusion, pull request ou branche), pour qu’un projet réglé sur les pull requests ne semble plus « attendre sur sa propre branche ».
 - Delivery: when a project is set to open pull requests but the GitHub CLI is missing or fails, the task now says On branch instead of PR open for a pull request that does not exist. Its branch is pushed, so Open pull request in the task panel can open one later.
