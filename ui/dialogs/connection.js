@@ -186,7 +186,7 @@ export function showConnHelp() {
   const li = (title, ...text) => h('li', null, h('b', null, title), ' ', ...text);
   const where = l?.name ? h('b', null, l.name) : 'your computer';
   d.replaceChildren(h('div', { class: 'ch' },
-    h('div', { class: 'ch-h' }, h('b', { style: 'font-size:16px' }, hst ? 'Connection to the hosted copy' : 'Connection to the runner'), h('span', { class: 'grow' }), h('button', { class: 'btn sm icon', type: 'button', onclick: () => d.close(), 'aria-label': 'Close' }, ico('close'))),
+    h('div', { class: 'ch-h' }, h('b', { style: 'font-size:var(--fs-lg)' }, hst ? 'Connection to the hosted copy' : 'Connection to the runner'), h('span', { class: 'grow' }), h('button', { class: 'btn sm icon', type: 'button', onclick: () => d.close(), 'aria-label': 'Close' }, ico('close'))),
     h('div', { class: 'ch-card' }, statusEl, bar, h('div', { class: 'ch-acts' }, retryBtn, pauseBtn, h('button', { class: 'btn', type: 'button', title: 'Reload the whole page (F5)', onclick: () => location.reload() }, 'Reload page'))),
     diagEl,
     h('div', null, h('h3', { class: 'ch-t' }, hst ? ['Start autobots on ', where, ' again'] : 'Start autobots again'),
