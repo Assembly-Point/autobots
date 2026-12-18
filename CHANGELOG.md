@@ -4,6 +4,8 @@
   fr: Le tableau des requêtes a maintenant une colonne « Local » : Oui quand la réponse vient d’un modèle sur cet ordinateur.
 
 ## 2026-12-18
+- Team no longer says "All quiet" while a computer is paused with work queued: it says "Paused, 6 queued". The Vetoed count on Ideas follows the project filter. In French, "Voir la file" no longer turns into "Voir la fichier".
+  fr: L’équipe n’affiche plus «  Tout est calme  » quand un ordinateur est en pause avec du travail en file : elle affiche «  En pause, 6 en file d’attente  ». Le compte des idées refusées suit le filtre de projet. «  Voir la file  » ne devient plus «  Voir la fichier  ».
 - Chat page: Back returns to the chat you were reading, and each chat reopens where you left it. On a phone, Esc closes the chat list. A search with no match offers "Clear search".
   fr: Page de discussion : Précédent ramène à la discussion que vous lisiez, et chaque discussion se rouvre là où vous l’aviez laissée. Sur téléphone, Échap ferme la liste des discussions. Une recherche sans résultat propose « Effacer la recherche ».
 - Chat page: the open file is part of the link, so a reload or a shared link shows it again. On a phone the side list ends above the tab bar (its last files were hidden and a tap there changed page), and its buttons are easier to tap.

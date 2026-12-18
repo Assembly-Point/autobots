@@ -483,6 +483,7 @@ button:not(:disabled), summary, .chip, .card, .row.click, .tree li.click, [role=
 @media (pointer: coarse) {
   .btn.sm, .chip { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
   .dmenu-i { min-height: 44px; }
+  .kchip { min-height: 36px; }
   .drawer .dact .btn { min-height: 44px; }
 }
 
