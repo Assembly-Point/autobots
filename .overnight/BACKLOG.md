@@ -393,7 +393,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 89) Activity success rate now from attempts (did not fail / ended).
 - [x] (iter 87) Phone touch targets: 132 under 32px to 4 (checkboxes at 24px), with invisible overlays on touch screens.
 - [x] (iter 88) Phone Projects: Git table behind a "Git status and bulk actions" heading.
-- [ ] LOW: Settings Providers tab dot has no visible meaning; sidebar Home count has no title.
+- [x] (iter 103) Settings dot: the whole row now carries the reason on hover, with the count ("3 providers are failing"). Sidebar Home count already had a title.
 
 ## Iteration 90 (Haiku audit: power user, 1500 tasks over 40 projects, 1440 px, shares links)
 - [x] Tasks and Ideas sort was only in localStorage: now `sort=` in the link.
