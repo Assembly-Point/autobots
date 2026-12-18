@@ -185,6 +185,12 @@ export function repoRank(order: readonly string[] | undefined, name: string): nu
   return i < 0 ? Number.MAX_SAFE_INTEGER : i;
 }
 
+/** The order the scheduler takes queued tasks in: priority, then the project's place, then age. One copy, so "Up next" matches. */
+export function runOrder(order: readonly string[] | undefined) {
+  return (a: { priority: number; repo: string; created: number }, b: { priority: number; repo: string; created: number }) =>
+    a.priority - b.priority || repoRank(order, a.repo) - repoRank(order, b.repo) || a.created - b.created;
+}
+
 /** Projects in manual priority order. Projects without a place keep their current (A to Z) order, after the placed ones. */
 export function sortByOrder<T extends { name: string }>(items: readonly T[], order: readonly string[] | undefined): T[] {
   if (!order?.length) return [...items];

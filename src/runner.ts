@@ -23,7 +23,7 @@ import { FactsCollector } from './projects.ts';
 import { Registry } from './providers/registry.ts';
 import type { Log, Store } from './store.ts';
 import type { Deliver, DeployConfig, Idea, OutsideFix, ProjectSwitch, Repo, Source, Task } from './types.ts';
-import { PROJECT_SWITCHES, hash, newId, now, oneLine, projectOn, repoRank, sortByOrder } from './util.ts';
+import { PROJECT_SWITCHES, hash, newId, now, oneLine, projectOn, runOrder, sortByOrder } from './util.ts';
 import { unlinkModules } from './verify.ts';
 import { writeBeat } from './command/liveness.ts';
 import { budgetFor, buildSpendReport, nextMonthUtc, readLimits } from './spend.ts';
@@ -762,7 +762,7 @@ export class Runner {
       this.council.maybe();
       const queued = this.store.state.tasks
         .filter((t) => t.status === 'queued')
-        .sort((a, b) => a.priority - b.priority || repoRank(this.store.state.repoOrder, a.repo) - repoRank(this.store.state.repoOrder, b.repo) || a.created - b.created);
+        .sort(runOrder(this.store.state.repoOrder));
       for (const t of queued) {
         if (this.running.size >= this.cfg.concurrency) break;
         const repo = this.repos.find((r) => r.name === t.repo);

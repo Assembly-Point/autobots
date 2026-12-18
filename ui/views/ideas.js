@@ -19,12 +19,14 @@ function scoutsNow() {
   const live = !!sc.repo;
   // While scouts are paused every agent still said "waiting for the next pass", which reads as if one were coming.
   const paused = !live && /paused/i.test(sc.waiting || '');
+  // The same at the daily limit: no pass comes until it lifts.
+  const idle = paused ? 'Paused' : !live && /^Daily limit/.test(sc.waiting || '') ? 'Held by the daily limit' : '';
   return h('div', { class: 'box grow scouts' },
     h('div', { class: `box-h${!live && /^Daily limit/.test(sc.waiting || '') ? ' scout-limit' : ''}` }, live ? spinner(12, 'Scouting') : h('span', { class: 'dot', style: 'margin:0' }), live ? [SCOUT_STAGE[sc.stage] || sc.stage, ' ', repoTag(sc.repo), h('span', { class: 'muted sm', style: 'font-weight:400' }, 'for ', when(sc.since, 'elapsed'))] : h('span', { style: 'font-weight:400' }, sc.waiting || 'Idle', limitResumes(sc.waiting) ? [' Scouts resume ', when(limitResumes(sc.waiting), 'in'), '.'] : null), sc.repo ? null : sc.since ? h('span', { class: 'muted sm', style: 'margin-left:auto;font-weight:400' }, 'last pass ', when(sc.since)) : null),
     sc.agents.map((a) => h('div', { class: 'row', style: 'align-items:center;padding:6px 16px' },
       a.state === 'working' ? spinner(12, a.name + ' is working') : h('span', { class: `dot ${a.state === 'failed' ? 'error' : a.state === 'done' ? 'ok' : ''}`, style: 'margin:0' }),
       h('b', { style: 'min-width:130px' }, a.name),
-      h('span', { class: `grow${a.state === 'failed' ? ' s-failed' : a.state === 'working' ? '' : ' muted'}` }, paused && a.state !== 'working' && a.state !== 'failed' ? 'Paused' : a.doing),
+      h('span', { class: `grow${a.state === 'failed' ? ' s-failed' : a.state === 'working' ? '' : ' muted'}` }, idle && a.state !== 'working' && a.state !== 'failed' ? idle : a.doing),
       a.provider ? h('span', { class: 'label' }, a.provider) : null,
       h('span', { class: 'muted sm' }, when(a.since, a.state === 'working' ? 'elapsed' : 'ago')))));
 }
@@ -108,7 +110,11 @@ export function ideasView() {
     ideasOffNote(),
     (S.ideasOpen || 0) > all.length ? h('div', { class: 'muted sm ideas-cap' }, `Showing the newest ${all.length} of ${S.ideasOpen} open ideas.`) : null,
     tabs,
-    list.length && !shown.length ? h('div', { class: 'box' }, h('div', { class: 'empty' }, 'Nothing in this state.')) : null,
+    // An empty tab names a tab that has ideas, with a way there, instead of a dead end.
+    list.length && !shown.length ? h('div', { class: 'box' }, h('div', { class: 'empty' }, 'Nothing in this state.', ...(() => {
+      const other = IDEA_TABS.find(([k]) => byState[k].length);
+      return other ? [' ', h('button', { type: 'button', class: 'linkbtn', onclick: () => { view.ideaTab = other[0]; render(true); } }, `Show ${other[1]} (${byState[other[0]].length})`)] : [];
+    })())) : null,
     shown.length
       ? h('div', { class: 'stack' }, shown.map((i) => {
           const key = `idea:${i.id}`;
@@ -130,6 +136,9 @@ export function ideasView() {
             ? [h('b', null, 'No project yet'), h('div', { class: 'muted sm' }, 'Scouts propose ideas for the projects you add. ', h('a', { href: '#projects' }, 'Add a project'), '.')]
           : S.repos.every((r) => !switchOn(r, 'ideas') || r.locked?.ideas)
             ? [h('b', null, 'Idea generation is off for every project'), h('div', { class: 'muted sm' }, 'Scouts only propose ideas for projects that allow it. ', h('a', { href: '#projects' }, 'Change it in Projects'), '.')]
+          // At the daily limit no pass is coming soon: say when it lifts instead of "shortly".
+          : S.computer.scouting && limitResumes(S.scouts?.waiting)
+            ? [h('b', null, 'Daily scout limit reached'), h('div', { class: 'muted sm' }, 'Scouts start again ', when(limitResumes(S.scouts?.waiting), 'in'), '.')]
           : S.computer.scouting
             ? [h('b', null, 'Waiting for the first pass'), h('div', { class: 'muted sm' }, 'Scouts have not proposed anything yet. The first pass starts shortly after the runner boots.')]
             : [h('b', null, 'Scouts are paused'), h('div', { class: 'muted sm' }, 'Resume scouts to get new ideas.')])),

@@ -25,7 +25,7 @@ import { subscriptionsView } from './usagemail.ts';
 import { stageAverages } from './progress.ts';
 import { startPublisher } from './publish.ts';
 import type { Task } from './types.ts';
-import { now } from './util.ts';
+import { now, runOrder } from './util.ts';
 import { buildSummary, deliveryStats, lockedSwitches, rollup, trimTask, visibleIdeas, type Summary } from './views.ts';
 import type { ServerCtx } from './routes/context.ts';
 import { ChatStore } from './chats.ts';
@@ -82,6 +82,8 @@ function makeView(r: Runner, summary: () => Summary, peers: Peers) {
       scouts: r.council.live(),
       /** true once you set a project order by hand; `repos` is listed in that order (A to Z otherwise). */
       manualOrder: !!store.state.repoOrder?.length,
+      /** Queued task ids in the order the scheduler takes them (the first 50), so "Up next" lists them that way. */
+      upNext: tasks.filter((t) => t.status === 'queued').sort(runOrder(store.state.repoOrder)).slice(0, 50).map((t) => t.id),
       repos: r.repos.map((x) => ({ ranked: !!store.state.repoOrder?.includes(x.name), name: x.name, defaultBranch: x.defaultBranch, deliver: r.deliverFor(x), github: x.github, hasOrigin: x.hasOrigin, remote: x.remote, preview: !!cfg.repos[x.name]?.preview, deploy: !!x.deploy, open: tasks.filter((t) => t.repo === x.name && ['inbox', 'queued', 'running'].includes(t.status)).length, switches: r.projectSwitches(x.name), locked: lockedSwitches(x, cfg.repos[x.name]), view: projectView({ repo: x, facts: r.facts.get(x.name), local: deployFromTasks(tasks, x.name), ghProblem: x.github ? r.facts.ghProblem() : undefined }) })),
       /** When the Projects table's GitHub facts were last read, and whether a pass is running now. */
       facts: { at: r.facts.lastPassAt || null, busy: r.facts.busy },

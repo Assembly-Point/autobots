@@ -132,6 +132,8 @@ function youCard() {
         h('span', { class: 'muted' }, `${ag.length ? `in ${projects.size.toLocaleString()} project${projects.size === 1 ? '' : 's'} ` : ''}on ${online.length}/${comps.length.toLocaleString()} computer${comps.length === 1 ? "" : "s"}`)),
       h('div', { class: 'you-k' },
         h('button', { type: 'button', class: `kchip${need ? ' attn' : ''}`, onclick: () => showTasks('blocked') }, h('b', null, need), ' need you'),
+        // What runs next is the queue, in the order the runner takes it.
+        queued ? h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('queued') }, h('b', null, queued), ' queued') : null,
         h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done', '', Date.now() - 864e5) }, h('b', null, done), ' delivered in 24h'))));
 }
 
