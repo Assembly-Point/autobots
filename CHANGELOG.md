@@ -4,6 +4,8 @@
   fr: Le tableau des requêtes a maintenant une colonne « Local » : Oui quand la réponse vient d’un modèle sur cet ordinateur.
 
 ## 2026-12-18
+- The "Since you last looked" card on Home now also counts tasks whose engine kept failing while you were away, so a night of failures no longer looks like a quiet one.
+  fr: La carte « Depuis votre dernière visite » de l’accueil compte aussi les tâches dont le moteur a échoué à répétition pendant votre absence : une nuit d’échecs ne ressemble plus à une nuit calme.
 - While autobots is paused, tasks whose engine kept failing say "Retry on resume" instead of "Retrying", and no longer show a red "Waiting for" alarm. The time of the last try sits with the other details instead of breaking the error text.
   fr: Pendant une pause, les tâches dont le moteur a échoué à répétition affichent « Réessai à la reprise » plutôt que « Nouvel essai », sans l’alerte rouge « En attente depuis ». L’heure du dernier essai rejoint les autres détails au lieu de couper le texte d’erreur.
 - Keyboard users are no longer stuck on the status pill at the top of every page: Tab moves on again. Providers leaderboard rows can be pinned with Enter, and the selected Appearance option shows a clear focus ring.

@@ -387,7 +387,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Paused runner showed "Retrying" and a red "Waiting for 6h" on queued tasks: now "Retry on resume", no alarm.
 - [x] "(last try X ago)" wrapped and split its parenthesis: moved to the meta line.
 - [x] New task dialog focus escape: not a bug, showModal makes the page inert.
-- [ ] HIGH: Home has no "since you were away" recap (delivered, failed, waiting since a time); zero nights show nothing.
+- [x] (iter 85) Home away card hid nights where tasks only kept failing: now counts them ("N tasks kept failing").
 - [ ] HIGH: Activity "errors 0" while 14 attempts failed in 24h; the errors KPI counts only logged events.
 - [ ] MEDIUM: phone touch targets under 32px: .feed-all, .repo filter chips, .th-btn sort headers, Computers count links.
 - [ ] MEDIUM: phone Projects shows a 19-column Git table below the cards.

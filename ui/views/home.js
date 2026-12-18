@@ -90,6 +90,7 @@ function awayCard() {
     h('span', { class: 'grow' }, h('span', null, 'Since you last looked'), ' ', when(a.at)),
     a.delivered ? h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done', '', a.at) }, `${a.delivered} delivered`) : null,
     a.blocked ? h('button', { type: 'button', class: 'kchip attn', onclick: () => showTasks('blocked', '', a.at) }, `${a.blocked} waiting for you`) : null,
+    a.failing ? h('button', { type: 'button', class: 'kchip attn', title: 'Their engine failed and they went back in the queue. Open one to move it to another engine.', onclick: () => showTasks('queued') }, a.failing === 1 ? '1 task kept failing' : `${a.failing} tasks kept failing`) : null,
     a.unmerged ? h('button', { type: 'button', class: 'kchip attn', onclick: () => document.getElementById('home-unmerged')?.scrollIntoView({ block: 'start' }) }, `${a.unmerged} could not merge`) : null,
     h('button', { type: 'button', class: 'btn sm icon', title: 'Dismiss', 'aria-label': 'Dismiss', onclick: () => { dismissAway(); render(true); } }, ico('close', '', 14)));
 }
