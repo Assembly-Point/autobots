@@ -153,7 +153,8 @@ export function rollup(g: Goal, tasks: readonly Task[]): GoalRollup {
   const planned = g.items.filter((i) => i.state === 'task').length;
   const done = mine.filter((t) => t?.status === 'delivered').length;
   const open = mine.some((t) => t && ['inbox', 'queued', 'running'].includes(t.status));
-  const stuck = mine.some((t) => t?.status === 'blocked');
+  // A project whose planning errored did nothing for this goal: that needs a look, it is not "done".
+  const stuck = mine.some((t) => t?.status === 'blocked') || g.items.some((i) => i.state === 'error');
   const status = g.status === 'failed' ? 'failed' : g.items.some((i) => i.state === 'planning') ? 'planning' : open ? 'active' : stuck ? 'attention' : 'done';
   return { ...g, status, planned, done };
 }

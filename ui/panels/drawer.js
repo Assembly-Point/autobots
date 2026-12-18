@@ -107,10 +107,16 @@ export function openTask(id) {
   renderDrawer();
   const dr = $('#drawer');
   if (!dr.contains(document.activeElement)) (dr.setAttribute('tabindex', '-1'), dr.focus({ preventScroll: true }));
+  // A finished task's output no longer changes: read it once per change of the task, not every 1.5 s.
+  let readFor = '';
   const poll = async () => {
     if (!drawerId) return;
+    const now = task(drawerId);
+    const key = `${drawerId}:${now?.status}:${now?.updated}`;
+    if (now && now.status !== 'running' && key === readFor) return;
     try {
       const r = await api(`/api/tasks/${drawerId}/log`);
+      readFor = key;
       logEl.setText(r.text || '');
     } catch (e) {
       logEl.setError(`Could not load output (${e.message}). Retrying…`);

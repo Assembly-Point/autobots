@@ -243,6 +243,15 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] "Money saved" uses hard-coded OpenAI list prices with no as-of date (low).
 - [ ] Subscription week chart: the dashed projection has no "projected (est.)" label on the chart itself, only in the tooltip (low).
 
+## Iteration 39 (story round, Haiku: Hugo reviews a delivered task and his goals)
+- [x] A goal whose project errored at planning read "Done 100%": "Needs you" (test).
+- [x] Pruning dropped a goal's delivered tasks, so an old goal read 0/3 with rows "queued": a goal's tasks are kept (test).
+- [x] A goal with nothing planned showed a full green bar: "No task was needed."
+- [x] Changes: "Could not read the change" stuck until the task changed: Try again.
+- [x] Task output re-read every 1.5 s after the task finished: once per change of the task.
+- [ ] Changes builds every line of every file up front (up to 300 KB) and the panel is rebuilt on each state frame: render a file's patch when its fold opens, cap lines (medium).
+- [ ] The task panel is rebuilt on every state frame, so a button can detach between press and release (Playwright clicks time out; a slow human click could miss). Patch in place or skip rebuilds when the task did not change (medium).
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.
