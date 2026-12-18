@@ -120,7 +120,9 @@ export function ideasView() {
           ? [h('b', null, 'No ideas yet'), h('div', { class: 'muted sm' }, vetoed.length ? `Nothing open for ${view.repo}. The ideas you vetoed are below.` : `No ideas for ${view.repo} yet.`)]
           : S.ideas.length
             ? [h('b', null, 'Nothing open'), h('div', { class: 'muted sm' }, 'You vetoed every idea so far. New ones show up after the next scout pass.')]
-          : (S.repos || []).length && S.repos.every((r) => !switchOn(r, 'ideas') || r.locked?.ideas)
+          : !(S.repos || []).length
+            ? [h('b', null, 'No project yet'), h('div', { class: 'muted sm' }, 'Scouts propose ideas for the projects you add. ', h('a', { href: '#projects' }, 'Add a project'), '.')]
+          : S.repos.every((r) => !switchOn(r, 'ideas') || r.locked?.ideas)
             ? [h('b', null, 'Idea generation is off for every project'), h('div', { class: 'muted sm' }, 'Scouts only propose ideas for projects that allow it. ', h('a', { href: '#projects' }, 'Change it in Projects'), '.')]
           : S.computer.scouting
             ? [h('b', null, 'Waiting for the first pass'), h('div', { class: 'muted sm' }, 'Scouts have not proposed anything yet. The first pass starts shortly after the runner boots.')]

@@ -214,7 +214,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Reviewer scores were bare numbers: "value 7/10 · risk 3/10 · effort 4/10"; a missing reason showed the word "proposed": "No reason given."
 - [x] Branches had no way to see which are safe to clean up: All / Not merged / Merged chips with counts, in the link (`?show=`).
 - [ ] Ideas: no approve step before a picked idea becomes a task (needs a new endpoint and a decision on autoQueue: Alex's call).
-- [ ] Branches: raw git error text on a failed read (low).
+- [-] Branches: raw git error text on a failed read: checked (iteration 47), git failures are swallowed by `out()` (returns null, shown as "Could not check"); only "no project" and network errors reach the page, both readable.
 
 ## Iteration 35 (thirteenth audit round, Haiku: Settings and onboarding, creating a task)
 - [x] Esc while the New task request was out, then a resubmit from the kept draft, queued the task twice: in-flight flag at module level, text read-only while out (seen: 1 request for 2 submits).
@@ -274,3 +274,15 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.
+
+## Iteration 47 audit (Haiku, six views)
+- [x] Ask AI lost a message refused before the answer started; Enter while answering gave no feedback.
+- [x] Carte totals capped at the last 300 requests (header and caller nodes now from the day totals).
+- [x] Carte empty day had no next step; details panel covered the callers on phones.
+- [x] Team "need you" capped at 5 in Reports; Computers "delivered in 24h" link unbounded; Paused shown in the running colour.
+- [x] Ideas with no project said "Resume scouts"; Request log app filter not in the link.
+- [ ] Carte shows "Free" for a provider whose model has no price (needs a `priced` flag from the server) (medium).
+- [ ] Ideas list capped at the newest 40 with no note; "Highest score" sorts only those (medium, payload).
+- [ ] Request log has no sign that the server stopped answering (Carte has one) (low).
+- [ ] Ideas tab chosen automatically is not in the link (low).
+- [ ] Team: blocked work on an offline computer drops out of the headline (check peer data retention first) (medium).

@@ -989,6 +989,7 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .reports > summary { list-style: none; cursor: pointer; padding: 10px 14px; display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: var(--fs-sm); }
 .reports > summary::-webkit-details-marker { display: none; }
 .reports[open] > summary .chev { transform: rotate(90deg); }
+.rep-more { padding: 6px 14px 6px 36px; }
 .report { display: flex; gap: 10px; align-items: flex-start; padding: 8px 14px; border-top: 1px solid var(--border-m); }
 .report.click { cursor: pointer; } .report.click:hover { background: var(--subtle); }
 .report > span:first-child { margin-top: 3px; }
@@ -1576,6 +1577,7 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .nd .sm { font-size: 11.5px; color: var(--muted); }
 .nd .cnt.r.on { color: #60a5fa; } .nd .cnt.q.on { color: var(--attn); } .nd .cnt.d { color: var(--success, #3fb950); }
 .carte-side { position: absolute; left: 12px; bottom: 12px; width: 270px; max-height: 45%; overflow: auto; width: 270px; background: var(--card, var(--bg)); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); z-index: 6; }
+@media (max-width: 600px) { .carte-side { left: 8px; right: 8px; width: auto; max-height: 40%; } .carte-bar { flex-wrap: wrap; } }
 .carte-side h3 { margin: 0 0 4px; } .carte-side h4 { margin: 10px 0 4px; font-size: 12px; color: var(--muted); }
 
 /* Carte: top five provider chips (top right) and the blink when a provider is used */

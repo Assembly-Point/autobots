@@ -43,6 +43,8 @@ export interface GraphInput {
   now: number;
   /** Finished requests (the journal's recent ring). Only today's count. */
   entries: RequestEntry[];
+  /** Today's full totals (the request log keeps only the newest entries): when given, they set the header and the caller nodes. */
+  day?: { all: { requests: number; errors: number; costUsd: number; tokensIn: number; tokensOut: number }; apps: Record<string, { requests: number; errors: number; costUsd: number; tokensIn: number; tokensOut: number }> };
   /** Requests in progress right now. */
   active: RequestEntry[];
   providers: { id: string; name: string; model: string; status: string }[];
@@ -101,6 +103,12 @@ export function buildGraph(input: GraphInput) {
     }
   }
 
+  for (const [id, t] of Object.entries(input.day?.apps ?? {})) {
+    const a = app(id);
+    if (t.requests < a.requests) continue; // never show less than what the entries already prove
+    Object.assign(a, { requests: t.requests, errors: t.errors, ok: Math.max(a.ok, t.requests - t.errors), costUsd: round(t.costUsd), tokensIn: t.tokensIn, tokensOut: t.tokensOut });
+  }
+
   for (const e of input.active) {
     app(e.app).running++;
     for (const at of e.attempts ?? []) if (at.outcome === 'running') edge(e.app, at.provider).running++;
@@ -133,8 +141,8 @@ export function buildGraph(input: GraphInput) {
     providers,
     edges: [...edges.values()].sort((a, b) => a.app.localeCompare(b.app) || a.provider.localeCompare(b.provider)),
     totals: {
-      requests: done.length,
-      costUsd: round(done.reduce((s, e) => s + (e.costUsd ?? 0), 0)),
+      requests: Math.max(done.length, input.day?.all.requests ?? 0),
+      costUsd: round(Math.max(done.reduce((s, e) => s + (e.costUsd ?? 0), 0), input.day?.all.costUsd ?? 0)),
       running: input.active.length,
     },
   };
