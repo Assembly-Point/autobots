@@ -407,7 +407,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 
 ## Iteration 94 (Haiku adversarial QA: offline, failing stream, failing or hanging writes, double clicks; writes faked in the browser)
 - [x] HIGH: double click on a row Cancel cancelled two tasks (row moved, second click hit the neighbour). Fixed; Pause and Approve all deduped too.
-- [ ] MEDIUM-HIGH: /api/events failing while /api/state works flaps between "Lost connection" and "Reconnected" every ~10 s (ui/dialogs/connection.js retryConnection marks live on a state fetch).
+- [x] (iter 95) Stream-only failure no longer flaps; the screen says live updates are blocked.
 - [ ] MEDIUM: malformed JSON on the first /api/state leaves the loader at 95% forever (api() turns a parse error into {}; listen() only on success).
 - [ ] MEDIUM: Projects status failure leaves "..." in every cell; malformed reply shows no message.
 - [ ] MEDIUM: hanging writes (Pause, row Cancel) show no progress for 10 s.

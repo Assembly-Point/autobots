@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- When autobots answers but live updates are blocked (a proxy, antivirus or extension), the connection screen now says so and stays put, instead of flashing "Reconnected" and "Lost connection" every few seconds.
+  fr: Quand autobots répond mais que les mises à jour en direct sont bloquées (proxy, antivirus ou extension), l’écran de connexion le dit et reste stable, au lieu d’alterner « Reconnecté » et « Connexion perdue » toutes les quelques secondes.
 - Double-clicking Cancel on a task row no longer cancels the next task too (the row moves away after the first click, so the second click landed on its neighbour). Double clicks on Pause and Approve all send one request.
   fr: Un double-clic sur Annuler dans une rangée de tâche n’annule plus aussi la tâche suivante (la rangée disparaît au premier clic, et le second tombait sur sa voisine). Un double-clic sur Pause ou Tout approuver n’envoie qu’une demande.
 - A picked idea now shows what became of its task: queued with its place in line ("next in line", "#3 in line"), running, merged, blocked or cancelled, instead of always "Picked".
