@@ -14,6 +14,7 @@ import { VIEWS } from '../shell/render.js';
 import { S, STATUS, askLine, engineName, task, taskBadge } from '../state.js';
 import { branchChip } from '../views/team.js';
 import { diffBody, diffMeta, prTextBox } from '../views/task-diff.js';
+import { newTask } from '../dialogs/new-task.js';
 
 // ───────── drawer ─────────
 export let drawerId = null;
@@ -180,6 +181,8 @@ export function renderDrawer() {
   // Copy prompt is the way out of a stuck task, so it stays in view there; otherwise it moves into the menu.
   if (['blocked', 'cancelled'].includes(t.status)) acts.push(promptBtn('btn'));
   else menu.push(promptBtn('dmenu-i'));
+  // Asking again with a tweak is common after a miss or a success; start a new task from this one's request.
+  if (!S.hosted && S.repos?.some((r) => r.name === t.repo)) menu.push(h('button', { class: 'dmenu-i', type: 'button', onclick: () => newTask(t.repo, undefined, t.prompt) }, 'Edit as a new task'));
   menu.push(h('button', { class: 'dmenu-i', type: 'button', title: 'Copy the task id', onclick: async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(t.id); relabel(b, 'Copied!'); } catch { relabel(b, 'Copy failed'); } setTimeout(() => relabel(b, 'Copy task id'), 1500); } }, 'Copy task id'));
   if (canCancel && t.status === 'blocked' && !S.hosted) menu.push(h('button', { class: 'dmenu-i danger', type: 'button', onclick: () => act(`/api/tasks/${t.id}/cancel`, {}, 'Cancelled') }, 'Cancel task'));
   // A stuck task can be handed to a different engine than the one that failed it.

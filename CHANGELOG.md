@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- A task can be started again from an earlier one with "Edit as a new task", New task can no longer be queued twice by a double click, "Approve all" approves only the project you are looking at and says how many, and the Tasks filter keeps the cursor where you type.
+  fr: Une tâche peut repartir d’une ancienne avec « Modifier comme nouvelle tâche », Nouvelle tâche ne peut plus être ajoutée deux fois par un double clic, « Tout approuver » approuve seulement le projet affiché et dit combien, et le filtre des tâches garde le curseur là où vous tapez.
 - Setup's Copy buttons copy only the command (two commands get two buttons), and small buttons, chips and menus are easier to tap on a phone.
   fr: Les boutons Copier de la configuration copient seulement la commande (deux commandes ont deux boutons), et les petits boutons, puces et menus sont plus faciles à toucher sur un téléphone.
 - Long task lists show 100 at a time with a "Show more" button, and the Projects page no longer gets stuck on "Working…" after a restart or on "Reading…" when another computer does not answer.

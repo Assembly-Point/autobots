@@ -68,6 +68,17 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [ ] Hover-only info on touch (setup Remove reason, status dot titles).
 - [ ] Raw engine ids in onboarding text ("Ready: api").
 
+## Iteration 8 (fifth audit round: returning power user)
+- [x] New task could be queued twice by a double click or two Ctrl+Enter (`ui/dialogs/new-task.js:27`): busy flag, button disabled while sending.
+- [x] "Approve all" on Tasks approved every project even with the list narrowed to one, and gave no count (`ui/views/tasks.js:53`).
+- [x] No way to ask again with a tweak: drawer menu "Edit as a new task" opens New task with the request filled in.
+- [x] Tasks filter jumped the caret to the end on every key (`ui/views/tasks.js:53`).
+- [x] Single-key shortcuts (c, a, g) fired behind an open dialog (`ui/shell/boot.js:104`).
+- [ ] Bulk select on the Tasks tab (exists only for blocked tasks on Home); medium risk, move `PICK` into a shared module.
+- [ ] Saved prompts: choosing one overwrites typed text with no undo (`ui/shell/command.js:51`); not offered in New task.
+- [ ] Tasks filter, project and search not in the URL (AGENTS.md rule); `parseUrl` is shared, medium risk.
+- [ ] Ctrl+K not shown anywhere in the UI.
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.
