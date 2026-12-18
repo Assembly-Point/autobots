@@ -4,6 +4,8 @@
   fr: Le tableau des requêtes a maintenant une colonne « Local » : Oui quand la réponse vient d’un modèle sur cet ordinateur.
 
 ## 2026-12-18
+- Home's "Up next" lists tasks in the order they will actually run (priority, then project order, then age) instead of the most recently changed first. Team has a "queued" chip that opens the queue.
+  fr: «  À suivre  » sur l’accueil liste les tâches dans l’ordre où elles s’exécuteront vraiment (priorité, puis ordre des projets, puis ancienneté) plutôt que les plus récemment modifiées d’abord. L’équipe a une pastille «  en file d’attente  » qui ouvre la file.
 - Ideas: at the daily scout limit, the page says when scouts start again and each scout reads "Held by the daily limit" (it said a pass was coming shortly). An empty tab links to the tab that has ideas.
   fr: Idées : à la limite quotidienne, la page indique quand les éclaireurs reprennent et chaque éclaireur affiche «  Retenu par la limite quotidienne  » (elle annonçait une passe imminente). Un onglet vide mène à l’onglet qui a des idées.
 - Team no longer says "All quiet" while a computer is paused with work queued: it says "Paused, 6 queued". The Vetoed count on Ideas follows the project filter. In French, "Voir la file" no longer turns into "Voir la fichier".

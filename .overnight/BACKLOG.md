@@ -374,3 +374,4 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 81) Daily scout limit: empty state says when scouts start again; rows "Held by the daily limit".
 - [ ] Ideas page: header Resume (runner) next to "Resume scouts" (low).
 - [x] (iter 81) Empty Ideas tab links to the tab that has ideas.
+- [x] (iter 82) Home "Up next" was sorted by last change, not by run order: server sends `upNext` from the shared `runOrder` comparator.

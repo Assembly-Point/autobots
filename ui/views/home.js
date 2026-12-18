@@ -53,7 +53,10 @@ export function feedSection(title, icon, cls, list, { more = null, max = 8 } = {
 export function homeView() {
   const run = S.tasks.filter((t) => t.status === 'running');
   const blocked = S.tasks.filter((t) => t.status === 'blocked');
-  const queued = S.tasks.filter((t) => t.status === 'queued' || t.status === 'inbox').sort(byNew);
+  // "Up next" in the order the runner takes them (the server sends it); tasks waiting for approval come after, newest first.
+  const rank = new Map((S.upNext || []).map((id, i) => [id, i]));
+  const place = (t) => (t.status === 'inbox' ? Infinity : rank.get(t.id) ?? rank.size);
+  const queued = S.tasks.filter((t) => t.status === 'queued' || t.status === 'inbox').sort((a, b) => place(a) - place(b) || byNew(a, b));
   // Delivered to a branch or PR, but the merge you asked for failed: that still needs you, so it sits with the blocked ones.
   const unmerged = S.tasks.filter(mergeFailed).sort(byNew);
   const delivered = S.tasks.filter((t) => t.status === 'delivered' && !mergeFailed(t)).sort(byNew).slice(0, 10);

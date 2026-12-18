@@ -301,6 +301,16 @@ describe('autobots server', () => {
       assert.equal(typeof s.computer.tickAt, 'number');
       assert.equal(s.computer.paused, true);
     });
+
+    it('lists queued tasks in the order the scheduler takes them: priority first, then age', async () => {
+      const low = h.runner.add({ repo: 'demo', prompt: 'up next order: low priority, oldest', priority: 3, status: 'queued' })!;
+      const high = h.runner.add({ repo: 'demo', prompt: 'up next order: high priority, newer', priority: 1, status: 'queued' })!;
+      const later = h.runner.add({ repo: 'demo', prompt: 'up next order: low priority, newest', priority: 3, status: 'queued' })!;
+      h.runner.store.mutate(() => { low.created = 1; later.created = 3; high.created = 2; });
+      const ids: string[] = (await getState(h.url)).upNext;
+      const mine = ids.filter((id) => [low.id, high.id, later.id].includes(id));
+      assert.deepEqual(mine, [high.id, low.id, later.id]);
+    });
   });
 
   describe('POST /api/tasks', () => {

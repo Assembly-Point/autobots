@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Insights } from './insights.ts';
 import type { State, Task } from './types.ts';
-import { repoRank } from './util.ts';
+import { runOrder } from './util.ts';
 import { ago, diagnose, overview, type EngineView, type Finding, type Level } from './watchdog.ts';
 
 /**
@@ -101,7 +101,7 @@ export function formatStatus(s: Snapshot, fs: readonly Finding[]): string[] {
 /** The queue in the order the scheduler takes it (priority, then project order, then age), with why each one waits. */
 export function queueOrder(s: Pick<Snapshot, 'tasks' | 'repoOrder'>): Task[] {
   const order = s.repoOrder.length ? s.repoOrder : undefined;
-  return s.tasks.filter((t) => t.status === 'queued').sort((a, b) => a.priority - b.priority || repoRank(order, a.repo) - repoRank(order, b.repo) || a.created - b.created);
+  return s.tasks.filter((t) => t.status === 'queued').sort(runOrder(order));
 }
 
 export function formatQueue(s: Snapshot): string[] {
