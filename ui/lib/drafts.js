@@ -44,7 +44,7 @@ export function restoreDrafts(root) {
   if (!root) return;
   const all = draftStore.read();
   if (!Object.keys(all).length) return;
-  for (const el of root.querySelectorAll('textarea, input[type=text]')) {
+  for (const el of root.querySelectorAll('textarea, input')) {
     const d = all[draftKey(el)];
     if (d && !el.value) { el.value = d.v; el.dispatchEvent(new Event('input', { bubbles: true })); }
   }
