@@ -501,7 +501,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] HIGH: a goal with a blocked task read "In progress" while others ran; blocked or failed-merge tasks now make it "Needs you" (src/views.ts rollup, test updated: cancelled tasks still do not interrupt a running goal).
 - [x] HIGH: no way to stop a goal's remaining work: "Cancel the rest" on the goal card (waiting and blocked tasks; running ones finish; Undo).
 - [ ] HIGH: goal vs single task is a regex on "all/every ... projects"; "Add dark mode to the whole site" becomes one task in one project. Consider a "Plan across all projects?" chip (design choice).
-- [ ] MEDIUM: the goal card shows no "n of m decided" while planning (text is only in Activity).
+- [x] (iter 122) Goal card says "n of m projects planned" while planning.
 - [ ] MEDIUM: a done goal has no summary of what changed.
-- [ ] MEDIUM: task rows do not say which goal they come from.
+- [x] (iter 122) The "goal" label on a task row names its goal in its tooltip.
 - [ ] LOW: only the newest 30 goals are sent, with no "30 of N".
