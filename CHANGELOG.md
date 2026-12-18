@@ -1,5 +1,9 @@
 # Changelog
 ## 2026-12-18
+- On a phone, a section heading's note sits on its own line, so titles and their buttons no longer squeeze into narrow columns. AI accounts shows Refresh only once there is an account.
+  fr: Sur téléphone, la note d’un titre de section passe sur sa propre ligne : les titres et leurs boutons ne sont plus tassés en colonnes étroites. Comptes IA n’affiche Actualiser qu’une fois un compte présent.
+- Statistics on a phone: charts keep readable labels and scroll sideways, and the Engines table scrolls instead of cutting off its last column.
+  fr: Statistiques sur téléphone : les graphiques gardent des étiquettes lisibles et défilent de côté, et le tableau des moteurs défile au lieu de couper sa dernière colonne.
 - Providers: the list is called "Your providers" and its count says how many answer right now (was "Connected" while none could be reached).
   fr: Fournisseurs : la liste s’appelle « Vos fournisseurs » et son compteur indique combien répondent en ce moment (elle disait « Connectés » alors qu’aucun ne répondait).
 - An open page no longer redraws itself every few seconds while nothing on it changed, so lists keep your place and the browser does less work.

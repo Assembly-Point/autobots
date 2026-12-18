@@ -169,6 +169,8 @@ input:focus, textarea:focus, select:focus, .btn:focus-visible, a:focus-visible {
 /* layout */
 .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 32px 96px; }
 h2 { font-size: var(--fs-xl); font-weight: var(--fw-semi); line-height: 1.25; margin: 28px 0 10px; display: flex; align-items: center; gap: 8px; } h2:first-child { margin-top: 0; }
+/* On a phone a heading's note goes on its own line below it, so it does not squeeze the title and buttons into narrow columns. */
+@media (max-width: 640px) { h2 { flex-wrap: wrap; } h2 > .muted.sm { flex-basis: 100%; order: 2; } h2 .btn { white-space: nowrap; } }
 .box { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); overflow: hidden; }
 .box > .row, .box > details > summary { padding: 10px 16px; }
 .box > * + * { border-top: 1px solid var(--border-m); }
@@ -890,6 +892,9 @@ a.tb:hover { text-decoration: none; background: color-mix(in srgb, currentColor 
 
 /* Statistics charts */
 .chart { width: 100%; height: auto; display: block; overflow: visible; }
+.st-scroll { overflow-x: auto; } .st-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The chart scales down to fit, so its labels get a larger size in chart units to stay about 10 px on screen. */
+@media (max-width: 640px) { .st-scroll > .chart { min-width: 600px; } .st-scroll .ch-ax, .st-scroll .ch-lab { font-size: 15px; } }
 .ch-grid { stroke: var(--border-m); stroke-width: 1; }
 .ch-ax { fill: var(--muted); font-size: var(--fs-xs); }
 .ch-lab { fill: var(--fg); font-size: var(--fs-xs); font-weight: 600; }
