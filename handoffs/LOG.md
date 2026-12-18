@@ -12,3 +12,4 @@ Fixes too small for a handoff file. One line each, newest at the bottom: `YYYY-M
 - 2026-12-17 claude: free tiers report cost 0 (src/pricing.ts, test/gateway.test.ts)
 2026-12-18 06:50 claude: null in Ask AI (ui/panels/task-chat.js) and the project picker (ui/shell/command.js) fixed; both paths were read in code, not seen in the UI (open an empty task chat and an ambiguous Ask AI request to see them).
 - 2026-12-18 claude: selftest waited a fixed 1.5 s on Windows for the state write; now waits for the file to show the cancel (src/selftest.ts).
+- 2026-12-18 claude: files test made `.GIT` with a plain mkdir, which fails on Windows where it is the `.git` folder just made (`test/files.test.ts`).
