@@ -422,3 +422,9 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] ~45 fr/es keys: project status tips, provider limit tips, Activity labels, onboarding, switches.
 - [x] (iter 100) Activity log lines: 18 patterns for the common lines (new task, attempt, retry, queue wait, scouts, merge, deploy, ideas).
 - Measured: flagged English lines in French 91 to about 25 (rest: provider errors, task titles, starter prompts by design).
+
+## Iteration 102 (own look: Activity in French, before emailing; not proud of the first screenshot)
+- [x] Activity page headings, tiles, operation kinds and counts untranslated: ~55 fr/es keys; counts translated in code.
+- [x] "no tâche en cours": patterns now sort by fixed text, so "no task running, {0} queued" beats "{0} task running, {1} queued".
+- [x] Attempt outcome lines ("engine-error: … (title)") half translated: a pattern that starts with fixed text now wins over one matching inside it. Checked: no other catalog sample changes.
+- [ ] LOW: watchdog "N queued but every engine is out (…)" line stays English (long, built from engine reasons).

@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- The Activity page is in French and Spanish: "Happening now", operation kinds and counts, the runner loop, the event log tiles and the outcome of each attempt ("erreur du moteur : …").
+  fr: La page Activité est en français et en espagnol : « En cours », les types et les nombres d’opérations, la boucle de l’exécuteur, les tuiles du journal et le résultat de chaque tentative (« erreur du moteur : … »).
 - The access token form says why it appears: the token stopped working, or this autobots is shared on your network and where its token lives. The empty Pause button no longer shows behind it.
   fr: Le formulaire du jeton d’accès dit pourquoi il apparaît : le jeton ne fonctionne plus, ou cet autobots est partagé sur votre réseau, et où trouver son jeton. Le bouton Pause vide ne s’affiche plus derrière.
 - Activity in French and Spanish: the most common log lines (new task, attempt, retry, waiting in the queue, scouts, merges, deploys) are translated; task titles stay as you wrote them.
