@@ -2202,6 +2202,7 @@ export default {
  "{0} task is waiting for an engine. No engine is configured.": "{0} tâche attend un moteur. Aucun moteur n’est configuré.",
  "{0} tasks are waiting for an engine. No engine is configured.": "{0} tâches attendent un moteur. Aucun moteur n’est configuré.",
  "any moment": "d’un instant à l’autre",
+ "of attempts worked": "des tentatives ont réussi",
  "Retrying": "Nouvel essai",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Son moteur échoue sans cesse, alors autobots réessaiera plus tard de lui-même. Ouvrez-la pour la passer à un autre moteur.",
  "Tokens chart": "Graphique des jetons",

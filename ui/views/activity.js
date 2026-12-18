@@ -121,7 +121,7 @@ export function activityView() {
     h('h2', null, 'Event log'),
     h('div', { class: 'kpis' },
       kpi('events in 24h', st.n),
-      Object.assign(kpi('success rate', rate == null ? '–' : `${rate}%`, rate == null ? '' : rate >= 80 ? 's-delivered' : rate >= 50 ? 's-active' : 's-failed'), { title: 'Attempts in the last 24 hours that did not fail (an engine error, failed checks or a merge conflict)' }),
+      Object.assign(kpi('of attempts worked', rate == null ? '–' : `${rate}%`, rate == null ? '' : rate >= 80 ? 's-delivered' : rate >= 50 ? 's-active' : 's-failed'), { title: 'Attempts in the last 24 hours that did not fail (an engine error, failed checks or a merge conflict)' }),
       kpi('errors logged', st.tot.err, st.tot.err ? 's-failed' : ''),
       // Failed attempts are not log errors (an engine error re-queues the task), so the tile says how many failed.
       attemptsKpi(S.stats.attempts24h, S.stats.failed24h ?? 0),

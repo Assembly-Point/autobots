@@ -445,8 +445,8 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] HIGH: blocked note said 'Use "Retry with…"' but the row had no such action: the row ⋯ menu offers it; the note says where.
 - [x] HIGH: Ideas repeated "Scouts are paused" (banner, 3 agent rows, empty state): agents hidden while paused, empty state says "No ideas yet".
 - [x] MEDIUM: engine notes English ("not signed in", "N tasks waiting for an engine", "Paused: …", "Back any moment").
-- [ ] MEDIUM: task panel: disabled Retry gives no reason when every engine is paused.
-- [ ] MEDIUM: Activity first screen reads contradictory at a glance (25 finished, 0% success): a one-line summary first.
-- [ ] MEDIUM: Home command box button label changes ("Envoyer" vs "Mettre la tâche en file d’attente"); saved-prompts select unlabeled.
+- [x] (iter 107) Task details: Retry shows only once a task has stopped (it was greyed with no reason on queued and inbox tasks), and Cancel task is there while the task can still run (stays open with the reason if the runner refuses).
+- [x] (iter 108) Activity: the rate tile says "of attempts worked" (it read as contradicting "Just finished 25", which counts operations).
+- [ ] Rejected (iter 108): the Home send button names what will happen (Send, Queue task, Ask question, Plan it) on purpose; the saved-prompts select has an aria-label and its first option reads "Saved prompts".
 - [ ] LOW: phone header title truncated ("Id…") next to Ask AI, the pill and Pause (page h2 repeats the name, so low).
 - Measured: goals completed 4 of 5 (Ideas had no ideas in the sandbox); taps 1 to 4 per goal.
