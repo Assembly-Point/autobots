@@ -412,4 +412,24 @@ describe('Registry.setKey', () => {
       for (const [v, val] of saved) if (val !== undefined) process.env[v] = val;
     }
   });
+  it('reads a keys.json saved with a byte order mark, and refuses to overwrite a broken one', async () => {
+    const home = fresh();
+    const p = builtin.find((b) => !b.keyless && b.vars.length === 1)!;
+    const other = builtin.find((b) => !b.keyless && b.vars.length === 1 && b.id !== p.id)!;
+    const saved = [...p.vars, ...other.vars].map((v) => [v, process.env[v]] as const);
+    for (const [v] of saved) delete process.env[v];
+    try {
+      writeFileSync(join(home, 'keys.json'), '\uFEFF' + JSON.stringify({ [other.id]: { vars: { [other.vars[0]!]: 'kept' } } }));
+      const reg = new Registry(home, []);
+      await reg.load();
+      assert.equal(reg.list().find((x) => x.id === other.id)!.missing.length, 0);
+      const broken = '{ "oops": ';
+      writeFileSync(join(home, 'keys.json'), broken);
+      assert.throws(() => reg.setKey(p.id, p.vars[0]!, 'abc123'), /keys\.json could not be read/);
+      assert.throws(() => reg.setModel(p.id, 'm1'), /nothing was saved/);
+      assert.equal(readFileSync(join(home, 'keys.json'), 'utf8'), broken);
+    } finally {
+      for (const [v, val] of saved) if (val !== undefined) process.env[v] = val;
+    }
+  });
 });

@@ -17,6 +17,7 @@ import { describeRepos, describeRuns, describeSpend, describeProviders, describe
 import { discoverRepos } from './discover.ts';
 import { onboard } from './onboard-cli.ts';
 import { serveMcp } from './mcp.ts';
+import { CC_HELP, commandCenter } from './cc-cli.ts';
 import { Registry } from './providers/registry.ts';
 import { lmStudioGateFromEnv } from './lmstudio-gate.ts';
 import { Runner } from './runner.ts';
@@ -75,6 +76,7 @@ Commands:
                          queue a first task (--check only prints the checklist)
   doctor                 Check node, git, gh, the port, disk space, config, projects, AI CLIs and providers, then exit
 
+${CC_HELP}
 npm scripts (run from the autobots folder):
   npm start              Same as "start"
   npm run up             Same as "up"
@@ -420,7 +422,7 @@ async function main() {
       for (const p of runner.registry.list()) {
         const { status, lastError } = p.health;
         if (status === 'no-key') noKey.push(p.id);
-        else if (status === 'disabled') providers.push({ status: 'off', text: `${p.id}: disabled`, fix: 'remove it from disabledProviders in config.json to enable it' });
+        else if (status === 'disabled') providers.push({ status: 'off', text: `${p.id}: disabled`, fix: 'turn it on in Settings > Providers (or remove it from disabledProviders in config.json)' });
         else providers.push({
           status: status === 'ok' ? 'ok' : 'fail',
           text: status === 'ok' ? p.id : `${p.id}: ${status}${lastError ? ` (${lastError.kind})` : ''}`,
@@ -453,7 +455,7 @@ async function main() {
       break;
     }
     default:
-      usageError(`unknown command "${cmd}".`);
+      if (!(await commandCenter(cmd, rest, loadConfig(flag('home'), flag('port') ? { port: Number(flag('port')) } : {})))) usageError(`unknown command "${cmd}".`);
   }
 }
 

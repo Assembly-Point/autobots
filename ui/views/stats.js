@@ -88,7 +88,7 @@ export function statsView() {
       kpi('attempts with a result', t.runs),
       kpi('delivered', pct(t.rate), t.rate == null ? '' : t.rate >= 0.8 ? 's-delivered' : t.rate >= 0.5 ? 's-active' : 's-failed'),
       kpi('delivered with checks passing', pct(t.quality)),
-      kpi('tokens (built-in agent)', compact(t.tokensIn + t.tokensOut)),
+      t.tokensEst ? kpi('tokens (built-in agent, partly estimated)', `~${compact(t.tokensIn + t.tokensOut)}`) : kpi('tokens (built-in agent)', compact(t.tokensIn + t.tokensOut)),
       kpi('model calls on record', t.calls)),
     h('h2', null, 'Quality over 7-day windows', h('span', { class: 'muted sm' }, 'each point covers that day and the 6 before it')),
     h('div', { class: 'box', style: 'padding:12px' },

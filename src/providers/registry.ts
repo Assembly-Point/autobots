@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { ensureLmStudio } from './lmstudio.ts';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -8,6 +8,7 @@ import { builtin } from './builtin.ts';
 import { chat, listModels, ping, type QuotaWindow } from './client.ts';
 import type { ProviderStat } from '../types.ts';
 import { estimateCallTokens, type QuotaHint } from '../usage.ts';
+import { readForUpdate, readOrEmpty } from '../jsonfile.ts';
 import { DEFAULT_PRICES, priceFor, readOverrides } from '../pricing.ts';
 import { DEFAULT_LOCAL, LocalGate, isLocalUrl, type GateView, type LocalLimits } from './localgate.ts';
 import type { MachineStats } from '../machine.ts';
@@ -124,6 +125,13 @@ export class Registry {
     this.disabled = disabled;
   }
 
+  /** Turn a provider on or off for every call from now on. Returns the new off list, for config.json. */
+  setEnabled(id: string, on: boolean): string[] {
+    if (!this.entries.has(id)) throw new Error(`no provider "${id}"`);
+    this.disabled = on ? this.disabled.filter((x) => x !== id) : this.disabled.includes(id) ? this.disabled : [...this.disabled, id];
+    return [...this.disabled];
+  }
+
   async load() {
     this.entries.clear();
     this.loadErrors.length = 0;
@@ -151,11 +159,7 @@ export class Registry {
   }
 
   private readKeys() {
-    try {
-      this.keys = JSON.parse(readFileSync(join(this.home, 'keys.json'), 'utf8'));
-    } catch {
-      this.keys = {};
-    }
+    this.keys = readOrEmpty(join(this.home, 'keys.json')) as typeof this.keys; // a hand-saved file with a BOM still counts
   }
 
   /** A model the user picked: env var first, then keys.json (set from the UI). Empty means use the plugin default. */
@@ -168,12 +172,8 @@ export class Registry {
     if (!this.entries.has(id)) throw new Error(`no provider called "${id}"`);
     const m = model.trim();
     if (m.length > 200 || [...m].some((c) => c < ' ')) throw new Error('that is not a valid model id');
-    let file: Record<string, { vars?: Record<string, string>; model?: string }> = {};
-    try {
-      file = JSON.parse(readFileSync(join(this.home, 'keys.json'), 'utf8'));
-    } catch {
-      // no keys.json yet
-    }
+    // A broken keys.json stops the save: writing would replace every other provider's key with this one.
+    const file = readForUpdate(join(this.home, 'keys.json'), 'keys.json') as Record<string, { vars?: Record<string, string>; model?: string }>;
     const entry = (file[id] ??= {});
     if (m) entry.model = m;
     else delete entry.model;
@@ -194,12 +194,8 @@ export class Registry {
     if (!e.plugin.vars.includes(name)) throw new Error(`${e.plugin.name} has no setting called ${name}`);
     const v = value.trim();
     if (v.length > 4000 || [...v].some((c) => c < ' ')) throw new Error('that is not a valid key (no line breaks, at most 4000 characters)');
-    let file: Record<string, { vars?: Record<string, string>; model?: string }> = {};
-    try {
-      file = JSON.parse(readFileSync(join(this.home, 'keys.json'), 'utf8'));
-    } catch {
-      // no keys.json yet
-    }
+    // A broken keys.json stops the save: writing would replace every other provider's key with this one.
+    const file = readForUpdate(join(this.home, 'keys.json'), 'keys.json') as Record<string, { vars?: Record<string, string>; model?: string }>;
     const entry = (file[id] ??= {});
     if (v) (entry.vars ??= {})[name] = v;
     else if (entry.vars) {

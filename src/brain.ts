@@ -107,7 +107,7 @@ async function planIn(r: Runner, goal: Goal, queue: Goal['items'], total: number
     op.step(`${total - left} of ${total} project${total === 1 ? '' : 's'} decided`);
   };
   const worker = async (i: number) => {
-    for (let item = queue.shift(); item; item = queue.shift()) {
+    for (let item = queue.shift(); item && !signal.aborted; item = queue.shift()) {
       const repo = r.repos.find((x) => x.name === item!.repo);
       const upd = (f: (it: Goal['items'][number]) => void) => r.store.mutate(() => f(item!));
       if (!repo) {
@@ -141,19 +141,36 @@ async function planIn(r: Runner, goal: Goal, queue: Goal['items'], total: number
           });
         });
       } catch (e) {
-        upd((it) => ((it.state = 'error'), (it.reason = oneLine(String((e as Error).message), 160))));
+        // Stopped by you: that project was not planned, which is not an error.
+        if (signal.aborted) upd((it) => ((it.state = 'skipped'), (it.reason = GOAL_STOPPED)));
+        else upd((it) => ((it.state = 'error'), (it.reason = oneLine(String((e as Error).message), 160))));
       }
       progress();
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, Math.min(r.cfg.planners, queue.length)) }, (_, i) => worker(i)));
-  r.store.mutate(() => void (goal.status = 'active'));
+  r.store.mutate(() => {
+    goal.status = 'active';
+    for (const it of goal.items) if (it.state === 'planning') Object.assign(it, { state: 'skipped', reason: GOAL_STOPPED });
+  });
   const n = goal.items.filter((i) => i.state === 'task').length;
+  if (signal.aborted) return void r.log.add('info', `goal planning stopped: ${n} change(s) planned before the stop: "${oneLine(goal.text, 60)}"`);
   r.log.add('ok', `goal planned: ${n} change(s) across ${goal.items.length} repos — "${oneLine(goal.text, 60)}"`);
 }
 
 /** Why a goal skipped a project whose goals switch is off. */
 export const GOALS_OFF = 'goals are turned off for this project';
+/** Why a goal skipped a project it had not reached when you stopped planning. */
+export const GOAL_STOPPED = 'planning was stopped before this project';
+/** Goals being planned now, so Stop can reach them. */
+const planning = new Map<string, AbortController>();
+/** Stop planning a goal: projects not decided yet are skipped; tasks already made stay. Returns false when it is not planning. */
+export function stopGoal(id: string): boolean {
+  const ac = planning.get(id);
+  if (!ac) return false;
+  ac.abort(new Error('stopped'));
+  return true;
+}
 
 export function createGoal(r: Runner, text: string): Goal {
   if (!text.trim()) throw new Error('say what you want done');
@@ -164,8 +181,14 @@ export function createGoal(r: Runner, text: string): Goal {
   const goal: Goal = { id: newId(), text: text.trim(), created: now(), status: 'planning', items };
   r.store.mutate((s) => void s.goals.unshift(goal));
   const ac = new AbortController();
-  void planGoal(r, goal, ac.signal).catch((e) => {
-    r.store.mutate(() => ((goal.status = 'failed'), (goal.error = oneLine(String(e.message), 200))));
+  planning.set(goal.id, ac);
+  void planGoal(r, goal, ac.signal).finally(() => planning.delete(goal.id)).catch((e) => {
+    r.store.mutate(() => {
+      goal.status = 'failed';
+      goal.error = oneLine(String(e.message), 200);
+      // Planning stopped for every project still waiting on it: say so instead of a spinner that never ends.
+      for (const i of goal.items) if (i.state === 'planning') Object.assign(i, { state: 'error', reason: 'Planning stopped: see the error above.' });
+    });
     r.log.add('err', `goal planning failed: ${oneLine(String(e.message), 120)}`);
   });
   return goal;
@@ -238,7 +261,8 @@ export interface IntakeAnswer {
   q: string;
   a: string;
 }
-export type IntakeResult = { questions: string[] } | { id: string; title: string; asked: boolean };
+/** `unprepared`: queued exactly as typed because no model is connected, or because the model's answer was unusable. */
+export type IntakeResult = { questions: string[] } | { id: string; title: string; asked: boolean; unprepared?: 'no-model' | 'failed' };
 interface Intake {
   ready: boolean | string;
   questions?: unknown;
@@ -264,13 +288,15 @@ async function intakeIn(r: Runner, o: { repo: string; text: string; answers?: In
   const answers = (o.answers ?? []).filter((x) => x.a?.trim()).map((x) => ({ q: oneLine(String(x.q), 200), a: oneLine(String(x.a), 600) }));
   const asked = answers.length > 0;
   const qa = answers.map((x) => `Q: ${x.q}\nA: ${x.a}`).join('\n');
-  const queue = (title: string, prompt: string): IntakeResult => {
+  const queue = (title: string, prompt: string, unprepared?: 'no-model' | 'failed'): IntakeResult => {
     const t = r.add({ repo: repo.name, prompt: `${title}\n\n${prompt}`, priority: 2, source: 'manual' });
     if (!t) throw new Error('that task already exists');
-    return { id: t.id, title: t.title, asked };
+    return { id: t.id, title: t.title, asked, ...(unprepared ? { unprepared } : {}) };
   };
-  const asWritten = () => queue(oneLine(text.split('\n')[0]!, 90), `${text}${qa ? `\n\nThe owner's answers to follow-up questions:\n${qa}` : ''}`);
-  if (o.skip || r.registry.unavailable()) return asWritten();
+  // The box says when it could not prepare the request, so a plain "Queued" never hides that no model answered.
+  const asWritten = (unprepared?: 'no-model' | 'failed') => queue(oneLine(text.split('\n')[0]!, 90), `${text}${qa ? `\n\nThe owner's answers to follow-up questions:\n${qa}` : ''}`, unprepared);
+  if (o.skip) return asWritten();
+  if (r.registry.unavailable()) return asWritten('no-model');
   try {
     const { value: p } = await askJson(
       r,
@@ -283,12 +309,12 @@ async function intakeIn(r: Runner, o: { repo: string; text: string; answers?: In
     );
     const qs = Array.isArray(p.questions) ? p.questions.map((x) => oneLine(String(x), 240)).filter(Boolean).slice(0, 3) : [];
     if (!asked && (p.ready === false || p.ready === 'false') && qs.length) return { questions: qs };
-    if (!p.prompt?.trim()) return asWritten();
+    if (!p.prompt?.trim()) return asWritten('failed');
     return queue(oneLine(p.title?.trim() || text.split('\n')[0]!, 90), p.prompt);
   } catch (e) {
     if (signal.aborted) throw e;
     r.log.add('warn', `could not prepare "${oneLine(text, 50)}" for ${repo.name}: ${oneLine(String((e as Error).message), 120)}; queued it as written`);
-    return asWritten();
+    return asWritten('failed');
   }
 }
 
@@ -370,6 +396,7 @@ export function judge(reviews: Pick<Opinion, 'value' | 'risk' | 'effort'>[]): { 
   const avg = (k: 'value' | 'risk' | 'effort') => v.reduce((a, o) => a + (o[k] ?? 0), 0) / v.length;
   const maxRisk = Math.max(...v.map((o) => o.risk ?? 10));
   const score = Math.round((avg('value') - 1.2 * avg('risk') - 0.3 * avg('effort')) * 10) / 10;
+  // ui/views/ideas.js (SCORE_RULE) explains these weights to the user: keep both in step.
   return { score, ok: score >= 2.5 && avg('value') >= 6 && avg('risk') <= 3 && maxRisk <= 5 && avg('effort') <= 7 };
 }
 

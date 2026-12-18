@@ -103,15 +103,15 @@ export function layoutGraph(commits: readonly GitCommit[], mainSha?: string): Br
   return { nodes, edges, lanes: Math.max(1, ...nodes.map((n) => n.lane + 1)) };
 }
 
-export type BranchState = 'default' | 'merged' | 'open' | 'conflict' | 'merging';
+export type BranchState = 'default' | 'merged' | 'open' | 'conflict' | 'merging' | 'unknown';
 export interface BranchInfo {
   name: string;
   /** "autobots" for branches the runner made. */
   kind: 'default' | 'autobots' | 'other';
   sha: string;
   state: BranchState;
-  /** Commits not yet on the default branch (rebased copies count as merged). */
-  ahead: number;
+  /** Commits not yet on the default branch (rebased copies count as merged); null when git could not tell. */
+  ahead: number | null;
   at: number;
   subject: string;
   taskId?: string;
@@ -127,8 +127,10 @@ export interface BranchesView {
   merging: { branch: string; taskId: string; phase: string } | null;
 }
 
-export function branchState(input: { ahead: number; merging: boolean; conflict: boolean }): BranchState {
+/** `ahead` is null when git could not tell: never call that "merged", someone may delete the branch on its word. */
+export function branchState(input: { ahead: number | null; merging: boolean; conflict: boolean }): BranchState {
   if (input.merging) return 'merging';
+  if (input.ahead === null) return 'unknown';
   if (input.ahead === 0) return 'merged';
   return input.conflict ? 'conflict' : 'open';
 }
@@ -187,20 +189,22 @@ export async function branchesView(repo: Repo, tasks: readonly Task[], activity:
     if (kind === 'other' && name === repo.defaultBranch && repo.hasOrigin) continue; // the local copy of the default branch
     wanted.push({ ref, name, sha, at: Number(ct) * 1000 || 0, subject: subject ?? '', isDefault, kind });
   }
-  const aheads = await pool(wanted, 8, async (w) => {
-    if (w.isDefault || !mainSha) return 0;
+  const aheads = await pool(wanted, 8, async (w): Promise<number | null> => {
+    if (w.isDefault) return 0;
+    if (!mainSha) return null; // no default branch to compare with
     const k = `${w.sha}|${mainSha}`;
     const known = aheadCache.get(k);
     if (known !== undefined) return known;
     // `git cherry` marks a commit "-" when an equivalent one is already upstream, so rebased copies count as merged.
     const cherry = await out(repo.path, ['cherry', defaultRef, w.ref]);
-    const n = cherry === null ? 0 : cherry.split('\n').filter((l) => l.startsWith('+')).length;
+    if (cherry === null) return null; // a timeout or a missing ref: unknown, and not cached, so the next read tries again
+    const n = cherry.split('\n').filter((l) => l.startsWith('+')).length;
     if (aheadCache.size > 5000) aheadCache.clear();
     aheadCache.set(k, n);
     return n;
   });
   const branches: BranchInfo[] = wanted.map((w, i) => {
-    const ahead = aheads[i]!;
+    const ahead = aheads[i] ?? null;
     const task = byBranch.get(w.name);
     const conflict = conflicts.get(w.name);
     return {

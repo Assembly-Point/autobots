@@ -138,7 +138,7 @@ export function addAccount(kind = 'claude') {
     } else {
       const go = h('button', { class: 'btn primary', type: 'submit' }, 'Sign in…');
       body = [
-        h('div', { class: 'meta' }, `A browser page opens on this computer. Sign in there; ${info.name} then shares only its usage numbers, and autobots keeps a refresh token in data/tokens.json. Add one account at a time.`),
+        h('div', { class: 'meta' }, `A sign-in page opens in a browser on the computer that runs autobots. Sign in there; ${info.name} then shares only its usage numbers, and autobots keeps a refresh token on that computer. Add one account at a time.`),
         err,
         h('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, close, go),
       ];
@@ -175,7 +175,7 @@ function spendSection() {
         h('span', { class: 'muted sm', style: 'min-width:86px' }, b.key === 'total' ? 'All' : cap(b.key)),
         h('div', { class: `bar${b.percent == null ? ' unk' : ''}` }, h('i', { class: b.state === 'over' ? 'low' : b.state === 'warn' ? 'mid' : '', style: `width:${Math.min(100, b.percent ?? 0)}%` })),
         h('span', { class: `sm spend-t ${b.state === 'over' ? 's-failed' : 'muted'}` },
-          b.spentUsd == null ? `cap $${b.limitUsd} · spend unknown` : `$${b.spentUsd.toFixed(2)} of $${b.limitUsd}`, b.state === 'over' ? ' · reached: engines paused until next month' : b.state === 'warn' ? ' · close to the cap' : '', b.note ? ` · ${b.note}` : '')))
+          b.spentUsd == null ? h('span', { class: 's-attn' }, `cap $${b.limitUsd} · not enforced: no spend figure this month (add spendUsd to data/manual.json)`) : `$${b.spentUsd.toFixed(2)} of $${b.limitUsd}`, b.state === 'over' ? ' · reached: engines paused until next month' : b.state === 'warn' ? ' · close to the cap' : '', b.note ? ` · ${b.note}` : '')))
       : h('div', { class: 'meta' }, 'No cap set. A cap pauses the Claude, Codex or Antigravity engine once that month\'s spend reaches it. Spend comes from spendUsd in data/manual.json.'));
   return box;
 }
@@ -184,7 +184,7 @@ function editCaps() {
   if (!d) document.body.append((d = h('dialog', { id: 'capsdlg', 'aria-label': 'Monthly spend caps' })));
   const cur = S.spend.limits;
   const keys = [...new Set(['total', 'claude', 'codex', 'antigravity', ...Object.keys(cur.monthlyUsd)])];
-  const inputs = keys.map((k) => [k, h('input', { type: 'number', min: '0', step: '1', value: cur.monthlyUsd[k] ?? '', placeholder: 'no cap', style: 'width:110px' })]);
+  const inputs = keys.map((k) => [k, h('input', { type: 'number', min: '1', step: '1', value: cur.monthlyUsd[k] ?? '', placeholder: 'no cap', style: 'width:110px' })]);
   const warn = h('input', { type: 'number', min: '1', max: '100', value: cur.warnPercent, style: 'width:110px' });
   const save = async (e) => {
     e.preventDefault();
@@ -200,7 +200,7 @@ function editCaps() {
   };
   d.replaceChildren(h('form', { onsubmit: save },
     h('b', { style: 'font-size:16px' }, 'Monthly spend caps (USD)'),
-    h('div', { class: 'meta' }, 'Leave a box empty for no cap. When a cap is reached, the engines that use it pause until the month ends.'),
+    h('div', { class: 'meta' }, 'Leave a box empty for no cap. When a cap is reached, the engines that use it pause until the month ends. A cap works only where a spend figure exists (spendUsd in data/manual.json).'),
     inputs.map(([k, i]) => h('label', null, k === 'total' ? 'All providers together' : cap(k), i)),
     h('label', null, 'Warn at (% of a cap)', warn),
     h('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'), h('button', { class: 'btn primary', type: 'submit' }, 'Save'))));
