@@ -14,6 +14,8 @@ export interface Finding {
   text: string;
   task?: string;
   repo?: string;
+  /** The engine involved (a stalled attempt), so recurring stalls can be pinned on one engine. */
+  engine?: string;
   /** The exact command that fixes or looks into it, when there is one. */
   fix?: string;
 }
@@ -127,6 +129,7 @@ export function diagnose(w: WatchInput, o: WatchOptions = {}): Finding[] {
         kind: 'stalled',
         task: t.id,
         repo: t.repo,
+        engine: a.engine,
         text: `"${short(t.title)}" shows no progress for ${ago(quiet)}${step ? ` in "${step.label}"` : ''} (${a.engine}, attempt ${a.n}).`,
         fix: `autobots logs ${t.id}`,
       });

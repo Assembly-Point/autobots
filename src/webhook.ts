@@ -15,6 +15,16 @@ export interface TaskNews {
   text: string;
 }
 
+/** A problem the server's watchdog found (src/watchloop.ts): only critical ones are sent, once each. */
+export interface WatchNews {
+  event: 'watchdog';
+  level: 'crit' | 'warn' | 'info';
+  kind: string;
+  task?: string;
+  repo?: string;
+  text: string;
+}
+
 /** Remembers each task's status and returns what changed since the last call. The first call only learns: a restart tells nothing. */
 export function statusWatcher(): (tasks: Task[]) => TaskNews[] {
   let seen: Map<string, Status> | null = null;
@@ -32,7 +42,7 @@ export function statusWatcher(): (tasks: Task[]) => TaskNews[] {
 export const webhookUrl = (v: unknown): string => (typeof v === 'string' && /^https?:\/\/\S+$/i.test(v.trim()) ? v.trim() : '');
 
 /** Best effort: a webhook that is down never affects the runner. */
-export async function postNews(url: string, news: TaskNews, onError: (message: string) => void = () => {}): Promise<void> {
+export async function postNews(url: string, news: TaskNews | WatchNews, onError: (message: string) => void = () => {}): Promise<void> {
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(news), signal: AbortSignal.timeout(10_000) });
     if (!r.ok) onError(`the notification webhook answered ${r.status}`);

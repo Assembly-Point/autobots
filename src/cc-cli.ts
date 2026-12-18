@@ -1,11 +1,12 @@
-import { spawn } from 'node:child_process';
 import { formatInsights, formatQueue, formatStatus, findingsOf, fromDisk, fromLive, type LiveState, type Snapshot } from './commandcenter.ts';
 import type { Config } from './config.ts';
 import { insights } from './insights.ts';
-import { notifyCommand } from './notify.ts';
-import { escalate, opsTools, type OpsEnv } from './opstools.ts';
+import { notify } from './notify.ts';
+import { escalate, opsTools, withHistory, type OpsEnv } from './opstools.ts';
+import { readFindingEvents } from './findinglog.ts';
 import { serveMcp } from './mcp.ts';
-import { findingKey, type Finding } from './watchdog.ts';
+import { formatCheck, selftest } from './selftest.ts';
+import { findingKey } from './watchdog.ts';
 
 /**
  * The command center commands of the CLI: status, watch, queue, insights, escalate, pause, resume, ops-mcp.
@@ -22,6 +23,8 @@ export const CC_HELP = `Command center:
                          and which engine to escalate each blocked task to (--json for scripts)
   escalate <id> [engine] Retry a blocked task with another engine (the best untried one when none is named)
   pause | resume         Stop starting new tasks, or start again
+  selftest [--keep]      Start a throwaway autobots (own data folder, own port, paused), drive its API, stop it and
+                         check what it saved; never touches your data (--keep leaves the temp folder to look at)
   ops-mcp                Serve the command center as MCP tools (stdio) for Claude Code or another agent
 `;
 
@@ -46,6 +49,7 @@ export function liveEnv(cfg: Pick<Config, 'port' | 'token' | 'home' | 'pollMs'>)
       }
     },
     post: (path, body) => call(path, body ?? {}),
+    findingEvents: () => readFindingEvents(cfg.home),
   };
 }
 
@@ -53,17 +57,6 @@ const flagOf = (rest: string[], n: string) => {
   const i = rest.indexOf(`--${n}`);
   return i >= 0 ? rest[i + 1] : undefined;
 };
-
-function notify(f: Finding) {
-  if (process.env.NOTIFY === 'off') return;
-  const c = notifyCommand('autobots needs attention', f.text);
-  if (!c) return;
-  try {
-    spawn(c.cmd, c.args, { env: { ...process.env, ...c.env }, stdio: 'ignore', windowsHide: true }).on('error', () => {}).unref();
-  } catch {
-    /* notifications are best effort */
-  }
-}
 
 /** Runs a command center command. Returns false when `cmd` is not one of them. */
 export async function commandCenter(cmd: string, rest: string[], cfg: Config): Promise<boolean> {
@@ -89,7 +82,7 @@ export async function commandCenter(cmd: string, rest: string[], cfg: Config): P
           // The first look only learns what is already wrong; later looks announce what is new.
           for (const f of fs.filter((x) => x.level === 'crit')) {
             const k = findingKey(f);
-            if (!seen.has(k) && !first) notify(f);
+            if (!seen.has(k) && !first) notify('autobots needs attention', f.text);
             seen.add(k);
           }
           first = false;
@@ -114,7 +107,7 @@ export async function commandCenter(cmd: string, rest: string[], cfg: Config): P
       const s = await env.snapshot();
       const days = Number(flagOf(rest, 'days')) > 0 ? Number(flagOf(rest, 'days')) : 14;
       const ready = s.engines.length ? s.engines.filter((e) => e.ready && e.inOrder).map((e) => e.name) : undefined;
-      const x = insights(s.tasks, s.now, { days, ...(ready ? { ready } : {}) });
+      const x = withHistory(insights(s.tasks, s.now, { days, ...(ready ? { ready } : {}) }), env, s.now);
       console.log(rest.includes('--json') ? JSON.stringify(x, null, 2) : formatInsights(x).join('\n'));
       return true;
     }
@@ -132,6 +125,13 @@ export async function commandCenter(cmd: string, rest: string[], cfg: Config): P
     case 'resume': {
       const r = (await env.post('/api/runner', { paused: cmd === 'pause' })) as { paused: boolean };
       console.log(r.paused ? 'Paused: running tasks finish, nothing new starts. Resume with: autobots resume' : 'Resumed: queued tasks start again.');
+      return true;
+    }
+    case 'selftest': {
+      console.log('Starting a throwaway autobots to test it end to end…');
+      const r = await selftest({ keep: rest.includes('--keep'), log: (c) => console.log(formatCheck(c)) });
+      console.log(r.ok ? `Self-test passed in ${(r.ms / 1000).toFixed(1)} s.` : `Self-test FAILED: ${r.checks.filter((c) => !c.ok).length} of ${r.checks.length} checks.`);
+      if (!r.ok) process.exitCode = 1;
       return true;
     }
     case 'ops-mcp': {
