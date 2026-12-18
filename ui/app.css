@@ -1625,6 +1625,7 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .feed h2 .cnt { font-weight: var(--fw-med); }
 .feed .feed-all { margin-left: auto; font-weight: 400; }
 .feed-more { padding: 6px 4px 0; }
+.since-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
 .feed-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 28px 0 0; font-size: var(--fs-sm); }
 .feed-links a { color: var(--muted); } .feed-links a:hover { color: var(--fg); }
 .proj-page .pp-h .btn { margin-left: auto; }

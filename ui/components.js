@@ -171,10 +171,11 @@ export function goalCard(g) {
 }
 
 // Jump to the Tasks tab with a filter applied. Every count in the UI should lead somewhere through this.
-export function showTasks(filter, repo = '') {
+export function showTasks(filter, repo = '', since = 0) {
   view.filter = filter;
   view.q = '';
   view.repo = repo;
+  view.since = since ? String(since) : '';
   if (location.hash === '#tasks') render(true);
   else location.hash = '#tasks';
 }

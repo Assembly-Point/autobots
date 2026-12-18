@@ -65,7 +65,7 @@ export function homeView() {
   frag.append(...(feedSection('Up next', 'queued', '', queued, { max: 5, more: h('a', { class: 'sm feed-all', href: '#tasks', onclick: () => showTasks('queued') }, 'All tasks') }) || []));
   if (S.goals.length) frag.append(h('h2', null, 'Goals', h('span', { class: 'cnt' }, S.goals.length)), h('div', { class: 'stack' }, S.goals.map(goalCard)));
   if (delivered.length) {
-    frag.append(h('h2', { class: 's-delivered' }, ico('delivered', 's-delivered'), 'Delivered', h('a', { class: 'sm feed-all', href: '#tasks', onclick: () => showTasks('done') }, 'All delivered')));
+    frag.append(h('h2', { class: 's-delivered' }, ico('delivered', 's-delivered'), 'Delivered', h('a', { class: 'sm feed-all', href: '#tasks', onclick: () => showTasks('done') }, 'All done')));
     if (shots.length)
       frag.append(h('div', { class: 'shots' }, shots.map((t) => h('div', { class: 'card', 'data-task': t.id, ...pressable(() => openTask(t.id)) }, h('img', { src: `evidence/${t.evidence.at(-1)}`, alt: `Screenshot for ${t.title}`, loading: 'lazy' }), h('div', { class: 'cb' }, h('div', { class: 'title' }, repoTag(t.repo), ' ', t.title), h('div', { class: 'meta' }, when(t.updated), ' · ', t.note || ''))))));
     if (rest.length) frag.append(h('div', { class: 'box', style: shots.length ? 'margin-top:12px' : '' }, rest.map((t) => taskRow(t))));
@@ -81,8 +81,8 @@ function awayCard() {
   return h('div', { class: 'away', role: 'status' },
     ico('history', '', 16),
     h('span', { class: 'grow' }, h('span', null, 'Since you last looked'), ' ', when(a.at)),
-    a.delivered ? h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done') }, `${a.delivered} delivered`) : null,
-    a.blocked ? h('button', { type: 'button', class: 'kchip attn', onclick: () => showTasks('blocked') }, `${a.blocked} waiting for you`) : null,
+    a.delivered ? h('button', { type: 'button', class: 'kchip', onclick: () => showTasks('done', '', a.at) }, `${a.delivered} delivered`) : null,
+    a.blocked ? h('button', { type: 'button', class: 'kchip attn', onclick: () => showTasks('blocked', '', a.at) }, `${a.blocked} waiting for you`) : null,
     h('button', { type: 'button', class: 'btn sm icon', title: 'Dismiss', 'aria-label': 'Dismiss', onclick: () => { dismissAway(); render(true); } }, ico('close', '', 14)));
 }
 

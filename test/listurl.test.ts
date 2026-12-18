@@ -16,7 +16,7 @@ describe('list filters in the address', () => {
     const qs = pageQuery('tasks', { filter: 'blocked', repo: 'my web', q: 'a&b' });
     const view: Record<string, string> = { filter: 'open', repo: 'x', q: 'old' };
     applyPageQuery('tasks', view, splitHash(`#tasks${qs}`).query);
-    assert.deepEqual(view, { filter: 'blocked', repo: 'my web', q: 'a&b' });
+    assert.deepEqual(view, { filter: 'blocked', repo: 'my web', q: 'a&b', since: '' });
   });
 
   it('keeps remembered filters when the link has none, and clears unset ones when it has some', () => {
@@ -24,7 +24,7 @@ describe('list filters in the address', () => {
     applyPageQuery('tasks', view, splitHash('#tasks').query);
     assert.deepEqual(view, { filter: 'done', repo: 'web', q: 'x' });
     applyPageQuery('tasks', view, splitHash('#tasks?f=queued').query);
-    assert.deepEqual(view, { filter: 'queued', repo: '', q: '' });
+    assert.deepEqual(view, { filter: 'queued', repo: '', q: '', since: '' });
   });
 
   it('keeps each page to its own keys', () => {
@@ -35,6 +35,13 @@ describe('list filters in the address', () => {
     const view: Record<string, string> = { ideaTab: '', repo: '', filter: 'done' };
     applyPageQuery('ideas', view, splitHash('#ideas?tab=rejected').query);
     assert.deepEqual(view, { ideaTab: 'rejected', repo: '', filter: 'done' });
+  });
+
+  it('keeps the "since you last looked" limit in the Tasks link', () => {
+    assert.equal(pageQuery('tasks', { filter: 'done', since: '1797580000000' }), '?f=done&since=1797580000000');
+    const view: Record<string, string> = { filter: 'open', since: '5' };
+    applyPageQuery('tasks', view, splitHash('#tasks?f=blocked').query);
+    assert.equal(view.since, '');
   });
 
   it('keeps the Agents grouping in the link', () => {

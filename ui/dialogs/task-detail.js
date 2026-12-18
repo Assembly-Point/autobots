@@ -39,7 +39,8 @@ export function openTaskDetail(initial, row) {
   let retrying = false;
   let retryVersion = 0;
 
-  const retry = h('button', { class: 'btn', type: 'button', disabled: true, onclick: async () => {
+  // Usable at once for a task that looks retryable; the first log read then gives the server's answer.
+  const retry = h('button', { class: 'btn', type: 'button', disabled: S.hosted || !['blocked', 'cancelled'].includes(initial.status), onclick: async () => {
     retrying = retry.disabled = true;
     try {
       await api(`${path}/retry`, {});
@@ -113,7 +114,8 @@ export function openTaskDetail(initial, row) {
         logs.textContent = logText = text;
         logs.scrollTop = follow.checked ? logs.scrollHeight : scrollTop;
       }
-      notice.textContent = '';
+      // Say why Retry is off when the task looks like it could be retried.
+      notice.textContent = !task.retryable && ['blocked', 'cancelled'].includes(task.status) ? 'Retry is off: this task\'s project is no longer on disk, or you vetoed the idea it came from.' : '';
     } catch (e) {
       if (dialog.open) notice.textContent = `Could not load task details (${e.message}). Retrying…`;
     } finally {

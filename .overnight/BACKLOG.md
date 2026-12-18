@@ -149,9 +149,9 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Home "Ideas (N)" counted picked and dropped ideas while the link opens on Under review: now counts Under review.
 - [x] Branches had no link from Home: added to the links under the feed.
 - [x] Retry all / Retry N in a batch with a project gone off disk sent every retry and showed a raw refusal with a task id: those are skipped with a plain notice to cancel them.
-- [ ] Away card "N delivered" opens every finished task, not the ones since the last visit (needs a `since` filter; medium).
-- [ ] Task-detail Retry stays disabled until the log loads, with no reason when not retryable (low).
-- [ ] Tasks "Done" filter also holds cancelled tasks while Home links it as "All delivered" (wording, low).
+- [x] (iter 23) Away card "N delivered" opens every finished task, not the ones since the last visit: Tasks takes `?since=<ms>`, with a "Show all" bar.
+- [x] (iter 22) Task-detail Retry stays disabled until the log loads, with no reason when not retryable (low).
+- [x] (iter 22) Tasks "Done" filter also holds cancelled tasks while Home links it as "All delivered": the link now says "All done", like the filter.
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.

@@ -1,5 +1,9 @@
 # Changelog
 ## 2026-12-18
+- The "Since you last looked" counts on Home now open only the tasks that changed since then, with a Show all button to see the rest.
+  fr: Les compteurs « Depuis votre dernière visite » de l’accueil n’ouvrent maintenant que les tâches qui ont changé depuis, avec un bouton Tout afficher pour voir le reste.
+- Retry in a task's details can be pressed right away and says why when it is off, and Home's link to finished tasks reads "All done", like the filter it opens.
+  fr: Relancer dans les détails d’une tâche peut être pressé tout de suite et dit pourquoi quand il est désactivé, et le lien de l’accueil vers les tâches terminées se lit « Tout ce qui est terminé », comme le filtre qu’il ouvre.
 - Home says how many tasks need you instead of calling itself idle, the Ideas link counts the ideas under review, Branches is linked from Home, and Retry all skips tasks whose project is gone and says so.
   fr: L’accueil indique combien de tâches ont besoin de vous au lieu de se dire au repos, le lien Idées compte les idées en examen, Branches est accessible depuis l’accueil, et Tout relancer ignore les tâches dont le projet a disparu et le dit.
 - Ask AI no longer jumps to the bottom every few seconds while an answer runs in the background, and the Agents page keeps "By computer" or "By project" in the link.
