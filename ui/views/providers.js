@@ -5,6 +5,7 @@ import { api } from '../lib/api.js';
 import { copyBtn } from '../lib/clipboard.js';
 import { askDialog, toast } from '../lib/dialog.js';
 import { NS, h, ico, pressable } from '../lib/dom.js';
+import { explainable } from '../lib/explain.js';
 import { cap, compact, fmtMs, niceMs, plural, when } from '../lib/format.js';
 import { jobButton } from '../lib/jobs.js';
 import { openTask } from '../panels/drawer.js';
@@ -152,20 +153,6 @@ function statTile(pid, key, o) {
     panel.hidden = !on;
   });
   return h('div', { class: 'pstat' }, btn, panel);
-}
-
-/** Inline text that opens a short explanation when clicked. */
-function explainable(k, text, explain) {
-  const open = openKeys.has(k);
-  const panel = h('span', { class: 'explain', hidden: !open || null }, explain);
-  const b = h('button', { class: 'linkish', type: 'button', 'aria-expanded': String(open) }, text, ' ', h('span', { class: 'pstat-q', 'aria-hidden': 'true' }, '?'));
-  b.addEventListener('click', () => {
-    const on = !openKeys.has(k);
-    if (on) openKeys.add(k); else openKeys.delete(k);
-    b.setAttribute('aria-expanded', String(on));
-    panel.hidden = !on;
-  });
-  return [b, panel];
 }
 
 /** Tiles for a provider's request log. Totals cover every logged request (up to STATS_CAP); the trend lines cover the last 24 hours. */
