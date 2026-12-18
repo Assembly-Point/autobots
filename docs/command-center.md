@@ -13,6 +13,7 @@ disk, so "is it alive, and what was it doing" always has an answer.
 | `escalate <id> [engine]` | Retry a blocked task with another engine. Without one, the ready engine with the best delivery record that this task has not tried yet. |
 | `pause`, `resume` | Stop starting new tasks (running ones finish), or start again. |
 | `ops-mcp` | Serve the same views and actions as MCP tools on stdio (see below). |
+| `selftest [--keep]` | Start a throwaway autobots (its own data folder, one empty git project, a free port, paused), drive its API the way the CLI and an agent do, stop it, and check that what it saved survives. Never touches your data or runs a task. Exits with 1 when a check fails; `--keep` leaves the temp folder to look at. |
 
 ## What `status` looks for
 
@@ -51,3 +52,11 @@ claude mcp add autobots-ops -- node src/cli.ts ops-mcp
 
 It talks to the server on the configured port (`--port` and `--home` work as for other commands) and sends the token
 when one is set.
+
+## Self-test
+
+`autobots selftest` checks the whole loop in about ten seconds: the server starts and answers `/api/health`, the
+scheduler ticks, the project is found, a task is queued and stays queued while paused, `status` sees it alive with
+nothing critical, the MCP tools answer, the task can be cancelled, the server stops cleanly on SIGTERM, and the
+cancelled task is still in `state.json` afterwards. Run it after pulling changes, or from a scheduled task. The test
+suite runs it too (`test/selftest.test.ts`).
