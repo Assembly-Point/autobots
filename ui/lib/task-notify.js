@@ -1,5 +1,7 @@
 // @ts-check
 // Browser notifications when a task finishes, fails or needs you. Off until you turn it on in Settings; kept per browser.
+import { announce } from './announce.js';
+import { tr } from './i18n.js';
 const KEY = 'ab-notify';
 const SAY = { delivered: 'Task finished', blocked: 'Task failed or needs you', inbox: 'Task needs your approval' };
 /** @type {Map<string, string> | null} */
@@ -18,6 +20,16 @@ export async function setNotify(on) {
 /** Call with every new state. The first call only learns where things stand. @param {{ id: string, repo: string, title: string, status: string }[]} tasks */
 export function watchTasks(tasks) {
   if (!tasks) return;
+  // Screen readers hear the same moments, whether or not browser notifications are on. A burst says how many.
+  if (seen) {
+    const changed = tasks.filter((t) => SAY[t.status] && seen?.get(t.id) !== t.status);
+    if (changed.length === 1) announce(`${SAY[changed[0].status]}: ${changed[0].title}`);
+    else if (changed.length > 1) {
+      const n = (/** @type {string} */ s) => changed.filter((t) => t.status === s).length;
+      const say = (/** @type {string} */ s, /** @type {string} */ one, /** @type {string} */ many) => (n(s) === 1 ? one : n(s) ? `${n(s)} ${many}` : '');
+      announce([say('delivered', 'A task finished', 'tasks finished'), say('blocked', 'A task failed or needs you', 'tasks failed or need you'), say('inbox', 'A task needs your approval', 'tasks need your approval')].filter(Boolean).map((x) => tr(x)).join('. ') + '.'); // each sentence on its own: the joined text is not in the catalog
+    }
+  }
   if (seen && notifyOn()) {
     for (const t of tasks) {
       const say = SAY[t.status];

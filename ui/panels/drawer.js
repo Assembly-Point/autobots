@@ -67,7 +67,7 @@ export function paintCrumbs() {
   const all = [['autobots', '#home'], ...trail];
   nav.replaceChildren(h('ol', null, all.map(([text, href], i) => {
     const last = i === all.length - 1;
-    return h('li', null, last || !href ? h('span', { 'aria-current': last ? 'page' : null, title: text }, text) : h('a', { href, title: text }, text));
+    return h('li', null, last ? h('h1', { 'aria-current': 'page', title: text }, text) : !href ? h('span', { title: text }, text) : h('a', { href, title: text }, text));
   })));
 }
 // Keyboard focus moves into the panel when it opens and back to what opened it when it closes, so Tab does not

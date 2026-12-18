@@ -3,6 +3,7 @@
 import { showTasks, sigOf } from '../components.js';
 import { launchInfo, showConnHelp } from '../dialogs/connection.js';
 import { lostHidden, setLostHidden, syncLost } from '../dialogs/lost.js';
+import { announce } from '../lib/announce.js';
 import { $, h, relabel } from '../lib/dom.js';
 import { draftKey, restoreDrafts } from '../lib/drafts.js';
 import { loadView, saveView } from '../lib/prefs.js';
@@ -75,6 +76,8 @@ export function initSidebar() {
   btn.onclick = () => set(!document.body.classList.contains('side-off'));
 }
 
+/** The last state announced for the header pill, so each change is said once. */
+let pillMood = '';
 export function render(force) {
   if (!S) return;
   launchInfo(); // remember where autobots runs from, for the connection help
@@ -107,9 +110,16 @@ export function render(force) {
   pill.className = `pill ${!live ? 'bad' : stalled ? 'warn' : 'ok'}${live && !stalled && S.computer.paused && !S.hosted ? ' is-paused' : ''}`;
   pill.textContent = !live ? 'Reconnecting…' : S.hosted ? (stalled ? 'Copy is out of date' : 'Read-only copy') : stalled ? 'Runner stalled' : S.computer.paused ? (S.computer.running.length ? `Paused · ${S.computer.running.length} still running` : 'Paused') : S.computer.running.length ? `${S.computer.running.length} running` : 'Idle';
   const running = live && !stalled && S.computer.running.length > 0;
+  // The pill changes colour and words as the connection and the runner change; say it once per kind of change.
+  const mood = !live ? 'Lost connection to autobots. Retrying.' : stalled ? (S.hosted ? 'The read-only copy is out of date.' : 'The runner seems stuck.') : S.computer.paused ? 'Work is paused.' : running ? 'Tasks are running.' : 'Autobots is idle.';
+  // Nothing is said until the page has been live once: the first state is where things stand, not a change.
+  if (live || pillMood) {
+    if (pillMood && mood !== pillMood) announce(mood);
+    pillMood = mood;
+  }
   pill.onclick = !live ? showConnHelp : running ? () => showTasks('running') : () => (location.hash = '#activity');
   // A block body: an arrow that returns false for Tab cancels it, and keyboard users were stuck on this pill.
-  pill.onkeydown = (e) => { if (e.key === 'Enter') pill.onclick(); };
+  pill.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pill.onclick(); } };
   pill.setAttribute('role', 'button');
   pill.tabIndex = 0;
   pill.title = !live ? 'Connection lost: click for causes and how to fix' : running ? 'Show the running tasks' : S.computer.paused && live ? 'Work is paused. Press Resume in the header to continue.' : 'Show recent activity';

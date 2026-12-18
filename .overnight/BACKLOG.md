@@ -428,3 +428,14 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] "no tâche en cours": patterns now sort by fixed text, so "no task running, {0} queued" beats "{0} task running, {1} queued".
 - [x] Attempt outcome lines ("engine-error: … (title)") half translated: a pattern that starts with fixed text now wins over one matching inside it. Checked: no other catalog sample changes.
 - [ ] LOW: watchdog "N queued but every engine is out (…)" line stays English (long, built from engine reasons).
+
+## Iteration 104 (Haiku screen-reader audit, 13 pages, desktop)
+- [x] HIGH: task status changes silent: announced through one polite region (finished, failed or needs you, needs approval).
+- [x] HIGH: connection and runner changes silent: each kind of pill change is announced once.
+- [x] MEDIUM: no h1: the current breadcrumb is the h1.
+- [x] MEDIUM: decorative icons read as unnamed images (about 120 on Activity): aria-hidden by default.
+- [x] LOW: pill ignored Space.
+- [ ] MEDIUM: Providers leaderboard rows are role=button inside a table (providers-overview.js:305).
+- [ ] MEDIUM: goal list items (li.click, components.js:178) not reachable by keyboard.
+- [ ] LOW: Projects grip column header has no text; no scope on th.
+- Verified OK: no unnamed controls on any page; toasts use role=status/alert; charts named.
