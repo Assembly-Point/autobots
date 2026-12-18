@@ -53,8 +53,11 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
   if (t.computer && t.status === 'running') meta.push(h('span', { class: 'mono' }, `autobots/${t.id}`));
   if (t.status === 'running' && a) meta.push(h('span', null, `attempt ${a.n} · `, when(a.startedAt, 'elapsed')));
   else if (t.attempts.length) meta.push(h('span', null, `${t.attempts.length} attempt${t.attempts.length > 1 ? 's' : ''}`));
+  // A provider's "retry in 60 seconds", quoted hours later, reads as live: say when that try was.
+  if (retryingTask(t) && a?.endedAt) meta.push(h('span', null, h('span', null, 'last try'), ' ', when(a.endedAt)));
   // The watchdog's view (src/watchdog.ts): a spinner for days, or a queue slot for a week, is not progress.
-  const stuck = ['running', 'queued'].includes(t.status) ? S?.stuck?.[t.id] : null;
+  // A long queue while the runner is paused is the person's own choice, not an alarm.
+  const stuck = ['running', 'queued'].includes(t.status) && !(t.status === 'queued' && S?.computer?.paused) ? S?.stuck?.[t.id] : null;
   if (stuck) meta.push(h('span', { class: 's-blocked', title: stuck.kind === 'queued-long' ? 'Queued for a long time: check that an engine is free and the project is not paused.' : 'Nothing has moved for a while: open it to look at the log, or cancel and retry.' },
     stuck.kind === 'running-no-attempt' ? 'Nothing in progress' : [h('span', null, stuck.kind === 'stalled' ? 'No progress for' : 'Waiting for'), ' ', h('span', null, fmtDur(stuck.for ?? 0))]));
   const gone = S?.repos && ['inbox', 'queued', 'blocked'].includes(t.status) && !S.repos.some((r) => r.name === t.repo);
@@ -62,8 +65,6 @@ export function taskRow(t, onClick = true, pick = null, calm = false) {
   // Every queued row carried the same long list of engines and why each is unavailable. Say it short; the full text stays in the tooltip.
   const full = typeof line === 'string' && /^waiting for an engine \(/.test(line) ? line : null;
   if (full) line = 'Waiting for an engine';
-  // A provider's "retry in 3600 seconds", quoted hours later, reads as live: say when that try was.
-  if (line && retryingTask(t) && a?.endedAt) line = [line, ' (', h('span', null, 'last try'), ' ', when(a.endedAt), ')'];
   return h(
     'div',
     {

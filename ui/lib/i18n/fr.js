@@ -2040,6 +2040,8 @@ export default {
  "Daily scout limit reached": "Limite quotidienne des éclaireurs atteinte",
  "Scouts start again": "Les éclaireurs reprennent",
  "Show {0} ({1})": "Afficher {0} ({1})",
+ "Retry on resume": "Réessai à la reprise",
+ "Its engine kept failing. It tries again once you press Resume, or open it to move it to another engine.": "Son moteur a échoué à répétition. Elle réessaiera quand vous appuierez sur Reprendre, ou ouvrez-la pour la passer à un autre moteur.",
  "Retrying": "Nouvel essai",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Son moteur échoue sans cesse, alors autobots réessaiera plus tard de lui-même. Ouvrez-la pour la passer à un autre moteur.",
  "Tokens chart": "Graphique des jetons",
