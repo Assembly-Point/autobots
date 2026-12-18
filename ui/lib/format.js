@@ -33,9 +33,17 @@ function elapsed(t) {
 }
 export const fmtWhen = (t, mode) => (mode === 'ago' ? ago(t) : mode === 'in' ? until(t) : elapsed(t));
 /** A time that keeps itself current: "3m ago", "in 42m" or elapsed. @type {(t: number, mode?: 'ago' | 'in' | 'elapsed') => HTMLElement} */
-export const when = (t, mode = 'ago') => h('span', { 'data-t': t, 'data-m': mode, title: new Date(t).toLocaleString() }, fmtWhen(t, mode));
+export const when = (t, mode = 'ago') => {
+  const v = fmtWhen(t, mode);
+  return Object.assign(h('span', { 'data-t': t, 'data-m': mode, title: new Date(t).toLocaleString() }, v), { _t: v });
+};
 function tick() {
-  for (const e of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-t]'))) e.textContent = fmtWhen(+e.dataset.t, e.dataset.m);
+  // Compare with what was last written, not with textContent (the page may show it translated). Writing the same "3m ago"
+  // every second replaced hundreds of text nodes a second on Activity, each one then run through the translator.
+  for (const e of /** @type {NodeListOf<HTMLElement & { _t?: string }>} */ (document.querySelectorAll('[data-t]'))) {
+    const v = fmtWhen(+e.dataset.t, e.dataset.m);
+    if (e._t !== v) (e._t = v), (e.textContent = v);
+  }
 }
 setInterval(tick, 1000);
 /** 75s → "1m 15s", 3900000 → "1h 05m". */

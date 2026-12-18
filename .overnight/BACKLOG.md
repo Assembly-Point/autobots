@@ -252,6 +252,10 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Changes built every line of every file up front: a file's patch is built when its fold opens, 2,000 lines first (iteration 40).
 - [x] The task panel rebuilt itself in a loop while Changes was open (a `<details>` drawn open fires "toggle", which redrew it): 4,224 rebuilds in 3 s, now 2; live updates redraw it only when what it shows changed (iteration 40).
 
+## Iteration 41 (own look: idle scan of 16 pages)
+- [x] The relative-time clock rewrote every label every second, even unchanged, each through the translator: Activity 820 nodes added in 6 s idle, now 63; Branches 263, now 29.
+- [-] Branches, Requests and Carte poll every 2 s while open: live views, answers are cheap (`since` signature on Branches).
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.
