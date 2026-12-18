@@ -114,6 +114,8 @@ export function boot() {
       return;
     }
     if (/** @type {Element} */ (e.target).matches('input,textarea,select') || e.metaKey || e.ctrlKey) return;
+    // Single-key shortcuts belong to the page, not to whatever dialog is open on top of it.
+    if (document.querySelector('dialog[open]')) return;
     if (e.key === '/') {
       const q = $('#tq');
       if (q && !$('#newtask').open) (e.preventDefault(), q.focus(), q.select());

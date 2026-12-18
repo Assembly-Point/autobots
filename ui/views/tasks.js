@@ -2,13 +2,22 @@
 // The Tasks tab.
 import { repoPicker, sortFn, sortPicker, taskRow } from '../components.js';
 import { newTask } from '../dialogs/new-task.js';
-import { act } from '../lib/dialog.js';
+import { api } from '../lib/api.js';
+import { toast } from '../lib/dialog.js';
 import { $, h } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S, isOpen } from '../state.js';
 import { peerTasks } from './peer-tasks.js';
+
+/** Approves what the list shows: one project when the list is narrowed to it, and says how many. */
+async function approveAll(repo) {
+  try {
+    const { approved } = await api('/api/inbox/approve', repo ? { repo } : {});
+    toast(approved === 1 ? 'Approved 1 task' : `Approved ${approved} tasks`);
+  } catch (e) { toast(e.message, true); }
+}
 
 // Empty-state text per filter: say what the list is for and what to do next.
 const EMPTY_HINT = {
@@ -50,7 +59,7 @@ export function tasksView() {
   return h(
     'div',
     null,
-    h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center' }, seg('open', 'Open'), seg('running', 'Running'), seg('queued', 'Queued'), seg('blocked', 'Blocked'), seg('done', 'Done'), seg('all', 'All'), repoPicker(S.tasks.filter(sets[f])), sortPicker('tasks'), h('input', { id: 'tq', placeholder: 'Filter… (press /)', title: 'Filter by title, project, id or source',value: view.q || '', style: 'flex:1;min-width:140px;width:auto', oninput: (e) => ((view.q = e.target.value), render(true), $('#tq')?.focus(), $('#tq')?.setSelectionRange(99, 99)) }), S.tasks.some((t) => t.status === 'inbox') ? h('button', { class: 'btn', title: 'Queue every task waiting for approval', onclick: () => act('/api/inbox/approve', {}, 'Approved all') }, 'Approve all') : null, h('button', { class: 'btn primary', onclick: () => newTask(view.repo || undefined) }, 'New task')),
+    h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center' }, seg('open', 'Open'), seg('running', 'Running'), seg('queued', 'Queued'), seg('blocked', 'Blocked'), seg('done', 'Done'), seg('all', 'All'), repoPicker(S.tasks.filter(sets[f])), sortPicker('tasks'), h('input', { id: 'tq', placeholder: 'Filter… (press /)', title: 'Filter by title, project, id or source',value: view.q || '', style: 'flex:1;min-width:140px;width:auto', oninput: (e) => { const at = e.target.selectionStart; view.q = e.target.value; render(true); const q = /** @type {HTMLInputElement|null} */ ($('#tq')); q?.focus(); q?.setSelectionRange(at, at); } }), S.tasks.some((t) => t.status === 'inbox' && (!view.repo || t.repo === view.repo)) ? h('button', { class: 'btn', title: 'Queue every task waiting for approval', onclick: () => approveAll(view.repo) }, view.repo ? `Approve all in ${view.repo}` : 'Approve all') : null, h('button', { class: 'btn primary', onclick: () => newTask(view.repo || undefined) }, 'New task')),
     h('div', { class: 'box' }, list.length ? list.slice(0, limitFor(`${f}|${view.repo || ''}|${q}`)).map((t) => taskRow(t, true, null, f === 'blocked')) : emptyTasks(f)),
     list.length > PAGE.n ? h('div', { class: 'feed-more' }, h('button', { type: 'button', class: 'btn sm', onclick: () => ((PAGE.n += STEP), render(true)) }, `Show ${Math.min(STEP, list.length - PAGE.n)} more of ${list.length}`)) : null,
     peerTasks((t) => sets[f](t) && (!q || `${t.title} ${t.repo} ${t.id} ${t.source}`.toLowerCase().includes(q)), view.repo),

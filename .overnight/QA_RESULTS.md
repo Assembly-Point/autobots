@@ -38,3 +38,8 @@
 - `test/cmdhint.test.ts` 4/4, run over every real install hint in `src/firstrun.ts`.
 - Playwright `qa9.mjs` (touch emulation, 390 px): 0 visible `.btn.sm`/`.chip` under 36 px on Setup, Home, Tasks, Ideas; desktop sizes unchanged.
 - Playwright `qa10.mjs` (state injected: gh missing, one engine guide): Setup shows `brew install gh` and `gh auth login` with a Copy each, the npm command alone, the aside as text.
+
+## Iteration 8
+- Playwright `qa12.mjs` (POST /api/tasks intercepted with a 600 ms delay and a fake answer, so no task was queued): drawer menu "Edit as a new task" fills the dialog with the task's request; pressing `c` with the dialog open leaves it alone; two Ctrl+Enter plus a click send 1 request and close the dialog; typing "x" after the first letter of "demo" in the Tasks filter gives "dxemo" with the caret at 2.
+- Not exercised in a browser: Approve all scoped to a project (the sandbox has no inbox tasks); the server already filters by `repo`.
+- lint, typecheck, i18n tests.
