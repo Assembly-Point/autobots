@@ -28,7 +28,7 @@ export function newTask(repo, computer) {
       toast(x.message, true);
     }
   };
-  d.replaceChildren(h('form', { onsubmit: go }, h('b', { style: 'font-size:16px' }, computer ? `New task on ${computer.name}` : 'New task'), h('label', null, 'Repository', sel), h('label', null, 'What should be done', ta), h('label', null, 'Priority', pr), h('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'), h('button', { class: 'btn primary', type: 'submit' }, 'Queue task'))));
+  d.replaceChildren(h('form', { onsubmit: go }, h('b', { style: 'font-size:var(--fs-lg)' }, computer ? `New task on ${computer.name}` : 'New task'), h('label', null, 'Repository', sel), h('label', null, 'What should be done', ta), h('label', null, 'Priority', pr), h('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'), h('button', { class: 'btn primary', type: 'submit' }, 'Queue task'))));
   ta.addEventListener('keydown', (e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && go(e));
   d.showModal();
   ta.focus();

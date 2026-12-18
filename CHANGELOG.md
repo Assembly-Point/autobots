@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- The headings and hints of the account, usage, connection and new-task dialogs follow the text size in Settings > Display too.
+  fr: Les titres et les indications des dialogues de comptes, d’usage, de connexion et de nouvelle tâche suivent aussi la taille du texte dans Réglages > Affichage.
 - Ask AI and the project picker no longer show the word "null" when there is nothing to list yet.
   fr: Ask AI et le choix de projet n’affichent plus le mot « null » quand il n’y a rien à afficher.
 - On a phone, the Projects page shows one "Projects" heading instead of two.

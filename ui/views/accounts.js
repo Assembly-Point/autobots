@@ -115,7 +115,7 @@ export function addAccount(kind = 'claude') {
         }
       };
     } else if (k === 'cursor') {
-      const cookie = h('textarea', { 'data-nodraft': '', rows: '4', placeholder: 'WorkosCursorSessionToken=…; …', style: 'font-family:monospace;font-size:12px' });
+      const cookie = h('textarea', { 'data-nodraft': '', rows: '4', placeholder: 'WorkosCursorSessionToken=…; …', style: 'font-family:monospace;font-size:var(--fs-xs)' });
       const go = h('button', { class: 'btn primary', type: 'submit' }, 'Add Cursor account');
       body = [
         h('div', { class: 'meta' }, 'In a browser signed in to the Cursor account: open cursor.com/dashboard, press F12, Network, reload, click a request to cursor.com, and copy the "Cookie" request header. Autobots checks it before saving, and stores it only in data/tokens.json on this computer.'),
@@ -156,7 +156,7 @@ export function addAccount(kind = 'claude') {
       };
     }
     d.replaceChildren(h('form', { method: 'dialog' },
-      h('b', { style: 'font-size:16px' }, 'Add an AI account'),
+      h('b', { style: 'font-size:var(--fs-lg)' }, 'Add an AI account'),
       waiting ? null : [kinds, h('div', { class: 'meta' }, info.note)],
       body));
   };
@@ -199,7 +199,7 @@ function editCaps() {
     }
   };
   d.replaceChildren(h('form', { onsubmit: save },
-    h('b', { style: 'font-size:16px' }, 'Monthly spend caps (USD)'),
+    h('b', { style: 'font-size:var(--fs-lg)' }, 'Monthly spend caps (USD)'),
     h('div', { class: 'meta' }, 'Leave a box empty for no cap. When a cap is reached, the engines that use it pause until the month ends.'),
     inputs.map(([k, i]) => h('label', null, k === 'total' ? 'All providers together' : cap(k), i)),
     h('label', null, 'Warn at (% of a cap)', warn),
