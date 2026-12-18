@@ -30,7 +30,8 @@ export function buildCmd() {
   const ta = h('textarea', { id: 'goal', rows: 2, maxlength: 20000, 'aria-label': 'Describe what you want', placeholder: tr('Describe a change. Example: "Add a Share button to vvd"') }); // the translator skips text boxes, so translate it here
   const btn = h('button', { class: 'btn primary cmd-send', type: 'submit' });
   const label = (t) => btn.replaceChildren(ico('send'), h('span', null, t));
-  const qbox = h('div', { class: 'cmd-q', hidden: true });
+  // Esc in the questions or the project picker cancels them and puts you back in the text.
+  const qbox = h('div', { class: 'cmd-q', hidden: true, onkeydown: (e) => { if (e.key === 'Escape' && pending) { e.preventDefault(); e.stopPropagation(); pending = null; paint(); ta.focus(); } } });
   const chipsEl = h('div', { class: 'chips' });
   // Saved prompts: pick one to fill the box. Hidden until there is something saved or something typed to save.
   const tpl = h('select', { 'aria-label': 'Saved prompts' });
@@ -60,6 +61,8 @@ export function buildCmd() {
   const all = () => CMD.repo === CMD_ALL;
   let pending = null; // questions the AI asked: { repo, text, qs }
 
+  /** The pending card that qbox shows now. */
+  let drawnFor = null;
   const paint = () => {
     const repos = (S?.repos || []).map((r) => r.name);
     if (CMD.repo && CMD.repo !== CMD_ALL && S && !repos.includes(CMD.repo)) CMD.repo = '';
@@ -75,7 +78,10 @@ export function buildCmd() {
     btn.disabled = false;
     chipsEl.hidden = !all();
     qbox.hidden = !pending;
-    if (pending) (pending.pick ? drawPicker : drawQuestions)();
+    // Every live update repaints the box; redrawing the questions then wiped the answers being typed and the focus.
+    // Draw the card once per question (or pick) instead.
+    if (pending && pending !== drawnFor) (pending.pick ? drawPicker : drawQuestions)();
+    drawnFor = pending;
   };
   const paintLabel = () => {
     if (btn.disabled || pending) return;
@@ -154,7 +160,7 @@ export function buildCmd() {
     };
     const pick = h('select', { 'aria-label': 'Which project?', onchange: (e) => e.target.value && choose(e.target.value) }, h('option', { value: '' }, 'Pick a project…'), ...(S?.repos || []).map((r) => h('option', { value: r.name }, r.name)), h('option', { value: CMD_ALL }, 'All projects (plan across every repo)'));
     qbox.replaceChildren(
-      h('div', { class: 'cmd-qh' }, h('b', { class: 'ico-l' }, ico('sparkle'), 'In which project?'), h('span', { class: 'muted sm' }, 'Could not tell from your text. Pick one, or start with it next time: "In Hexalt, …"')),
+      h('div', { class: 'cmd-qh' }, h('b', { class: 'ico-l' }, ico('sparkle'), 'In which project?'), h('span', { class: 'muted sm' }, pending.offline ? 'Could not check which project this is. Pick one.' : 'Could not tell from your text. Pick one, or start with it next time: "In Hexalt, …"')),
       pending.suggestions.length ? h('div', { class: 'chips' }, pending.suggestions.map((n) => h('button', { type: 'button', class: 'chip', onclick: () => choose(n) }, n))) : null,
       h('div', { class: 'cmd-qa' }, pick, h('button', { type: 'button', class: 'btn sm', onclick: () => { pending = null; paint(); ta.focus(); } }, 'Cancel')));
   }
@@ -183,6 +189,7 @@ export function buildCmd() {
       failed(x);
     } finally {
       paint();
+      if (pending?.qs) /** @type {HTMLElement | null} */ (qbox.querySelector('input'))?.focus();
     }
   }
 
@@ -190,6 +197,8 @@ export function buildCmd() {
   const submit = async (e) => {
     e?.preventDefault();
     const text = ta.value.trim();
+    // With the project picker open, Enter again means "try this text instead" (say, after adding "In Hexalt, …").
+    if (pending?.pick) pending = null;
     if (pending) return;
     if (!text) {
       // Send with nothing typed used to do nothing at all; say what is missing and put the cursor where it goes.
@@ -203,11 +212,14 @@ export function buildCmd() {
     btn.disabled = true;
     try {
       let found = { repo: null, all: false, candidates: [] };
-      try { found = await api('/api/route', { text }); } catch { /* no answer: fall back to the picker below */ }
+      let offline = false;
+      try { found = await api('/api/route', { text }); } catch { offline = true; /* no answer: the picker below, saying why */ }
       const repo = found.all ? CMD_ALL : found.repo || CMD.repo; // a project named in the text wins over the one selected above
       if (repo) return await go(repo, text);
-      pending = { pick: true, text, suggestions: suggest(found.candidates || []) };
+      pending = { pick: true, offline, text, suggestions: suggest(found.candidates || []) };
       paint();
+      // Keyboard users land on the choice instead of hunting for it with Tab.
+      /** @type {HTMLElement | null} */ (qbox.querySelector('.chips button, select'))?.focus();
     } finally {
       sending = false;
     }
