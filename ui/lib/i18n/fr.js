@@ -457,6 +457,8 @@ export default {
  "No project matches.": "Aucun projet ne correspond.",
  "No projects found yet.": "Aucun projet trouvé pour le moment.",
  "No projects yet": "Aucun projet pour le moment",
+ "No project yet": "Aucun projet pour le moment",
+ "Add a project folder first. autobots only works on git projects it has found.": "Ajoutez d’abord un dossier de projet. autobots ne travaille que sur les projets git qu’il a trouvés.",
  "No projects yet. Add a project folder in Settings, then come back.": "Aucun projet pour le moment. Ajoutez un dossier de projet dans les Paramètres, puis revenez.",
  "No request text was saved for this task.": "Aucun texte de demande n’a été enregistré pour cette tâche.",
  "No statistics yet.": "Aucune statistique pour le moment.",

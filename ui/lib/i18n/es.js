@@ -458,6 +458,8 @@ export default {
  "No project matches.": "Ningún proyecto coincide.",
  "No projects found yet.": "Aún no se han encontrado proyectos.",
  "No projects yet": "Aún no hay proyectos",
+ "No project yet": "Aún no hay ningún proyecto",
+ "Add a project folder first. autobots only works on git projects it has found.": "Primero añada una carpeta de proyecto. autobots solo trabaja en proyectos git que ha encontrado.",
  "No projects yet. Add a project folder in Settings, then come back.": "Aún no hay proyectos. Añade una carpeta de proyecto en Ajustes y vuelve.",
  "No request text was saved for this task.": "No se guardó ningún texto de solicitud para esta tarea.",
  "No statistics yet.": "Aún no hay estadísticas.",

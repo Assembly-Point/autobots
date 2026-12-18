@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- New task without a project now says to add a project folder first, with a button to find projects, instead of an empty form.
+  fr: Nouvelle tâche sans projet demande d’abord d’ajouter un dossier de projet, avec un bouton pour trouver des projets, au lieu d’un formulaire vide.
 - The headings and hints of the account, usage, connection and new-task dialogs follow the text size in Settings > Display too.
   fr: Les titres et les indications des dialogues de comptes, d’usage, de connexion et de nouvelle tâche suivent aussi la taille du texte dans Réglages > Affichage.
 - Ask AI and the project picker no longer show the word "null" when there is nothing to list yet.

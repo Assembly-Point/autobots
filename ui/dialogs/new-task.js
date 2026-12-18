@@ -13,6 +13,17 @@ import { S } from '../state.js';
 export function newTask(repo, computer) {
   const d = $('#newtask');
   const names = computer ? computer.feed?.repos ?? [] : S.repos.map((r) => r.name);
+  if (!computer && !names.length) {
+    // Without a project there is nothing to queue a task on: say so and point to the way to add one, instead of an empty form.
+    d.replaceChildren(h('form', { method: 'dialog', style: 'padding:16px;display:grid;gap:12px' },
+      h('b', { style: 'font-size:var(--fs-lg)' }, 'No project yet'),
+      h('p', { class: 'muted' }, 'Add a project folder first. autobots only works on git projects it has found.'),
+      h('div', { style: 'display:flex;gap:8px;justify-content:flex-end' },
+        h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cancel'),
+        h('a', { class: 'btn primary', href: '#projects', onclick: () => d.close() }, 'Find my projects'))));
+    d.showModal();
+    return;
+  }
   const sel = h('select', { id: 'nt-repo', required: true }, names.map((n) => h('option', { value: n, selected: n === repo }, n)));
   const ta = h('textarea', { id: 'nt-prompt', rows: 5, required: true, placeholder: 'What should change? Be specific: files, behaviour, how to confirm.' });
   const pr = h('select', null, h('option', { value: 2 }, 'Normal'), h('option', { value: 1 }, 'High'), h('option', { value: 3 }, 'Low'));
