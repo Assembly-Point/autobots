@@ -2024,6 +2024,7 @@ export default {
  "Engines table": "Tableau des moteurs",
  "Quality chart": "Graphique de qualité",
  "Arrow keys step through the days": "Les flèches passent d’un jour à l’autre",
+ "Model calls in the last 30 days, but none reported a token count.": "Des appels de modèle dans les 30 derniers jours, mais aucun n’a indiqué de nombre de jetons.",
  "Tokens chart": "Graphique des jetons",
  "Your providers": "Vos fournisseurs",
  "Answering now, out of all listed": "Répondent maintenant, sur le total",

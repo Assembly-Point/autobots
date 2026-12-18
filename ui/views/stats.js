@@ -130,7 +130,9 @@ export function statsView() {
     h('h2', null, 'Tokens per day', h('span', { class: 'muted sm' }, 'the claude and codex CLIs report no tokens, so this covers the built-in agent\'s providers')),
     h('div', { class: 'box', style: 'padding:12px' },
       legend([['c1', 'Sent'], ['c2', 'Received']]),
-      days.some((d) => d.calls) ? readableChart(tokenChart(days), days.map(tokenTip), 'Tokens chart') : h('div', { class: 'meta' }, 'No model calls in the last 30 days.'),
+      days.some((d) => d.tokensIn + d.tokensOut) ? readableChart(tokenChart(days), days.map(tokenTip), 'Tokens chart')
+        // Calls without token counts would draw an empty chart on a unitless 0 to 1 axis.
+        : h('div', { class: 'meta' }, days.some((d) => d.calls) ? 'Model calls in the last 30 days, but none reported a token count.' : 'No model calls in the last 30 days.'),
       st.callsSince ? h('div', { class: 'meta' }, 'The call log keeps the latest 500 calls per provider. Oldest call on record: ', when(st.callsSince)) : null),
     h('h2', null, 'Engines', h('span', { class: 'muted sm' }, 'ranked by the low end of a 95% interval, so 2 of 2 does not beat 90 of 100')),
     st.engines.length

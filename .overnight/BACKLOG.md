@@ -341,6 +341,6 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 71, Haiku audit of Statistics and AI accounts) Engines table cut its last column on a 390 px phone; charts shrank labels to about 5 px: charts keep 600 px and scroll, labels 15 chart units.
 - [x] (iter 72) Headings with a note squeezed title, note and buttons into columns on phone (AI accounts): note wraps under the title on phone; Refresh hidden with no account.
 - [x] (iter 73) Chart per-day values only in SVG hover titles: a readout under each chart, set by tap, hover or arrow keys.
-- [ ] (iter 71 audit) Token chart with no tokens shows a unitless 0 to 1 axis (low).
+- [x] (iter 74) Token chart with no tokens showed a unitless 0 to 1 axis: a line saying calls reported no token count.
 - [ ] (iter 71 audit) Quality chart end labels overlap when both values are close (low).
 - [-] (iter 71 audit) "Statistics buried under the Event log": Activity is the event page by design; #stats lands on it. Left.
