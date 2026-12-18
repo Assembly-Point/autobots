@@ -5,7 +5,7 @@ import { h, ico, pressable, sv } from '../lib/dom.js';
 import { emptyState } from '../lib/empty.js';
 import { skeleton } from '../lib/skeleton.js';
 import { ago, when } from '../lib/format.js';
-import { openTask } from '../panels/drawer.js';
+import { openTask, syncUrl } from '../panels/drawer.js';
 import { view } from '../shell/nav.js';
 import { render } from '../shell/render.js';
 import { S, task } from '../state.js';
@@ -68,16 +68,23 @@ function graphSvg(g, merging) {
   return sv('svg', { width: w, height: g.nodes.length * ROW, class: 'br-svg', 'aria-hidden': 'true' }, paths, dots);
 }
 export function branchesView() {
+  if (view.name === 'branches') syncUrl();
   const repos = S.repos || [];
   if (S.hosted) return h('div', { class: 'box empty' }, 'The branch graph reads git on the computer, so it is only on the dashboard there.');
   if (!repos.length) return emptyState({ icon: 'branches', title: 'No projects yet', text: 'The branch graph shows every branch of a project once autobots knows about it.', actions: [{ label: 'Find my projects', href: '#onboarding' }], boxed: true });
+  // The project you came from (a project page's Branches link, or the link itself: #branches?repo=web) wins.
+  if (view.repo && view.repo !== BR.repo && repos.some((r) => r.name === view.repo)) {
+    BR.repo = view.repo;
+    BR.data = null;
+    setTimeout(loadBranches);
+  }
   if (!BR.repo || !repos.some((r) => r.name === BR.repo)) {
     BR.repo = (repos.find((r) => S.tasks.some((t) => t.repo === r.name && t.status === 'running')) || repos[0]).name;
     BR.data = null;
     setTimeout(loadBranches);
   }
   const d = BR.data?.repo.name === BR.repo ? BR.data : null;
-  const pick = h('select', { 'aria-label': 'Project', style: 'width:auto;min-width:200px', onchange: (e) => { BR.repo = e.target.value; BR.data = null; render(true); void loadBranches(); } }, repos.map((r) => h('option', { value: r.name, selected: r.name === BR.repo }, r.name)));
+  const pick = h('select', { 'aria-label': 'Project', style: 'width:auto;min-width:200px', onchange: (e) => { BR.repo = view.repo = e.target.value; BR.data = null; render(true); void loadBranches(); } }, repos.map((r) => h('option', { value: r.name, selected: r.name === BR.repo }, r.name)));
   const more = d && (d.graph.nodes.length >= BR.limit || BR.fresh) ? h('button', { class: 'btn sm', disabled: BR.fresh, 'aria-busy': BR.fresh ? 'true' : null, onclick: () => { BR.limit = Math.min(1000, BR.limit * 2); BR.fresh = true; render(true); void loadBranches(); } }, BR.fresh ? 'Reading more history…' : 'Show more history') : null;
   const top = h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 12px' }, pick,
     // A failed refresh used to leave the old graph looking live; say so and how old the data on screen is.

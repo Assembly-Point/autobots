@@ -30,6 +30,8 @@ describe('list filters in the address', () => {
   it('keeps each page to its own keys', () => {
     assert.equal(pageQuery('ideas', { ideaTab: 'approved', repo: 'web', filter: 'blocked' }), '?tab=approved&repo=web');
     assert.equal(pageQuery('home', { filter: 'blocked' }), '');
+    assert.equal(pageQuery('activity', { level: 'warn', repo: 'web' }), '?level=warn');
+    assert.equal(pageQuery('branches', { repo: 'web', level: 'warn' }), '?repo=web');
     const view: Record<string, string> = { ideaTab: '', repo: '', filter: 'done' };
     applyPageQuery('ideas', view, splitHash('#ideas?tab=rejected').query);
     assert.deepEqual(view, { ideaTab: 'rejected', repo: '', filter: 'done' });
