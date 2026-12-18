@@ -27,6 +27,14 @@ disk, so "is it alive, and what was it doing" always has an answer.
 | Blocked, waiting or forgotten work | warning or info | Blocked tasks that need you, queued tasks waiting over 6 hours, an inbox older than 3 days, pull requests unmerged after 2 days. |
 | An engine paused for a while | info | Usage limit or repeated errors, with when it is back. |
 
+## The watchdog inside the server
+
+The running server applies the same rules once a minute, so problems are noticed while nobody is looking. Each new
+problem is written once to the activity feed (and `events.jsonl`); a critical one also raises a desktop notification
+(`NOTIFY=off` turns them off) and, when `notifyWebhook` is set, one POST with `"event": "watchdog"`. Every problem's
+start and end go to `data/findings.jsonl`, and `insights` lists the ones that came back three times or more in its
+window (for stalls, per engine), with how long they lasted in all.
+
 `insights` only counts finished attempts in its window, and says how many it read. Failures that also happen on the
 base commit (`preexisting`) are left out of "recurring failures": they are the base's problem, and a CI task covers
 them. "Better engine" means "delivered more often on this computer", never a guess about models.

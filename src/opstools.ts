@@ -1,7 +1,9 @@
 import { formatInsights, formatQueue, formatStatus, findingsOf, type Snapshot } from './commandcenter.ts';
+import { recurring, recurringFindings, type FindingEvent } from './findinglog.ts';
 import { insights } from './insights.ts';
 import { describeWhy, type CliState } from './report.ts';
 import type { LocalTool } from './tools.ts';
+import type { Finding } from './watchdog.ts';
 
 /**
  * The command center as MCP tools (`autobots ops-mcp`), so an agent such as Claude Code can watch and steer a running
@@ -13,6 +15,8 @@ export interface OpsEnv {
   snapshot(): Promise<Snapshot>;
   /** POST to the running server's API; throws with the server's message on failure. */
   post(path: string, body: unknown): Promise<unknown>;
+  /** The watchdog's history (data/findings.jsonl), when this computer can read it. */
+  findingEvents?(): FindingEvent[];
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v));
@@ -33,6 +37,12 @@ export async function escalate(env: OpsEnv, id: string, engine?: string): Promis
   }
   await env.post(`/api/tasks/${encodeURIComponent(t.id)}/apply`, { type: 'retry_with_engine', value: to });
   return `${t.id} queued again with ${to}.`;
+}
+
+/** Adds the problems that keep coming back, from the watchdog's history, to the insights. */
+export function withHistory<X extends { days: number; findings: Finding[] }>(x: X, env: Pick<OpsEnv, 'findingEvents'>, now: number): X {
+  const events = env.findingEvents?.() ?? [];
+  return { ...x, findings: [...recurringFindings(recurring(events, now, x.days), x.days), ...x.findings] };
 }
 
 export function opsTools(env: OpsEnv): LocalTool[] {
@@ -63,7 +73,7 @@ export function opsTools(env: OpsEnv): LocalTool[] {
         const s = await env.snapshot();
         const days = Number(a.days) > 0 ? Number(a.days) : 14;
         const ready = s.engines.length ? s.engines.filter((e) => e.ready && e.inOrder).map((e) => e.name) : undefined;
-        return formatInsights(insights(s.tasks, s.now, { days, ...(ready ? { ready } : {}) })).join('\n');
+        return formatInsights(withHistory(insights(s.tasks, s.now, { days, ...(ready ? { ready } : {}) }), env, s.now)).join('\n');
       },
     },
     {
