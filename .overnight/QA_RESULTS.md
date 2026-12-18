@@ -144,3 +144,6 @@
 
 ## Iteration 30
 - Ask AI links (qa49/qa50): 7 scenarios above, 0 page errors; the "link changed while on the page" case failed first and was fixed.
+
+## Iteration 31
+- Carte (qa51/qa52, injected graph): keyboard select, focus kept across poll, link restores selection, desktop and phone screenshots, 0 page errors.

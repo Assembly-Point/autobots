@@ -138,7 +138,7 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] Ask AI: a failed backends load was silent and the menu then said "Nothing is ready yet": now a notice says it could not load.
 - [x] Ask AI: "1 messages" in the outside-chat tooltip: `plural`.
 - [x] Carte: the totals line never updated after the first paint, and an error answer was parsed as a graph: kept current by the polling, `r.ok` checked, "Cannot reach autobots right now" shown.
-- [ ] Carte nodes keyboard access (medium: touches the drag engine).
+- [x] Carte nodes keyboard access: Tab to a node, Enter or Space shows its numbers; focus survives repaints (iteration 31).
 - [x] (iter 20) Ask AI: background wait re-renders the chat and scrolls to the bottom every 2.5 s (medium).
 - [x] (iter 20) Agents "By computer / By project" in the address (`?by=`).
 - [x] Ask AI project and chat in the address (iteration 30). Carte selection: still open below.
@@ -191,7 +191,11 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 
 ## Iteration 30 (own look: Ask AI links)
 - [x] A reload or a copied link lost the Ask AI project and chat: `#ide?repo=web&chat=id`; a chat link opens in its own project (or "No project"); a deleted chat says so and shows a new one.
-- [ ] Carte selection not in the address (medium).
+- [x] Carte selection in the address: `#carte?sel=prov:groq` (iteration 31).
+
+## Iteration 31 (own look: Carte)
+- [x] "Gratuit"/"gratuit" hardcoded in French on the English Carte: now "Free", translated.
+- [x] Selected node had no visible mark: ring on the selected node.
 
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.

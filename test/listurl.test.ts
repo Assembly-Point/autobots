@@ -57,4 +57,11 @@ describe('list filters in the address', () => {
     applyPageQuery('ide', view, splitHash('#ide?chat=c99').query);
     assert.deepEqual(view, { ideRepo: '', ideChat: 'c99' });
   });
+
+  it('keeps the selected Carte node in the link', () => {
+    assert.equal(pageQuery('carte', { carteSel: 'prov:groq' }), '?sel=prov%3Agroq');
+    const view: Record<string, string> = {};
+    applyPageQuery('carte', view, splitHash('#carte?sel=app%3Arunner').query);
+    assert.equal(view.carteSel, 'app:runner');
+  });
 });

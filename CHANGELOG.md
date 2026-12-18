@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Carte: reach a node with Tab and press Enter to see its numbers, the selected node is marked and kept in the link, and free providers say "Free" in English.
+  fr: Carte : atteignez un nœud avec Tab et appuyez sur Entrée pour voir ses chiffres, le nœud choisi est marqué et gardé dans le lien, et l’interface anglaise n’affiche plus « Gratuit » en français.
 - Ask AI keeps the project and the conversation in the link, so a reload or a shared link opens the same chat (a deleted chat says so).
   fr: Demander à l’IA garde le projet et la conversation dans le lien, donc un rechargement ou un lien partagé ouvre la même conversation (une conversation supprimée le dit).
 - Projects: when a Git action fails, the row says what happened in plain words and what to do next (for example "pull first"), with git's own message under "What git said"; an open list of changed files refreshes after a commit, pull or push; and these lines are readable on a phone.

@@ -50,3 +50,7 @@
 
 ## Iteration 30
 - feat: Ask AI keeps the project and the chat in the address, so a reload or a copied link opens the same conversation.
+
+## Iteration 31
+- feat: Carte nodes work with the keyboard (Tab, Enter) and the selected node is marked and kept in the link.
+- fix: Carte says "Free" in English instead of "Gratuit".
