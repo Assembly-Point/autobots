@@ -4,7 +4,7 @@ Run started 2026-12-18 01:32 Québec time at commit `f38cec0`. This report is re
 
 ## Where it stands (iteration 29, 04:55)
 
-Merged on main: #87, #91, #98, #101, #102, #103, #105, #106, #107, #108, #109, #110, #111, #112, #113, #114, #115, #116. Open: #117 (iterations 27 and 28), then iteration 29.
+Merged on main: #87, #91, #98, #101, #102, #103, #105, #106, #107, #108, #109, #110, #111, #112, #113, #114, #115, #116, #117. Open: iterations 29 to 31.
 Nothing was deployed, no folder was renamed or moved, and no test was skipped or disabled.
 
 ## Against the baseline and the previous report (measured)
