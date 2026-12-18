@@ -1,5 +1,9 @@
 # Changelog
 ## 2026-12-18
+- Activity's success rate is now the share of attempts in the last 24 hours that did not fail, so it agrees with the attempts tile instead of showing "–" after a night of failures.
+  fr: Le taux de réussite de l’activité est maintenant la part des essais des dernières 24 heures qui n’ont pas échoué : il concorde avec la tuile des essais au lieu d’afficher « – » après une nuit d’échecs.
+- On a phone, Projects no longer ends with a 19-column table that does not fit: Git status and bulk actions open from a heading under the project cards.
+  fr: Sur téléphone, la page Projets ne se termine plus par un tableau de 19 colonnes trop large : l’état Git et les actions groupées s’ouvrent depuis un titre sous les cartes des projets.
 - On phones and tablets, small controls are easier to tap: project tags, switches, sort headers, inline links, chart legends and dropdowns now take a finger-sized tap without changing how the page looks.
   fr: Sur téléphone et tablette, les petites commandes se touchent plus facilement : étiquettes de projet, interrupteurs, en-têtes de tri, liens dans le texte, légendes des graphiques et listes déroulantes acceptent un toucher à la taille du doigt sans changer l’apparence de la page.
 - With AUTOBOTS_QUEUE_RUNNER=1, the runner starts the task a queued job names (queue add --task <id>). Off by default.

@@ -2047,6 +2047,8 @@ export default {
  "errors logged": "errores registrados",
  "all failed": "todos fallaron",
  "{0} failed": "{0} fallaron",
+ "branches, changes, pull requests, update all": "ramas, cambios, pull requests, actualizar todo",
+ "Attempts in the last 24 hours that did not fail (an engine error, failed checks or a merge conflict)": "Intentos de las últimas 24 horas que no fallaron (error del motor, comprobaciones fallidas o conflicto de fusión)",
  "Retrying": "Reintentando",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Su motor sigue fallando, así que autobots lo intentará de nuevo más tarde por sí solo. Ábrela para pasarla a otro motor.",
  "Tokens chart": "Gráfico de tokens",

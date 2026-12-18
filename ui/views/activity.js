@@ -97,8 +97,10 @@ export function activityView() {
   const st = activityStats();
   const all = [...S.activity].reverse();
   const ev = f === 'all' ? all : all.filter((a) => (a.level || 'info') === f);
-  const done = st.tot.ok + st.tot.err;
-  const rate = done ? Math.round((st.tot.ok / done) * 100) : null;
+  // Out of the attempts that ended, not of log lines: a night where every attempt failed logged no "error" line and
+  // read "–" here. An attempt with no change to make is not a failure.
+  const tried = S.stats.attempts24h || 0;
+  const rate = tried ? Math.round(((tried - (S.stats.failed24h || 0)) / tried) * 100) : null;
   const max = Math.max(1, ...st.hours.map((x) => x.ok + x.warn + x.err + x.info));
   const fmt = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric' });
   const chart = h(
@@ -118,7 +120,7 @@ export function activityView() {
     h('h2', null, 'Event log'),
     h('div', { class: 'kpis' },
       kpi('events in 24h', st.n),
-      kpi('success rate', rate == null ? '–' : `${rate}%`, rate == null ? '' : rate >= 80 ? 's-delivered' : rate >= 50 ? 's-active' : 's-failed'),
+      Object.assign(kpi('success rate', rate == null ? '–' : `${rate}%`, rate == null ? '' : rate >= 80 ? 's-delivered' : rate >= 50 ? 's-active' : 's-failed'), { title: 'Attempts in the last 24 hours that did not fail (an engine error, failed checks or a merge conflict)' }),
       kpi('errors logged', st.tot.err, st.tot.err ? 's-failed' : ''),
       // Failed attempts are not log errors (an engine error re-queues the task), so the tile says how many failed.
       attemptsKpi(S.stats.attempts24h, S.stats.failed24h ?? 0),

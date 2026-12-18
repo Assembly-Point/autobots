@@ -9,7 +9,7 @@ import { skeleton } from '../../lib/skeleton.js';
 import { ago, when } from '../../lib/format.js';
 import { view } from '../../shell/nav.js';
 import { render } from '../../shell/render.js';
-import { S, SWITCHES, switchOn } from '../../state.js';
+import { S, SWITCHES, openKeys, switchOn } from '../../state.js';
 import { projectCards } from '../project.js';
 import { bulkOp, jobBanner, jobBtnLabel, pollJob, progBody } from './bulk.js';
 import { factCell, factsBar } from './facts.js';
@@ -454,8 +454,17 @@ function statusSection() {
   clearInterval(PS.timer);
   buildStatus(); // built now, while detached, so focus can return to a grip or switch right after a redraw
   if (!ro) {
-    PS.timer = setInterval(() => (view.name === 'projects' && !document.hidden ? loadStatus() : 0), 30000);
+    PS.timer = setInterval(() => (view.name === 'projects' && !document.hidden && !statusBox.closest('details:not([open])') ? loadStatus() : 0), 30000);
     queueMicrotask(() => { loadStatus(); pollJob(); }); // pollJob picks up a bulk job already running
+  }
+  // On a phone the cards above already list the projects and only three of the table's columns fit, so the table
+  // waits behind a heading. A link that names a filter or a sort opens it.
+  if (matchMedia('(max-width: 760px)').matches) {
+    const det = h('details', { class: 'box pstatus-sec', 'data-k': 'proj-git', open: openKeys.has('proj-git') || !!view.projQ || !!view.projSort || null },
+      h('summary', { class: 'box-h' }, ico('chev', 'chev'), h('b', null, 'Git status and bulk actions'), h('span', { class: 'muted sm' }, 'branches, changes, pull requests, update all')),
+      h('div', { class: 'prow-b' }, statusBox));
+    det.addEventListener('toggle', () => (det.open ? openKeys.add('proj-git') : openKeys.delete('proj-git')));
+    return det;
   }
   return h('div', { class: 'pstatus-sec' },
     h('div', { class: 'proj-head' },

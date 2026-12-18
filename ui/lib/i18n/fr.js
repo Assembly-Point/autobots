@@ -2048,6 +2048,8 @@ export default {
  "errors logged": "erreurs journalisées",
  "all failed": "tous échoués",
  "{0} failed": "{0} échoués",
+ "branches, changes, pull requests, update all": "branches, modifications, demandes de tirage, tout mettre à jour",
+ "Attempts in the last 24 hours that did not fail (an engine error, failed checks or a merge conflict)": "Essais des dernières 24 heures qui n’ont pas échoué (erreur de moteur, vérifications échouées ou conflit de fusion)",
  "Retrying": "Nouvel essai",
  "Its engine keeps failing, so autobots tries again later on its own. Open it to move it to another engine.": "Son moteur échoue sans cesse, alors autobots réessaiera plus tard de lui-même. Ouvrez-la pour la passer à un autre moteur.",
  "Tokens chart": "Graphique des jetons",
