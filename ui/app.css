@@ -1647,3 +1647,4 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .add-chip svg { color: var(--muted); }
 .add-form { display: grid; gap: 8px; padding: 12px 16px 16px; }
 .add-form .btn { justify-self: start; }
+#drawer:focus { outline: none; } /* focused only so Tab starts inside the panel */

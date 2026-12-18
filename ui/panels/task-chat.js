@@ -39,6 +39,10 @@ async function chatSend(id, text, hidden = false) {
   } catch (e) {
     const stopped = c.ctl?.signal.aborted;
     c.turns.push({ role: 'assistant', content: stopped ? 'Stopped.' : e.name === 'TimeoutError' ? 'No model answered within 75 seconds. Check the Providers tab, then try again.' : e.message, error: !stopped, note: stopped });
+    // The automatic "why is this blocked" opener failed: the runner's own record still answers most of the question.
+    const t = task(id);
+    const why = t && (t.ask?.why || t.note || t.attempts?.at(-1)?.reason);
+    if (!stopped && hidden && why) c.turns.push({ role: 'assistant', content: `What the runner recorded: ${why}`, note: true });
   }
   clearInterval(chatTimer);
   c.busy = false;

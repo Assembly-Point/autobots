@@ -22,3 +22,9 @@
 - Playwright `qa5.mjs`: 12 keyboard rows on Activity, Enter opens the task panel (URL `#activity/<id>`), 0 rows styled clickable without a handler; the Errors filter survives a reload; Settings lists Setup while steps remain, and the Providers tab reads "Providers, a provider is failing" to a screen reader.
 - Screenshots: Ideas (agents read "Paused"), Branches phone ("1 newest commit").
 - Before merging PR #91: merged main locally, full suite 888/888, lint 491 files 0 errors, typecheck 0.
+
+## Iteration 5
+- Playwright `qa6.mjs`: Enter on an Activity row opens the panel with focus inside it; Tab stays inside; Esc closes and focus returns to a task row.
+- Playwright `qa7.mjs`: a blocked task's automatic explanation failed (no provider answered), and the panel then showed "What the runner recorded: Bionic could not answer: …".
+- Not seen: Providers with a working provider (the sandbox has none); logic is one condition.
+- Tests: attempt, needs, i18n 16/16; lint; typecheck.

@@ -155,7 +155,7 @@ export async function attempt(c: AttemptCtx): Promise<AttemptResult> {
     if (s1) return s1;
     // An API engine pauses on any provider failure (timeout, 413, bad model...), not only real limits: name the actual cause.
     const cause = /^all providers failed: (.+)/s.exec(er.out)?.[1];
-    if (er.limitUntil) return { outcome: 'engine-error', reason: er.loginNeeded ? `${c.engine.name} is not signed in${c.engine.command ? ` (run \`${c.engine.command}\` once in a terminal and sign in)` : ''}` : cause ? `${c.engine.name} could not answer: ${oneLine(cause, 160)}` : `${c.engine.name} is at its limit`, detail: tail(er.out, 1500), limitUntil: er.limitUntil, ...(er.loginNeeded ? { loginNeeded: true } : {}) };
+    if (er.limitUntil) return { outcome: 'engine-error', reason: er.loginNeeded ? `${c.engine.name} is not signed in${c.engine.command ? ` (run \`${c.engine.command}\` once in a terminal and sign in)` : ''}` : cause ? `${c.engine.name} could not answer: ${oneLine(cause, 400)}` : `${c.engine.name} is at its limit`, detail: tail(er.out, 1500), limitUntil: er.limitUntil, ...(er.loginNeeded ? { loginNeeded: true } : {}) };
     if (!er.ok) return { outcome: 'engine-error', reason: er.timedOut ? `${c.engine.name} timed out` : `${c.engine.name} failed`, detail: tail(er.out, 2500) };
 
     c.phase('checking the change');

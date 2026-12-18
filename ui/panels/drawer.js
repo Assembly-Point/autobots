@@ -49,7 +49,12 @@ export function paintCrumbs() {
     return h('li', null, last || !href ? h('span', { 'aria-current': last ? 'page' : null, title: text }, text) : h('a', { href, title: text }, text));
   })));
 }
+// Keyboard focus moves into the panel when it opens and back to what opened it when it closes, so Tab does not
+// wander through the page behind. Rows are rebuilt by updates, so the row is found again by its task id.
+let returnTo = /** @type {{ el: Element | null, id: string | null }} */ ({ el: null, id: null });
 export function closeDrawer() {
+  const was = drawerId;
+  const back = $('#drawer').contains(document.activeElement);
   drawerId = null;
   paintCrumbs();
   setUrl(view.name, null);
@@ -58,8 +63,15 @@ export function closeDrawer() {
   $('#drawer').classList.remove('on');
   $('#scrim').classList.remove('on');
   $('#drawer').setAttribute('aria-hidden', 'true');
+  if (back) {
+    const el = returnTo.el?.isConnected ? returnTo.el : was ? document.querySelector(`[data-task="${CSS.escape(was)}"]`) : null;
+    /** @type {HTMLElement | null} */ (el)?.focus?.({ preventScroll: true });
+  }
+  returnTo = { el: null, id: null };
 }
 export function openTask(id) {
+  const from = document.activeElement;
+  if (!drawerId && from && from !== document.body && !$('#drawer').contains(from)) returnTo = { el: from, id };
   drawerId = id;
   paintCrumbs();
   setUrl(view.name, id);
@@ -72,6 +84,8 @@ export function openTask(id) {
   $('#drawer').setAttribute('aria-hidden', 'false');
   openChat(id); // before the first draw, so the Ask AI row is already in the panel
   renderDrawer();
+  const dr = $('#drawer');
+  if (!dr.contains(document.activeElement)) (dr.setAttribute('tabindex', '-1'), dr.focus({ preventScroll: true }));
   const poll = async () => {
     if (!drawerId) return;
     try {

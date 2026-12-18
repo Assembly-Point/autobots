@@ -167,7 +167,9 @@ function drawAsk(full) {
   ta.addEventListener('input', fit);
   const send = () => {
     const v = ta.value;
-    if (!v.trim() || ASK.ctl) return;
+    if (!v.trim()) return;
+    // Enter while an answer is still coming did nothing at all; the text stays in the box for when it is done.
+    if (ASK.ctl) return void toast('Still answering. Press Stop to cancel, or wait for the answer.');
     ta.value = '';
     void askSend(v);
   };
