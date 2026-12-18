@@ -54,3 +54,7 @@
 ## Iteration 31
 - feat: Carte nodes work with the keyboard (Tab, Enter) and the selected node is marked and kept in the link.
 - fix: Carte says "Free" in English instead of "Gratuit".
+
+## Iteration 32
+- feat: a failed merge is listed on Home under "Could not merge" with a Merge again button.
+- fix: the task dialog says why a task is blocked; full reasons on a phone; sign-in and timeout advice you can act on.

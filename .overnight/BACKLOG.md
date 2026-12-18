@@ -197,6 +197,16 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] "Gratuit"/"gratuit" hardcoded in French on the English Carte: now "Free", translated.
 - [x] Selected node had no visible mark: ring on the selected node.
 
+## Iteration 32 (story round, Haiku: Mathieu triages the night on his phone)
+- [x] The task dialog every row opens said only "Blocked": it now gives "Needs you to …" and the reason (`ui/dialogs/task-detail.js`).
+- [x] A failed merge looked delivered: Home lists it under "Could not merge" with "Merge again" on the row, the note is red in lists and the panel, and the Home badge counts it.
+- [x] Blocked reasons were cut to 2 lines on a phone with the rest hover-only: shown in full.
+- [x] "Not signed in" fell to "look at what went wrong": "sign in to <engine> on this computer" with the command (test added).
+- [x] Timeout advice said "give it more time", which the UI cannot do: "split this task or retry on another engine" and points to "Retry with…".
+- [ ] Home "N delivered today" is a rolling 24 h and links to Done (with cancelled) (medium, partly done in iteration 26).
+- [ ] Activity keeps the last 120 events; Errors chip and 24 h KPIs use different windows (medium).
+- [ ] Retry all toast shows a task id and the raw server message (low).
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

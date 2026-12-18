@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Morning after: a change that could not be merged is listed on Home under "Could not merge" with a Merge again button, the task details say why a task is blocked, the full reason shows on a phone, an engine that is not signed in says how to sign in, and a timed-out task suggests splitting it or another engine.
+  fr: Le lendemain matin : un changement qui n’a pas pu être fusionné apparaît dans l’Accueil sous « Fusion impossible » avec un bouton Fusionner de nouveau, les détails d’une tâche disent pourquoi elle est bloquée, la raison complète s’affiche sur téléphone, un moteur non connecté dit comment se connecter, et une tâche qui a dépassé le délai propose de la découper ou d’essayer un autre moteur.
 - Carte: reach a node with Tab and press Enter to see its numbers, the selected node is marked and kept in the link, and free providers say "Free" in English.
   fr: Carte : atteignez un nœud avec Tab et appuyez sur Entrée pour voir ses chiffres, le nœud choisi est marqué et gardé dans le lien, et l’interface anglaise n’affiche plus « Gratuit » en français.
 - Ask AI keeps the project and the conversation in the link, so a reload or a shared link opens the same chat (a deleted chat says so).

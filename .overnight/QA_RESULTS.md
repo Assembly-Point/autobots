@@ -147,3 +147,6 @@
 
 ## Iteration 31
 - Carte (qa51/qa52, injected graph): keyboard select, focus kept across poll, link restores selection, desktop and phone screenshots, 0 page errors.
+
+## Iteration 32
+- qa53 (injected): Home sections and row actions as expected at 390 and 1400 px; dialog reason line; 0 page errors. Dialog timeline showed "Cancelled" only because the injected task id does not exist on the server (it read another task's log): injection artefact, not a bug.

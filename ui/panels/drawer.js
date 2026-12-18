@@ -11,7 +11,7 @@ import { savedOf, usd } from '../views/providers-overview.js';
 import { chatSection, closeChat, openChat } from './task-chat.js';
 import { TABS, view } from '../shell/nav.js';
 import { VIEWS } from '../shell/render.js';
-import { S, STATUS, askLine, engineName, task, taskBadge } from '../state.js';
+import { S, STATUS, askLine, engineName, mergeFailed, task, taskBadge } from '../state.js';
 import { branchChip } from '../views/team.js';
 import { diffBody, diffMeta, prTextBox } from '../views/task-diff.js';
 import { newTask } from '../dialogs/new-task.js';
@@ -242,7 +242,7 @@ export function renderDrawer() {
     a.prUrl ? h('div', { class: 'meta' }, h('a', { href: a.prUrl, target: '_blank', rel: 'noreferrer' }, a.prUrl), copyBtn(() => a.prUrl)) : null,
     a.detail ? h('div', null, copyBtn(() => a.detail), h('pre', { class: 'log mono', style: 'max-height:160px;margin-top:6px' }, a.detail)) : null,
   ));
-  const noteCls = t.status === 'blocked' ? 's-blocked' : 'muted';
+  const noteCls = t.status === 'blocked' || mergeFailed(t) ? 's-blocked' : 'muted';
   const note = t.status === 'blocked' && t.ask ? h('div', { class: 's-blocked dnote' }, h('b', null, askLine(t)), h('div', { class: 'muted' }, t.ask.why)) : t.note ? h('div', { class: noteCls + ' dnote' }, t.note) : null;
 
   el.replaceChildren(
