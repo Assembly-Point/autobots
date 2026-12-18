@@ -29,7 +29,7 @@ export function switchCells(r, ro) {
   return SWITCHES.map(([k, label, tip]) => {
     const lock = r.locked?.[k];
     const on = !lock && switchOn(r, k);
-    const why = lock ? `${label}: ${tip}.\n${lock}.` : `${label}: ${tip}.\n${on ? 'On' : 'Off'}${ro ? '' : `. Click to turn ${on ? 'off' : 'on'}`}.`;
+    const why = lock ? `${label}\n${tip}.\n${lock}.` : `${label}\n${tip}.\n${on ? 'On' : 'Off'}${ro ? '' : `. Click to turn ${on ? 'off' : 'on'}`}.`;
     return h('td', { class: 'p-sw', 'data-col': k },
       h('button', { type: 'button', role: 'switch', class: `sw${on ? ' on' : ''}${lock ? ' locked' : ''}`, 'data-switch': k, 'aria-checked': String(on), 'aria-label': `${label} for ${r.name}`, title: why, disabled: ro || !!lock || null,
         onclick: () => setSwitch(r.name, k, !on) },

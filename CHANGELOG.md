@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- In French and Spanish, sentences no longer come out half translated ("this projet’s task fichiers"): a sentence is translated whole or left as written. About 45 more strings are translated (project status tips, provider limits, Activity labels, text box labels), and the reliability chart says "105 minutes" instead of "1.75 hours".
+  fr: En français et en espagnol, les phrases ne sont plus à moitié traduites (« this projet’s task fichiers ») : une phrase est traduite en entier ou laissée telle quelle. Environ 45 textes de plus sont traduits (infobulles d’état des projets, limites des fournisseurs, libellés de l’Activité, étiquettes des zones de texte), et le graphique de fiabilité indique « 105 minutes » au lieu de « 1.75 hours ».
 - A thin bar under the header shows again while autobots is answering, and a click it takes over 3 seconds to answer says "Still waiting for Autobots to answer…" instead of looking ignored.
   fr: Une fine barre sous l’en-tête s’affiche de nouveau pendant qu’autobots répond, et un clic qui tarde plus de 3 secondes affiche « Toujours en attente de la réponse d’Autobots… » au lieu de sembler ignoré.
 - If the first answer from autobots arrives garbled (a proxy or extension changed it), the dashboard no longer hangs on "Building the dashboard": it says what happened and loads as soon as live updates arrive.

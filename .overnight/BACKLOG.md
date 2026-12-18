@@ -413,3 +413,12 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 98) MEDIUM: hanging writes showed no progress: the header busy bar element was missing (restored), and a write unanswered after 3 s now says it is still waiting.
 - [ ] LOW: a 401 swaps the app for the token form with no reason given.
 - Verified OK: 20 s offline on Home and Tasks shows the lost screen in ~3 s and recovers without a reload.
+
+## Iteration 99 (own look: French UI scan, every page, desktop and phone, details opened)
+- [x] HIGH: one-word patterns swapped single words inside English sentences ("this projet’s task fichiers", "Objectifs you type…", "waiting pour LLM7"). Now weak: whole or nothing.
+- [x] Text box aria-label and placeholder never translated (TEXTAREA skipped whole).
+- [x] Known sentences with a "." added, multi-line tooltips, comma lists of names now translate.
+- [x] "1.75 hours" on the reliability chart: now "105 minutes".
+- [x] ~45 fr/es keys: project status tips, provider limit tips, Activity labels, onboarding, switches.
+- [ ] LOW: Activity log lines built on the server stay English (in handoffs/OPEN.md).
+- Measured: flagged English lines in French 91 to about 25 (rest: provider errors, task titles, starter prompts by design).

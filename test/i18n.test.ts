@@ -19,6 +19,26 @@ describe('translation', () => {
     // A known word captured by a short pattern is still translated.
     assert.equal(tr('Cancel of Cancel'), 'Annuler sur Annuler');
   });
+  it('never swaps single words inside an English sentence (a one-word pattern is weak too)', async () => {
+    const { tr, useCatalog } = await import(i18n);
+    useCatalog('fr', { '{0} project{1}': '{0} projet{1}', '{0} file{1}': '{0} fichier{1}', '{0} for {1}': '{0} pour {1}', 'Status': 'Statut' });
+    const sentence = 'Unchecked items in this project’s task files become tasks.';
+    assert.equal(tr(sentence), sentence);
+    assert.equal(tr('Goals you type are planned for this project.'), 'Goals you type are planned for this project.');
+    // Counts and names still go through.
+    assert.equal(tr('3 projects'), '3 projets');
+    assert.equal(tr('2 files'), '2 fichiers');
+    assert.equal(tr('Status for notes-api'), 'Statut pour notes-api');
+  });
+  it('translates a known sentence with a full stop added, a tooltip line by line, and a list of names', async () => {
+    const { tr, useCatalog } = await import(i18n);
+    useCatalog('fr', { 'Queued tasks start': 'Les tâches démarrent', 'Project: {0}': 'Projet : {0}', 'Click to open': 'Cliquez pour ouvrir', 'Ready: {0}': 'Prêts : {0}' });
+    assert.equal(tr('Queued tasks start.'), 'Les tâches démarrent.');
+    assert.equal(tr('Project: demo\nClick to open'), 'Projet : demo\nCliquez pour ouvrir');
+    assert.equal(tr('Ready: Claude Code, Bionic, Built-in agent'), 'Prêts : Claude Code, Bionic, Built-in agent');
+    // A list that is really a sentence still stays whole.
+    assert.equal(tr('Ready: we checked it, and it works fine now'), 'Ready: we checked it, and it works fine now');
+  });
   it('leaves text that is already translated alone when the page shows it again', async () => {
     const { tr, useCatalog } = await import(i18n);
     useCatalog('fr', { 'See the queue': 'Voir la file', '{0} file{1}': '{0} fichier{1}' });
