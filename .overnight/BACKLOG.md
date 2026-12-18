@@ -81,6 +81,18 @@ Evidence: file:line at commit f38cec0, verified by the orchestrator unless marke
 - [x] (iter 9) Ctrl+K not shown anywhere in the UI: sidebar "Go to… Ctrl K" opens the palette.
 - [ ] Task-detail dialog (row click) is not in the URL; the drawer is.
 
+## Iteration 11 (sixth audit round: Ideas, a new user's first hour on a phone)
+- [x] Home said "Starting the next of N queued tasks" for tasks waiting for approval, which never start (`ui/views/home.js:22`): approval waits counted apart with a link; "1 queued tasks" fixed.
+- [x] A paused project's page said work was starting (`ui/views/project.js:52`): "Paused for this project" with Resume.
+- [x] Phone project list counts explained only by hover (`ui/views/project.js:71-72`): "2 need you", "1 working".
+- [x] Ideas said "Waiting for the first pass" forever when every project has ideas off (`ui/views/ideas.js:120`).
+- [x] Projects toolbar: "3 of 3 projects" crushed under Update all at 390 px (`ui/app.css:1585`, nowrap text allowed to shrink). The DOM scan missed it (overlap, not overflow).
+- [ ] Command box sends imperative "List…"/"Describe…" requests to Ask AI (`ui/shell/command.js:22`); medium risk, needs sentence tests.
+- [ ] Ideas tab, project and sort not in the URL (reuse `ui/lib/listurl.js`).
+- [ ] Project tags use jargon ("deploys", "local branch") (`ui/views/project.js:38,49`).
+- [ ] Ideas score formula only on hover (`ui/views/ideas.js:108`).
+- [ ] Phone Projects page shows two "Projects" headings (cards, then the table).
+
 ## Rejected
 - [-] Rename "Carte" to "Map" in nav: label change is fine but the agent also hinted at route changes; skipped unless the label alone is clearly better.
 - [-] Make row clicks open the drawer instead of the detail dialog: large behaviour change across every list, needs Alex's call.

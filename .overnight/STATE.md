@@ -3,7 +3,7 @@
 Authoritative state of the overnight product improvement loop (started 2026-12-18 01:32 Québec time, asked by Alex).
 
 ## Status
-- Iteration: 10 (in progress). Merged: #87 (iter 1), #91 (iter 2), #98 (iter 3+4), #101 (iter 5), #102 (iter 6+7), #103 (iter 8), #105 (iter 9). Progress email sent to Alex after #98.
+- Iteration: 11 (in progress; #106 carries 10). Merged: #87 (iter 1), #91 (iter 2), #98 (iter 3+4), #101 (iter 5), #102 (iter 6+7), #103 (iter 8), #105 (iter 9). Progress email sent to Alex after #98.
 - Branch per iteration: `claude/overnight-<n>`, one PR each, merged once CI passes.
 - Sandbox: `AUTOBOTS_HOME=/home/user/sbx/home` (concurrency 0, autoqueue, CI, scouts and code index off), roots = two throwaway git repos, port 4791. Note: `concurrency: 0` does not stop the built-in `bionic` engine from picking a task; it fails at once (no local server), which gives blocked tasks to look at.
 - Tools (cloud container, not in the repo): Playwright + `/usr/bin/google-chrome`; `shot.mjs` screenshots every page at 1400 and 390 px, `scan.mjs` flags stray `null`/`undefined`/`NaN` text, cropped text and horizontal scroll on every page.

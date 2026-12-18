@@ -1582,7 +1582,7 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .ideas-view details.box > summary .grow { font-size: var(--fs-lg); }
 .ideas-view details.box > summary .st, .ideas-view details.box > summary .score { font-size: var(--fs-sm); }
 .ideas-view .idea-meta { font-size: var(--fs-sm); }
-.ptools .grow { white-space: nowrap; }
+.ptools .grow { white-space: nowrap; flex: 1 0 auto; } /* never shrink under its text: wrap to the next line instead */
 .pov-why { margin: 8px 0 0; font-size: var(--fs-md); }
 .toast .copy-ai { flex: none; }
 

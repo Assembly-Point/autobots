@@ -54,3 +54,8 @@
 - Playwright `qa18.mjs`: with New task open, a toast with Undo shows inside the dialog and its button works (before: "dialog intercepts pointer events"); closing the dialog moves remaining toasts back to the page; without a dialog toasts go to `#toasts` as before.
 - Playwright `qa19.mjs` (sandbox, runner paused, 3 queued tasks): `#tasks?f=queued` shows 3 tick boxes; click + shift-click selects 3; Cancel 3 cancels all 3 (checked through `/api/state`); Undo puts 3 of 3 back in the queue. Looked at 390 px light (touch) and 1400 px dark. 0 page errors.
 - lint 513 files 0 errors, typecheck, i18n tests.
+
+## Iteration 11
+- Playwright `qa20.mjs` (state injected through `page.route`): Home with only approval waits: "Nothing starts until you approve: 3 waiting for your approval", the link opens `#tasks?f=queued`; mixed: "Starting the queued task… 2 waiting for your approval"; `#project/demo-web` with run off: "Paused for this project. Resume this project" (looked at, 390 px); phone project list reads "2 need you"; Ideas with every project off shows the new notice with a link to Projects. 0 page errors.
+- Projects toolbar cropped at 390 px, looked at before and after at 390 and 1400 px.
+- lint, typecheck, i18n.

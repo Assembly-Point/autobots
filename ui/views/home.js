@@ -10,21 +10,32 @@ import { emptyState } from '../lib/empty.js';
 import { when } from '../lib/format.js';
 import { openTask } from '../panels/drawer.js';
 import { render } from '../shell/render.js';
+import { setSwitch } from './projects/switches.js';
 import { S, byNew, openKeys } from '../state.js';
 
 // ───────── views ─────────
-/** One line saying what the runner is doing, so Home answers "is anything happening?" at a glance. */
-export function statusLine(run, queued) {
+/**
+ * One line saying what the runner is doing, so Home answers "is anything happening?" at a glance.
+ * Tasks waiting for approval never start on their own, so they are counted apart from the queue, with a way to approve.
+ * @param {any[]} run @param {any[]} queued queued and inbox tasks @param {{ project?: string, paused?: boolean }} [opts]
+ */
+export function statusLine(run, queued, { project = '', paused = false } = {}) {
+  const ready = queued.filter((t) => t.status !== 'inbox');
+  const inbox = queued.length - ready.length;
+  const approve = inbox ? h('a', { href: '#tasks', onclick: () => showTasks('queued', project) }, inbox === 1 ? '1 waiting for your approval' : `${inbox} waiting for your approval`) : null;
   const idle = !run.length;
   const text = S.computer.paused ? 'Paused. Press Resume to continue.'
-    : run.length ? `${run.length} working${queued.length ? ` · ${queued.length} queued` : ''}`
-    : S.computer.waiting && queued.length ? [S.computer.waiting.text, S.computer.waiting.until ? [' Back ', when(S.computer.waiting.until, 'in'), '.'] : null, ' ', h('a', { href: '#providers' }, 'Open Providers')]
-    : queued.length ? `Starting the next of ${queued.length} queued tasks…` : 'Idle. Describe a change above to get started.';
+    : paused ? ['Paused for this project. ', S.hosted ? null : h('button', { type: 'button', class: 'btn sm', onclick: () => setSwitch(project, 'run', true) }, 'Resume this project')]
+    : run.length ? [`${run.length} working${ready.length ? ` · ${ready.length} queued` : ''}`, approve ? [' · ', approve] : null]
+    : S.computer.waiting && ready.length ? [S.computer.waiting.text, S.computer.waiting.until ? [' Back ', when(S.computer.waiting.until, 'in'), '.'] : null, ' ', h('a', { href: '#providers' }, 'Open Providers')]
+    : ready.length ? [ready.length === 1 ? 'Starting the queued task…' : `Starting the next of ${ready.length} queued tasks…`, approve ? [' ', approve] : null]
+    : approve ? ['Nothing starts until you approve: ', approve]
+    : 'Idle. Describe a change above to get started.';
   const today = S.stats.delivered24h;
   return h('div', { class: 'feed-status' },
-    h('span', { class: `dot ${S.computer.paused ? '' : idle ? '' : 'ok'}`, 'aria-hidden': 'true' }),
+    h('span', { class: `dot ${S.computer.paused || paused ? '' : idle ? '' : 'ok'}`, 'aria-hidden': 'true' }),
     h('span', { class: 'grow' }, text),
-    today ? h('a', { class: 'muted sm', href: '#tasks', onclick: () => showTasks('done') }, `${today} delivered today`) : null);
+    today && !project ? h('a', { class: 'muted sm', href: '#tasks', onclick: () => showTasks('done') }, `${today} delivered today`) : null);
 }
 
 /** A feed section: a heading with a count, then rows. Nothing is drawn for an empty section. */
