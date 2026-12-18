@@ -155,7 +155,6 @@ function statTile(pid, key, o) {
   return h('div', { class: 'pstat' }, btn, panel);
 }
 
-
 /** Tiles for a provider's request log. Totals cover every logged request (up to STATS_CAP); the trend lines cover the last 24 hours. */
 function providerStatsView(st, pid = '') {
   if (!st || !st.total) return null;
