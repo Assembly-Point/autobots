@@ -16,7 +16,7 @@ completed: 2026-12-01T12:59:22Z
 5. Browser verification.
 
 ## Key decisions
-- Not done without the owner's explicit OK: deploy to alderoberge.com, making the repo public, rewriting git history, commit/push.
+- Not done without the owner's explicit OK: deploy the hosted site, making the repo public, rewriting git history, commit/push.
 - No subagents; work inline.
 
 ## Files touched
