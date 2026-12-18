@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-18
+- Goals: a goal with a blocked task now says Needs you right away, even while its other tasks still run, instead of In progress. A goal card also has Cancel the rest, which cancels its tasks that are waiting or blocked in one click (running ones finish), with Undo.
+  fr: Objectifs : un objectif dont une tâche est bloquée affiche maintenant Besoin de vous tout de suite, même si ses autres tâches tournent encore, au lieu de En cours. La carte d’un objectif offre aussi Annuler le reste, qui annule d’un clic ses tâches en attente ou bloquées (celles en cours se terminent), avec possibilité de revenir en arrière.
 - Reminders: a branch that was pushed but whose pull request could not be opened (GitHub CLI missing or failing) is now flagged after two days, like an unmerged pull request, instead of being forgotten.
   fr: Rappels : une branche poussée dont la pull request n’a pas pu être ouverte (CLI GitHub absente ou en échec) est maintenant signalée après deux jours, comme une pull request non fusionnée, au lieu d’être oubliée.
 - Usage limits: a weekly cap is now waited out too. A task is only blocked for limits when it keeps running for minutes before each limit (its own output looks like one), when the engine keeps working for other tasks, or after more than a week; an engine that needs signing in no longer counts as working.

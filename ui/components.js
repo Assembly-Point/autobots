@@ -198,17 +198,38 @@ export function goalCard(g) {
       badge(g.status),
     ),
     // No bar when nothing was planned: a full green bar over "nothing done" read as a finished goal.
-    h('div', { class: 'row', style: 'align-items:center;padding:8px 16px' }, g.planned || g.status === 'planning' ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : g.status === 'failed' ? h('span', { class: 'grow' }) : h('span', { class: 'muted sm grow' }, 'No task was needed.'), h('span', { class: 'muted sm' }, h('span', null, 'requested'), ' ', when(g.created)),
+    h('div', { class: 'row goal-meta', style: 'align-items:center;padding:8px 16px' }, g.planned || g.status === 'planning' ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : g.status === 'failed' ? h('span', { class: 'grow' }) : h('span', { class: 'muted sm grow' }, 'No task was needed.'), h('span', { class: 'muted sm' }, h('span', null, 'requested'), ' ', when(g.created)),
       // A goal plans every project in turn: let it be stopped; projects not reached yet are skipped, tasks already made stay.
       g.status === 'planning' && !S.hosted ? h('button', { type: 'button', class: 'btn sm', style: 'margin-left:8px', title: 'Stop planning. Projects not reached yet are skipped; tasks already made stay.', onclick: async (e) => {
         e.currentTarget.disabled = true;
         try { await api(`/api/goals/${encodeURIComponent(g.id)}/stop`, {}); toast('Planning stopped'); } catch (x) { toast(x.message, true); }
-      } }, 'Stop planning') : null),
+      } }, 'Stop planning') : cancelRest(g)),
     g.error ? h('div', { class: 'row s-failed' }, g.error) : null,
     h('ul', { class: 'tree' }, items),
   );
   d.addEventListener('toggle', () => (d.open ? (openKeys.add(key), openKeys.delete('~' + key)) : (openKeys.delete(key), openKeys.add('~' + key))));
   return d;
+}
+
+/**
+ * Give up on the rest of a goal: cancel its tasks that are waiting or blocked, in one click. Running ones finish.
+ * Undo puts them back in the queue, as cancelling from the Tasks list does.
+ */
+function cancelRest(g) {
+  if (S.hosted || g.status === 'done' || g.status === 'failed') return null;
+  const rest = g.items.map((i) => (i.taskId ? task(i.taskId) : null)).filter((t) => t && ['inbox', 'queued', 'blocked'].includes(t.status));
+  if (!rest.length) return null;
+  const n = rest.length;
+  const each = async (op, list) => {
+    const ok = [];
+    for (const t of list) { try { await api(`/api/tasks/${t.id}/${op}`, {}); ok.push(t); } catch (e) { toast(`${t.id}: ${e.message}`, true); } }
+    return ok;
+  };
+  return h('button', { type: 'button', class: 'btn sm danger', style: 'margin-left:8px', title: n === 1 ? 'Cancel the one task of this goal that has not run yet. Running ones finish.' : `Cancel the ${n} tasks of this goal that have not run yet or are blocked. Running ones finish.`, onclick: async (e) => {
+    e.currentTarget.disabled = true;
+    const done = await each('cancel', rest);
+    if (done.length) toast(done.length === 1 ? 'Cancelled 1 task' : `Cancelled ${done.length} tasks`, false, { label: 'Undo', icon: 'undo', run: () => void each('retry', done).then((back) => back.length && toast(back.length === 1 ? 'Back in the queue' : `${back.length} tasks back in the queue`)) });
+  } }, ico('cancelled', '', 14), n === 1 ? 'Cancel the rest' : `Cancel the rest (${n})`);
 }
 
 // Jump to the Tasks tab with a filter applied. Every count in the UI should lead somewhere through this.

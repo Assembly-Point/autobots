@@ -1744,3 +1744,5 @@ a.orch:hover, a.orch-h:hover { text-decoration: none; background: var(--subtle);
 .task-detail-result .dlg-acts { justify-content: flex-start; margin-top: 8px; }
 .task-detail-shot { display: block; margin-top: 8px; }
 .task-detail-shot img { display: block; max-width: 100%; max-height: 220px; border: 1px solid var(--border); border-radius: var(--r-md); }
+/* Goal card on a phone: the progress bar takes its own line, so a button beside it cannot squeeze it to a stub. */
+@media (max-width: 600px) { .goal-meta { flex-wrap: wrap; row-gap: 8px; } .goal-meta > .bar { flex: 1 0 100%; } }
