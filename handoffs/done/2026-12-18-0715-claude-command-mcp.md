@@ -12,7 +12,7 @@ status: done
 - [x] MCP tools `command_status`, `queue_*`, `build_run`, `builds_recent` (`npm run command -- mcp`)
 - [x] Runner writes `command/orchestrator.json` every 30 seconds
 - [x] Tests: lock, two writers, tools, folder from AUTOBOTS_HOME
-- [x] Full suite 897 tests, 896 pass, 0 fail; typecheck and lint pass
+- [x] Full suite 897 tests, 896 pass, 0 fail, 1 todo; typecheck and lint pass
 - [x] Live check: ran the runner for 25 seconds with a temp home, `status` said alive
 - [ ] changelog: none, not user-visible
 
@@ -31,7 +31,7 @@ none: not user-visible in the product app.
 
 ## Retro
 - **Duration:** about 30 minutes.
-- **Verified how:** tests (42 command tests, full suite 896 of 897 pass, 1 skipped), typecheck, lint, MCP smoke test over stdio, live runner beat.
+- **Verified how:** tests (42 command tests, full suite 896 of 897 pass, 0 fail, 1 todo), typecheck, lint, MCP smoke test over stdio, live runner beat.
 - **Wasted time on:** nothing.
 - **Faster next time:** nothing material.
 - **Perfect?** no. The runner does not dispatch queued jobs, and the MCP tools have no tests over the real stdio transport (only a manual smoke run).
