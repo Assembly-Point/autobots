@@ -1,4 +1,7 @@
 # Changelog
+## 2026-12-19
+- Sign-in page: the signed-out dashboard now shows the app logo, its name and the Google button on a blurred picture of the dashboard, with no captions. Its favicon is inlined so it shows while signed out.
+  fr: Page de connexion : la page hors connexion affiche maintenant le logo de l’application, son nom et le bouton Google sur une image floue du tableau de bord, sans légendes. Son icône d’onglet est intégrée pour s’afficher avant la connexion.
 ## 2026-12-18
 - Ask AI: when no model could answer, the card now says why for each one and offers Ask again, so the question is not lost. Every answer has a New task button that hands the question and the answer to an agent.
   fr: Demander à l’IA : quand aucun modèle n’a pu répondre, la carte dit pourquoi pour chacun et propose Redemander, pour ne pas perdre la question. Chaque réponse a un bouton Nouvelle tâche qui confie la question et la réponse à un agent.
