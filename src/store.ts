@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { appendFileSync, closeSync, existsSync, fstatSync, fsyncSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeSync } from 'node:fs';
+import { appendFileSync, closeSync, copyFileSync, existsSync, fstatSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { backfill, rollStat } from './providerhistory.ts';
 import type { Activity, ProviderStat, State, Task } from './types.ts';
@@ -49,6 +49,23 @@ const KEEP_GOALS = 100;
 /** Same test as `mergeFailed` in ui/state.js. */
 export { mergeFailedTask };
 
+/** How many daily copies of state.json are kept next to it (state.json.bak-YYYY-MM-DD). */
+export const STATE_BACKUPS = 7;
+
+/** Copies a state file that loaded fine to today's backup (once a day) and drops the oldest beyond STATE_BACKUPS. Never throws: a backup must not stop the runner. */
+export function backupState(file: string, today = new Date().toISOString().slice(0, 10)): void {
+  try {
+    const copy = `${file}.bak-${today}`;
+    if (!existsSync(copy)) copyFileSync(file, copy);
+    const dir = join(file, '..');
+    const prefix = file.slice(dir.length + 1) + '.bak-';
+    const old = readdirSync(dir).filter((n) => n.startsWith(prefix)).sort();
+    for (const n of old.slice(0, Math.max(0, old.length - STATE_BACKUPS))) rmSync(join(dir, n), { force: true });
+  } catch {
+    /* backups are best effort */
+  }
+}
+
 /** The one place state lives: an in-memory object, saved atomically and debounced. */
 export class Store extends EventEmitter {
   state: State;
@@ -63,6 +80,7 @@ export class Store extends EventEmitter {
     if (existsSync(this.file)) {
       try {
         this.state = { ...empty(), ...JSON.parse(readFileSync(this.file, 'utf8')) };
+        backupState(this.file);
       } catch {
         // Unreadable state: keep the bytes next to it and start fresh rather than lose them.
         renameSync(this.file, this.file + '.bad-' + Date.now());

@@ -39,8 +39,8 @@ export function sessionOk(token: string, value: string, nowMs = Date.now()): boo
   }
 }
 
-/** Set-Cookie value carrying a fresh session. */
-export const sessionCookie = (token: string, nowMs = Date.now()) => `${SESSION_COOKIE}=${signSession(token, nowMs)}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; SameSite=Strict`;
+/** Set-Cookie value carrying a fresh session. `secure` adds the Secure flag when the browser reached us over HTTPS (a reverse proxy sets x-forwarded-proto). */
+export const sessionCookie = (token: string, nowMs = Date.now(), secure = false) => `${SESSION_COOKIE}=${signSession(token, nowMs)}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; SameSite=Strict${secure ? '; Secure' : ''}`;
 /** Set-Cookie value that removes the old raw-token cookie. */
 export const clearLegacyCookie = () => `${LEGACY_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict`;
 

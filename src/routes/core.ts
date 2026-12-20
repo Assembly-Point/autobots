@@ -49,7 +49,7 @@ export function coreRoutes(s: ServerCtx): Route[] {
       handle: ({ res, params }) => {
         const f = normalize(join(cfg.home, 'evidence', params[0]!));
         if (!f.startsWith(join(cfg.home, 'evidence') + sep) || !existsSync(f)) throw new HttpError(404, 'not_found', 'no such screenshot');
-        sendFile(res, f, 'public, max-age=86400');
+        sendFile(res, f, 'private, max-age=86400');
       },
     },
     // Which project is this sentence about? A model reads it against every project, so the command box needs no project picked first.

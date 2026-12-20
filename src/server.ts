@@ -6,7 +6,7 @@ import { PROJECT_ROOT } from './config.ts';
 import { postNews, statusWatcher, webhookUrl } from './webhook.ts';
 import { startWatchLoop, watchInput } from './watchloop.ts';
 import { diagnose, stuckTasks } from './watchdog.ts';
-import { HttpError, json, matchRoute, readBody, readRaw, sendFile, type Route } from './http.ts';
+import { HttpError, json, matchRoute, readBody, readRaw, SECURITY_HEADERS, sendFile, type Route } from './http.ts';
 import { isNonce, proofFor } from './lan.ts';
 import { onboardingStatus, Scans } from './onboarding.ts';
 import { Peers } from './peers.ts';
@@ -49,6 +49,8 @@ export { HttpError } from './http.ts';
 export type { Summary } from './views.ts';
 
 const UI = join(PROJECT_ROOT, 'ui');
+/** Shortest token accepted when the server listens beyond this computer. */
+export const MIN_NETWORK_TOKEN = 16;
 const LOOPBACK_NAMES = ['127.0.0.1', 'localhost', '[::1]'];
 
 /** The full state a browser renders (GET /api/state and every /api/events frame). */
@@ -121,6 +123,8 @@ function makeView(r: Runner, summary: () => Summary, peers: Peers) {
 export function startServer(r: Runner): Promise<{ server: Server; port: number; close: () => Promise<void> }> {
   const { cfg, store } = r;
   if (cfg.host !== '127.0.0.1' && cfg.host !== 'localhost' && !cfg.token) return Promise.reject(new Error(`refusing to listen on ${cfg.host} without a token (set AUTOBOTS_TOKEN)`));
+  // The bearer token is the only lock on the whole API, and nothing throttles guesses on it, so a network-facing server needs a long one.
+  if (cfg.host !== '127.0.0.1' && cfg.host !== 'localhost' && cfg.token.length < MIN_NETWORK_TOKEN) return Promise.reject(new Error(`refusing to listen on ${cfg.host} with a token shorter than ${MIN_NETWORK_TOKEN} characters (set a longer AUTOBOTS_TOKEN)`));
   const clients = new Set<ServerResponse>();
   const fails = new Map<string, { n: number; at: number }>();
 
@@ -206,6 +210,8 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
     return null;
   };
 
+  const overHttps = (req: IncomingMessage) => String(req.headers['x-forwarded-proto'] ?? '').split(',')[0]!.trim() === 'https';
+
   async function login(req: IncomingMessage, res: ServerResponse) {
     const ip = req.socket.remoteAddress ?? '?';
     const f = fails.get(ip);
@@ -216,7 +222,7 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
       throw new HttpError(401, 'bad_token', 'that token is not right');
     }
     fails.delete(ip);
-    json(res, 200, { ok: true }, { 'set-cookie': [sessionCookie(cfg.token), clearLegacyCookie()] });
+    json(res, 200, { ok: true }, { 'set-cookie': [sessionCookie(cfg.token, Date.now(), overHttps(req)), clearLegacyCookie()] });
   }
 
   async function handle(req: IncomingMessage, res: ServerResponse) {
@@ -241,7 +247,7 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
       const how = authOf(req);
       if (!how) throw new HttpError(401, 'auth_required', 'token required');
       // A browser signed in by an older version holds the raw token: swap it for a session cookie.
-      if (how === 'legacy') res.setHeader('set-cookie', [sessionCookie(cfg.token), clearLegacyCookie()]);
+      if (how === 'legacy') res.setHeader('set-cookie', [sessionCookie(cfg.token, Date.now(), overHttps(req)), clearLegacyCookie()]);
     }
     const openai = sdkPath;
     if (req.method === 'POST' && !openai && req.headers['x-autobots'] !== '1') throw new HttpError(403, 'csrf', 'missing x-autobots header');
@@ -273,6 +279,8 @@ export function startServer(r: Runner): Promise<{ server: Server; port: number; 
   }
 
   const server = createServer((req, res) => {
+    // writeHead() merges these with each route's own headers, so every answer (JSON, files, errors, SSE) carries them.
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
     handle(req, res).catch((e) => {
       const he = e instanceof HttpError ? e : new HttpError(e?.message?.startsWith?.('unknown repo') || e?.message?.includes('needs') || e?.message?.startsWith?.('say what') || e?.message?.startsWith?.('cannot plan') ? 400 : 500, 'error', String(e?.message ?? e));
       if (res.headersSent) return res.end();

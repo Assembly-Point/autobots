@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-19
+- A server that listens beyond this computer now needs a token of at least 16 characters, and every response carries anti-framing and no-sniff headers.
+  fr: Un serveur qui écoute au-delà de cet ordinateur exige maintenant un jeton d’au moins 16 caractères, et chaque réponse porte des en-têtes contre l’imbrication et la détection de type.
 - Sign-in page: the signed-out dashboard now shows the app logo, its name and the Google button on a blurred picture of the dashboard, with no captions. Its favicon is inlined so it shows while signed out.
   fr: Page de connexion : la page hors connexion affiche maintenant le logo de l’application, son nom et le bouton Google sur une image floue du tableau de bord, sans légendes. Son icône d’onglet est intégrée pour s’afficher avant la connexion.
 ## 2026-12-18
