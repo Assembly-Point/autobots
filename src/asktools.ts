@@ -1,3 +1,4 @@
+import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { oneLine } from './util.ts';
 
@@ -207,8 +208,12 @@ export function htmlText(html: string): string {
   return (title ? `# ${decode(title)}\n\n` : '') + text.trim();
 }
 
-/** Read a public web page as text (http/https only, never this computer or its network). */
-export async function readWebPage(raw: string, signal: AbortSignal, max = 12_000): Promise<string> {
+/** Every address a host name resolves to. Injected in tests. */
+export type Resolve = (host: string) => Promise<string[]>;
+const resolveAll: Resolve = async (host) => (await lookup(host, { all: true })).map((a) => a.address);
+
+/** Read a public web page as text (http/https only, never this computer or its network, by name or by the address it resolves to). */
+export async function readWebPage(raw: string, signal: AbortSignal, max = 12_000, resolve: Resolve = resolveAll): Promise<string> {
   let u: URL;
   try {
     u = new URL(raw);
@@ -217,6 +222,11 @@ export async function readWebPage(raw: string, signal: AbortSignal, max = 12_000
   }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('only http and https pages can be read');
   if (privateHost(u.hostname)) throw new Error('pages on this computer or its local network cannot be read');
+  // A public-looking name can point at this computer (DNS rebinding): refuse when any address it resolves to is private.
+  if (!isIP(u.hostname.replace(/^\[|\]$/g, ''))) {
+    const addresses = await resolve(u.hostname).catch(() => []);
+    if (addresses.some((a) => privateHost(a))) throw new Error('pages on this computer or its local network cannot be read');
+  }
   const r = await fetch(u, { headers: { 'user-agent': UA, accept: 'text/html,text/plain,application/json;q=0.9,*/*;q=0.5' }, redirect: 'follow', signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]) });
   if (r.url && privateHost(new URL(r.url).hostname)) throw new Error('that page redirects to this computer or its local network');
   if (!r.ok) throw new Error(`HTTP ${r.status} from ${u.hostname}`);

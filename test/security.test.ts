@@ -195,3 +195,13 @@ describe('state backups', () => {
     }
   });
 });
+
+describe('assistant page reader', () => {
+  it('refuses a public-looking name that resolves to this computer or its network, and any one of several addresses', async () => {
+    const { readWebPage } = await import('../src/asktools.ts');
+    const signal = new AbortController().signal;
+    for (const addresses of [['127.0.0.1'], ['10.0.0.5'], ['93.184.216.34', '192.168.1.20'], ['::1'], ['169.254.169.254']]) {
+      await assert.rejects(readWebPage('https://rebind.example.test/', signal, 1000, async () => addresses), /local network/, addresses.join());
+    }
+  });
+});
