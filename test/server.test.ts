@@ -827,9 +827,9 @@ describe('finding computers', () => {
   });
   const stateOf = async (h: Harness): Promise<Json> => (await fetch(h.url + '/api/state', { headers: { authorization: `Bearer ${h.cfg.token}` } })).json();
   it('adds a computer that announces itself with the same token, and only that one', { skip: !Object.values(networkInterfaces()).some((l) => l?.some((a) => a.family === 'IPv4' && !a.internal)) && 'no network interface' }, async () => {
-    const a = await harness({ token: 'shared', name: 'ay', host: '0.0.0.0' });
-    const b = await harness({ token: 'shared', name: 'bee', host: '0.0.0.0' });
-    const c = await harness({ token: 'other', name: 'sea', host: '0.0.0.0' });
+    const a = await harness({ token: 'shared-peer-token-0123', name: 'ay', host: '0.0.0.0' });
+    const b = await harness({ token: 'shared-peer-token-0123', name: 'bee', host: '0.0.0.0' });
+    const c = await harness({ token: 'other-peer-token-45678', name: 'sea', host: '0.0.0.0' });
     try {
       let comps: Json[] = [];
       const end = Date.now() + 15_000;
