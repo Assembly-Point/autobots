@@ -88,7 +88,7 @@ describe('server security', () => {
   it('cannot read files outside a project (path traversal, absolute paths, secrets folders)', async () => {
     const headers = { authorization: `Bearer ${TOKEN}` };
     for (const p of ['../../etc/passwd', '..%2f..%2fetc%2fpasswd', '/etc/passwd', 'C:\\Windows\\win.ini', '.git/config', 'node_modules/x']) {
-      const res = await fetch(`${url}/api/files/read?repo=nope&path=${p}`, { headers });
+      const res = await fetch(`${url}/api/files/read?repo=nope&path=${encodeURIComponent(p)}`, { headers });
       assert.ok(res.status === 400 || res.status === 404, `${p} gave ${res.status}`);
     }
     // The dashboard's own static server must stay inside ui/.
