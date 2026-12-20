@@ -18,6 +18,18 @@ for (const v of builtin.flatMap((b) => b.vars)) delete process.env[v];
 
 const TOKEN = 'test-token-0123456789abcdef';
 
+// Node's server closes idle keep-alive sockets after 5 s; on a slow runner the client can pick one just as it closes (ECONNRESET).
+// Reads are safe to repeat, so retry them once; writes are never retried, which would double-count the throttle tests.
+const plainFetch = globalThis.fetch;
+globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+  try {
+    return await plainFetch(input, init);
+  } catch (e) {
+    if ((init?.method ?? 'GET') !== 'GET') throw e;
+    return plainFetch(input, init);
+  }
+}) as typeof fetch;
+
 async function boot(over: Parameters<typeof loadConfig>[1] = {}) {
   const base = mkdtempSync(join(tmpdir(), 'autobots-sec-'));
   const keyless = builtin.filter((b) => b.keyless).map((b) => b.id);
