@@ -11,7 +11,7 @@ import { anthropicPassthrough, geminiPassthrough, imageRoute, openaiPassthrough 
 import { appUsageReport, auditReport, costsReport, readJournalEntries, summaryReport } from '../reports.ts';
 import type { ServerCtx } from './context.ts';
 import { gateFrom } from '../gating.ts';
-import { openapiDocument, SCALAR_HTML } from '../openapi.ts';
+import { openapiDocument, SCALAR_CSP, SCALAR_HTML } from '../openapi.ts';
 import { estimateMinutes, readSavings, summarizeSavings } from '../savings.ts';
 import { appendLog, DAY } from '../util.ts';
 
@@ -273,7 +273,7 @@ export function gatewayRoutes(s: ServerCtx): Route[] {
     } },
     { method: 'GET', path: '/openapi.json', handle: ({ res }) => json(res, 200, openapiDocument(process.env.npm_package_version ?? 'dev')) },
     { method: 'GET', path: '/docs', handle: ({ res }) => {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': SCALAR_CSP });
       res.end(SCALAR_HTML);
     } },
     {

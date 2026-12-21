@@ -1,4 +1,7 @@
 # Changelog
+## 2026-12-21
+- The dashboard now tells the browser to run only its own script files and to contact only your own server, so injected content cannot run or send your data elsewhere.
+  fr: Le tableau de bord indique maintenant au navigateur d’exécuter seulement ses propres scripts et de communiquer seulement avec votre serveur : un contenu injecté ne peut ni s’exécuter ni envoyer vos données ailleurs.
 ## 2026-12-19
 - A server that listens beyond this computer now needs a token of at least 16 characters, and every response carries anti-framing and no-sniff headers.
   fr: Un serveur qui écoute au-delà de cet ordinateur exige maintenant un jeton d’au moins 16 caractères, et chaque réponse porte des en-têtes contre l’imbrication et la détection de type.

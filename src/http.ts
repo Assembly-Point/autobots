@@ -14,14 +14,14 @@ export class HttpError extends Error {
 }
 
 /**
- * Headers set on every response (server.ts). The dashboard has inline module scripts on a few pages, so the CSP limits only what
- * cannot break them: no framing (clickjacking), no <base> or <object> injection, and forms post to this server only.
+ * Headers set on every response (server.ts). The CSP allows only this server's own script files (no inline or remote scripts),
+ * so markup that slips into a page cannot run or send data elsewhere. Styles stay inline: the UI sets widths and colours at runtime.
  */
 export const SECURITY_HEADERS: Record<string, string> = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer',
   'x-frame-options': 'DENY',
-  'content-security-policy': "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'",
 };
 
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };

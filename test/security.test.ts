@@ -122,6 +122,19 @@ describe('server security', () => {
     }
   });
 
+  it('allows only its own script files, and every page works under that policy', async () => {
+    const headers = { authorization: `Bearer ${TOKEN}` };
+    for (const path of ['/', '/brand/', '/changelog/', '/status/']) {
+      const res = await fetch(url + path, { headers });
+      assert.match(res.headers.get('content-security-policy') ?? '', /default-src 'none'; script-src 'self';/, path);
+      const inline = [...(await res.text()).matchAll(/<script\b([^>]*)>/g)].filter((m) => !/\bsrc=/.test(m[1]!));
+      assert.equal(inline.length, 0, `${path} has an inline script the CSP would block`);
+    }
+    const docs = await fetch(`${url}/docs`);
+    assert.doesNotMatch(docs.headers.get('content-security-policy') ?? '', /unsafe-eval|script-src[^;]*'unsafe-inline'|script-src[^;]*\*/);
+    assert.match(await docs.text(), /<script src="https:[^"]+" integrity="sha256-/);
+  });
+
   it('never answers CORS: no preflight grant and no Access-Control-Allow-Origin on any response', async () => {
     const pre = await fetch(`${url}/api/tasks`, { method: 'OPTIONS', headers: { origin: 'https://evil.example', 'access-control-request-method': 'POST' } });
     assert.equal(pre.headers.get('access-control-allow-origin'), null);

@@ -93,9 +93,15 @@ export function openapiDocument(version: string): Record<string, unknown> {
 }
 
 /** The page at /docs: the Scalar API reference, reading /openapi.json. */
+// The one remote script: a pinned file with its hash (from data.jsdelivr.com), because /docs shares the dashboard's origin.
+const SCALAR_JS = 'https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.76.0/dist/browser/standalone.js';
+
+/** CSP for /docs only: the same as everywhere else, plus that exact script. */
+export const SCALAR_CSP = `default-src 'none'; script-src ${SCALAR_JS}; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'none'`;
+
 export const SCALAR_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>autobots · API</title></head><body>
-<script id="api-reference" data-url="/openapi.json"></script>
-<script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.76.0"></script>
+<script id="api-reference" data-url="/openapi.json" data-configuration='{"withDefaultFonts":false}'></script>
+<script src="${SCALAR_JS}" integrity="sha256-3LAnFSvyC/L23NZuj5+wc8Gp4nTPC5S5OafZmriUcGA=" crossorigin="anonymous"></script>
 </body></html>`;
